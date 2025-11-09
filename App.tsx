@@ -38,7 +38,7 @@ const App: React.FC = () => {
     if (user?.role !== 'admin') return;
     navigate('/admin/upload');
   };
-  
+
   const renderPage = () => {
     if (videoMatch) {
       return <VideoPlayer videoId={videoMatch.params.videoId} />;
@@ -66,28 +66,31 @@ const App: React.FC = () => {
       {geminiInfo.isOpen && <GeminiInfoModal />}
       <main className="min-h-screen bg-slate-900 text-slate-100 font-sans">
         <div className="w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
-        
+
         <header className="bg-slate-800 p-4 shadow-md border-b border-slate-700">
           <div className="container mx-auto flex justify-between items-center gap-4">
             <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight whitespace-nowrap">
-                <Link to="/" className="hover:text-indigo-400 transition-colors">{t('app.title')}</Link>
+              <Link to="/" className="hover:text-indigo-400 transition-colors">{t('app.title')}</Link>
             </h1>
-            
+
             <div className="flex items-center gap-2 md:gap-4">
               {user.role === 'admin' && (
-                  <button
-                      onClick={handleShowUploadForm}
-                      className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm transition-colors text-sm font-semibold"
-                    >
-                    <UploadIcon />
-                    <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
-                  </button>
+                <button
+                  onClick={handleShowUploadForm}
+                  className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm transition-colors text-sm font-semibold"
+                >
+                  <UploadIcon />
+                  <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
+                </button>
               )}
-              
+
               <div className="hidden md:flex items-center gap-4">
                 <div className="flex items-center gap-2 text-indigo-400">
-                    <UserIcon />
+                  <UserIcon />
+                  <div className="flex flex-col">
                     <span className="font-semibold">{user.name}</span>
+                    <span className="text-xs text-slate-400">{user.email}</span>
+                  </div>
                 </div>
                 {user.role === 'admin' && (
                   <div className="flex items-center bg-slate-700 rounded-full p-1">
@@ -103,13 +106,13 @@ const App: React.FC = () => {
             </div>
           </div>
           {user.role === 'admin' && (
-              <div className="md:hidden flex items-center bg-slate-700 rounded-full p-1 mt-4">
-                <Link to="/" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.publicView')}</Link>
-                <Link to="/admin" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.adminDashboard')}</Link>
-              </div>
-            )}
+            <div className="md:hidden flex items-center bg-slate-700 rounded-full p-1 mt-4">
+              <Link to="/" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.publicView')}</Link>
+              <Link to="/admin" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.adminDashboard')}</Link>
+            </div>
+          )}
         </header>
-        
+
         {renderPage()}
       </main>
     </>

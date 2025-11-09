@@ -4,6 +4,7 @@ import ApproveIcon from '../icons/ApproveIcon';
 import RejectIcon from '../icons/RejectIcon';
 import PromoteIcon from '../icons/PromoteIcon';
 import DemoteIcon from '../icons/DemoteIcon';
+import DeleteIcon from '../icons/DeleteIcon';
 import Modal from '../common/Modal';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
@@ -12,11 +13,11 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 
 const ManageUsers: React.FC = () => {
   const { t } = useTranslation();
-  const { state, approveUser, rejectUser, promoteUser, demoteUser } = useAppContext();
+  const { state, approveUser, rejectUser, promoteUser, demoteUser, deleteAllRejectedUsers } = useAppContext();
   const { user: currentUser, users } = state;
   const [filter, setFilter] = useState<StatusFilter>('pending');
   const [modalState, setModalState] = useState<{
-    action: 'promote' | 'demote' | null;
+    action: 'promote' | 'demote' | 'deleteAllRejected' | null;
     user: User | null;
   }>({ action: null, user: null });
 
@@ -58,11 +59,22 @@ const ManageUsers: React.FC = () => {
       <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
         <h2 className="text-3xl font-bold mb-6 text-indigo-400">{t('manageUsers.title')}</h2>
 
-        <div className="flex items-center gap-2 mb-6 border-b border-slate-700">
-          <FilterButton label={t('manageUsers.filters.pending')} filter="pending" activeFilter={filter} onClick={setFilter} />
-          <FilterButton label={t('manageUsers.filters.approved')} filter="approved" activeFilter={filter} onClick={setFilter} />
-          <FilterButton label={t('manageUsers.filters.rejected')} filter="rejected" activeFilter={filter} onClick={setFilter} />
-          <FilterButton label={t('manageUsers.filters.all')} filter="all" activeFilter={filter} onClick={setFilter} />
+        <div className="flex items-center justify-between gap-2 mb-6 border-b border-slate-700">
+          <div className="flex items-center gap-2">
+            <FilterButton label={t('manageUsers.filters.pending')} filter="pending" activeFilter={filter} onClick={setFilter} />
+            <FilterButton label={t('manageUsers.filters.approved')} filter="approved" activeFilter={filter} onClick={setFilter} />
+            <FilterButton label={t('manageUsers.filters.rejected')} filter="rejected" activeFilter={filter} onClick={setFilter} />
+            <FilterButton label={t('manageUsers.filters.all')} filter="all" activeFilter={filter} onClick={setFilter} />
+          </div>
+          {users.filter(u => u.status === 'rejected').length > 0 && (
+            <button
+              onClick={() => setModalState({ action: 'deleteAllRejected', user: null })}
+              className="px-3 py-1.5 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-md text-sm font-semibold transition-colors flex items-center gap-2"
+            >
+              <DeleteIcon />
+              <span className="hidden sm:inline">{t('manageUsers.deleteAllRejected')}</span>
+            </button>
+          )}
         </div>
 
         <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
@@ -73,29 +85,29 @@ const ManageUsers: React.FC = () => {
                 <p className="text-sm text-slate-400">{user.email}</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto">
-                  <StatusBadge status={user.status} />
-                  <RoleBadge role={user.role} />
-                  <div className="flex-grow" />
-                  {user.status === 'pending' && (
-                      <>
-                          <ActionButton icon={<ApproveIcon />} label={t('manageUsers.approve')} onClick={() => approveUser(user)} />
-                          <ActionButton icon={<RejectIcon />} label={t('manageUsers.reject')} onClick={() => rejectUser(user)} isDestructive />
-                      </>
-                  )}
-                  {user.status === 'rejected' && (
-                      <ActionButton icon={<ApproveIcon />} label={t('manageUsers.approve')} onClick={() => approveUser(user)} />
-                  )}
-                  {user.status === 'approved' && currentUser && user.id !== currentUser.id && (
-                       <>
-                          {user.role === 'user' && (
-                              <ActionButton icon={<PromoteIcon />} label={t('manageUsers.promote')} onClick={() => setModalState({action: 'promote', user})} isPromote />
-                          )}
-                          {user.role === 'admin' && (
-                              <ActionButton icon={<DemoteIcon />} label={t('manageUsers.demote')} onClick={() => setModalState({action: 'demote', user})} isDestructive />
-                          )}
-                          <ActionButton icon={<RejectIcon />} label={t('manageUsers.revoke')} onClick={() => rejectUser(user)} isDestructive />
-                      </>
-                  )}
+                <StatusBadge status={user.status} />
+                <RoleBadge role={user.role} />
+                <div className="flex-grow" />
+                {user.status === 'pending' && (
+                  <>
+                    <ActionButton icon={<ApproveIcon />} label={t('manageUsers.approve')} onClick={() => approveUser(user)} />
+                    <ActionButton icon={<RejectIcon />} label={t('manageUsers.reject')} onClick={() => rejectUser(user)} isDestructive />
+                  </>
+                )}
+                {user.status === 'rejected' && (
+                  <ActionButton icon={<ApproveIcon />} label={t('manageUsers.approve')} onClick={() => approveUser(user)} />
+                )}
+                {user.status === 'approved' && currentUser && user.id !== currentUser.id && (
+                  <>
+                    {user.role === 'user' && (
+                      <ActionButton icon={<PromoteIcon />} label={t('manageUsers.promote')} onClick={() => setModalState({ action: 'promote', user })} isPromote />
+                    )}
+                    {user.role === 'admin' && (
+                      <ActionButton icon={<DemoteIcon />} label={t('manageUsers.demote')} onClick={() => setModalState({ action: 'demote', user })} isDestructive />
+                    )}
+                    <ActionButton icon={<RejectIcon />} label={t('manageUsers.revoke')} onClick={() => rejectUser(user)} isDestructive />
+                  </>
+                )}
               </div>
             </div>
           )) : (
@@ -104,65 +116,79 @@ const ManageUsers: React.FC = () => {
         </div>
       </div>
       {modalState.action === 'promote' && modalState.user && (
-          <Modal
-            title={t('manageUsers.promoteModal.title', { userName: modalState.user.name })}
-            onClose={() => setModalState({ action: null, user: null })}
-            onConfirm={() => {
-              if (modalState.user) promoteUser(modalState.user);
-              setModalState({ action: null, user: null });
-            }}
-            confirmLabel={t('manageUsers.promote')}
-          >
-            <p className="text-slate-400">{t('manageUsers.promoteModal.description')}</p>
-          </Modal>
+        <Modal
+          title={t('manageUsers.promoteModal.title', { userName: modalState.user.name })}
+          onClose={() => setModalState({ action: null, user: null })}
+          onConfirm={() => {
+            if (modalState.user) promoteUser(modalState.user);
+            setModalState({ action: null, user: null });
+          }}
+          confirmLabel={t('manageUsers.promote')}
+        >
+          <p className="text-slate-400">{t('manageUsers.promoteModal.description')}</p>
+        </Modal>
       )}
       {modalState.action === 'demote' && modalState.user && (
-          <Modal
-            title={t('manageUsers.demoteModal.title', { userName: modalState.user.name })}
-            onClose={() => setModalState({ action: null, user: null })}
-            onConfirm={() => {
-              if (modalState.user) demoteUser(modalState.user);
-              setModalState({ action: null, user: null });
-            }}
-            confirmLabel={t('manageUsers.demote')}
-            isDestructive
-          >
-            <p className="text-slate-400">{t('manageUsers.demoteModal.description')}</p>
-            <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
-          </Modal>
+        <Modal
+          title={t('manageUsers.demoteModal.title', { userName: modalState.user.name })}
+          onClose={() => setModalState({ action: null, user: null })}
+          onConfirm={() => {
+            if (modalState.user) demoteUser(modalState.user);
+            setModalState({ action: null, user: null });
+          }}
+          confirmLabel={t('manageUsers.demote')}
+          isDestructive
+        >
+          <p className="text-slate-400">{t('manageUsers.demoteModal.description')}</p>
+          <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+        </Modal>
+      )}
+      {modalState.action === 'deleteAllRejected' && (
+        <Modal
+          title={t('manageUsers.deleteAllRejectedModal.title')}
+          onClose={() => setModalState({ action: null, user: null })}
+          onConfirm={() => {
+            deleteAllRejectedUsers();
+            setModalState({ action: null, user: null });
+          }}
+          confirmLabel={t('common.delete')}
+          isDestructive
+        >
+          <p className="text-slate-400">{t('manageUsers.deleteAllRejectedModal.description')}</p>
+          <p className="mt-2 text-slate-300">{t('manageUsers.deleteAllRejectedModal.count', { count: users.filter(u => u.status === 'rejected').length })}</p>
+          <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+        </Modal>
       )}
     </>
   );
 };
 
 const FilterButton: React.FC<{ label: string, filter: StatusFilter, activeFilter: StatusFilter, onClick: (f: StatusFilter) => void }> = ({ label, filter, activeFilter, onClick }) => (
-    <button
-        onClick={() => onClick(filter)}
-        className={`px-4 py-2 text-sm font-semibold rounded-t-md transition-colors ${
-            activeFilter === filter
-                ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-500'
-                : 'text-slate-400 hover:text-white'
-        }`}
-    >
-        {label}
-    </button>
+  <button
+    onClick={() => onClick(filter)}
+    className={`px-4 py-2 text-sm font-semibold rounded-t-md transition-colors ${activeFilter === filter
+      ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-500'
+      : 'text-slate-400 hover:text-white'
+      }`}
+  >
+    {label}
+  </button>
 );
 
 const ActionButton: React.FC<{ icon: React.ReactNode, label: string, onClick: () => void, isDestructive?: boolean, isPromote?: boolean }> = ({ icon, label, onClick, isDestructive, isPromote }) => (
-    <button
-        onClick={onClick}
-        title={label}
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
-          isDestructive 
-            ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30' 
-            : isPromote
-            ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
-            : 'bg-green-500/20 text-green-300 hover:bg-green-500/30'
-        }`}
-    >
-        {icon}
-        <span className="hidden sm:inline">{label}</span>
-    </button>
+  <button
+    onClick={onClick}
+    title={label}
+    className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${isDestructive
+      ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
+      : isPromote
+        ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
+        : 'bg-green-500/20 text-green-300 hover:bg-green-500/30'
+      }`}
+  >
+    {icon}
+    <span className="hidden sm:inline">{label}</span>
+  </button>
 );
 
 export default ManageUsers;

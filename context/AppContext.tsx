@@ -2,7 +2,7 @@ import React, { createContext, useReducer, useContext, useMemo, useCallback, use
 import type { DanceVideo, AuditLogEntry, User, Filters, Toast, PaginatedResponse, FilterOptions } from '../types';
 import { INITIAL_FILTERS, VIDEOS_PER_PAGE, USERS_PER_PAGE, LOGS_PER_PAGE } from '../services/constants';
 import { BackendService } from '../services/backend';
-import { MockBackendService } from '../services/mockBackend';
+import { SQLiteBackendService } from '../services/sqliteBackend';
 import { getDanceStyleInfo } from '../services/geminiService';
 import { useTranslation } from '../i18n';
 import { loginBackendService } from '../services/login_backend';
@@ -75,9 +75,9 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
     case 'SET_LOADING':
       return { ...state, isLoading: action.payload };
     case 'SET_FILTERED_DATA':
-      return { 
-        ...state, 
-        videos: action.payload.videos, 
+      return {
+        ...state,
+        videos: action.payload.videos,
         videoPagination: { page: action.payload.page, total: action.payload.total },
         filterOptions: action.payload.filterOptions
       };
@@ -86,7 +86,7 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
     case 'SET_AUDITLOG':
       return { ...state, auditLog: action.payload };
     case 'SET_VIDEO_PAGE':
-      return { ...state, videoPagination: { ...state.videoPagination, page: action.payload }};
+      return { ...state, videoPagination: { ...state.videoPagination, page: action.payload } };
     case 'SET_FILTERS':
       return { ...state, filters: action.payload, videoPagination: { ...state.videoPagination, page: 1 } };
     case 'SET_USER':
@@ -131,6 +131,7 @@ interface AppContextType {
   rejectUser: (user: User) => Promise<void>;
   promoteUser: (user: User) => Promise<void>;
   demoteUser: (user: User) => Promise<void>;
+  deleteAllRejectedUsers: () => Promise<void>;
   renameTag: (tagType: 'dance' | 'move', oldName: string, newName: string) => Promise<void>;
   mergeTags: (tagType: 'dance' | 'move', sourceName: string, targetName: string) => Promise<void>;
   deleteTag: (tagType: 'dance' | 'move', name: string) => Promise<void>;
@@ -143,7 +144,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 // Instantiate the backend service once, outside the component.
-const backendService: BackendService = new MockBackendService();
+const backendService: BackendService = new SQLiteBackendService();
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(appReducer, initialState);
@@ -162,44 +163,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const loadData = async () => {
       // Don't set loading to true if it's not the initial load, to avoid flicker
       if (state.videos.length === 0) {
-          dispatch({ type: 'SET_LOADING', payload: true });
+        dispatch({ type: 'SET_LOADING', payload: true });
       }
 
       try {
         // Fetch all data concurrently
         const filteredDataPromise = backendService.getFilteredData(state.filters, state.videoPagination.page, VIDEOS_PER_PAGE);
         const taxonomyPromise = backendService.getTaxonomyData();
-        
+
         let usersPromise: Promise<PaginatedResponse<User>> = Promise.resolve({ data: [], total: 0 });
         let auditLogPromise: Promise<PaginatedResponse<AuditLogEntry>> = Promise.resolve({ data: [], total: 0 });
 
         if (state.user) {
-            usersPromise = backendService.getUsers({ status: 'all' }, 1, USERS_PER_PAGE * 10);
-            auditLogPromise = backendService.getAuditLog(1, LOGS_PER_PAGE * 10);
+          usersPromise = backendService.getUsers({ status: 'all' }, 1, USERS_PER_PAGE * 10);
+          auditLogPromise = backendService.getAuditLog(1, LOGS_PER_PAGE * 10);
         }
 
         const [filteredData, taxonomyData, usersResponse, logResponse] = await Promise.all([
-            filteredDataPromise,
-            taxonomyPromise,
-            usersPromise,
-            auditLogPromise,
+          filteredDataPromise,
+          taxonomyPromise,
+          usersPromise,
+          auditLogPromise,
         ]);
 
-        dispatch({ type: 'SET_FILTERED_DATA', payload: { 
-            videos: filteredData.paginatedVideos.data, 
-            total: filteredData.paginatedVideos.total, 
+        dispatch({
+          type: 'SET_FILTERED_DATA', payload: {
+            videos: filteredData.paginatedVideos.data,
+            total: filteredData.paginatedVideos.total,
             page: state.videoPagination.page,
             filterOptions: filteredData.filterOptions
-        }});
+          }
+        });
         dispatch({ type: 'SET_TAXONOMY_DATA', payload: taxonomyData });
-        
+
         if (state.user) {
-            dispatch({ type: 'SET_USERS', payload: usersResponse.data });
-            dispatch({ type: 'SET_AUDITLOG', payload: logResponse.data });
+          dispatch({ type: 'SET_USERS', payload: usersResponse.data });
+          dispatch({ type: 'SET_AUDITLOG', payload: logResponse.data });
         } else {
-            // Clear admin data on logout
-            dispatch({ type: 'SET_USERS', payload: [] });
-            dispatch({ type: 'SET_AUDITLOG', payload: [] });
+          // Clear admin data on logout
+          dispatch({ type: 'SET_USERS', payload: [] });
+          dispatch({ type: 'SET_AUDITLOG', payload: [] });
         }
 
       } catch (error) {
@@ -211,29 +214,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     loadData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.user, state.filters, state.videoPagination.page]);
 
 
   const getFreshData = useCallback(async () => {
     try {
-        const [filteredData, taxonomyData] = await Promise.all([
-            backendService.getFilteredData(state.filters, 1, VIDEOS_PER_PAGE), // Reset to page 1
-            backendService.getTaxonomyData(),
-        ]);
-        dispatch({ type: 'SET_FILTERED_DATA', payload: { 
-            videos: filteredData.paginatedVideos.data, 
-            total: filteredData.paginatedVideos.total, 
-            page: 1,
-            filterOptions: filteredData.filterOptions
-        }});
-        dispatch({ type: 'SET_TAXONOMY_DATA', payload: taxonomyData });
+      const [filteredData, taxonomyData] = await Promise.all([
+        backendService.getFilteredData(state.filters, 1, VIDEOS_PER_PAGE), // Reset to page 1
+        backendService.getTaxonomyData(),
+      ]);
+      dispatch({
+        type: 'SET_FILTERED_DATA', payload: {
+          videos: filteredData.paginatedVideos.data,
+          total: filteredData.paginatedVideos.total,
+          page: 1,
+          filterOptions: filteredData.filterOptions
+        }
+      });
+      dispatch({ type: 'SET_TAXONOMY_DATA', payload: taxonomyData });
     } catch (error) {
-        console.error("Failed to refresh core data:", error);
-        showToast("Failed to refresh data. Please try again.", 'error');
+      console.error("Failed to refresh core data:", error);
+      showToast("Failed to refresh data. Please try again.", 'error');
     }
   }, [state.filters, showToast]);
-  
+
   const fetchVideo = useCallback(async (id: string) => {
     try {
       return await backendService.getVideo(id);
@@ -248,43 +253,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const login = useCallback(async (provider: 'google' | 'facebook' | 'twitter' | 'outlook') => {
     let authUser = null;
     try {
-        switch(provider) {
-            case 'google':
-                authUser = await loginBackendService.signInWithGoogle();
-                break;
-            case 'facebook':
-                authUser = await loginBackendService.signInWithFacebook();
-                break;
-            case 'twitter':
-                authUser = await loginBackendService.signInWithTwitter();
-                break;
-            case 'outlook':
-                authUser = await loginBackendService.signInWithOutlook();
-                break;
-        }
+      switch (provider) {
+        case 'google':
+          authUser = await loginBackendService.signInWithGoogle();
+          break;
+        case 'facebook':
+          authUser = await loginBackendService.signInWithFacebook();
+          break;
+        case 'twitter':
+          authUser = await loginBackendService.signInWithTwitter();
+          break;
+        case 'outlook':
+          authUser = await loginBackendService.signInWithOutlook();
+          break;
+      }
     } catch (error) {
-        console.error(`Sign in with ${provider} failed`, error);
-        showToast('Login failed. Please try again.', 'error');
-        return;
+      console.error(`Sign in with ${provider} failed`, error);
+      showToast('Login failed. Please try again.', 'error');
+      return;
     }
-    
+
     if (authUser && authUser.email && authUser.displayName) {
-        const credentials = { name: authUser.displayName, email: authUser.email };
-        const result = await backendService.login(credentials);
-    
-        if (result.user && result.status === 'approved') {
-            dispatch({ type: 'SET_USER', payload: result.user });
-            showToast(t('toasts.login.success', { name: result.user.name }), 'success');
-        } else if (result.status === 'pending') {
-            showToast(t('toasts.login.pending'), 'info');
-        } else if (result.status === 'new_pending') {
-            showToast(t('toasts.login.newUser'), 'info');
-            if (result.newAuditLogEntry) dispatch({ type: 'ADD_AUDIT_LOGS', payload: [result.newAuditLogEntry] });
-        } else {
-            showToast(t('toasts.login.rejected'), 'error');
-        }
+      const credentials = { name: authUser.displayName, email: authUser.email };
+      const result = await backendService.login(credentials);
+
+      if (result.user && result.status === 'approved') {
+        dispatch({ type: 'SET_USER', payload: result.user });
+        showToast(t('toasts.login.success', { name: result.user.name }), 'success');
+      } else if (result.status === 'pending') {
+        showToast(t('toasts.login.pending'), 'info');
+      } else if (result.status === 'new_pending') {
+        showToast(t('toasts.login.newUser'), 'info');
+        if (result.newAuditLogEntry) dispatch({ type: 'ADD_AUDIT_LOGS', payload: [result.newAuditLogEntry] });
+      } else {
+        showToast(t('toasts.login.rejected'), 'error');
+      }
     } else {
-        showToast('Login was cancelled or failed to retrieve user information.', 'error');
+      showToast('Login was cancelled or failed to retrieve user information.', 'error');
     }
   }, [showToast, t]);
 
@@ -292,26 +297,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!state.user) return;
     await loginBackendService.logout();
     const { newAuditLogEntry } = await backendService.logout(state.user);
-    if(newAuditLogEntry) dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
+    if (newAuditLogEntry) dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
     dispatch({ type: 'SET_USER', payload: null });
   }, [state.user]);
 
   const addVideo = useCallback(async (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>): Promise<boolean> => {
     if (!state.user) return false;
     try {
-        const { newAuditLogEntry } = await backendService.addVideo(videoData, state.user);
-        dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
-        showToast(t('toasts.video.added'), 'success');
-        dispatch({ type: 'SET_FILTERS', payload: INITIAL_FILTERS }); // This will trigger a full reload via the main useEffect
-        return true;
+      const { newAuditLogEntry } = await backendService.addVideo(videoData, state.user);
+      dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
+      showToast(t('toasts.video.added'), 'success');
+      dispatch({ type: 'SET_FILTERS', payload: INITIAL_FILTERS }); // This will trigger a full reload via the main useEffect
+      return true;
     } catch (error: any) {
-        console.error("Failed to add video:", error);
-        if (error.message.includes("Permission Denied")) {
-            showToast(t('toasts.auth.permissionDenied'), 'error');
-        } else {
-            showToast(t('toasts.video.update_failed'), 'error');
-        }
-        return false;
+      console.error("Failed to add video:", error);
+      if (error.message.includes("Permission Denied")) {
+        showToast(t('toasts.auth.permissionDenied'), 'error');
+      } else {
+        showToast(t('toasts.video.update_failed'), 'error');
+      }
+      return false;
     }
   }, [state.user, showToast, t]);
 
@@ -357,26 +362,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateUserStatus = useCallback(async (userToUpdate: User, newStatus: User['status']) => {
     if (!state.user) return;
-    
+
     const originalUser = state.users.find(u => u.id === userToUpdate.id);
     if (!originalUser) return;
-    
-    try {
-        const backendCall = newStatus === 'approved' 
-            ? backendService.approveUser(userToUpdate.id, state.user)
-            : backendService.rejectUser(userToUpdate.id, state.user);
 
-        const { updatedUser, newAuditLogEntry } = await backendCall;
-        dispatch({ type: 'UPDATE_USER', payload: updatedUser });
-        dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
-        showToast(t('toasts.user.updated'), 'success');
+    try {
+      const backendCall = newStatus === 'approved'
+        ? backendService.approveUser(userToUpdate.id, state.user)
+        : backendService.rejectUser(userToUpdate.id, state.user);
+
+      const { updatedUser, newAuditLogEntry } = await backendCall;
+      dispatch({ type: 'UPDATE_USER', payload: updatedUser });
+      dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
+      showToast(t('toasts.user.updated'), 'success');
     } catch (error: any) {
-        console.error(`Failed to change user status:`, error);
-        if (error.message.includes("Permission Denied")) {
-            showToast(t('toasts.auth.permissionDenied'), 'error');
-        } else {
-            showToast(t('toasts.user.update_failed'), 'error');
-        }
+      console.error(`Failed to change user status:`, error);
+      if (error.message.includes("Permission Denied")) {
+        showToast(t('toasts.auth.permissionDenied'), 'error');
+      } else {
+        showToast(t('toasts.user.update_failed'), 'error');
+      }
     }
   }, [state.user, state.users, showToast, t]);
 
@@ -402,10 +407,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const demoteUser = useCallback(async (userToUpdate: User) => {
     if (!state.user || state.user.id === userToUpdate.id) {
-        showToast("You cannot demote yourself.", 'error');
-        return;
+      showToast("You cannot demote yourself.", 'error');
+      return;
     }
-    
+
     try {
       const { updatedUser, newAuditLogEntry } = await backendService.demoteUser(userToUpdate.id, state.user);
       dispatch({ type: 'UPDATE_USER', payload: updatedUser });
@@ -421,6 +426,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [state.user, showToast, t]);
 
+  const deleteAllRejectedUsers = useCallback(async () => {
+    if (!state.user) return;
+
+    try {
+      const { deletedCount, newAuditLogEntry } = await backendService.deleteAllRejectedUsers(state.user);
+
+      if (deletedCount === 0) {
+        showToast(t('toasts.user.noRejectedUsers'), 'info');
+        return;
+      }
+
+      // Remove deleted users from state
+      dispatch({ type: 'SET_USERS', payload: state.users.filter(u => u.status !== 'rejected') });
+
+      if (newAuditLogEntry) {
+        dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
+      }
+
+      showToast(t('toasts.user.rejectedDeleted', { count: deletedCount }), 'success');
+    } catch (error: any) {
+      console.error('Failed to delete rejected users:', error);
+      if (error.message.includes("Permission Denied")) {
+        showToast(t('toasts.auth.permissionDenied'), 'error');
+      } else {
+        showToast(t('toasts.user.delete_failed'), 'error');
+      }
+    }
+  }, [state.user, state.users, showToast, t]);
+
   const handleGenericUpdate = useCallback(async (updateFn: () => Promise<{ newAuditLogEntry: AuditLogEntry }>, successToast: string, errorToast: string) => {
     if (!state.user) return;
     try {
@@ -429,27 +463,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(successToast, 'success');
       await getFreshData();
     } catch (error: any) {
-        console.error("Failed to update:", error);
-        if (error.message.includes("Permission Denied")) {
-            showToast(t('toasts.auth.permissionDenied'), 'error');
-        } else {
-            showToast(errorToast, 'error');
-        }
+      console.error("Failed to update:", error);
+      if (error.message.includes("Permission Denied")) {
+        showToast(t('toasts.auth.permissionDenied'), 'error');
+      } else {
+        showToast(errorToast, 'error');
+      }
     }
   }, [state.user, showToast, getFreshData, t]);
 
-  const renameTag = (tagType: 'dance' | 'move', oldName: string, newName: string) => 
+  const renameTag = (tagType: 'dance' | 'move', oldName: string, newName: string) =>
     handleGenericUpdate(() => backendService.renameTag(tagType, oldName, newName, state.user!), t('toasts.tags.updated'), t('toasts.tags.update_failed'));
-  
+
   const mergeTags = (tagType: 'dance' | 'move', sourceName: string, targetName: string) =>
     handleGenericUpdate(() => backendService.mergeTags(tagType, sourceName, targetName, state.user!), t('toasts.tags.updated'), t('toasts.tags.update_failed'));
 
-  const deleteTag = (tagType: 'dance' | 'move', name: string) => 
+  const deleteTag = (tagType: 'dance' | 'move', name: string) =>
     handleGenericUpdate(() => backendService.deleteTag(tagType, name, state.user!), t('toasts.tags.updated'), t('toasts.tags.update_failed'));
-    
+
   const renameCategory = (categoryType: 'class' | 'event', oldName: string, newName: string) =>
     handleGenericUpdate(() => backendService.renameCategory(categoryType, oldName, newName, state.user!), t('toasts.categories.updated'), t('toasts.categories.update_failed'));
-  
+
   const mergeCategory = (categoryType: 'class' | 'event', sourceName: string, targetName: string) =>
     handleGenericUpdate(() => backendService.mergeCategory(categoryType, sourceName, targetName, state.user!), t('toasts.categories.updated'), t('toasts.categories.update_failed'));
 
@@ -457,20 +491,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     handleGenericUpdate(() => backendService.deleteCategory(categoryType, name, state.user!), t('toasts.categories.updated'), t('toasts.categories.update_failed'));
 
   const fetchAndShowDanceInfo = useCallback(async (danceName: string) => {
-    dispatch({ type: 'SHOW_GEMINI_MODAL', payload: { title: t('geminiModal.title', {danceName}) }});
+    dispatch({ type: 'SHOW_GEMINI_MODAL', payload: { title: t('geminiModal.title', { danceName }) } });
     try {
-        const info = await getDanceStyleInfo(danceName);
-        dispatch({ type: 'SET_GEMINI_MODAL_CONTENT', payload: { content: info }});
+      const info = await getDanceStyleInfo(danceName);
+      dispatch({ type: 'SET_GEMINI_MODAL_CONTENT', payload: { content: info } });
     } catch (error) {
-        console.error("Gemini fetch failed:", error);
-        dispatch({ type: 'SET_GEMINI_MODAL_CONTENT', payload: { content: t('toasts.gemini.error') }});
+      console.error("Gemini fetch failed:", error);
+      dispatch({ type: 'SET_GEMINI_MODAL_CONTENT', payload: { content: t('toasts.gemini.error') } });
     }
   }, [t]);
-  
-  const value = { 
-    state, 
-    dispatch, 
-    uniqueDanceTypes: useMemo(() => state.taxonomy.danceTypes.map(d => d.name), [state.taxonomy.danceTypes]), 
+
+  const value = {
+    state,
+    dispatch,
+    uniqueDanceTypes: useMemo(() => state.taxonomy.danceTypes.map(d => d.name), [state.taxonomy.danceTypes]),
     uniqueMoves: useMemo(() => state.taxonomy.moves, [state.taxonomy.moves]),
     uniqueClassLevels: useMemo(() => state.taxonomy.classLevels.map(c => c.name), [state.taxonomy.classLevels]),
     uniqueEvents: useMemo(() => state.taxonomy.events.map(e => e.name), [state.taxonomy.events]),
@@ -484,6 +518,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     rejectUser,
     promoteUser,
     demoteUser,
+    deleteAllRejectedUsers,
     renameTag,
     mergeTags,
     deleteTag,

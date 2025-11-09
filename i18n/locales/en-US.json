@@ -193,6 +193,12 @@
       "rejected": "Rejected",
       "all": "All"
     },
+    "deleteAllRejected": "Delete All Rejected",
+    "deleteAllRejectedModal": {
+      "title": "Delete All Rejected Users?",
+      "description": "This will permanently delete all users with rejected status. This action cannot be undone.",
+      "count": "{{count}} rejected user(s) will be deleted."
+    },
     "status": {
       "pending": "pending",
       "approved": "approved",
@@ -256,13 +262,16 @@
       "updated": "User status updated.",
       "update_failed": "Failed to update user. Changes have been reverted.",
       "role_updated": "User role updated.",
-      "role_update_failed": "Failed to update user role. Please try again."
+      "role_update_failed": "Failed to update user role. Please try again.",
+      "noRejectedUsers": "No rejected users to delete.",
+      "rejectedDeleted": "Successfully deleted {{count}} rejected user(s).",
+      "delete_failed": "Failed to delete rejected users. Please try again."
     },
     "tags": {
       "updated": "Tags updated successfully!",
       "update_failed": "Failed to update tags. Please refresh and try again."
     },
-     "categories": {
+    "categories": {
       "updated": "Categories updated successfully!",
       "update_failed": "Failed to update categories. Please refresh and try again."
     },
