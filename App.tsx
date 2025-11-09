@@ -1,0 +1,119 @@
+import React from 'react';
+import VideoLibrary from './components/VideoLibrary';
+import VideoPlayer from './components/VideoPlayer';
+import LoginPage from './components/LoginPage';
+import AdminDashboard from './components/AdminDashboard';
+import LogoutIcon from './components/icons/LogoutIcon';
+import UserIcon from './components/icons/UserIcon';
+import FilterBar from './components/FilterBar';
+import UploadIcon from './components/icons/UploadIcon';
+import { useTranslation } from './i18n';
+import LanguageSwitcher from './components/LanguageSwitcher';
+import { useAppContext } from './context/AppContext';
+import ToastContainer from './components/common/ToastContainer';
+import GeminiInfoModal from './components/common/GeminiInfoModal';
+import { useRouteMatch } from './hooks/useRouteMatch';
+import Link from './components/routing/Link';
+import { useNavigate } from './hooks/useRouter';
+
+const LibraryPage = () => (
+  <>
+    <FilterBar />
+    <VideoLibrary />
+  </>
+);
+
+const App: React.FC = () => {
+  const { t } = useTranslation();
+  const { state, logout } = useAppContext();
+  const { user, toasts, geminiInfo } = state;
+  const navigate = useNavigate();
+
+  const videoMatch = useRouteMatch('/video/:videoId');
+  const adminMatch = useRouteMatch('/admin/*');
+
+  console.log('[App] Render. Matches:', { videoMatch, adminMatch });
+
+  const handleShowUploadForm = () => {
+    if (user?.role !== 'admin') return;
+    navigate('/admin/upload');
+  };
+  
+  const renderPage = () => {
+    if (videoMatch) {
+      return <VideoPlayer videoId={videoMatch.params.videoId} />;
+    }
+    if (adminMatch && user?.role === 'admin') {
+      return <AdminDashboard />;
+    }
+    return <LibraryPage />;
+  };
+
+  if (!user) {
+    return (
+      <>
+        <ToastContainer toasts={toasts} />
+        <LoginPage />
+      </>
+    );
+  }
+
+  const isLibraryView = !adminMatch;
+
+  return (
+    <>
+      <ToastContainer toasts={toasts} />
+      {geminiInfo.isOpen && <GeminiInfoModal />}
+      <main className="min-h-screen bg-slate-900 text-slate-100 font-sans">
+        <div className="w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+        
+        <header className="bg-slate-800 p-4 shadow-md border-b border-slate-700">
+          <div className="container mx-auto flex justify-between items-center gap-4">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight whitespace-nowrap">
+                <Link to="/" className="hover:text-indigo-400 transition-colors">{t('app.title')}</Link>
+            </h1>
+            
+            <div className="flex items-center gap-2 md:gap-4">
+              {user.role === 'admin' && (
+                  <button
+                      onClick={handleShowUploadForm}
+                      className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm transition-colors text-sm font-semibold"
+                    >
+                    <UploadIcon />
+                    <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
+                  </button>
+              )}
+              
+              <div className="hidden md:flex items-center gap-4">
+                <div className="flex items-center gap-2 text-indigo-400">
+                    <UserIcon />
+                    <span className="font-semibold">{user.name}</span>
+                </div>
+                {user.role === 'admin' && (
+                  <div className="flex items-center bg-slate-700 rounded-full p-1">
+                    <Link to="/" className={`px-4 py-1 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.public')}</Link>
+                    <Link to="/admin" className={`px-4 py-1 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.admin')}</Link>
+                  </div>
+                )}
+              </div>
+              <LanguageSwitcher />
+              <button onClick={logout} className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors" title={t('app.logout')}>
+                <LogoutIcon />
+              </button>
+            </div>
+          </div>
+          {user.role === 'admin' && (
+              <div className="md:hidden flex items-center bg-slate-700 rounded-full p-1 mt-4">
+                <Link to="/" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.publicView')}</Link>
+                <Link to="/admin" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.adminDashboard')}</Link>
+              </div>
+            )}
+        </header>
+        
+        {renderPage()}
+      </main>
+    </>
+  );
+};
+
+export default App;

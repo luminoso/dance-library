@@ -1,0 +1,64 @@
+export interface DanceMove {
+  id: string;
+  name: string;
+  timestamp: number; // in seconds
+}
+
+export interface DanceVideo {
+  id:string;
+  youtubeVideoId: string;
+  danceName: string;
+  date: string; // ISO string format of class/event
+  dateAdded: string; // ISO string format of when video was added
+  videoLength: number; // in seconds
+  numberOfMoves: number;
+  moves: DanceMove[];
+  classLevel?: string;
+  event?: string;
+  description?: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  status: 'pending' | 'approved' | 'rejected';
+  role: 'admin' | 'user';
+}
+
+export interface AuditLogEntry {
+  id: string;
+  timestamp: string;
+  user: string;
+  action: string;
+}
+
+export interface Filters {
+  generalSearch: string;
+  danceType: string;
+  move: string;
+  dateRange: string;
+  customDate: string;
+  context: string;
+  sortBy: string;
+}
+
+export interface FilterOptions {
+  dances: { name: string; count: number }[];
+  moves: { name: string; dance: string; count: number }[];
+  classLevels: { name: string; count: number }[];
+  events: { name: string; count: number }[];
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+}
+
+export interface Toast {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'info';
+}
+
+export type AdminView = 'upload' | 'manage-dances' | 'manage-moves' | 'manage-categories' | 'manage-users' | 'audit-log';

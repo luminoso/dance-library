@@ -1,0 +1,5 @@
+{
+  "name": "Dance Move Library",
+  "description": "An application to manage and search dance class video recordings. Upload videos, timestamp specific moves, and search by dance style or move name to create a comprehensive personal dance repository.",
+  "requestFramePermissions": []
+}

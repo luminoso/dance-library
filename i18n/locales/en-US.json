@@ -1,0 +1,280 @@
+{
+  "common": {
+    "edit": "Edit",
+    "rename": "Rename",
+    "merge": "Merge",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "undoneWarning": "This action cannot be undone.",
+    "none": "None"
+  },
+  "app": {
+    "title": "Dance Library",
+    "adminLogin": "Admin Login",
+    "uploadVideo": "Upload Video",
+    "public": "Library",
+    "admin": "Admin",
+    "logout": "Logout",
+    "publicView": "Library",
+    "adminDashboard": "Admin Dashboard",
+    "loading": "Loading library..."
+  },
+  "filter": {
+    "searchLabel": "Search Anything",
+    "searchPlaceholder": "Dance, move name...",
+    "danceTypeLabel": "Dance Type",
+    "all": "All",
+    "moveNameLabel": "Move Name",
+    "allMoves": "All Moves",
+    "dateLabel": "Date",
+    "anyDate": "Any Date",
+    "last2Weeks": "Last 2 Weeks",
+    "last2Months": "Last 2 Months",
+    "last6Months": "Last 6 Months",
+    "lastYear": "Last Year",
+    "custom": "Custom",
+    "customDateLabel": "Custom Date",
+    "reset": "Reset Filters",
+    "categoryLabel": "Category",
+    "allCategories": "All Categories",
+    "classes": "Classes",
+    "events": "Events",
+    "sortByLabel": "Sort By",
+    "sortOptions": {
+      "dateAdded_desc": "Date Added (Newest)",
+      "dateAdded_asc": "Date Added (Oldest)",
+      "videoLength_desc": "Duration (Longest)",
+      "videoLength_asc": "Duration (Shortest)",
+      "numberOfMoves_desc": "Moves (Most)",
+      "numberOfMoves_asc": "Moves (Fewest)"
+    }
+  },
+  "library": {
+    "noVideosFound": "No Videos Found",
+    "emptyAdmin": "Your library is empty. Click below to add a video.",
+    "emptyPublic": "The library is empty. Please check back later.",
+    "adjustFilters": "Try adjusting your filters.",
+    "addFirstVideo": "Add First Video",
+    "moves": "Moves",
+    "noMovesRecorded": "No moves recorded"
+  },
+  "videoPlayer": {
+    "backToLibrary": "Back to Library",
+    "playbackSpeed": "Playback Speed",
+    "movesTitle": "Moves in this Video",
+    "editingTitle": "Editing Video",
+    "editMoves": "Edit Video",
+    "editVideo": "Edit Video",
+    "deleteVideo": "Delete Video",
+    "deleteModal": {
+      "title": "Delete \"{{videoName}}\"?",
+      "description": "Are you sure you want to delete this video? All associated data will be removed."
+    },
+    "selectMove": "Select a move",
+    "addNewMove": "-- Add new move --",
+    "newMoveNamePlaceholder": "Enter new move name",
+    "removeMove": "Remove Move",
+    "addMove": "Add Move",
+    "saveChanges": "Save Changes",
+    "noMoves": "No moves were timestamped for this video.",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Add notes about this video...",
+    "getDanceInfo": "Get info about this dance style",
+    "classLevel": "Class Level",
+    "event": "Event"
+  },
+  "login": {
+    "title": "Admin Portal",
+    "instructions": "Sign in to manage the video library. New accounts require admin approval.",
+    "signInWith": "Sign in with {{provider}}",
+    "backToSite": "Back to public site"
+  },
+  "admin": {
+    "nav": {
+      "upload": "Upload Video",
+      "manageDances": "Manage Dance Types",
+      "manageMoves": "Manage Move Names",
+      "manageCategories": "Manage Categories",
+      "manageUsers": "Manage Users",
+      "auditLog": "Audit Log"
+    },
+    "footer": {
+      "version": "Library Version: {{version}}"
+    }
+  },
+  "uploadForm": {
+    "title": "Add New Dance Video",
+    "youtubeUrlLabel": "YouTube Video URL",
+    "youtubeUrlPlaceholder": "e.g., https://www.youtube.com/watch?v=...",
+    "youtubePlayerTitle": "YouTube video player",
+    "danceNameLabel": "Dance Name",
+    "selectDanceStyle": "Select a dance style",
+    "addNewDance": "-- Add new dance type --",
+    "newDanceNamePlaceholder": "Enter new dance name",
+    "dateLabel": "Class Date",
+    "durationLabel": "Video Duration",
+    "durationPlaceholder": "MM:SS",
+    "descriptionLabel": "Description (Optional)",
+    "descriptionPlaceholder": "Add any notes about the class, event, or video...",
+    "categoryLabel": "Category",
+    "categoryClass": "Class",
+    "categoryEvent": "Event",
+    "selectClassLevel": "Select a class level",
+    "addNewClassLevel": "-- Add new class level --",
+    "newClassLevelPlaceholder": "Enter new class level name",
+    "selectEvent": "Select an event",
+    "addNewEvent": "-- Add new event --",
+    "newEventPlaceholder": "Enter new event name",
+    "movesTitle": "Moves & Timestamps",
+    "selectMove": "Select a move",
+    "selectDanceFirst": "Select dance first",
+    "addNewMove": "-- Add new move --",
+    "newMoveNamePlaceholder": "Enter new move name",
+    "addAnotherMove": "+ Add another move",
+    "submitButton": "Add Video",
+    "submitting": "Adding...",
+    "errors": {
+      "invalidUrl": "Please enter a valid YouTube video URL.",
+      "requiredFields": "Please fill all required fields: valid YouTube URL, Dance Name, and Date.",
+      "uploadFailed": "Failed to add video. Please try again."
+    }
+  },
+  "manageTags": {
+    "title_dance": "Manage Dance Types",
+    "title_move": "Manage Move Names",
+    "tagType_dance": "dance",
+    "tagType_move": "move",
+    "filterPlaceholder": "Filter {{tagType}} tags...",
+    "filterByDance": "Filter by dance...",
+    "noTags": "No tags match your filter.",
+    "renameModal": {
+      "title": "Rename \"{{tag}}\"",
+      "inputLabel": "New {{tagType}} name"
+    },
+    "mergeModal": {
+      "title": "Merge \"{{tag}}\"",
+      "inputLabel": "Merge into existing {{tagType}}",
+      "description": "This will rename all instances of \"{{tag}}\" to the selected tag. This action cannot be undone."
+    },
+    "deleteModal": {
+      "title": "Delete \"{{tag}}\"?",
+      "description_dance": "Are you sure? This will delete all videos associated with the \"{{tag}}\" dance type.",
+      "description_move": "Are you sure? This will remove the \"{{tag}}\" move from all videos it's tagged in."
+    }
+  },
+  "manageCategories": {
+    "title": "Manage Categories",
+    "classLevelsTab": "Class Levels",
+    "eventsTab": "Events",
+    "categoryType_class": "class level",
+    "categoryType_event": "event",
+    "filterPlaceholder": "Filter {{categoryType}} names...",
+    "noCategories": "No categories found.",
+    "renameModal": {
+      "title": "Rename \"{{category}}\"",
+      "inputLabel": "New {{categoryType}} name"
+    },
+    "mergeModal": {
+      "title": "Merge \"{{category}}\"",
+      "inputLabel": "Merge into existing {{categoryType}}",
+      "description": "This will reassign all videos from \"{{category}}\" to the selected category. This action cannot be undone."
+    },
+    "deleteModal": {
+      "title": "Delete \"{{category}}\"?",
+      "description": "Are you sure? This will remove the \"{{category}}\" category from all videos. The videos themselves will not be deleted."
+    }
+  },
+  "manageUsers": {
+    "title": "Manage Users",
+    "filters": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "status": {
+      "pending": "pending",
+      "approved": "approved",
+      "rejected": "rejected"
+    },
+    "role": {
+      "admin": "admin",
+      "user": "user"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "revoke": "Revoke",
+    "promote": "Promote",
+    "demote": "Demote",
+    "noUsers": "No users match the current filter.",
+    "promoteModal": {
+      "title": "Promote {{userName}} to Admin?",
+      "description": "This will grant them full administrative privileges, including managing users and all video content."
+    },
+    "demoteModal": {
+      "title": "Demote {{userName}} from Admin?",
+      "description": "This will revoke their administrative privileges. They will become a standard user with view-only access."
+    }
+  },
+  "auditLog": {
+    "byUser": "by {{user}}",
+    "noEntries": "No log entries yet.",
+    "uploadedVideo": "Uploaded video for dance: {{danceName}}.",
+    "updatedVideo": "Updated video: {{danceName}}.",
+    "deletedVideo": "Deleted video: {{danceName}}.",
+    "changes_prefix": "Changes:",
+    "renamedTag": "Renamed {{tagType}} tag from \"{{oldName}}\" to \"{{newName}}\".",
+    "mergedTag": "Merged {{tagType}} tag \"{{sourceName}}\" into \"{{targetName}}\".",
+    "deletedTag": "Deleted {{tagType}} tag \"{{tagName}}\".",
+    "renamedCategory": "Renamed {{categoryType}} category from \"{{oldName}}\" to \"{{newName}}\".",
+    "mergedCategory": "Merged {{categoryType}} category \"{{sourceName}}\" into \"{{targetName}}\".",
+    "deletedCategory": "Deleted {{categoryType}} category \"{{tagName}}\".",
+    "approvedUser": "Approved user account for '{{userName}}'.",
+    "rejectedUser": "Rejected user account for '{{userName}}'.",
+    "promotedUser": "Promoted user '{{userName}}' to admin.",
+    "demotedUser": "Demoted admin '{{userName}}' to user.",
+    "loggedIn": "User '{{userName}}' logged in.",
+    "loggedOut": "User '{{userName}}' logged out.",
+    "newUser": "New user '{{userName}}' registered and is pending approval."
+  },
+  "toasts": {
+    "login": {
+      "success": "Welcome back, {{name}}!",
+      "pending": "Your account is awaiting approval.",
+      "rejected": "Your account access has been rejected.",
+      "newUser": "Account created! An admin will review your request."
+    },
+    "video": {
+      "added": "Video added successfully!",
+      "updated": "Video updated successfully!",
+      "update_failed": "Failed to update video. Changes have been reverted.",
+      "deleted": "Video deleted successfully!",
+      "delete_failed": "Failed to delete video. Please try again."
+    },
+    "user": {
+      "updated": "User status updated.",
+      "update_failed": "Failed to update user. Changes have been reverted.",
+      "role_updated": "User role updated.",
+      "role_update_failed": "Failed to update user role. Please try again."
+    },
+    "tags": {
+      "updated": "Tags updated successfully!",
+      "update_failed": "Failed to update tags. Please refresh and try again."
+    },
+     "categories": {
+      "updated": "Categories updated successfully!",
+      "update_failed": "Failed to update categories. Please refresh and try again."
+    },
+    "gemini": {
+      "error": "Could not retrieve information about this dance style."
+    },
+    "auth": {
+      "permissionDenied": "Permission Denied: You do not have the required permissions for this action."
+    }
+  },
+  "geminiModal": {
+    "title": "About {{danceName}}",
+    "loading": "Getting information from Gemini..."
+  }
+}
