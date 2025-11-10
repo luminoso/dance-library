@@ -5,17 +5,17 @@ import session from 'express-session';
 import SQLiteStore from 'connect-sqlite3';
 import { initializeDatabase } from './db/connection';
 import { errorHandler } from './middleware/errorHandler';
-import { SESSION_DURATION_DAYS, SESSION_SECRET_DEFAULT } from './constants';
+import { SESSION_DURATION_DAYS, SESSION_SECRET_DEFAULT, DEFAULT_PORT, DEFAULT_CLIENT_URL, SESSIONS_DB_FILE_NAME } from './constants';
 
 // Load environment variables
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || DEFAULT_PORT;
 
 // Middleware
 app.use(cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:3000',
+    origin: process.env.CLIENT_URL || DEFAULT_CLIENT_URL,
     credentials: true
 }));
 app.use(express.json());
@@ -24,7 +24,7 @@ app.use(express.json());
 const SQLiteSessionStore = SQLiteStore(session);
 app.use(session({
     store: new SQLiteSessionStore({
-        db: 'sessions.db',
+        db: SESSIONS_DB_FILE_NAME,
         dir: './server'
     }),
     secret: process.env.SESSION_SECRET || SESSION_SECRET_DEFAULT,

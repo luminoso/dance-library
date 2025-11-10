@@ -11,10 +11,12 @@ export const VIDEOS_PER_PAGE = 8;
 export const USERS_PER_PAGE = 10;
 export const LOGS_PER_PAGE = 15;
 
-// Session constants
-export const SESSION_DURATION_DAYS = 30;
-export const SESSION_COOKIE_NAME = 'connect.sid';
-export const SESSION_SECRET_DEFAULT = 'dance-gallery-secret-key-change-in-production';
+// API Configuration
+export const DEFAULT_API_PORT = 3001;
+export const DEFAULT_API_BASE_URL = 'http://localhost:3001/api';
+
+// Gemini AI Configuration
+export const GEMINI_MODEL_NAME = 'gemini-2.5-flash';
 
 // Component-specific constants
 export const DEFAULT_PLAYBACK_RATES = [0.25, 0.75, 1, 1.25];

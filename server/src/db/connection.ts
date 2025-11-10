@@ -2,8 +2,9 @@ import sqlite3 from 'sqlite3';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { promisify } from 'util';
+import { DB_FILE_NAME } from '../constants';
 
-const DB_PATH = join(__dirname, '../../database.db');
+const DB_PATH = join(__dirname, '../../', DB_FILE_NAME);
 
 // Use verbose mode in development
 const sqlite = process.env.NODE_ENV === 'development'
