@@ -4,7 +4,7 @@ import { join } from 'path';
 import { promisify } from 'util';
 import { DB_FILE_NAME } from '../constants';
 
-const DB_PATH = join(__dirname, '../../', DB_FILE_NAME);
+const DB_PATH = join(process.cwd(), DB_FILE_NAME);
 
 // Use verbose mode in development
 const sqlite = process.env.NODE_ENV === 'development'
@@ -79,7 +79,7 @@ db.run('PRAGMA foreign_keys = ON');
 
 // Initialize database schema
 export async function initializeDatabase() {
-    const schema = readFileSync(join(__dirname, 'schema.sql'), 'utf-8');
+    const schema = readFileSync(join(process.cwd(), 'src', 'db', 'schema.sql'), 'utf-8');
     await dbExec(schema);
     console.log('Database initialized successfully');
 }

@@ -10,11 +10,11 @@ interface LanguageContextType {
 }
 
 const getInitialLanguage = (): SupportedLanguage => {
-    const browserLang = navigator.language;
-    if (browserLang.startsWith('pt')) {
-        return 'pt-PT';
-    }
-    return DEFAULT_LANGUAGE as SupportedLanguage;
+  const browserLang = navigator.language;
+  if (browserLang.startsWith('pt')) {
+    return 'pt-PT';
+  }
+  return DEFAULT_LANGUAGE as SupportedLanguage;
 }
 
 const getNestedTranslation = (obj: any, key: string): string | undefined => {
@@ -30,24 +30,24 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     const fetchTranslations = async () => {
-        try {
-            const [enUS, ptPT] = await Promise.all([
-                fetch('./i18n/locales/en-US.json').then(res => res.json()),
-                fetch('./i18n/locales/pt-PT.json').then(res => res.json())
-            ]);
-            setTranslations({ 'en-US': enUS, 'pt-PT': ptPT });
-        } catch (error) {
-            console.error("Failed to load translation files:", error);
-        } finally {
-            setIsLoading(false);
-        }
+      try {
+        const [enUS, ptPT] = await Promise.all([
+          fetch('/i18n/locales/en-US.json').then(res => res.json()),
+          fetch('/i18n/locales/pt-PT.json').then(res => res.json())
+        ]);
+        setTranslations({ 'en-US': enUS, 'pt-PT': ptPT });
+      } catch (error) {
+        console.error("Failed to load translation files:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
     fetchTranslations();
   }, []);
 
   const t = useMemo(() => (key: string, options?: Record<string, string | number>): string => {
     if (!translations) {
-        return key; // Return key during load
+      return key; // Return key during load
     }
     let translation = getNestedTranslation(translations[language], key);
 

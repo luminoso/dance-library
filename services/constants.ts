@@ -1,5 +1,5 @@
 export const UPLOAD_SUCCESS_COUNTDOWN_SECONDS = 5;
-export const DEFAULT_LANGUAGE = 'en-US';
+export const DEFAULT_LANGUAGE = 'pt-PT';
 export const LIBRARY_VERSION = '1.0.0';
 
 // App-wide constants

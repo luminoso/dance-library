@@ -5,6 +5,17 @@ import { authenticateToken } from '../middleware/auth';
 const router = Router();
 
 /**
+ * Validate YouTube video ID
+ * Must be exactly 11 characters long and contain only alphanumeric characters, hyphens, and underscores
+ */
+const isValidYoutubeVideoId = (videoId: string | null | undefined): boolean => {
+    if (!videoId) return false;
+    // YouTube video IDs are exactly 11 characters and contain alphanumeric, hyphen, and underscore
+    const validPattern = /^[A-Za-z0-9_-]{11}$/;
+    return validPattern.test(videoId);
+};
+
+/**
  * GET /api/videos/taxonomy
  * Get all unique taxonomy data (dance types, moves, class levels, events)
  */
@@ -79,8 +90,21 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
             [id]
         );
 
+        // Map snake_case database columns to camelCase for frontend
         res.json({
-            ...video,
+            id: video.id,
+            youtubeVideoId: video.youtube_video_id,
+            danceName: video.dance_name,
+            date: video.date,
+            dateAdded: video.date_added,
+            videoLength: video.video_length,
+            numberOfMoves: video.number_of_moves,
+            classLevel: video.class_level,
+            event: video.event,
+            description: video.description,
+            uploadedBy: video.uploaded_by,
+            createdAt: video.created_at,
+            updatedAt: video.updated_at,
             moves: moves || []
         });
     } catch (error) {
@@ -223,7 +247,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
             LIMIT ? OFFSET ?
         `, [...params, perPageNum, offset]);
 
-        // Get moves for each video
+        // Get moves for each video and map to camelCase
         const videosWithMoves = await Promise.all(
             videos.map(async (video: any) => {
                 const moves = await db.all(
@@ -231,8 +255,19 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
                     [video.id]
                 );
                 return {
-                    ...video,
+                    id: video.id,
+                    youtubeVideoId: video.youtube_video_id,
+                    danceName: video.dance_name,
+                    date: video.date,
+                    dateAdded: video.date_added,
+                    videoLength: video.video_length,
                     numberOfMoves: video.move_count,
+                    classLevel: video.class_level,
+                    event: video.event,
+                    description: video.description,
+                    uploadedBy: video.uploaded_by,
+                    createdAt: video.created_at,
+                    updatedAt: video.updated_at,
                     moves: moves || []
                 };
             })
@@ -303,8 +338,28 @@ router.post('/', authenticateToken, async (req: Request, res: Response, next: Ne
 
         const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
 
-        if (!youtubeVideoId || !danceName || !date || !videoLength) {
-            return res.status(400).json({ message: 'Missing required fields' });
+        console.log('[POST /api/videos] Received request:', { youtubeVideoId, danceName, date, videoLength, movesCount: moves?.length });
+
+        // Validate required fields
+        if (!youtubeVideoId) {
+            console.error('[POST /api/videos] Missing YouTube Video ID');
+            return res.status(400).json({ message: 'Missing required field: YouTube Video ID' });
+        }
+        if (!isValidYoutubeVideoId(youtubeVideoId)) {
+            console.error('[POST /api/videos] Invalid YouTube Video ID:', youtubeVideoId);
+            return res.status(400).json({ message: 'Invalid YouTube Video ID format. Must be exactly 11 characters.' });
+        }
+        if (!danceName) {
+            console.error('[POST /api/videos] Missing Dance Name');
+            return res.status(400).json({ message: 'Missing required field: Dance Name' });
+        }
+        if (!date) {
+            console.error('[POST /api/videos] Missing Date');
+            return res.status(400).json({ message: 'Missing required field: Date' });
+        }
+        if (videoLength === undefined || videoLength === null || videoLength === 0) {
+            console.error('[POST /api/videos] Invalid or missing Video Length:', videoLength);
+            return res.status(400).json({ message: 'Missing or invalid Video Length. Please wait for the video duration to load from YouTube.' });
         }
 
         const db = getDb();
@@ -313,52 +368,108 @@ router.post('/', authenticateToken, async (req: Request, res: Response, next: Ne
         const videoId = `v${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         const dateAdded = new Date().toISOString();
 
-        // Insert video
-        await db.run(`
-            INSERT INTO dance_videos (
-                id, youtube_video_id, dance_name, date, video_length,
-                class_level, event, description, date_added
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `, [videoId, youtubeVideoId, danceName, date, videoLength, classLevel || null, event || null, description || null, dateAdded]);
+        try {
+            // Insert video
+            await db.run(`
+                INSERT INTO dance_videos (
+                    id, youtube_video_id, dance_name, date, video_length,
+                    class_level, event, description, date_added, uploaded_by
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `, [videoId, youtubeVideoId, danceName, date, videoLength, classLevel || null, event || null, description || null, dateAdded, user.id]);
+        } catch (dbError: any) {
+            console.error('[POST /api/videos] Failed to insert video:', dbError);
+            return res.status(500).json({
+                message: `Failed to save video to database: ${dbError.message || 'Unknown database error'}`
+            });
+        }
 
         // Insert moves
         if (moves && Array.isArray(moves)) {
-            for (const move of moves) {
-                const moveId = `m${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-                await db.run(
-                    'INSERT INTO dance_moves (id, video_id, name, timestamp) VALUES (?, ?, ?, ?)',
-                    [moveId, videoId, move.name, move.timestamp]
-                );
+            try {
+                for (const move of moves) {
+                    const moveId = `m${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                    await db.run(
+                        'INSERT INTO dance_moves (id, video_id, name, timestamp) VALUES (?, ?, ?, ?)',
+                        [moveId, videoId, move.name, move.timestamp]
+                    );
+                }
+            } catch (dbError: any) {
+                console.error('[POST /api/videos] Failed to insert moves:', dbError);
+                // Rollback: delete the video we just created
+                await db.run('DELETE FROM dance_videos WHERE id = ?', [videoId]);
+                return res.status(500).json({
+                    message: `Failed to save dance moves: ${dbError.message || 'Unknown database error'}`
+                });
             }
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
-        const action = `Uploaded video for dance: ${danceName}.`;
+        try {
+            const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            const timestamp = new Date().toISOString();
+            const action = `Uploaded video for dance: ${danceName}.`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, user.name, action]
-        );
+            await db.run(
+                'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                [auditId, timestamp, user.name, action]
+            );
 
-        // Get the created video with moves
-        const createdVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [videoId]);
-        const createdMoves = await db.all('SELECT id, name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [videoId]);
+            // Get the created video with moves
+            const createdVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [videoId]);
+            const createdMoves = await db.all('SELECT id, name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [videoId]);
 
-        res.json({
-            newVideo: {
-                ...createdVideo,
-                moves: createdMoves || []
-            },
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: user.name,
-                action
-            }
-        });
-    } catch (error) {
+            res.json({
+                newVideo: {
+                    id: createdVideo.id,
+                    youtubeVideoId: createdVideo.youtube_video_id,
+                    danceName: createdVideo.dance_name,
+                    date: createdVideo.date,
+                    dateAdded: createdVideo.date_added,
+                    videoLength: createdVideo.video_length,
+                    numberOfMoves: createdVideo.number_of_moves,
+                    classLevel: createdVideo.class_level,
+                    event: createdVideo.event,
+                    description: createdVideo.description,
+                    uploadedBy: createdVideo.uploaded_by,
+                    createdAt: createdVideo.created_at,
+                    updatedAt: createdVideo.updated_at,
+                    moves: createdMoves || []
+                },
+                newAuditLogEntry: {
+                    id: auditId,
+                    timestamp,
+                    userName: user.name,
+                    action
+                }
+            });
+        } catch (auditError: any) {
+            console.error('[POST /api/videos] Failed to create audit log:', auditError);
+            // Don't fail the request if audit log fails, just log it
+            const createdVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [videoId]);
+            const createdMoves = await db.all('SELECT id, name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [videoId]);
+
+            res.json({
+                newVideo: {
+                    id: createdVideo.id,
+                    youtubeVideoId: createdVideo.youtube_video_id,
+                    danceName: createdVideo.dance_name,
+                    date: createdVideo.date,
+                    dateAdded: createdVideo.date_added,
+                    videoLength: createdVideo.video_length,
+                    numberOfMoves: createdVideo.number_of_moves,
+                    classLevel: createdVideo.class_level,
+                    event: createdVideo.event,
+                    description: createdVideo.description,
+                    uploadedBy: createdVideo.uploaded_by,
+                    createdAt: createdVideo.created_at,
+                    updatedAt: createdVideo.updated_at,
+                    moves: createdMoves || []
+                },
+                newAuditLogEntry: null
+            });
+        }
+    } catch (error: any) {
+        console.error('[POST /api/videos] Unexpected error:', error);
         next(error);
     }
 });
@@ -378,56 +489,133 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
         const { id } = req.params;
         const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
 
+        // Validate required fields
+        if (!youtubeVideoId) {
+            return res.status(400).json({ message: 'Missing required field: YouTube Video ID' });
+        }
+        if (!isValidYoutubeVideoId(youtubeVideoId)) {
+            return res.status(400).json({ message: 'Invalid YouTube Video ID format. Must be exactly 11 characters.' });
+        }
+        if (!danceName) {
+            return res.status(400).json({ message: 'Missing required field: Dance Name' });
+        }
+        if (!date) {
+            return res.status(400).json({ message: 'Missing required field: Date' });
+        }
+        if (videoLength === undefined || videoLength === null) {
+            return res.status(400).json({ message: 'Missing required field: Video Length' });
+        }
+
         const db = getDb();
 
-        // Update video
-        await db.run(`
-            UPDATE dance_videos
-            SET youtube_video_id = ?, dance_name = ?, date = ?, video_length = ?,
-                class_level = ?, event = ?, description = ?
-            WHERE id = ?
-        `, [youtubeVideoId, danceName, date, videoLength, classLevel || null, event || null, description || null, id]);
+        // Check if video exists
+        const existingVideo = await db.get('SELECT id FROM dance_videos WHERE id = ?', [id]);
+        if (!existingVideo) {
+            return res.status(404).json({ message: 'Video not found' });
+        }
 
-        // Delete old moves and insert new ones
-        await db.run('DELETE FROM dance_moves WHERE video_id = ?', [id]);
+        try {
+            // Update video
+            await db.run(`
+                UPDATE dance_videos
+                SET youtube_video_id = ?, dance_name = ?, date = ?, video_length = ?,
+                    class_level = ?, event = ?, description = ?
+                WHERE id = ?
+            `, [youtubeVideoId, danceName, date, videoLength, classLevel || null, event || null, description || null, id]);
+        } catch (dbError: any) {
+            console.error('[PUT /api/videos] Failed to update video:', dbError);
+            return res.status(500).json({
+                message: `Failed to update video in database: ${dbError.message || 'Unknown database error'}`
+            });
+        }
 
-        if (moves && Array.isArray(moves)) {
-            for (const move of moves) {
-                const moveId = `m${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-                await db.run(
-                    'INSERT INTO dance_moves (id, video_id, name, timestamp) VALUES (?, ?, ?, ?)',
-                    [moveId, id, move.name, move.timestamp]
-                );
+        try {
+            // Delete old moves and insert new ones
+            await db.run('DELETE FROM dance_moves WHERE video_id = ?', [id]);
+
+            if (moves && Array.isArray(moves)) {
+                for (const move of moves) {
+                    const moveId = `m${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                    await db.run(
+                        'INSERT INTO dance_moves (id, video_id, name, timestamp) VALUES (?, ?, ?, ?)',
+                        [moveId, id, move.name, move.timestamp]
+                    );
+                }
             }
+        } catch (dbError: any) {
+            console.error('[PUT /api/videos] Failed to update moves:', dbError);
+            return res.status(500).json({
+                message: `Failed to update dance moves: ${dbError.message || 'Unknown database error'}`
+            });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
-        const action = `Updated video for dance: ${danceName}.`;
+        try {
+            const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            const timestamp = new Date().toISOString();
+            const action = `Updated video for dance: ${danceName}.`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, user.name, action]
-        );
+            await db.run(
+                'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                [auditId, timestamp, user.name, action]
+            );
 
-        // Get updated video
-        const updatedVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [id]);
-        const updatedMoves = await db.all('SELECT id, name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [id]);
+            // Get updated video
+            const updatedVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [id]);
+            const updatedMoves = await db.all('SELECT id, name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [id]);
 
-        res.json({
-            updatedVideo: {
-                ...updatedVideo,
-                moves: updatedMoves || []
-            },
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: user.name,
-                action
-            }
-        });
-    } catch (error) {
+            res.json({
+                updatedVideo: {
+                    id: updatedVideo.id,
+                    youtubeVideoId: updatedVideo.youtube_video_id,
+                    danceName: updatedVideo.dance_name,
+                    date: updatedVideo.date,
+                    dateAdded: updatedVideo.date_added,
+                    videoLength: updatedVideo.video_length,
+                    numberOfMoves: updatedVideo.number_of_moves,
+                    classLevel: updatedVideo.class_level,
+                    event: updatedVideo.event,
+                    description: updatedVideo.description,
+                    uploadedBy: updatedVideo.uploaded_by,
+                    createdAt: updatedVideo.created_at,
+                    updatedAt: updatedVideo.updated_at,
+                    moves: updatedMoves || []
+                },
+                newAuditLogEntry: {
+                    id: auditId,
+                    timestamp,
+                    userName: user.name,
+                    action
+                }
+            });
+        } catch (auditError: any) {
+            console.error('[PUT /api/videos] Failed to create audit log:', auditError);
+            // Don't fail the request if audit log fails, just log it
+            const updatedVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [id]);
+            const updatedMoves = await db.all('SELECT id, name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [id]);
+
+            res.json({
+                updatedVideo: {
+                    id: updatedVideo.id,
+                    youtubeVideoId: updatedVideo.youtube_video_id,
+                    danceName: updatedVideo.dance_name,
+                    date: updatedVideo.date,
+                    dateAdded: updatedVideo.date_added,
+                    videoLength: updatedVideo.video_length,
+                    numberOfMoves: updatedVideo.number_of_moves,
+                    classLevel: updatedVideo.class_level,
+                    event: updatedVideo.event,
+                    description: updatedVideo.description,
+                    uploadedBy: updatedVideo.uploaded_by,
+                    createdAt: updatedVideo.created_at,
+                    updatedAt: updatedVideo.updated_at,
+                    moves: updatedMoves || []
+                },
+                newAuditLogEntry: null
+            });
+        }
+    } catch (error: any) {
+        console.error('[PUT /api/videos] Unexpected error:', error);
         next(error);
     }
 });
@@ -454,28 +642,44 @@ router.delete('/:id', authenticateToken, async (req: Request, res: Response, nex
             return res.status(404).json({ message: 'Video not found' });
         }
 
-        // Delete video (cascade will delete moves)
-        await db.run('DELETE FROM dance_videos WHERE id = ?', [id]);
+        try {
+            // Delete video (cascade will delete moves)
+            await db.run('DELETE FROM dance_videos WHERE id = ?', [id]);
+        } catch (dbError: any) {
+            console.error('[DELETE /api/videos] Failed to delete video:', dbError);
+            return res.status(500).json({
+                message: `Failed to delete video from database: ${dbError.message || 'Unknown database error'}`
+            });
+        }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
-        const action = `Deleted video for dance: ${video.dance_name}.`;
+        try {
+            const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            const timestamp = new Date().toISOString();
+            const action = `Deleted video for dance: ${video.dance_name}.`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, user.name, action]
-        );
+            await db.run(
+                'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                [auditId, timestamp, user.name, action]
+            );
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: user.name,
-                action
-            }
-        });
-    } catch (error) {
+            res.json({
+                newAuditLogEntry: {
+                    id: auditId,
+                    timestamp,
+                    userName: user.name,
+                    action
+                }
+            });
+        } catch (auditError: any) {
+            console.error('[DELETE /api/videos] Failed to create audit log:', auditError);
+            // Don't fail the request if audit log fails
+            res.json({
+                newAuditLogEntry: null
+            });
+        }
+    } catch (error: any) {
+        console.error('[DELETE /api/videos] Unexpected error:', error);
         next(error);
     }
 });

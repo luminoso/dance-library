@@ -25,7 +25,7 @@ const SQLiteSessionStore = SQLiteStore(session);
 app.use(session({
     store: new SQLiteSessionStore({
         db: SESSIONS_DB_FILE_NAME,
-        dir: './server'
+        dir: '.'
     }),
     secret: process.env.SESSION_SECRET || SESSION_SECRET_DEFAULT,
     resave: false,

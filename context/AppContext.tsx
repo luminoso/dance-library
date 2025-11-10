@@ -124,9 +124,9 @@ interface AppContextType {
   fetchVideo: (id: string) => Promise<DanceVideo | null>;
   login: (provider: 'google' | 'facebook' | 'twitter' | 'outlook') => Promise<void>;
   logout: () => Promise<void>;
-  addVideo: (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>) => Promise<boolean>;
-  updateVideo: (updatedVideo: DanceVideo) => Promise<boolean>;
-  deleteVideo: (videoId: string) => Promise<boolean>;
+  addVideo: (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>) => Promise<{ success: boolean; error?: string }>;
+  updateVideo: (updatedVideo: DanceVideo) => Promise<{ success: boolean; error?: string }>;
+  deleteVideo: (videoId: string) => Promise<{ success: boolean; error?: string }>;
   approveUser: (user: User) => Promise<void>;
   rejectUser: (user: User) => Promise<void>;
   promoteUser: (user: User) => Promise<void>;
@@ -354,62 +354,74 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     dispatch({ type: 'SET_USER', payload: null });
   }, [state.user]);
 
-  const addVideo = useCallback(async (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>): Promise<boolean> => {
-    if (!state.user) return false;
+  const addVideo = useCallback(async (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>): Promise<{ success: boolean; error?: string }> => {
+    if (!state.user) {
+      return { success: false, error: 'You must be logged in to add videos' };
+    }
+
     try {
       const { newAuditLogEntry } = await backendService.addVideo(videoData, state.user);
       dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
       showToast(t('toasts.video.added'), 'success');
-      dispatch({ type: 'SET_FILTERS', payload: INITIAL_FILTERS }); // This will trigger a full reload via the main useEffect
-      return true;
+      await getFreshData(); // Refresh the video list immediately
+      return { success: true };
     } catch (error: any) {
       console.error("Failed to add video:", error);
-      if (error.message.includes("Permission Denied")) {
-        showToast(t('toasts.auth.permissionDenied'), 'error');
-      } else {
-        showToast(t('toasts.video.update_failed'), 'error');
-      }
-      return false;
-    }
-  }, [state.user, showToast, t]);
+      const errorMessage = error.message || 'Unknown error occurred';
 
-  const updateVideo = useCallback(async (updatedVideo: DanceVideo): Promise<boolean> => {
-    if (!state.user) return false;
+      // Don't show toast here - let the form handle displaying the error
+      return { success: false, error: errorMessage };
+    }
+  }, [state.user, showToast, t, getFreshData]);
+
+  const updateVideo = useCallback(async (updatedVideo: DanceVideo): Promise<{ success: boolean; error?: string }> => {
+    if (!state.user) {
+      return { success: false, error: 'You must be logged in to update videos' };
+    }
 
     try {
       const { newAuditLogEntry } = await backendService.updateVideo(updatedVideo, state.user);
       dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
       showToast(t('toasts.video.updated'), 'success');
       await getFreshData();
-      return true;
+      return { success: true };
     } catch (error: any) {
       console.error("Failed to update video:", error);
-      if (error.message.includes("Permission Denied")) {
-        showToast(t('toasts.auth.permissionDenied'), 'error');
-      } else {
-        showToast(t('toasts.video.update_failed'), 'error');
+      const errorMessage = error.message || 'Unknown error occurred';
+
+      // Show toast in development mode or for permission errors
+      const isDev = import.meta.env?.DEV ?? false;
+      if (isDev || error.message?.includes("Permission Denied")) {
+        showToast(isDev ? errorMessage : t('toasts.auth.permissionDenied'), 'error');
       }
+
       await getFreshData(); // Refresh data to show original state
-      return false;
+      return { success: false, error: errorMessage };
     }
   }, [state.user, showToast, t, getFreshData]);
 
-  const deleteVideo = useCallback(async (videoId: string): Promise<boolean> => {
-    if (!state.user) return false;
+  const deleteVideo = useCallback(async (videoId: string): Promise<{ success: boolean; error?: string }> => {
+    if (!state.user) {
+      return { success: false, error: 'You must be logged in to delete videos' };
+    }
+
     try {
       const { newAuditLogEntry } = await backendService.deleteVideo(videoId, state.user);
       dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
       showToast(t('toasts.video.deleted'), 'success');
       await getFreshData();
-      return true;
+      return { success: true };
     } catch (error: any) {
       console.error("Failed to delete video:", error);
-      if (error.message.includes("Permission Denied")) {
-        showToast(t('toasts.auth.permissionDenied'), 'error');
-      } else {
-        showToast(t('toasts.video.delete_failed'), 'error');
+      const errorMessage = error.message || 'Unknown error occurred';
+
+      // Show toast in development mode or for permission errors
+      const isDev = import.meta.env?.DEV ?? false;
+      if (isDev || error.message?.includes("Permission Denied")) {
+        showToast(isDev ? errorMessage : t('toasts.auth.permissionDenied'), 'error');
       }
-      return false;
+
+      return { success: false, error: errorMessage };
     }
   }, [state.user, showToast, t, getFreshData]);
 
