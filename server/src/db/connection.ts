@@ -4,7 +4,10 @@ import { join } from 'path';
 import { promisify } from 'util';
 import { DB_FILE_NAME } from '../constants';
 
-const DB_PATH = join(process.cwd(), DB_FILE_NAME);
+// Use Render persistent disk path in production, local path in development
+const DB_PATH = process.env.NODE_ENV === 'production'
+    ? `/opt/render/project/src/server/${DB_FILE_NAME}`
+    : join(process.cwd(), DB_FILE_NAME);
 
 // Use verbose mode in development
 const sqlite = process.env.NODE_ENV === 'development'

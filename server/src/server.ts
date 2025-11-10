@@ -22,10 +22,14 @@ app.use(express.json());
 
 // Session configuration
 const SQLiteSessionStore = SQLiteStore(session);
+const sessionDbPath = process.env.NODE_ENV === 'production'
+    ? '/opt/render/project/src/server'
+    : '.';
+
 app.use(session({
     store: new SQLiteSessionStore({
         db: SESSIONS_DB_FILE_NAME,
-        dir: '.'
+        dir: sessionDbPath
     }),
     secret: process.env.SESSION_SECRET || SESSION_SECRET_DEFAULT,
     resave: false,
