@@ -66,6 +66,12 @@ export interface BackendService {
   logout(user: User): Promise<{ newAuditLogEntry: AuditLogEntry | null }>;
 
   /**
+   * Checks if there's an active session and returns the current user.
+   * @returns A promise that resolves to an object containing the user if session exists, null otherwise.
+   */
+  checkSession(): Promise<{ user: User | null }>;
+
+  /**
    * Adds a new video to the library.
    * @param videoData - The data for the new video, excluding backend-generated fields like id, dateAdded, and numberOfMoves.
    * @param user - The user performing the action, for auditing.

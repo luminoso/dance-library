@@ -1,8 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import session from 'express-session';
+import SQLiteStore from 'connect-sqlite3';
 import { initializeDatabase } from './db/connection';
 import { errorHandler } from './middleware/errorHandler';
+import { SESSION_DURATION_DAYS, SESSION_SECRET_DEFAULT } from './constants';
 
 // Load environment variables
 dotenv.config();
@@ -16,6 +19,24 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+
+// Session configuration
+const SQLiteSessionStore = SQLiteStore(session);
+app.use(session({
+    store: new SQLiteSessionStore({
+        db: 'sessions.db',
+        dir: './server'
+    }),
+    secret: process.env.SESSION_SECRET || SESSION_SECRET_DEFAULT,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,  // Prevents JavaScript access (XSS protection)
+        secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+        sameSite: 'lax', // CSRF protection
+        maxAge: SESSION_DURATION_DAYS * 24 * 60 * 60 * 1000 // Convert days to milliseconds
+    }
+}));
 
 // Health check endpoint
 app.get('/health', (req, res) => {

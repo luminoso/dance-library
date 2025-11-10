@@ -1,32 +1,37 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { getDb } from '../db/connection';
 import { authenticateToken } from '../middleware/auth';
+import { SESSION_COOKIE_NAME } from '../constants';
 
 const router = Router();
 
 /**
  * POST /api/auth/login
- * Handle user login/registration
+ * Handle user login/registration with session creation
  */
 router.post('/login', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { firebaseUid, name, email } = req.body;
+        const { name, email } = req.body;
 
-        if (!firebaseUid || !name || !email) {
+        if (!name || !email) {
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
         const db = getDb();
 
-        // Check if user exists
+        // Check if user exists by email
         const existingUser = await db.get(
-            'SELECT * FROM users WHERE firebase_uid = ?',
-            [firebaseUid]
+            'SELECT * FROM users WHERE email = ?',
+            [email]
         );
 
         if (existingUser) {
             // User exists - check their status
             if (existingUser.status === 'approved') {
+                // Create session for approved user
+                (req.session as any).userId = existingUser.id;
+                (req.session as any).user = existingUser;
+
                 return res.json({
                     user: existingUser,
                     status: 'approved'
@@ -51,7 +56,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
         await db.run(
             `INSERT INTO users (id, firebase_uid, name, email, status, role, created_at)
              VALUES (?, ?, ?, ?, 'pending', 'user', ?)`,
-            [userId, firebaseUid, name, email, createdAt]
+            [userId, email, name, email, createdAt]
         );
 
         // Create audit log entry
@@ -84,7 +89,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 
 /**
  * POST /api/auth/logout
- * Handle user logout (creates audit log entry)
+ * Handle user logout (creates audit log entry and destroys session)
  */
 router.post('/logout', authenticateToken, async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -107,14 +112,24 @@ router.post('/logout', authenticateToken, async (req: Request, res: Response, ne
             [auditId, timestamp, user.name, action]
         );
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: user.name,
-                action
+        const newAuditLogEntry = {
+            id: auditId,
+            timestamp,
+            userName: user.name,
+            action
+        };
+
+        // Destroy session
+        req.session.destroy((err) => {
+            if (err) {
+                console.error('Session destruction error:', err);
             }
         });
+
+        // Clear session cookie
+        res.clearCookie(SESSION_COOKIE_NAME);
+
+        res.json({ newAuditLogEntry });
     } catch (error) {
         next(error);
     }

@@ -158,6 +158,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, duration);
   }, []);
 
+  // Session restoration on page load
+  useEffect(() => {
+    const restoreSession = async () => {
+      const { user } = await backendService.checkSession();
+      if (user) {
+        console.log('[AppContext] Session restored for:', user.email);
+        dispatch({ type: 'SET_USER', payload: user });
+      } else {
+        console.log('[AppContext] No active session found');
+        dispatch({ type: 'SET_USER', payload: null });
+      }
+      // Session check complete, loading can proceed
+      dispatch({ type: 'SET_LOADING', payload: false });
+    };
+
+    restoreSession();
+  }, []); // Run once on mount
+
   // Central data fetching effect
   useEffect(() => {
     const loadData = async () => {
@@ -167,16 +185,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       try {
-        // Fetch all data concurrently
-        const filteredDataPromise = backendService.getFilteredData(state.filters, state.videoPagination.page, VIDEOS_PER_PAGE);
-        const taxonomyPromise = backendService.getTaxonomyData();
+        console.log('[AppContext] Starting data load...');
+
+        // Fetch all data concurrently with individual error tracking
+        const filteredDataPromise = backendService.getFilteredData(state.filters, state.videoPagination.page, VIDEOS_PER_PAGE)
+          .catch(error => {
+            console.error('[AppContext] Failed to fetch filtered data:', error);
+            throw new Error(`Failed to load videos: ${error.message}`);
+          });
+
+        const taxonomyPromise = backendService.getTaxonomyData()
+          .catch(error => {
+            console.error('[AppContext] Failed to fetch taxonomy data:', error);
+            throw new Error(`Failed to load taxonomy: ${error.message}`);
+          });
 
         let usersPromise: Promise<PaginatedResponse<User>> = Promise.resolve({ data: [], total: 0 });
         let auditLogPromise: Promise<PaginatedResponse<AuditLogEntry>> = Promise.resolve({ data: [], total: 0 });
 
         if (state.user) {
-          usersPromise = backendService.getUsers({ status: 'all' }, 1, USERS_PER_PAGE * 10);
-          auditLogPromise = backendService.getAuditLog(1, LOGS_PER_PAGE * 10);
+          usersPromise = backendService.getUsers({ status: 'all' }, 1, USERS_PER_PAGE * 10)
+            .catch(error => {
+              console.error('[AppContext] Failed to fetch users:', error);
+              throw new Error(`Failed to load users: ${error.message}`);
+            });
+          auditLogPromise = backendService.getAuditLog(1, LOGS_PER_PAGE * 10)
+            .catch(error => {
+              console.error('[AppContext] Failed to fetch audit log:', error);
+              throw new Error(`Failed to load audit log: ${error.message}`);
+            });
         }
 
         const [filteredData, taxonomyData, usersResponse, logResponse] = await Promise.all([
@@ -185,6 +222,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           usersPromise,
           auditLogPromise,
         ]);
+
+        console.log('[AppContext] Data load successful');
 
         dispatch({
           type: 'SET_FILTERED_DATA', payload: {
@@ -206,8 +245,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
       } catch (error) {
-        console.error("Failed to load application data:", error);
-        showToast("Error loading database. Please refresh the page.", 'error', 10000);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.error("[AppContext] Failed to load application data:", {
+          error: errorMessage,
+          stack: error instanceof Error ? error.stack : undefined,
+          user: state.user ? `Logged in as ${state.user.email}` : 'Not logged in',
+          filters: state.filters,
+          page: state.videoPagination.page
+        });
+
+        // In development mode, show more detailed error
+        const isDev = import.meta.env?.DEV ?? false;
+        const toastMessage = isDev
+          ? `Error loading database: ${errorMessage}`
+          : "Error loading database. Please refresh the page.";
+
+        showToast(toastMessage, 'error', 10000);
       } finally {
         dispatch({ type: 'SET_LOADING', payload: false });
       }

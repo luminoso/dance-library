@@ -6,38 +6,64 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 export class SQLiteBackendService implements BackendService {
 
     /**
-     * Helper method to get Firebase auth token
-     */
-    private async getAuthToken(): Promise<string | null> {
-        // This will be set up when Firebase is configured
-        // For now, return null and it will work without auth for testing
-        return null;
-    }
-
-    /**
-     * Helper method to make authenticated requests
+     * Helper method to make authenticated requests with session cookies
      */
     private async request<T>(
         endpoint: string,
         options?: RequestInit
     ): Promise<T> {
-        const token = await this.getAuthToken();
+        const url = `${API_BASE}${endpoint}`;
+        const isDev = import.meta.env?.DEV ?? false;
 
-        const response = await fetch(`${API_BASE}${endpoint}`, {
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token && { 'Authorization': `Bearer ${token}` }),
-                ...options?.headers,
-            },
-        });
-
-        if (!response.ok) {
-            const error = await response.json().catch(() => ({ message: 'Request failed' }));
-            throw new Error(error.message || `Request failed with status ${response.status}`);
+        if (isDev) {
+            console.log(`[SQLiteBackend] Fetching: ${options?.method || 'GET'} ${url}`);
         }
 
-        return response.json();
+        try {
+            const response = await fetch(url, {
+                ...options,
+                credentials: 'include', // Include cookies in all requests
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options?.headers,
+                },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Request failed' }));
+                const errorMessage = errorData.message || `Request failed with status ${response.status}`;
+
+                if (isDev) {
+                    console.error(`[SQLiteBackend] Request failed:`, {
+                        url,
+                        method: options?.method || 'GET',
+                        status: response.status,
+                        statusText: response.statusText,
+                        error: errorData
+                    });
+                }
+
+                throw new Error(errorMessage);
+            }
+
+            const data = await response.json();
+
+            if (isDev) {
+                console.log(`[SQLiteBackend] Success: ${options?.method || 'GET'} ${url}`, data);
+            }
+
+            return data;
+        } catch (error) {
+            if (isDev) {
+                console.error(`[SQLiteBackend] Network error:`, {
+                    url,
+                    method: options?.method || 'GET',
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    stack: error instanceof Error ? error.stack : undefined
+                });
+            }
+            throw error;
+        }
     }
 
     async getVideo(id: string): Promise<DanceVideo | null> {
@@ -96,11 +122,9 @@ export class SQLiteBackendService implements BackendService {
         status: 'approved' | 'pending' | 'rejected' | 'new_pending';
         newAuditLogEntry?: AuditLogEntry;
     }> {
-        // Note: Firebase UID will be added when Firebase is configured
         return this.request('/auth/login', {
             method: 'POST',
             body: JSON.stringify({
-                firebaseUid: 'temp-uid', // This will be replaced with real Firebase UID
                 name: credentials.name,
                 email: credentials.email
             })
@@ -111,6 +135,15 @@ export class SQLiteBackendService implements BackendService {
         return this.request('/auth/logout', {
             method: 'POST'
         });
+    }
+
+    async checkSession(): Promise<{ user: User | null }> {
+        try {
+            return await this.request<{ user: User }>('/auth/me');
+        } catch (error) {
+            // No active session or session expired
+            return { user: null };
+        }
     }
 
     async addVideo(
