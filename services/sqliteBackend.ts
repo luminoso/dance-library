@@ -1,8 +1,8 @@
 import type { BackendService, WriteResult } from './backend';
 import type { DanceVideo, AuditLogEntry, User, Filters, PaginatedResponse, FilterOptions } from '../types';
-import { DEFAULT_API_BASE_URL } from './constants';
+import { API_BASE_URL } from './constants';
 
-const API_BASE = import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL;
+const API_BASE = import.meta.env.VITE_API_URL || API_BASE_URL;
 
 export class SQLiteBackendService implements BackendService {
 
