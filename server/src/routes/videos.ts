@@ -403,6 +403,98 @@ router.post('/', authenticateToken, async (req: Request, res: Response, next: Ne
             }
         }
 
+        // Check for new taxonomy entries
+        const taxonomyAuditEntries: any[] = [];
+
+        // Check if dance type is new
+        const existingDance = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE dance_name = ? AND id != ?', [danceName, videoId]);
+        if (existingDance.count === 0) {
+            const taxAuditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            const taxTimestamp = new Date().toISOString();
+            const taxAction = `Added new dance type: "${danceName}" (via video upload).`;
+
+            await db.run(
+                'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                [taxAuditId, taxTimestamp, user.name, taxAction]
+            );
+
+            taxonomyAuditEntries.push({
+                id: taxAuditId,
+                timestamp: taxTimestamp,
+                userName: user.name,
+                action: taxAction
+            });
+        }
+
+        // Check if class level is new
+        if (classLevel) {
+            const existingClass = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE class_level = ?', [classLevel]);
+            if (existingClass.count === 0) {
+                const taxAuditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                const taxTimestamp = new Date().toISOString();
+                const taxAction = `Added new class level: "${classLevel}" (via video upload).`;
+
+                await db.run(
+                    'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                    [taxAuditId, taxTimestamp, user.name, taxAction]
+                );
+
+                taxonomyAuditEntries.push({
+                    id: taxAuditId,
+                    timestamp: taxTimestamp,
+                    userName: user.name,
+                    action: taxAction
+                });
+            }
+        }
+
+        // Check if event is new
+        if (event) {
+            const existingEvent = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE event = ?', [event]);
+            if (existingEvent.count === 0) {
+                const taxAuditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                const taxTimestamp = new Date().toISOString();
+                const taxAction = `Added new event: "${event}" (via video upload).`;
+
+                await db.run(
+                    'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                    [taxAuditId, taxTimestamp, user.name, taxAction]
+                );
+
+                taxonomyAuditEntries.push({
+                    id: taxAuditId,
+                    timestamp: taxTimestamp,
+                    userName: user.name,
+                    action: taxAction
+                });
+            }
+        }
+
+        // Check for new moves
+        if (moves && Array.isArray(moves)) {
+            const uniqueMoveNames = [...new Set(moves.map((m: any) => m.name))];
+            for (const moveName of uniqueMoveNames) {
+                const existingMove = await db.get('SELECT COUNT(*) as count FROM dance_moves WHERE name = ?', [moveName]);
+                if (existingMove.count === 0) {
+                    const taxAuditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                    const taxTimestamp = new Date().toISOString();
+                    const taxAction = `Added new move: "${moveName}" (via video upload).`;
+
+                    await db.run(
+                        'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
+                        [taxAuditId, taxTimestamp, user.name, taxAction]
+                    );
+
+                    taxonomyAuditEntries.push({
+                        id: taxAuditId,
+                        timestamp: taxTimestamp,
+                        userName: user.name,
+                        action: taxAction
+                    });
+                }
+            }
+        }
+
         // Create audit log
         try {
             const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -508,11 +600,14 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
 
         const db = getDb();
 
-        // Check if video exists
-        const existingVideo = await db.get('SELECT id FROM dance_videos WHERE id = ?', [id]);
+        // Get existing video data for comparison
+        const existingVideo = await db.get('SELECT * FROM dance_videos WHERE id = ?', [id]);
         if (!existingVideo) {
             return res.status(404).json({ message: 'Video not found' });
         }
+
+        // Get existing moves for comparison
+        const existingMoves = await db.all('SELECT name, timestamp FROM dance_moves WHERE video_id = ? ORDER BY timestamp', [id]);
 
         try {
             // Update video
@@ -549,15 +644,64 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
             });
         }
 
+        // Detect changes for audit log
+        const changes: string[] = [];
+
+        if (existingVideo.youtube_video_id !== youtubeVideoId) {
+            changes.push(`YouTube ID: "${existingVideo.youtube_video_id}" → "${youtubeVideoId}"`);
+        }
+        if (existingVideo.dance_name !== danceName) {
+            changes.push(`Dance: "${existingVideo.dance_name}" → "${danceName}"`);
+        }
+        if (existingVideo.date !== date) {
+            changes.push(`Date: "${existingVideo.date}" → "${date}"`);
+        }
+        if (existingVideo.video_length !== videoLength) {
+            changes.push(`Length: ${existingVideo.video_length}s → ${videoLength}s`);
+        }
+        if (existingVideo.class_level !== (classLevel || null)) {
+            const oldVal = existingVideo.class_level || 'none';
+            const newVal = classLevel || 'none';
+            changes.push(`Class: "${oldVal}" → "${newVal}"`);
+        }
+        if (existingVideo.event !== (event || null)) {
+            const oldVal = existingVideo.event || 'none';
+            const newVal = event || 'none';
+            changes.push(`Event: "${oldVal}" → "${newVal}"`);
+        }
+        if (existingVideo.description !== (description || null)) {
+            changes.push(`Description updated`);
+        }
+
+        // Check for move changes
+        const oldMoveNames = existingMoves.map((m: any) => m.name).sort();
+        const newMoveNames = (moves || []).map((m: any) => m.name).sort();
+
+        const addedMoves = newMoveNames.filter((m: string) => !oldMoveNames.includes(m));
+        const removedMoves = oldMoveNames.filter((m: string) => !newMoveNames.includes(m));
+
+        if (addedMoves.length > 0) {
+            changes.push(`Added moves: ${addedMoves.join(', ')}`);
+        }
+        if (removedMoves.length > 0) {
+            changes.push(`Removed moves: ${removedMoves.join(', ')}`);
+        }
+
         // Create audit log
         try {
             const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
             const timestamp = new Date().toISOString();
-            const action = `Updated video for dance: ${danceName}.`;
+            let action = `Updated video: ${danceName}.`;
+            let details = null;
+
+            if (changes.length > 0) {
+                action = `Updated video: ${danceName}. Changes: ${changes.join('; ')}.`;
+                details = JSON.stringify({ changes });
+            }
 
             await db.run(
-                'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-                [auditId, timestamp, user.name, action]
+                'INSERT INTO audit_log (id, timestamp, user_name, action, details) VALUES (?, ?, ?, ?, ?)',
+                [auditId, timestamp, user.name, action, details]
             );
 
             // Get updated video

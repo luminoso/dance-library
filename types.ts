@@ -5,7 +5,7 @@ export interface DanceMove {
 }
 
 export interface DanceVideo {
-  id:string;
+  id: string;
   youtubeVideoId: string;
   danceName: string;
   date: string; // ISO string format of class/event
@@ -29,8 +29,9 @@ export interface User {
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
-  user: string;
+  userName: string;
   action: string;
+  details?: string;
 }
 
 export interface Filters {

@@ -91,7 +91,7 @@ router.put('/:id/approve', requireAdmin, async (req: Request, res: Response, nex
         // Create audit log
         const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         const timestamp = new Date().toISOString();
-        const action = `Approved user: ${user.name} (${user.email})`;
+        const action = `Approved user: ${user.name} (${user.email}). Status changed from "pending" to "approved".`;
 
         await db.run(
             'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',

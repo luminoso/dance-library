@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
     id TEXT PRIMARY KEY,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
     user_name TEXT NOT NULL,
-    action TEXT NOT NULL
+    action TEXT NOT NULL,
+    details TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_log(timestamp DESC);
