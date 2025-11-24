@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { getDb } from '../db/connection';
+import { userService } from '../services/userService';
+import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
@@ -34,35 +35,13 @@ router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunc
 
         const pageNum = parseInt(page as string);
         const perPageNum = parseInt(perPage as string);
-        const offset = (pageNum - 1) * perPageNum;
 
-        const db = getDb();
+        const statusFilter = status as 'all' | 'pending' | 'approved' | 'rejected';
 
-        let whereClause = '1=1';
-        const params: any[] = [];
+        // Get paginated users
+        const result = await userService.getPaginated(pageNum, perPageNum, statusFilter);
 
-        if (status !== 'all') {
-            whereClause = 'status = ?';
-            params.push(status);
-        }
-
-        // Get total count
-        const countResult = await db.get(
-            `SELECT COUNT(*) as total FROM users WHERE ${whereClause}`,
-            params
-        );
-        const total = countResult?.total || 0;
-
-        // Get users
-        const users = await db.all(
-            `SELECT * FROM users WHERE ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-            [...params, perPageNum, offset]
-        );
-
-        res.json({
-            data: users,
-            total
-        });
+        res.json(result);
     } catch (error) {
         next(error);
     }
@@ -76,39 +55,28 @@ router.put('/:id/approve', requireAdmin, async (req: Request, res: Response, nex
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
-        const db = getDb();
 
         // Get user info
-        const user = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const user = await userService.findById(id);
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
         // Update user status
-        await db.run('UPDATE users SET status = ? WHERE id = ?', ['approved', id]);
+        const updatedUser = await userService.updateStatus(id, 'approved');
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
-        const action = `Approved user: ${user.name} (${user.email}). Status changed from "pending" to "approved".`;
-
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
-
-        // Get updated user
-        const updatedUser = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const action = `Approved user: ${user.name} (${user.email}). Status changed from "${user.status}" to "approved".`;
+        const newAuditLogEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             updatedUser,
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
-            }
+            newAuditLogEntry
         });
     } catch (error) {
         next(error);
@@ -123,39 +91,28 @@ router.put('/:id/reject', requireAdmin, async (req: Request, res: Response, next
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
-        const db = getDb();
 
         // Get user info
-        const user = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const user = await userService.findById(id);
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
         // Update user status
-        await db.run('UPDATE users SET status = ? WHERE id = ?', ['rejected', id]);
+        const updatedUser = await userService.updateStatus(id, 'rejected');
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Rejected user: ${user.name} (${user.email})`;
-
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
-
-        // Get updated user
-        const updatedUser = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const newAuditLogEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             updatedUser,
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
-            }
+            newAuditLogEntry
         });
     } catch (error) {
         next(error);
@@ -170,39 +127,28 @@ router.put('/:id/promote', requireAdmin, async (req: Request, res: Response, nex
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
-        const db = getDb();
 
         // Get user info
-        const user = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const user = await userService.findById(id);
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
         // Update user role
-        await db.run('UPDATE users SET role = ? WHERE id = ?', ['admin', id]);
+        const updatedUser = await userService.updateRole(id, 'admin');
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Promoted user to admin: ${user.name}`;
-
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
-
-        // Get updated user
-        const updatedUser = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const newAuditLogEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             updatedUser,
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
-            }
+            newAuditLogEntry
         });
     } catch (error) {
         next(error);
@@ -223,39 +169,27 @@ router.put('/:id/demote', requireAdmin, async (req: Request, res: Response, next
             return res.status(400).json({ message: 'You cannot demote yourself' });
         }
 
-        const db = getDb();
-
         // Get user info
-        const user = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const user = await userService.findById(id);
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
         // Update user role
-        await db.run('UPDATE users SET role = ? WHERE id = ?', ['user', id]);
+        const updatedUser = await userService.updateRole(id, 'user');
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Demoted user from admin: ${user.name}`;
-
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
-
-        // Get updated user
-        const updatedUser = await db.get('SELECT * FROM users WHERE id = ?', [id]);
+        const newAuditLogEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             updatedUser,
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
-            }
+            newAuditLogEntry
         });
     } catch (error) {
         next(error);
@@ -269,39 +203,28 @@ router.put('/:id/demote', requireAdmin, async (req: Request, res: Response, next
 router.delete('/rejected', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const adminUser = (req as any).user;
-        const db = getDb();
 
-        // Get all rejected users
-        const rejectedUsers = await db.all('SELECT * FROM users WHERE status = ?', ['rejected']);
+        // Delete all rejected users
+        const deletedCount = await userService.deleteAllRejected();
 
-        if (rejectedUsers.length === 0) {
+        if (deletedCount === 0) {
             return res.json({
                 deletedCount: 0,
                 newAuditLogEntry: null
             });
         }
 
-        // Delete all rejected users
-        await db.run('DELETE FROM users WHERE status = ?', ['rejected']);
-
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
-        const action = `Deleted ${rejectedUsers.length} rejected user(s): ${rejectedUsers.map(u => u.name).join(', ')}`;
-
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const action = `Deleted ${deletedCount} rejected user(s)`;
+        const newAuditLogEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
-            deletedCount: rejectedUsers.length,
-            newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
-            }
+            deletedCount,
+            newAuditLogEntry
         });
     } catch (error) {
         next(error);

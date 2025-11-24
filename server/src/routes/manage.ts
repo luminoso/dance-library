@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { getDb } from '../db/connection';
 import { authenticateToken } from '../middleware/auth';
+import { videoService } from '../services/videoService';
+import { auditService } from '../services/auditService';
 
 const router = Router();
 
@@ -33,38 +34,31 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
-        const db = getDb();
-
         let affectedCount = 0;
 
         if (tagType === 'dance') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE dance_name = ?', [oldName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET dance_name = ? WHERE dance_name = ?', [newName, oldName]);
+            affectedCount = await videoService.renameTag('dance', oldName, newName);
         } else if (tagType === 'move') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_moves WHERE name = ?', [oldName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_moves SET name = ? WHERE name = ?', [newName, oldName]);
+            affectedCount = await videoService.renameTag('move', oldName, newName);
         } else {
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Renamed ${tagType} tag from "${oldName}" to "${newName}" (affected ${affectedCount} ${tagType === 'dance' ? 'video(s)' : 'move instance(s)'}).`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const auditEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
+                id: auditEntry.id,
+                timestamp: auditEntry.timestamp,
+                userName: auditEntry.user_name,
+                action: auditEntry.action
             }
         });
     } catch (error) {
@@ -85,38 +79,31 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
-        const db = getDb();
-
         let affectedCount = 0;
 
         if (tagType === 'dance') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE dance_name = ?', [sourceName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET dance_name = ? WHERE dance_name = ?', [targetName, sourceName]);
+            affectedCount = await videoService.renameTag('dance', sourceName, targetName);
         } else if (tagType === 'move') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_moves WHERE name = ?', [sourceName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_moves SET name = ? WHERE name = ?', [targetName, sourceName]);
+            affectedCount = await videoService.renameTag('move', sourceName, targetName);
         } else {
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Merged ${tagType} tag "${sourceName}" into "${targetName}" (affected ${affectedCount} ${tagType === 'dance' ? 'video(s)' : 'move instance(s)'}).`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const auditEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
+                id: auditEntry.id,
+                timestamp: auditEntry.timestamp,
+                userName: auditEntry.user_name,
+                action: auditEntry.action
             }
         });
     } catch (error) {
@@ -133,40 +120,31 @@ router.delete('/tags/:type/:name', async (req: Request, res: Response, next: Nex
         const { type, name } = req.params;
         const adminUser = (req as any).user;
 
-        const db = getDb();
-
         let affectedCount = 0;
 
         if (type === 'dance') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE dance_name = ?', [name]);
-            affectedCount = result?.count || 0;
-            // Delete all videos with this dance type
-            await db.run('DELETE FROM dance_videos WHERE dance_name = ?', [name]);
+            affectedCount = await videoService.deleteTag('dance', name);
         } else if (type === 'move') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_moves WHERE name = ?', [name]);
-            affectedCount = result?.count || 0;
-            // Delete all moves with this name
-            await db.run('DELETE FROM dance_moves WHERE name = ?', [name]);
+            affectedCount = await videoService.deleteTag('move', name);
         } else {
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Deleted ${type} tag: "${name}" (deleted ${affectedCount} ${type === 'dance' ? 'video(s)' : 'move instance(s)'}).`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const auditEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
+                id: auditEntry.id,
+                timestamp: auditEntry.timestamp,
+                userName: auditEntry.user_name,
+                action: auditEntry.action
             }
         });
     } catch (error) {
@@ -187,38 +165,31 @@ router.put('/categories/rename', async (req: Request, res: Response, next: NextF
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
-        const db = getDb();
-
         let affectedCount = 0;
 
         if (categoryType === 'class') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE class_level = ?', [oldName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET class_level = ? WHERE class_level = ?', [newName, oldName]);
+            affectedCount = await videoService.renameCategory('class', oldName, newName);
         } else if (categoryType === 'event') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE event = ?', [oldName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET event = ? WHERE event = ?', [newName, oldName]);
+            affectedCount = await videoService.renameCategory('event', oldName, newName);
         } else {
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Renamed ${categoryType} category from "${oldName}" to "${newName}" (affected ${affectedCount} video(s)).`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const auditEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
+                id: auditEntry.id,
+                timestamp: auditEntry.timestamp,
+                userName: auditEntry.user_name,
+                action: auditEntry.action
             }
         });
     } catch (error) {
@@ -239,38 +210,31 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
-        const db = getDb();
-
         let affectedCount = 0;
 
         if (categoryType === 'class') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE class_level = ?', [sourceName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET class_level = ? WHERE class_level = ?', [targetName, sourceName]);
+            affectedCount = await videoService.renameCategory('class', sourceName, targetName);
         } else if (categoryType === 'event') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE event = ?', [sourceName]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET event = ? WHERE event = ?', [targetName, sourceName]);
+            affectedCount = await videoService.renameCategory('event', sourceName, targetName);
         } else {
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Merged ${categoryType} category "${sourceName}" into "${targetName}" (affected ${affectedCount} video(s)).`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const auditEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
+                id: auditEntry.id,
+                timestamp: auditEntry.timestamp,
+                userName: auditEntry.user_name,
+                action: auditEntry.action
             }
         });
     } catch (error) {
@@ -280,45 +244,38 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
 
 /**
  * DELETE /api/manage/categories/:type/:name
- * Delete a category (sets to NULL, doesn't delete videos)
+ * Delete a category (sets to empty string, doesn't delete videos)
  */
 router.delete('/categories/:type/:name', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { type, name } = req.params;
         const adminUser = (req as any).user;
 
-        const db = getDb();
-
         let affectedCount = 0;
 
         if (type === 'class') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE class_level = ?', [name]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET class_level = NULL WHERE class_level = ?', [name]);
+            affectedCount = await videoService.deleteCategory('class', name);
         } else if (type === 'event') {
-            const result = await db.get('SELECT COUNT(*) as count FROM dance_videos WHERE event = ?', [name]);
-            affectedCount = result?.count || 0;
-            await db.run('UPDATE dance_videos SET event = NULL WHERE event = ?', [name]);
+            affectedCount = await videoService.deleteCategory('event', name);
         } else {
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
         // Create audit log
-        const auditId = `a${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        const timestamp = new Date().toISOString();
         const action = `Deleted ${type} category: "${name}" (removed from ${affectedCount} video(s)).`;
 
-        await db.run(
-            'INSERT INTO audit_log (id, timestamp, user_name, action) VALUES (?, ?, ?, ?)',
-            [auditId, timestamp, adminUser.name, action]
-        );
+        const auditEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: ''
+        });
 
         res.json({
             newAuditLogEntry: {
-                id: auditId,
-                timestamp,
-                userName: adminUser.name,
-                action
+                id: auditEntry.id,
+                timestamp: auditEntry.timestamp,
+                userName: auditEntry.user_name,
+                action: auditEntry.action
             }
         });
     } catch (error) {

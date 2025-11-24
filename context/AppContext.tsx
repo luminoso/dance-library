@@ -2,7 +2,7 @@ import React, { createContext, useReducer, useContext, useMemo, useCallback, use
 import type { DanceVideo, AuditLogEntry, User, Filters, Toast, PaginatedResponse, FilterOptions } from '../types';
 import { INITIAL_FILTERS, VIDEOS_PER_PAGE, USERS_PER_PAGE, LOGS_PER_PAGE } from '../services/constants';
 import { BackendService } from '../services/backend';
-import { SQLiteBackendService } from '../services/sqliteBackend';
+import { apiBackendService } from '../services/apiBackend';
 import { getDanceStyleInfo } from '../services/geminiService';
 import { useTranslation } from '../i18n';
 import { loginBackendService } from '../services/login_backend';
@@ -144,7 +144,9 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 // Instantiate the backend service once, outside the component.
-const backendService: BackendService = new SQLiteBackendService();
+// Instantiate the backend service once, outside the component.
+const backendService: BackendService = apiBackendService;
+
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(appReducer, initialState);
@@ -158,23 +160,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, duration);
   }, []);
 
-  // Session restoration on page load
+  // Session restoration using Firebase Auth listener
   useEffect(() => {
-    const restoreSession = async () => {
-      const { user } = await backendService.checkSession();
-      if (user) {
-        console.log('[AppContext] Session restored for:', user.email);
-        dispatch({ type: 'SET_USER', payload: user });
+    const unsubscribe = loginBackendService.onAuthStateChanged(async (firebaseUser) => {
+      console.log('[AppContext] Auth state changed:', firebaseUser ? firebaseUser.email : 'No user');
+
+      if (firebaseUser) {
+        // User is logged in with Firebase, now sync with our backend
+        try {
+          const { user } = await backendService.checkSession();
+          if (user) {
+            console.log('[AppContext] Session restored/synced for:', user.email);
+            dispatch({ type: 'SET_USER', payload: user });
+          } else {
+            // Firebase user exists but backend user doesn't? 
+            // This might happen if registration failed or user was deleted.
+            // For now, we treat it as not logged in, or we could try to auto-register.
+            console.warn('[AppContext] Firebase user exists but backend session check failed.');
+            dispatch({ type: 'SET_USER', payload: null });
+          }
+        } catch (error) {
+          console.error('[AppContext] Failed to sync session:', error);
+          dispatch({ type: 'SET_USER', payload: null });
+        }
       } else {
-        console.log('[AppContext] No active session found');
+        // No Firebase user
         dispatch({ type: 'SET_USER', payload: null });
       }
-      // Session check complete, loading can proceed
-      dispatch({ type: 'SET_LOADING', payload: false });
-    };
 
-    restoreSession();
-  }, []); // Run once on mount
+      // Session check complete (for this initial load or update)
+      dispatch({ type: 'SET_LOADING', payload: false });
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []);
 
   // Central data fetching effect
   useEffect(() => {
@@ -222,6 +242,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           usersPromise,
           auditLogPromise,
         ]);
+
+        console.log('[AppContext] 🔍 Data loaded:', {
+          videosCount: filteredData.paginatedVideos.data.length,
+          totalVideos: filteredData.paginatedVideos.total,
+          filters: state.filters,
+          page: state.videoPagination.page,
+          firstVideo: filteredData.paginatedVideos.data[0] || 'none'
+        });
 
         console.log('[AppContext] Data load successful');
 

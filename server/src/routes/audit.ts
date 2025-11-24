@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { getDb } from '../db/connection';
+import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
@@ -34,24 +34,11 @@ router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunc
 
         const pageNum = parseInt(page as string);
         const perPageNum = parseInt(perPage as string);
-        const offset = (pageNum - 1) * perPageNum;
 
-        const db = getDb();
+        // Get paginated audit logs
+        const result = await auditService.getPaginated(pageNum, perPageNum);
 
-        // Get total count
-        const countResult = await db.get('SELECT COUNT(*) as total FROM audit_log');
-        const total = countResult?.total || 0;
-
-        // Get audit log entries
-        const logs = await db.all(
-            'SELECT * FROM audit_log ORDER BY timestamp DESC LIMIT ? OFFSET ?',
-            [perPageNum, offset]
-        );
-
-        res.json({
-            data: logs,
-            total
-        });
+        res.json(result);
     } catch (error) {
         next(error);
     }

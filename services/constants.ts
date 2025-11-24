@@ -14,8 +14,10 @@ export const LOGS_PER_PAGE = 15;
 // API Configuration
 export const DEFAULT_API_PORT = 3001;
 // Use production backend URL when in production, localhost in development
+// TODO: Update this URL after deploying to Cloud Run
+// Format: https://SERVICE-NAME-PROJECT-ID.REGION.run.app/api
 export const API_BASE_URL = import.meta.env.PROD
-  ? 'https://dance-gallery-backend.onrender.com/api'
+  ? 'https://dance-gallery-backend-XXXXX-uc.a.run.app/api'
   : 'http://localhost:3001/api';
 export const DEFAULT_API_BASE_URL = 'http://localhost:3001/api';
 

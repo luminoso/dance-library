@@ -21,13 +21,12 @@ const LoginPage: React.FC = () => {
             {t('login.title')}
           </h2>
         </div>
-        
+
         <div className="space-y-4">
           <p className="text-center text-slate-400">{t('login.instructions')}</p>
           <SocialButton provider="Google" icon={<GoogleIcon />} onClick={() => login('google')} />
           <SocialButton provider="Facebook" icon={<FacebookIcon />} onClick={() => login('facebook')} />
           <SocialButton provider="Twitter (X)" icon={<TwitterIcon />} onClick={() => login('twitter')} />
-          <SocialButton provider="Outlook" icon={<OutlookIcon />} onClick={() => login('outlook')} />
         </div>
       </div>
     </div>

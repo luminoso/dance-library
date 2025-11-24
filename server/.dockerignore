@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+dist
+.env
+.env.local
+sessions.db
+database.db
+*.db
+.git
+.gitignore
+README.md

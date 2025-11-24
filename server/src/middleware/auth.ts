@@ -1,55 +1,68 @@
 import { Request, Response, NextFunction } from 'express';
-import { getDb } from '../db/connection';
+import admin from 'firebase-admin';
+import { db, collections } from '../db/firestore';
 
 /**
- * Session-based authentication middleware
- * Checks if user has an active session and is approved
+ * Firebase ID Token authentication middleware
+ * Verifies the Bearer token and checks if user exists in Firestore
  */
 export async function authenticateToken(
     req: Request,
     res: Response,
     next: NextFunction
 ) {
-    // Check if session exists and has userId
-    const userId = (req.session as any)?.userId;
+    const authHeader = req.headers.authorization;
 
-    if (!userId) {
-        return res.status(401).json({ message: 'Not authenticated' });
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: 'No token provided' });
     }
 
+    const idToken = authHeader.split('Bearer ')[1];
+
     try {
-        // Fetch user from database
-        const db = getDb();
-        const user = await db.get(
-            'SELECT * FROM users WHERE id = ?',
-            [userId]
-        );
+        // Verify Firebase ID token
+        const decodedToken = await admin.auth().verifyIdToken(idToken);
+        const uid = decodedToken.uid;
 
-        if (!user) {
-            // User was deleted, clear session
-            req.session.destroy(() => { });
-            return res.status(401).json({ message: 'User not found' });
+        // Fetch user from Firestore
+        const userSnapshot = await db.collection(collections.users)
+            .where('firebase_uid', '==', uid)
+            .limit(1)
+            .get();
+
+        if (userSnapshot.empty) {
+            // User authenticated with Firebase but not in our DB yet
+            // This happens during first login/registration
+            // We attach the decoded token so the route handler can create the user
+            (req as any).firebaseUser = decodedToken;
+            return next();
         }
 
-        if (user.status !== 'approved') {
-            // User status changed (rejected/pending), clear session
-            req.session.destroy(() => { });
-            return res.status(403).json({
-                message: 'Your account is pending approval or has been rejected.'
-            });
+        const userDoc = userSnapshot.docs[0];
+        const user = { id: userDoc.id, ...userDoc.data() } as any;
+
+        if (user.status !== 'approved' && user.status !== 'pending' && user.status !== 'new_pending') {
+            if (user.status === 'rejected') {
+                return res.status(403).json({
+                    message: 'Your account has been rejected.'
+                });
+            }
         }
 
-        // Attach user to request for use in route handlers
+        // Attach user to request
         (req as any).user = user;
+        (req as any).firebaseUser = decodedToken;
         next();
     } catch (error) {
         console.error('Authentication error:', error);
-        return res.status(500).json({ message: 'Authentication failed' });
+        return res.status(401).json({ message: 'Invalid token' });
     }
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
-    // This will be enhanced when we add database lookups
-    // For now, we'll check this in the route handlers
+    const user = (req as any).user;
+    if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+    }
     next();
 }

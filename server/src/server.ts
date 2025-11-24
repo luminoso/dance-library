@@ -2,10 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import session from 'express-session';
-import SQLiteStore from 'connect-sqlite3';
-import { initializeDatabase } from './db/connection';
+import { initializeFirestore } from './db/firestore';
 import { errorHandler } from './middleware/errorHandler';
-import { SESSION_DURATION_DAYS, SESSION_SECRET_DEFAULT, DEFAULT_PORT, DEFAULT_CLIENT_URL, SESSIONS_DB_FILE_NAME } from './constants';
+import { SESSION_DURATION_DAYS, SESSION_SECRET_DEFAULT, DEFAULT_PORT, DEFAULT_CLIENT_URL } from './constants';
 
 // Load environment variables
 dotenv.config();
@@ -21,16 +20,10 @@ app.use(cors({
 app.use(express.json());
 
 // Session configuration
-const SQLiteSessionStore = SQLiteStore(session);
-const sessionDbPath = process.env.NODE_ENV === 'production'
-    ? '/opt/render/project/src/server'
-    : '.';
-
+// For Cloud Run, we use in-memory sessions (stateless)
+// For Render or local with persistent storage, we could use SQLite
+// In production Cloud Run, consider using Firestore or Redis for sessions
 app.use(session({
-    store: new SQLiteSessionStore({
-        db: SESSIONS_DB_FILE_NAME,
-        dir: sessionDbPath
-    }),
     secret: process.env.SESSION_SECRET || SESSION_SECRET_DEFAULT,
     resave: false,
     saveUninitialized: false,
@@ -64,14 +57,14 @@ app.use('/api/manage', manageRouter);
 // Error handling middleware (must be last)
 app.use(errorHandler);
 
-// Initialize database and start server
+// Initialize Firestore and start server
 async function startServer() {
     try {
-        await initializeDatabase();
+        await initializeFirestore();
 
         app.listen(PORT, () => {
             console.log(`✅ Server running on port ${PORT}`);
-            console.log(`📊 Database initialized`);
+            console.log(`📊 Firestore initialized`);
             console.log(`🔗 API available at http://localhost:${PORT}`);
         });
     } catch (error) {
