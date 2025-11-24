@@ -360,7 +360,7 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
         }
 
         const { id } = req.params;
-        const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
+        const { youtubeVideoId, danceName, date, dateAdded, videoLength, moves, classLevel, event, description } = req.body;
 
         // Validate required fields
         if (!youtubeVideoId) {
@@ -391,6 +391,7 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
                 youtube_video_id: youtubeVideoId,
                 dance_name: danceName,
                 date,
+                date_added: dateAdded,
                 video_length: videoLength,
                 class_level: classLevel || '',
                 event: event || '',
@@ -411,6 +412,9 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
             }
             if (existingVideo.date !== date) {
                 changes.push(`Date: "${existingVideo.date}" → "${date}"`);
+            }
+            if (dateAdded && existingVideo.date_added !== dateAdded) {
+                changes.push(`Date Added: "${existingVideo.date_added}" → "${dateAdded}"`);
             }
             if (existingVideo.video_length !== videoLength) {
                 changes.push(`Length: ${existingVideo.video_length}s → ${videoLength}s`);

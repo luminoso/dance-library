@@ -167,25 +167,25 @@ class APIBackendService implements BackendService {
 
     async approveUser(userId: string, adminUser: User): Promise<WriteResult<{ updatedUser: User }>> {
         return await this._fetch<WriteResult<{ updatedUser: User }>>(`/users/${userId}/approve`, {
-            method: 'POST'
+            method: 'PUT'
         });
     }
 
     async rejectUser(userId: string, adminUser: User): Promise<WriteResult<{ updatedUser: User }>> {
         return await this._fetch<WriteResult<{ updatedUser: User }>>(`/users/${userId}/reject`, {
-            method: 'POST'
+            method: 'PUT'
         });
     }
 
     async promoteUser(userId: string, adminUser: User): Promise<WriteResult<{ updatedUser: User }>> {
         return await this._fetch<WriteResult<{ updatedUser: User }>>(`/users/${userId}/promote`, {
-            method: 'POST'
+            method: 'PUT'
         });
     }
 
     async demoteUser(userId: string, adminUser: User): Promise<WriteResult<{ updatedUser: User }>> {
         return await this._fetch<WriteResult<{ updatedUser: User }>>(`/users/${userId}/demote`, {
-            method: 'POST'
+            method: 'PUT'
         });
     }
 

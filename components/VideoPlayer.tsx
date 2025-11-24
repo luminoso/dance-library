@@ -71,6 +71,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const [editableSelectedDanceType, setEditableSelectedDanceType] = useState('');
   const [editableDanceName, setEditableDanceName] = useState('');
   const [editableDuration, setEditableDuration] = useState('00:00');
+  const [editableDate, setEditableDate] = useState('');
+  const [editableDateAdded, setEditableDateAdded] = useState('');
   const [editableMoves, setEditableMoves] = useState<EditableMoveState[]>([]);
   const [editableDescription, setEditableDescription] = useState('');
   const [editableCategory, setEditableCategory] = useState<'class' | 'event' | null>(null);
@@ -180,6 +182,37 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       setEditableSelectedDanceType(video.danceName);
       setEditableDanceName(video.danceName);
       setEditableDuration(formatTime(video.videoLength || 0));
+
+      // Parse date (class/event date) safely
+      let dateValue = '';
+      if (video.date) {
+        try {
+          const parsedDate = new Date(video.date);
+          if (!isNaN(parsedDate.getTime())) {
+            dateValue = parsedDate.toISOString().split('T')[0];
+          }
+        } catch (error) {
+          console.error('Error parsing date:', error);
+        }
+      }
+      setEditableDate(dateValue);
+
+      // Parse dateAdded safely with error handling
+      let dateAddedValue = '';
+      if (video.dateAdded) {
+        try {
+          const parsedDate = new Date(video.dateAdded);
+          if (!isNaN(parsedDate.getTime())) {
+            dateAddedValue = parsedDate.toISOString().split('T')[0];
+          }
+        } catch (error) {
+          console.error('Error parsing dateAdded:', error);
+          // Fall back to current date if parsing fails
+          dateAddedValue = new Date().toISOString().split('T')[0];
+        }
+      }
+      setEditableDateAdded(dateAddedValue);
+
       setEditableMoves(video.moves.map(m => ({
         id: m.id,
         selectedMove: m.name,
@@ -222,6 +255,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     const updatedVideoData: DanceVideo = {
       ...video,
       danceName: finalDanceName,
+      date: editableDate ? new Date(editableDate).toISOString() : video.date,
+      dateAdded: editableDateAdded ? new Date(editableDateAdded).toISOString() : video.dateAdded,
       moves: updatedMoves,
       description: editableDescription.trim() || undefined,
       classLevel: editableCategory === 'class' ? (isAddingNewClassLevel ? editableNewClassLevel.trim() : editableSelectedClassLevel) : undefined,
@@ -400,10 +435,31 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     )}
                   </div>
                   <div className="border-t border-slate-700 pt-4">
+                    <label htmlFor="editableDate" className="block text-sm font-medium text-slate-300">{t('uploadForm.dateLabel')}</label>
+                    <input
+                      type="date"
+                      id="editableDate"
+                      value={editableDate}
+                      onChange={(e) => setEditableDate(e.target.value)}
+                      className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      required
+                    />
+                  </div>
+                  <div className="border-t border-slate-700 pt-4">
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.durationLabel')}</label>
                     <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-3 text-slate-400 text-sm">
                       {editableDuration}
                     </div>
+                  </div>
+                  <div className="border-t border-slate-700 pt-4">
+                    <label htmlFor="editableDateAdded" className="block text-sm font-medium text-slate-300">Date Added</label>
+                    <input
+                      type="date"
+                      id="editableDateAdded"
+                      value={editableDateAdded}
+                      onChange={(e) => setEditableDateAdded(e.target.value)}
+                      className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    />
                   </div>
                   <div className="border-t border-slate-700 pt-4">
                     <label htmlFor="editableDescription" className="block text-sm font-medium text-slate-300">{t('videoPlayer.descriptionLabel')}</label>
