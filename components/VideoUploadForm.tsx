@@ -275,7 +275,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <label htmlFor="danceName" className="block text-sm font-medium text-slate-300">{t('uploadForm.danceNameLabel')}</label>
               <select

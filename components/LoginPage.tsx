@@ -12,7 +12,7 @@ const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
-      <div className="w-full max-w-md p-8 space-y-6 bg-slate-800 rounded-2xl shadow-2xl">
+      <div className="w-full max-w-md p-8 space-y-6 bg-slate-800 rounded-lg shadow-2xl">
         <div>
           <h1 className="text-center text-4xl font-extrabold text-white tracking-tight">
             {t('app.title')}
