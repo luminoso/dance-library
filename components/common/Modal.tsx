@@ -30,20 +30,20 @@ const Modal: React.FC<ModalProps> = ({
   const handleConfirm = () => {
     onConfirm(inputValue);
   };
-  
+
   const finalConfirmLabel = confirmLabel || t('common.confirm');
 
   return (
-    <div 
+    <div
       className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
-      <div 
+      <div
         className="bg-slate-800 w-full max-w-md rounded-lg shadow-2xl p-6 border border-slate-700"
         onClick={e => e.stopPropagation()}
       >
         <h3 className="text-2xl font-bold mb-4 text-slate-100">{title}</h3>
-        
+
         {children}
 
         {inputType === 'text' && (
@@ -54,12 +54,12 @@ const Modal: React.FC<ModalProps> = ({
               id="modal-input"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               autoFocus
             />
           </div>
         )}
-        
+
         {inputType === 'select' && (
           <div className="mt-4">
             <label htmlFor="modal-select" className="block text-sm font-medium text-slate-300 mb-1">{inputLabel}</label>
@@ -67,7 +67,7 @@ const Modal: React.FC<ModalProps> = ({
               id="modal-select"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               autoFocus
             >
               {selectOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -76,21 +76,20 @@ const Modal: React.FC<ModalProps> = ({
         )}
 
         <div className="flex justify-end gap-4 pt-6">
-          <button 
-            type="button" 
-            onClick={onClose} 
+          <button
+            type="button"
+            onClick={onClose}
             className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 focus:ring-offset-slate-800"
           >
             {t('common.cancel')}
           </button>
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={handleConfirm}
-            className={`px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 ${
-              isDestructive 
-                ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500' 
+            className={`px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 ${isDestructive
+                ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
                 : 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500'
-            }`}
+              }`}
           >
             {finalConfirmLabel}
           </button>

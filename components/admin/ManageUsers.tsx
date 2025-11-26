@@ -37,7 +37,7 @@ const ManageUsers: React.FC = () => {
       rejected: 'bg-red-500/20 text-red-300',
     };
     return (
-      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusMap[status]}`}>
+      <span className={`px-2 py-2 text-xs font-semibold rounded-full ${statusMap[status]}`}>
         {t(`manageUsers.status.${status}`)}
       </span>
     );
@@ -46,7 +46,7 @@ const ManageUsers: React.FC = () => {
   const RoleBadge: React.FC<{ role: User['role'] }> = ({ role }) => {
     if (role === 'admin') {
       return (
-        <span className="px-2 py-1 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300">
+        <span className="px-2 py-2 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300">
           {t('manageUsers.role.admin')}
         </span>
       );
@@ -69,7 +69,7 @@ const ManageUsers: React.FC = () => {
           {users.filter(u => u.status === 'rejected').length > 0 && (
             <button
               onClick={() => setModalState({ action: 'deleteAllRejected', user: null })}
-              className="px-3 py-1.5 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-md text-sm font-semibold transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-md text-sm font-semibold transition-colors flex items-center gap-2"
             >
               <DeleteIcon />
               <span className="hidden sm:inline">{t('manageUsers.deleteAllRejected')}</span>
@@ -179,7 +179,7 @@ const ActionButton: React.FC<{ icon: React.ReactNode, label: string, onClick: ()
   <button
     onClick={onClick}
     title={label}
-    className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${isDestructive
+    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition-colors ${isDestructive
       ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
       : isPromote
         ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'

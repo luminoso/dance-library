@@ -255,7 +255,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               id="youtubeUrl"
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               placeholder={t('uploadForm.youtubeUrlPlaceholder')}
               required
             />
@@ -282,7 +282,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                 id="danceName"
                 value={selectedDanceType}
                 onChange={handleDanceTypeChange}
-                className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 required={!isAddingNewDanceType}
               >
                 <option value="" disabled>{t('uploadForm.selectDanceStyle')}</option>
@@ -298,7 +298,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                   placeholder={t('uploadForm.newDanceNamePlaceholder')}
                   value={danceName}
                   onChange={(e) => setDanceName(e.target.value)}
-                  className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   required
                   autoFocus
                 />
@@ -306,7 +306,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             </div>
             <div>
               <label htmlFor="date" className="block text-sm font-medium text-slate-300">{t('uploadForm.dateLabel')}</label>
-              <input type="date" id="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required />
+              <input type="date" id="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required />
               {isLoadingDuration && (
                 <p className="mt-1 text-sm text-indigo-400 animate-pulse">
                   Loading video duration...
@@ -327,7 +327,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               placeholder={t('uploadForm.descriptionPlaceholder')}
             />
           </div>
@@ -344,7 +344,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                 <select
                   value={selectedClassLevel}
                   onChange={(e) => setSelectedClassLevel(e.target.value)}
-                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 >
                   <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
                   {uniqueClassLevels.map(level => <option key={level} value={level}>{level}</option>)}
@@ -356,7 +356,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                     placeholder={t('uploadForm.newClassLevelPlaceholder')}
                     value={newClassLevel}
                     onChange={(e) => setNewClassLevel(e.target.value)}
-                    className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     required autoFocus
                   />
                 )}
@@ -367,7 +367,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                 <select
                   value={selectedEvent}
                   onChange={(e) => setSelectedEvent(e.target.value)}
-                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 >
                   <option value="" disabled>{t('uploadForm.selectEvent')}</option>
                   {uniqueEvents.map(event => <option key={event} value={event}>{event}</option>)}
@@ -379,7 +379,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                     placeholder={t('uploadForm.newEventPlaceholder')}
                     value={newEvent}
                     onChange={(e) => setNewEvent(e.target.value)}
-                    className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     required autoFocus
                   />
                 )}
@@ -396,7 +396,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                     <select
                       value={move.selectedMove}
                       onChange={(e) => handleMoveChange(index, 'selectedMove', e.target.value)}
-                      className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-indigo-500 focus:border-indigo-500"
                       disabled={!danceName}
                     >
                       <option value="" disabled>{danceName ? t('uploadForm.selectMove') : t('uploadForm.selectDanceFirst')}</option>
@@ -415,7 +415,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                       />
                     )}
                   </div>
-                  <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="MM:SS" pattern="[0-5]?\d:[0-5]\d" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                  <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="MM:SS" pattern="[0-5]?\d:[0-5]\d" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
                   <button type="button" onClick={() => handleRemoveMove(index)} className="text-red-400 hover:text-red-300 font-bold text-2xl leading-none mt-1">&times;</button>
                 </div>
               ))}

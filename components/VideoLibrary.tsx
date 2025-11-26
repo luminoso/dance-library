@@ -43,12 +43,12 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
           </div>
         )}
         {(video.classLevel || video.event) && (
-          <div className="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
+          <div className="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-2 py-2 rounded-full shadow-lg">
             {video.classLevel || video.event}
           </div>
         )}
         {!hasValidVideoId && user?.role === 'admin' && (
-          <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg flex items-center gap-1">
+          <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-2 rounded-full shadow-lg flex items-center gap-2">
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
@@ -70,9 +70,9 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
           {video.moves.length > 0 ? (
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">{t('library.moves')}</h4>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {video.moves.map(move => (
-                  <span key={move.id} className="bg-slate-700 text-indigo-300 text-xs font-medium px-2 py-1 rounded-full">
+                  <span key={move.id} className="bg-slate-700 text-indigo-300 text-xs font-medium px-2 py-2 rounded-full">
                     {move.name}
                   </span>
                 ))}
@@ -140,7 +140,7 @@ const VideoLibrary: React.FC = () => {
           {totalVideos === 0 && user?.role === 'admin' && (
             <button
               onClick={handleShowUploadForm}
-              className="mt-6 flex items-center gap-2 mx-auto px-5 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-colors"
+              className="mt-6 flex items-center gap-2 mx-auto px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-colors"
             >
               <UploadIcon />
               {t('library.addFirstVideo')}

@@ -20,12 +20,12 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const { t } = useTranslation();
   const { state, renameTag, mergeTags, deleteTag } = useAppContext();
   const { taxonomy } = state;
-  
+
   const [modalState, setModalState] = useState<{
     action: 'rename' | 'merge' | 'delete' | null;
     tag: string | null;
   }>({ action: null, tag: null });
-  
+
   const [textFilter, setTextFilter] = useState('');
   const [danceFilter, setDanceFilter] = useState('');
 
@@ -33,7 +33,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     if (tagType === 'dance') {
       return taxonomy.danceTypes;
     }
-    
+
     // Handle moves
     const relevantMoves = danceFilter
       ? taxonomy.moves.filter(m => m.dance === danceFilter)
@@ -54,7 +54,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [taxonomy, tagType, danceFilter]);
-  
+
   const allTagNamesForMerge = useMemo(() => {
     if (tagType === 'dance') {
       return taxonomy.danceTypes.map(t => t.name).sort((a, b) => a.localeCompare(b));
@@ -63,9 +63,9 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     const uniqueMoveNames = Array.from(new Set(taxonomy.moves.map(t => t.name)));
     return uniqueMoveNames.sort((a, b) => a.localeCompare(b));
   }, [taxonomy, tagType]);
-  
+
   const uniqueDanceNamesForFilter = useMemo(() => {
-      return Array.from(new Set(taxonomy.moves.map(m => m.dance))).sort();
+    return Array.from(new Set(taxonomy.moves.map(m => m.dance))).sort();
   }, [taxonomy.moves]);
 
   // Fix: Add explicit type to `tag` parameter to resolve compiler error.
@@ -77,14 +77,14 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     }
     setModalState({ action: null, tag: null });
   };
-  
+
   const handleMerge = (targetName: string) => {
     if (modalState.tag && targetName && modalState.tag !== targetName) {
       mergeTags(tagType, modalState.tag, targetName);
     }
     setModalState({ action: null, tag: null });
   };
-  
+
   const handleDelete = () => {
     if (modalState.tag) {
       deleteTag(tagType, modalState.tag);
@@ -98,31 +98,31 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
       <h2 className="text-3xl font-bold mb-6 text-indigo-400">{title}</h2>
-      
+
       <div className={`grid grid-cols-1 ${tagType === 'move' ? 'md:grid-cols-2' : ''} gap-4 mb-6`}>
         <input
           type="text"
           placeholder={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
           value={textFilter}
           onChange={(e) => setTextFilter(e.target.value)}
-          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         />
-         {tagType === 'move' && (
-            <select
-                value={danceFilter}
-                onChange={(e) => setDanceFilter(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-            >
-                <option value="">{t('manageTags.filterByDance')}</option>
-                {uniqueDanceNamesForFilter.map(dance => <option key={dance} value={dance}>{dance}</option>)}
-            </select>
+        {tagType === 'move' && (
+          <select
+            value={danceFilter}
+            onChange={(e) => setDanceFilter(e.target.value)}
+            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="">{t('manageTags.filterByDance')}</option>
+            {uniqueDanceNamesForFilter.map(dance => <option key={dance} value={dance}>{dance}</option>)}
+          </select>
         )}
       </div>
 
       <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
         {filteredTags.length > 0 ? filteredTags.map(tag => (
           <div key={tag.name} className="flex items-center justify-between bg-slate-700/50 p-3 rounded-md">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <span className="font-medium text-slate-200">{tag.name}</span>
               <span className="text-xs bg-slate-600 text-slate-300 font-semibold px-2 py-0.5 rounded-full">
                 {tag.count}
@@ -149,16 +149,16 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           inputLabel={t('manageTags.renameModal.inputLabel', { tagType: tagTypeName })}
         />
       )}
-      
+
       {modalState.action === 'merge' && (
         <Modal
-            title={t('manageTags.mergeModal.title', { tag: modalState.tag })}
-            onClose={() => setModalState({ action: null, tag: null })}
-            onConfirm={handleMerge}
-            confirmLabel={t('common.merge')}
-            inputType="select"
-            inputLabel={t('manageTags.mergeModal.inputLabel', { tagType: tagTypeName })}
-            selectOptions={allTagNamesForMerge.filter(t => t !== modalState.tag)}
+          title={t('manageTags.mergeModal.title', { tag: modalState.tag })}
+          onClose={() => setModalState({ action: null, tag: null })}
+          onConfirm={handleMerge}
+          confirmLabel={t('common.merge')}
+          inputType="select"
+          inputLabel={t('manageTags.mergeModal.inputLabel', { tagType: tagTypeName })}
+          selectOptions={allTagNamesForMerge.filter(t => t !== modalState.tag)}
         >
           <p className="text-sm text-slate-400 mb-4">
             {t('manageTags.mergeModal.description', { tag: modalState.tag })}
@@ -188,13 +188,13 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
 };
 
 const ActionButton: React.FC<{ icon: React.ReactNode, title: string, onClick: () => void, isDestructive?: boolean }> = ({ icon, title, onClick, isDestructive }) => (
-    <button
-        onClick={onClick}
-        title={title}
-        className={`p-2 rounded-full transition-colors ${isDestructive ? 'text-red-400 hover:bg-red-500/20' : 'text-slate-400 hover:bg-slate-600'}`}
-    >
-        {icon}
-    </button>
+  <button
+    onClick={onClick}
+    title={title}
+    className={`p-2 rounded-full transition-colors ${isDestructive ? 'text-red-400 hover:bg-red-500/20' : 'text-slate-400 hover:bg-slate-600'}`}
+  >
+    {icon}
+  </button>
 )
 
 export default ManageTags;

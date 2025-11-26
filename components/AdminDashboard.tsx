@@ -27,7 +27,7 @@ const AdminDashboard: React.FC = () => {
   const activeView = (match?.params.view || 'upload') as AdminView;
 
   const pendingUsersCount = useMemo(() => state.users.filter(u => u.status === 'pending').length, [state.users]);
-  
+
   const handleUploadComplete = () => {
     navigate('/');
   };
@@ -110,11 +110,10 @@ const AdminDashboard: React.FC = () => {
 const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isActive: boolean, badgeCount?: number }> = ({ to, label, icon, isActive, badgeCount = 0 }) => (
   <Link
     to={to}
-    className={`w-full flex items-center gap-3 p-3 rounded-md text-left transition-colors relative ${
-      isActive
+    className={`w-full flex items-center gap-4 p-4 rounded-md text-left transition-colors relative ${isActive
         ? 'bg-indigo-600 text-white font-semibold'
         : 'text-slate-300 hover:bg-slate-700'
-    }`}
+      }`}
   >
     {icon}
     <span className="flex-grow">{label}</span>

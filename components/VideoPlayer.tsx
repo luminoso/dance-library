@@ -335,7 +335,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               <div ref={playerRef} className="w-full h-full" />
             </div>
             <div className="mt-4 p-4 bg-slate-800 rounded-lg">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <h2 className="text-3xl font-bold text-white">{video.danceName}</h2>
                 <button
                   onClick={() => fetchAndShowDanceInfo(video.danceName)}
@@ -360,7 +360,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 <label className="block text-sm font-medium text-slate-400 mb-2">{t('videoPlayer.playbackSpeed')}</label>
                 <div className="flex items-center gap-2 flex-wrap">
                   {playbackRates.map(rate => (
-                    <button key={rate} onClick={() => setSpeed(rate)} className={`px-4 py-1 rounded-full text-sm font-semibold transition-colors ${currentSpeed === rate ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                    <button key={rate} onClick={() => setSpeed(rate)} className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${currentSpeed === rate ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
                       {rate}x
                     </button>
                   ))}
@@ -375,10 +375,10 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 <h3 className="text-2xl font-bold text-indigo-400">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
                 {user?.role === 'admin' && !isEditing && (
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <button onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} className="flex items-center gap-2 px-3 py-1 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-slate-300 transition-colors">
+                    <button onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-slate-300 transition-colors">
                       <EditIcon /> <span className="hidden sm:inline">{t('common.edit')}</span>
                     </button>
-                    <button onClick={() => setShowDeleteModal(true)} title={t('videoPlayer.deleteVideo')} className="flex items-center gap-2 px-3 py-1 bg-red-900/50 hover:bg-red-900/80 rounded-md text-sm text-red-400 transition-colors">
+                    <button onClick={() => setShowDeleteModal(true)} title={t('videoPlayer.deleteVideo')} className="flex items-center gap-2 px-4 py-2 bg-red-900/50 hover:bg-red-900/80 rounded-md text-sm text-red-400 transition-colors">
                       <DeleteIcon /> <span className="hidden sm:inline">{t('common.delete')}</span>
                     </button>
                   </div>
@@ -389,7 +389,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
                   <div>
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.youtubeUrlLabel')}</label>
-                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-3 text-slate-400 text-sm">
+                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
                       {editableYoutubeUrl}
                     </div>
                     {editableYoutubeVideoId && (
@@ -447,7 +447,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   </div>
                   <div className="border-t border-slate-700 pt-4">
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.durationLabel')}</label>
-                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-3 text-slate-400 text-sm">
+                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
                       {editableDuration}
                     </div>
                   </div>
@@ -484,7 +484,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                         <select
                           value={editableSelectedClassLevel}
                           onChange={(e) => setEditableSelectedClassLevel(e.target.value)}
-                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
                           {uniqueClassLevels.map(level => <option key={level} value={level}>{level}</option>)}
@@ -507,7 +507,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                         <select
                           value={editableSelectedEvent}
                           onChange={(e) => setEditableSelectedEvent(e.target.value)}
-                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                         >
                           <option value="" disabled>{t('uploadForm.selectEvent')}</option>
                           {uniqueEvents.map(event => <option key={event} value={event}>{event}</option>)}
@@ -534,7 +534,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           <select
                             value={move.selectedMove}
                             onChange={(e) => handleMoveChange(index, 'selectedMove', e.target.value)}
-                            className="w-full bg-slate-700 border border-slate-600 rounded-md py-1 px-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
                           >
                             <option value="" disabled>{t('videoPlayer.selectMove')}</option>
                             {movesForSelectedDance.map(mName => <option key={mName} value={mName}>{mName}</option>)}
@@ -546,12 +546,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                               placeholder={t('videoPlayer.newMoveNamePlaceholder')}
                               value={move.newMoveName}
                               onChange={(e) => handleMoveChange(index, 'newMoveName', e.target.value)}
-                              className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-1 px-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+                              className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
                               required autoFocus
                             />
                           )}
                         </div>
-                        <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="MM:SS" pattern="[0-5]?\d:[0-5]\d" className="w-20 bg-slate-700 border border-slate-600 rounded-md py-1 px-2 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                        <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="MM:SS" pattern="[0-5]?\d:[0-5]\d" className="w-20 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
                         <button type="button" onClick={() => handleRemoveMove(index)} className="p-2 text-red-400 hover:bg-red-500/20 rounded-full transition-colors" title={t('videoPlayer.removeMove')}><DeleteIcon /></button>
                       </div>
                     ))}
@@ -565,8 +565,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     </div>
                   )}
                   <div className="flex justify-end gap-2 pt-4 sticky bottom-0 bg-slate-800 py-2">
-                    <button onClick={handleToggleEdit} className="px-4 py-1.5 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700">{t('common.cancel')}</button>
-                    <button onClick={handleSaveChanges} className="px-4 py-1.5 border border-transparent rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">{t('videoPlayer.saveChanges')}</button>
+                    <button onClick={handleToggleEdit} className="px-4 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700">{t('common.cancel')}</button>
+                    <button onClick={handleSaveChanges} className="px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">{t('videoPlayer.saveChanges')}</button>
                   </div>
                 </div>
               ) : (
@@ -575,7 +575,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <ul className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
                       {video.moves.map(move => (
                         <li key={move.id} className="group flex items-center gap-4 p-3 rounded-md hover:bg-slate-700/50 transition-colors">
-                          <button onClick={() => seekTo(move.timestamp)} className="flex-shrink-0 px-3 py-1 bg-slate-700 text-indigo-300 text-sm font-mono rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                          <button onClick={() => seekTo(move.timestamp)} className="flex-shrink-0 px-4 py-2 bg-slate-700 text-indigo-300 text-sm font-mono rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-colors">
                             {formatTime(move.timestamp)}
                           </button>
                           <button onClick={() => handleSearchByMove(move.name)} className="text-left text-lg font-semibold text-slate-200 hover:text-indigo-400 transition-colors truncate">

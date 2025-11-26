@@ -77,7 +77,7 @@ const App: React.FC = () => {
               {user.role === 'admin' && (
                 <button
                   onClick={handleShowUploadForm}
-                  className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm transition-colors text-sm font-semibold"
+                  className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm transition-colors text-sm font-semibold"
                 >
                   <UploadIcon />
                   <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
@@ -94,8 +94,8 @@ const App: React.FC = () => {
                 </div>
                 {user.role === 'admin' && (
                   <div className="flex items-center bg-slate-700 rounded-full p-1">
-                    <Link to="/" className={`px-4 py-1 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.public')}</Link>
-                    <Link to="/admin" className={`px-4 py-1 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.admin')}</Link>
+                    <Link to="/" className={`px-4 py-2 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.public')}</Link>
+                    <Link to="/admin" className={`px-4 py-2 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.admin')}</Link>
                   </div>
                 )}
               </div>
@@ -107,8 +107,8 @@ const App: React.FC = () => {
           </div>
           {user.role === 'admin' && (
             <div className="md:hidden flex items-center bg-slate-700 rounded-full p-1 mt-4">
-              <Link to="/" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.publicView')}</Link>
-              <Link to="/admin" className={`w-1/2 text-center px-4 py-1 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.adminDashboard')}</Link>
+              <Link to="/" className={`w-1/2 text-center px-4 py-2 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.publicView')}</Link>
+              <Link to="/admin" className={`w-1/2 text-center px-4 py-2 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-indigo-600 text-white' : 'text-slate-300'}`}>{t('app.adminDashboard')}</Link>
             </div>
           )}
         </header>
