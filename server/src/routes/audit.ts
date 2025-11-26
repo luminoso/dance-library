@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
+import { transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
@@ -38,7 +39,13 @@ router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunc
         // Get paginated audit logs
         const result = await auditService.getPaginated(pageNum, perPageNum);
 
-        res.json(result);
+        // Transform field names to camelCase for frontend compatibility
+        const transformedResult = {
+            ...result,
+            data: result.data.map(transformAuditEntry)
+        };
+
+        res.json(transformedResult);
     } catch (error) {
         next(error);
     }

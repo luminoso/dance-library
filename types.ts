@@ -16,14 +16,20 @@ export interface DanceVideo {
   classLevel?: string;
   event?: string;
   description?: string;
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface User {
   id: string;
+  firebaseUid: string;
   name: string;
   email: string;
   status: 'pending' | 'approved' | 'rejected';
   role: 'admin' | 'user';
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuditLogEntry {

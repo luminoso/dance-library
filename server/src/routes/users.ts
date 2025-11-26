@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { userService } from '../services/userService';
 import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
+import { transformUser, transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
@@ -41,7 +42,13 @@ router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunc
         // Get paginated users
         const result = await userService.getPaginated(pageNum, perPageNum, statusFilter);
 
-        res.json(result);
+        // Transform users to camelCase
+        const transformedResult = {
+            ...result,
+            data: result.data.map(transformUser)
+        };
+
+        res.json(transformedResult);
     } catch (error) {
         next(error);
     }
@@ -75,8 +82,8 @@ router.put('/:id/approve', requireAdmin, async (req: Request, res: Response, nex
         });
 
         res.json({
-            updatedUser,
-            newAuditLogEntry
+            updatedUser: transformUser(updatedUser),
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
         });
     } catch (error) {
         next(error);
@@ -111,8 +118,8 @@ router.put('/:id/reject', requireAdmin, async (req: Request, res: Response, next
         });
 
         res.json({
-            updatedUser,
-            newAuditLogEntry
+            updatedUser: transformUser(updatedUser),
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
         });
     } catch (error) {
         next(error);
@@ -147,8 +154,8 @@ router.put('/:id/promote', requireAdmin, async (req: Request, res: Response, nex
         });
 
         res.json({
-            updatedUser,
-            newAuditLogEntry
+            updatedUser: transformUser(updatedUser),
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
         });
     } catch (error) {
         next(error);
@@ -188,8 +195,8 @@ router.put('/:id/demote', requireAdmin, async (req: Request, res: Response, next
         });
 
         res.json({
-            updatedUser,
-            newAuditLogEntry
+            updatedUser: transformUser(updatedUser),
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
         });
     } catch (error) {
         next(error);
@@ -224,7 +231,7 @@ router.delete('/rejected', requireAdmin, async (req: Request, res: Response, nex
 
         res.json({
             deletedCount,
-            newAuditLogEntry
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
         });
     } catch (error) {
         next(error);

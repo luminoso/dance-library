@@ -3,6 +3,7 @@ import { userService } from '../services/userService';
 import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
 import { SESSION_COOKIE_NAME } from '../constants';
+import { transformUser, transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
@@ -18,7 +19,7 @@ router.post('/login', authenticateToken, async (req: Request, res: Response, nex
         if (user) {
             // User already exists in our DB
             return res.json({
-                user: user,
+                user: transformUser(user),
                 status: user.status
             });
         }
@@ -33,7 +34,7 @@ router.post('/login', authenticateToken, async (req: Request, res: Response, nex
             // Link existing user to firebase_uid
             // TODO: Update user with firebase_uid
             return res.json({
-                user: existingUser,
+                user: transformUser(existingUser),
                 status: existingUser.status
             });
         }
@@ -56,9 +57,9 @@ router.post('/login', authenticateToken, async (req: Request, res: Response, nex
         });
 
         res.json({
-            user: newUser,
+            user: transformUser(newUser),
             status: 'new_pending',
-            newAuditLogEntry
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
         });
     } catch (error) {
         next(error);
@@ -88,7 +89,7 @@ router.post('/logout', authenticateToken, async (req: Request, res: Response, ne
         // No server-side session to destroy with stateless JWT
         // Client handles token removal
 
-        res.json({ newAuditLogEntry });
+        res.json({ newAuditLogEntry: transformAuditEntry(newAuditLogEntry) });
     } catch (error) {
         next(error);
     }
@@ -106,7 +107,7 @@ router.get('/me', authenticateToken, async (req: Request, res: Response, next: N
             return res.status(401).json({ message: 'Not authenticated' });
         }
 
-        res.json({ user });
+        res.json({ user: transformUser(user) });
     } catch (error) {
         next(error);
     }
