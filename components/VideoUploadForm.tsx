@@ -244,7 +244,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   };
 
   return (
-    <div className="relative max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
+    <div className="relative max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-md shadow-2xl">
       <h2 className="text-3xl font-bold mb-6 text-indigo-400">{t('uploadForm.title')}</h2>
       <form onSubmit={handleSubmit} className="space-y-6">
         <fieldset disabled={isSubmitting}>
@@ -262,7 +262,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           </div>
 
           {youtubeVideoId && (
-            <div className="aspect-video bg-black rounded-lg overflow-hidden">
+            <div className="aspect-video bg-black rounded-md overflow-hidden">
               <iframe
                 key={youtubeVideoId}
                 className="w-full h-full"
@@ -334,7 +334,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
 
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-2">{t('uploadForm.categoryLabel')}</label>
-            <div className="flex items-center gap-4 mb-2 bg-slate-700/50 p-2 rounded-md">
+            <div className="flex items-center gap-4 mb-2 bg-slate-700/50 py-2 px-4 rounded-md">
               <RadioOption id="cat-none" name="category" label={t('common.none')} checked={category === null} onChange={() => setCategory(null)} />
               <RadioOption id="cat-class" name="category" label={t('uploadForm.categoryClass')} checked={category === 'class'} onChange={() => setCategory('class')} />
               <RadioOption id="cat-event" name="category" label={t('uploadForm.categoryEvent')} checked={category === 'event'} onChange={() => setCategory('event')} />
@@ -391,7 +391,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             <h3 className="text-lg font-medium text-slate-300 mb-2">{t('uploadForm.movesTitle')}</h3>
             <div className="space-y-4 max-h-60 overflow-y-auto pr-2">
               {moves.map((move, index) => (
-                <div key={move.key} className="flex items-start gap-4 bg-slate-700/50 p-3 rounded-md">
+                <div key={move.key} className="flex items-start gap-4 bg-slate-700/50 py-2 px-4 rounded-md">
                   <div className="flex-grow">
                     <select
                       value={move.selectedMove}
@@ -409,7 +409,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                         placeholder={t('uploadForm.newMoveNamePlaceholder')}
                         value={move.newMoveName}
                         onChange={(e) => handleMoveChange(index, 'newMoveName', e.target.value)}
-                        className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500"
+                        className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-indigo-500 focus:border-indigo-500"
                         required
                         autoFocus
                       />
@@ -433,7 +433,14 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             className="inline-flex items-center gap-2 px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-800 disabled:bg-indigo-400 disabled:cursor-not-allowed"
             disabled={isSubmitting || !youtubeVideoId || isLoadingDuration || videoDuration === 0}
           >
-            <UploadIcon />
+            {isSubmitting ? (
+              <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            ) : (
+              <UploadIcon />
+            )}
             {isSubmitting ? t('uploadForm.submitting') : t('uploadForm.submitButton')}
           </button>
         </div>
