@@ -124,7 +124,7 @@ interface AppContextType {
   fetchVideo: (id: string) => Promise<DanceVideo | null>;
   login: (provider: 'google' | 'facebook' | 'twitter' | 'outlook') => Promise<void>;
   logout: () => Promise<void>;
-  addVideo: (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>) => Promise<{ success: boolean; error?: string }>;
+  addVideo: (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>) => Promise<{ success: boolean; error?: string }>;
   updateVideo: (updatedVideo: DanceVideo) => Promise<{ success: boolean; error?: string }>;
   deleteVideo: (videoId: string) => Promise<{ success: boolean; error?: string }>;
   approveUser: (user: User) => Promise<void>;
@@ -382,7 +382,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     dispatch({ type: 'SET_USER', payload: null });
   }, [state.user]);
 
-  const addVideo = useCallback(async (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>): Promise<{ success: boolean; error?: string }> => {
+  const addVideo = useCallback(async (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>): Promise<{ success: boolean; error?: string }> => {
     if (!state.user) {
       return { success: false, error: 'You must be logged in to add videos' };
     }

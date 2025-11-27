@@ -218,7 +218,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
       }))
       .sort((a, b) => a.timestamp - b.timestamp);
 
-    const newVideoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'> = {
+    const newVideoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'> = {
       youtubeVideoId,
       danceName,
       date,

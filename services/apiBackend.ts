@@ -103,7 +103,7 @@ class APIBackendService implements BackendService {
         }
     }
 
-    async addVideo(videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>, user: User): Promise<WriteResult<{ newVideo: DanceVideo }>> {
+    async addVideo(videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>, user: User): Promise<WriteResult<{ newVideo: DanceVideo }>> {
         return await this._fetch<WriteResult<{ newVideo: DanceVideo }>>('/videos', {
             method: 'POST',
             body: JSON.stringify(videoData)

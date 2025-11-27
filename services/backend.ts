@@ -73,11 +73,11 @@ export interface BackendService {
 
   /**
    * Adds a new video to the library.
-   * @param videoData - The data for the new video, excluding backend-generated fields like id, dateAdded, and numberOfMoves.
+   * @param videoData - The data for the new video, excluding backend-generated fields like id, dateAdded, numberOfMoves, uploadedBy, createdAt, and updatedAt.
    * @param user - The user performing the action, for auditing.
    * @returns A promise that resolves with the newly created video and an audit log entry.
    */
-  addVideo(videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves'>, user: User): Promise<WriteResult<{ newVideo: DanceVideo }>>;
+  addVideo(videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>, user: User): Promise<WriteResult<{ newVideo: DanceVideo }>>;
 
   /**
    * Updates an existing video in the library.
