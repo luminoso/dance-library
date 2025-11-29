@@ -54,7 +54,7 @@ const Modal: React.FC<ModalProps> = ({
               id="modal-input"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               autoFocus
             />
           </div>
@@ -67,7 +67,7 @@ const Modal: React.FC<ModalProps> = ({
               id="modal-select"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               autoFocus
             >
               {selectOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -88,7 +88,7 @@ const Modal: React.FC<ModalProps> = ({
             onClick={handleConfirm}
             className={`px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 ${isDestructive
                 ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
-                : 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500'
+                : 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500'
               }`}
           >
             {finalConfirmLabel}

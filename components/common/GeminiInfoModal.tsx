@@ -19,13 +19,13 @@ const GeminiInfoModal: React.FC = () => {
         const lines = content.split('\n');
         return lines.map((line, index) => {
             if (line.startsWith('### ')) {
-                return <h3 key={index} className="text-lg font-semibold mt-4 mb-1 text-indigo-300">{line.substring(4)}</h3>;
+                return <h3 key={index} className="text-lg font-semibold mt-4 mb-1 text-blue-300">{line.substring(4)}</h3>;
             }
             if (line.startsWith('## ')) {
-                return <h2 key={index} className="text-xl font-bold mt-4 mb-2 text-indigo-300">{line.substring(3)}</h2>;
+                return <h2 key={index} className="text-xl font-bold mt-4 mb-2 text-blue-300">{line.substring(3)}</h2>;
             }
             if (line.startsWith('# ')) {
-                return <h1 key={index} className="text-2xl font-bold mt-4 mb-2 text-indigo-300">{line.substring(2)}</h1>;
+                return <h1 key={index} className="text-2xl font-bold mt-4 mb-2 text-blue-300">{line.substring(2)}</h1>;
             }
             if (line.startsWith('* ')) {
                 return <li key={index} className="ml-6 list-disc">{line.substring(2)}</li>;
@@ -56,7 +56,7 @@ const GeminiInfoModal: React.FC = () => {
             >
                 <div className="p-6 border-b border-slate-700">
                     <h3 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-                        <SparklesIcon className="h-6 w-6 text-indigo-400" />
+                        <SparklesIcon className="h-6 w-6 text-blue-400" />
                         {title}
                     </h3>
                 </div>
@@ -75,7 +75,7 @@ const GeminiInfoModal: React.FC = () => {
                      <button
                         type="button"
                         onClick={handleClose}
-                        className="px-6 py-2 bg-indigo-600 rounded-md text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-800"
+                        className="px-6 py-2 bg-blue-600 rounded-md text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-slate-800"
                     >
                         {t('common.cancel')}
                     </button>

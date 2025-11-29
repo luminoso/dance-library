@@ -11,13 +11,13 @@ const LoginPage: React.FC = () => {
   const { login } = useAppContext();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
+    <div className="flex items-center justify-center bg-slate-900 p-4">
       <div className="w-full max-w-md p-8 space-y-6 bg-slate-800 rounded-lg shadow-2xl">
         <div>
           <h1 className="text-center text-4xl font-extrabold text-white tracking-tight">
             {t('app.title')}
           </h1>
-          <h2 className="mt-2 text-center text-lg text-indigo-400">
+          <h2 className="mt-2 text-center text-lg text-blue-400">
             {t('login.title')}
           </h2>
         </div>

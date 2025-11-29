@@ -46,7 +46,7 @@ const ManageUsers: React.FC = () => {
   const RoleBadge: React.FC<{ role: User['role'] }> = ({ role }) => {
     if (role === 'admin') {
       return (
-        <span className="px-2 py-2 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300">
+        <span className="px-2 py-2 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300">
           {t('manageUsers.role.admin')}
         </span>
       );
@@ -57,7 +57,7 @@ const ManageUsers: React.FC = () => {
   return (
     <>
       <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-        <h2 className="text-3xl font-bold mb-6 text-indigo-400">{t('manageUsers.title')}</h2>
+        <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('manageUsers.title')}</h2>
 
         <div className="flex items-center justify-between gap-2 mb-6 border-b border-slate-700">
           <div className="flex items-center gap-2">
@@ -167,7 +167,7 @@ const FilterButton: React.FC<{ label: string, filter: StatusFilter, activeFilter
   <button
     onClick={() => onClick(filter)}
     className={`px-4 py-2 text-sm font-semibold rounded-t-md transition-colors ${activeFilter === filter
-      ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-500'
+      ? 'bg-slate-800 text-blue-400 border-b-2 border-blue-500'
       : 'text-slate-400 hover:text-white'
       }`}
   >

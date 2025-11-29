@@ -97,7 +97,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-      <h2 className="text-3xl font-bold mb-6 text-indigo-400">{title}</h2>
+      <h2 className="text-3xl font-bold mb-6 text-blue-400">{title}</h2>
 
       <div className={`grid grid-cols-1 ${tagType === 'move' ? 'md:grid-cols-2' : ''} gap-4 mb-6`}>
         <input
@@ -105,13 +105,13 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           placeholder={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
           value={textFilter}
           onChange={(e) => setTextFilter(e.target.value)}
-          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
         />
         {tagType === 'move' && (
           <select
             value={danceFilter}
             onChange={(e) => setDanceFilter(e.target.value)}
-            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="">{t('manageTags.filterByDance')}</option>
             {uniqueDanceNamesForFilter.map(dance => <option key={dance} value={dance}>{dance}</option>)}

@@ -111,7 +111,7 @@ const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isAc
   <Link
     to={to}
     className={`w-full flex items-center gap-4 p-4 rounded-md text-left transition-colors relative ${isActive
-        ? 'bg-indigo-600 text-white font-semibold'
+        ? 'bg-blue-600 text-white font-semibold'
         : 'text-slate-300 hover:bg-slate-700'
       }`}
   >

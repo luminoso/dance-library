@@ -18,7 +18,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
   return (
     <div
       onClick={onSelect}
-      className="bg-slate-800 rounded-lg overflow-hidden shadow-lg hover:shadow-indigo-500/30 transform hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col"
+      className="bg-slate-800 rounded-lg overflow-hidden shadow-lg hover:shadow-blue-500/30 transform hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col"
     >
       <div className="relative aspect-video bg-black">
         {hasValidVideoId ? (
@@ -72,7 +72,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">{t('library.moves')}</h4>
               <div className="flex flex-wrap gap-2">
                 {video.moves.map(move => (
-                  <span key={move.id} className="bg-slate-700 text-indigo-300 text-xs font-medium px-2 py-2 rounded-full">
+                  <span key={move.id} className="bg-slate-700 text-blue-300 text-xs font-medium px-2 py-2 rounded-full">
                     {move.name}
                   </span>
                 ))}
@@ -140,7 +140,7 @@ const VideoLibrary: React.FC = () => {
           {totalVideos === 0 && user?.role === 'admin' && (
             <button
               onClick={handleShowUploadForm}
-              className="mt-6 flex items-center gap-2 mx-auto px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-colors"
+              className="mt-6 flex items-center gap-2 mx-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-md transition-colors"
             >
               <UploadIcon />
               {t('library.addFirstVideo')}

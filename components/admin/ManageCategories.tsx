@@ -52,7 +52,7 @@ const ManageCategories: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-      <h2 className="text-3xl font-bold mb-6 text-indigo-400">{t('manageCategories.title')}</h2>
+      <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('manageCategories.title')}</h2>
 
       <div className="flex items-center gap-2 mb-6 border-b border-slate-700">
         <TabButton label={t('manageCategories.classLevelsTab')} isActive={activeTab === 'class'} onClick={() => setActiveTab('class')} />
@@ -64,7 +64,7 @@ const ManageCategories: React.FC = () => {
         placeholder={t('manageCategories.filterPlaceholder', { categoryType: categoryTypeName })}
         value={textFilter}
         onChange={(e) => setTextFilter(e.target.value)}
-        className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 mb-6"
+        className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 mb-6"
       />
 
       <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
@@ -136,7 +136,7 @@ const TabButton: React.FC<{ label: string, isActive: boolean, onClick: () => voi
   <button
     onClick={onClick}
     className={`px-4 py-2 text-sm font-semibold rounded-t-md transition-colors ${isActive
-        ? 'bg-slate-800 text-indigo-400 border-b-2 border-indigo-500'
+        ? 'bg-slate-800 text-blue-400 border-b-2 border-blue-500'
         : 'text-slate-400 hover:text-white'
       }`}
   >

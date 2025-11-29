@@ -43,7 +43,7 @@ const FilterBar: React.FC = () => {
               placeholder={t('filter.searchPlaceholder')}
               value={filters.generalSearch}
               onChange={handleInputChange}
-              className={`w-full pl-10 pr-4 py-2 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${filters.generalSearch ? 'border-red-500' : 'border-slate-700'
+              className={`w-full pl-10 pr-4 py-2 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${filters.generalSearch ? 'border-red-500' : 'border-slate-700'
                 }`}
             />
             <div className="absolute left-3 bottom-2.5 text-slate-400">
@@ -59,7 +59,7 @@ const FilterBar: React.FC = () => {
               name="context"
               value={filters.context}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${filters.context ? 'border-red-500' : 'border-slate-700'
+              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${filters.context ? 'border-red-500' : 'border-slate-700'
                 }`}
             >
               <option value="">{t('filter.allCategories')} ({totalAllCategories})</option>
@@ -84,7 +84,7 @@ const FilterBar: React.FC = () => {
               name="danceType"
               value={filters.danceType}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${filters.danceType ? 'border-red-500' : 'border-slate-700'
+              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${filters.danceType ? 'border-red-500' : 'border-slate-700'
                 }`}
             >
               <option value="">{t('filter.all')} ({totalAllDances})</option>
@@ -100,7 +100,7 @@ const FilterBar: React.FC = () => {
               name="move"
               value={filters.move}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${filters.move ? 'border-red-500' : 'border-slate-700'
+              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${filters.move ? 'border-red-500' : 'border-slate-700'
                 }`}
             >
               <option value="">{t('filter.allMoves')} ({totalAllMoves})</option>
@@ -120,7 +120,7 @@ const FilterBar: React.FC = () => {
               name="sortBy"
               value={filters.sortBy}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${filters.sortBy ? 'border-red-500' : 'border-slate-700'
+              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${filters.sortBy ? 'border-red-500' : 'border-slate-700'
                 }`}
             >
               <option value="dateAdded_desc">{t('filter.sortOptions.dateAdded_desc')}</option>

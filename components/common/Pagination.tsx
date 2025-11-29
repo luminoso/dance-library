@@ -74,7 +74,7 @@ const PageButton: React.FC<{ page: number; isActive?: boolean; onClick: (page: n
     <button
         onClick={() => onClick(page)}
         className={`w-10 h-10 rounded-md transition-colors text-sm font-semibold ${
-            isActive ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+            isActive ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
         }`}
     >
         {page}
