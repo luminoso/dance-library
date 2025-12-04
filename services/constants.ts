@@ -7,7 +7,7 @@ export const ADD_NEW_TAG_VALUE = '__ADD_NEW__';
 export const MOCK_API_DELAY_MS = 200;
 
 // Pagination constants
-export const VIDEOS_PER_PAGE = 8;
+export const VIDEOS_PER_PAGE = 24;
 export const USERS_PER_PAGE = 10;
 export const LOGS_PER_PAGE = 15;
 
@@ -33,5 +33,5 @@ export const INITIAL_FILTERS = {
   dateRange: '',
   customDate: '',
   context: '',
-  sortBy: 'dateAdded_desc',
+  sortBy: 'date_desc',
 };

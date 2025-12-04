@@ -1,7 +1,7 @@
 import React from 'react';
 import GoogleIcon from './icons/GoogleIcon';
 import FacebookIcon from './icons/FacebookIcon';
-import TwitterIcon from './icons/TwitterIcon';
+
 import OutlookIcon from './icons/OutlookIcon';
 import { useTranslation } from '../i18n';
 import { useAppContext } from '../context/AppContext';
@@ -26,7 +26,7 @@ const LoginPage: React.FC = () => {
           <p className="text-center text-slate-400">{t('login.instructions')}</p>
           <SocialButton provider="Google" icon={<GoogleIcon />} onClick={() => login('google')} />
           <SocialButton provider="Facebook" icon={<FacebookIcon />} onClick={() => login('facebook')} />
-          <SocialButton provider="Twitter (X)" icon={<TwitterIcon />} onClick={() => login('twitter')} />
+          <SocialButton provider="Microsoft" icon={<OutlookIcon />} onClick={() => login('outlook')} />
         </div>
       </div>
     </div>

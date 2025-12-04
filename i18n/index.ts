@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo } from 'react';
 import { DEFAULT_LANGUAGE } from '../services/constants';
+import enUS from './locales/en-US.json';
+import ptPT from './locales/pt-PT.json';
 
 export type SupportedLanguage = 'en-US' | 'pt-PT';
 
@@ -21,34 +23,18 @@ const getNestedTranslation = (obj: any, key: string): string | undefined => {
   return key.split('.').reduce((o, i) => (o ? o[i] : undefined), obj);
 }
 
+// Translations are now loaded directly at import time
+const translations: Record<SupportedLanguage, any> = {
+  'en-US': enUS,
+  'pt-PT': ptPT
+};
+
 export const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguage] = useState<SupportedLanguage>(getInitialLanguage());
-  const [translations, setTranslations] = useState<Record<SupportedLanguage, any> | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchTranslations = async () => {
-      try {
-        const [enUS, ptPT] = await Promise.all([
-          fetch('/i18n/locales/en-US.json').then(res => res.json()),
-          fetch('/i18n/locales/pt-PT.json').then(res => res.json())
-        ]);
-        setTranslations({ 'en-US': enUS, 'pt-PT': ptPT });
-      } catch (error) {
-        console.error("Failed to load translation files:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTranslations();
-  }, []);
 
   const t = useMemo(() => (key: string, options?: Record<string, string | number>): string => {
-    if (!translations) {
-      return key; // Return key during load
-    }
     let translation = getNestedTranslation(translations[language], key);
 
     if (!translation) {
@@ -68,12 +54,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     return translation;
-  }, [language, translations]);
-
-  if (isLoading) {
-    // Render nothing while translations are loading to prevent flicker
-    return null;
-  }
+  }, [language]);
 
   return React.createElement(
     LanguageContext.Provider,

@@ -28,6 +28,8 @@ export interface User {
   email: string;
   status: 'pending' | 'approved' | 'rejected';
   role: 'admin' | 'user';
+  allowedClasses?: string[];
+  hasEventAccess?: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -195,6 +195,13 @@ class APIBackendService implements BackendService {
         });
     }
 
+    async updateUserAccess(userId: string, allowedClasses: string[], hasEventAccess: boolean, adminUser: User): Promise<WriteResult<{ updatedUser: User }>> {
+        return await this._fetch<WriteResult<{ updatedUser: User }>>(`/users/${userId}/access`, {
+            method: 'PUT',
+            body: JSON.stringify({ allowedClasses, hasEventAccess })
+        });
+    }
+
     async getTaxonomyData(): Promise<{
         danceTypes: { name: string; count: number }[];
         moves: { name: string; dance: string; count: number }[];

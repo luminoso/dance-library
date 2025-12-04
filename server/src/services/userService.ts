@@ -8,6 +8,8 @@ export interface User {
     email: string;
     status: 'pending' | 'approved' | 'rejected';
     role: 'user' | 'admin';
+    allowed_classes?: string[];
+    has_event_access?: boolean;
     created_at: string;
     updated_at: string;
 }
@@ -65,6 +67,8 @@ export class UserService {
         email: string;
         status?: 'pending' | 'approved' | 'rejected';
         role?: 'user' | 'admin';
+        allowed_classes?: string[];
+        has_event_access?: boolean;
     }): Promise<User> {
         const id = generateId();
         const now = serverTimestamp();
@@ -76,6 +80,8 @@ export class UserService {
             email: userData.email,
             status: userData.status || 'pending',
             role: userData.role || 'user',
+            allowed_classes: userData.allowed_classes || [],
+            has_event_access: userData.has_event_access || false,
             created_at: now as any,
             updated_at: now as any,
         };
@@ -112,6 +118,16 @@ export class UserService {
      */
     async updateRole(userId: string, role: 'user' | 'admin'): Promise<User> {
         return this.update(userId, { role });
+    }
+
+    /**
+     * Update user access
+     */
+    async updateAccess(userId: string, allowedClasses: string[], hasEventAccess: boolean): Promise<User> {
+        return this.update(userId, {
+            allowed_classes: allowedClasses,
+            has_event_access: hasEventAccess
+        });
     }
 
     /**

@@ -5,6 +5,7 @@ import RejectIcon from '../icons/RejectIcon';
 import PromoteIcon from '../icons/PromoteIcon';
 import DemoteIcon from '../icons/DemoteIcon';
 import DeleteIcon from '../icons/DeleteIcon';
+import EditIcon from '../icons/EditIcon';
 import Modal from '../common/Modal';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
@@ -13,14 +14,38 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 
 const ManageUsers: React.FC = () => {
   const { t } = useTranslation();
-  const { state, approveUser, rejectUser, promoteUser, demoteUser, deleteAllRejectedUsers } = useAppContext();
+  const { state, approveUser, rejectUser, promoteUser, demoteUser, deleteAllRejectedUsers, updateUserAccess, uniqueClassLevels } = useAppContext();
   const { user: currentUser, users } = state;
   const [filter, setFilter] = useState<StatusFilter>('pending');
   const [modalState, setModalState] = useState<{
-    action: 'promote' | 'demote' | 'deleteAllRejected' | null;
+    action: 'promote' | 'demote' | 'deleteAllRejected' | 'manageAccess' | null;
     user: User | null;
   }>({ action: null, user: null });
 
+  const [accessForm, setAccessForm] = useState<{ allowedClasses: string[], hasEventAccess: boolean }>({ allowedClasses: [], hasEventAccess: false });
+
+  const openAccessModal = (user: User) => {
+    setAccessForm({
+      allowedClasses: user.allowedClasses || [],
+      hasEventAccess: user.hasEventAccess || false
+    });
+    setModalState({ action: 'manageAccess', user });
+  };
+
+  const handleAccessChange = (field: 'hasEventAccess', value: boolean) => {
+    setAccessForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleClassToggle = (className: string) => {
+    setAccessForm(prev => {
+      const current = prev.allowedClasses;
+      if (current.includes(className)) {
+        return { ...prev, allowedClasses: current.filter(c => c !== className) };
+      } else {
+        return { ...prev, allowedClasses: [...current, className] };
+      }
+    });
+  };
 
   const filteredUsers = useMemo(() => {
     const sorted = [...users].sort((a, b) => a.name.localeCompare(b.name));
@@ -99,6 +124,7 @@ const ManageUsers: React.FC = () => {
                 )}
                 {user.status === 'approved' && currentUser && user.id !== currentUser.id && (
                   <>
+                    <ActionButton icon={<EditIcon />} label={t('manageUsers.access')} onClick={() => openAccessModal(user)} />
                     {user.role === 'user' && (
                       <ActionButton icon={<PromoteIcon />} label={t('manageUsers.promote')} onClick={() => setModalState({ action: 'promote', user })} isPromote />
                     )}
@@ -115,6 +141,7 @@ const ManageUsers: React.FC = () => {
           )}
         </div>
       </div>
+
       {modalState.action === 'promote' && modalState.user && (
         <Modal
           title={t('manageUsers.promoteModal.title', { userName: modalState.user.name })}
@@ -128,6 +155,7 @@ const ManageUsers: React.FC = () => {
           <p className="text-slate-400">{t('manageUsers.promoteModal.description')}</p>
         </Modal>
       )}
+
       {modalState.action === 'demote' && modalState.user && (
         <Modal
           title={t('manageUsers.demoteModal.title', { userName: modalState.user.name })}
@@ -143,6 +171,7 @@ const ManageUsers: React.FC = () => {
           <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
         </Modal>
       )}
+
       {modalState.action === 'deleteAllRejected' && (
         <Modal
           title={t('manageUsers.deleteAllRejectedModal.title')}
@@ -157,6 +186,54 @@ const ManageUsers: React.FC = () => {
           <p className="text-slate-400">{t('manageUsers.deleteAllRejectedModal.description')}</p>
           <p className="mt-2 text-slate-300">{t('manageUsers.deleteAllRejectedModal.count', { count: users.filter(u => u.status === 'rejected').length })}</p>
           <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+        </Modal>
+      )}
+
+      {modalState.action === 'manageAccess' && modalState.user && (
+        <Modal
+          title={t('manageUsers.accessModal.title', { userName: modalState.user.name })}
+          onClose={() => setModalState({ action: null, user: null })}
+          onConfirm={() => {
+            if (modalState.user) {
+              updateUserAccess(modalState.user, accessForm.allowedClasses, accessForm.hasEventAccess);
+            }
+            setModalState({ action: null, user: null });
+          }}
+          confirmLabel={t('common.save')}
+        >
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="eventAccess"
+                checked={accessForm.hasEventAccess}
+                onChange={(e) => handleAccessChange('hasEventAccess', e.target.checked)}
+                className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800"
+              />
+              <label htmlFor="eventAccess" className="text-slate-200">{t('manageUsers.accessModal.hasEventAccess')}</label>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold text-slate-400 mb-2">{t('manageUsers.accessModal.allowedClasses')}</h4>
+              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-900/50 rounded-md">
+                {uniqueClassLevels.map(cls => (
+                  <div key={cls} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id={`class-${cls}`}
+                      checked={accessForm.allowedClasses.includes(cls)}
+                      onChange={() => handleClassToggle(cls)}
+                      className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800"
+                    />
+                    <label htmlFor={`class-${cls}`} className="text-sm text-slate-300">{cls}</label>
+                  </div>
+                ))}
+                {uniqueClassLevels.length === 0 && (
+                  <p className="text-xs text-slate-500 col-span-2">{t('manageUsers.accessModal.noClasses')}</p>
+                )}
+              </div>
+            </div>
+          </div>
         </Modal>
       )}
     </>

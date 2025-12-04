@@ -195,6 +195,16 @@ export interface BackendService {
   deleteAllRejectedUsers(adminUser: User): Promise<{ deletedCount: number; newAuditLogEntry: AuditLogEntry | null }>;
 
   /**
+   * Updates a user's access rights (allowed classes and event access).
+   * @param userId - The ID of the user to update.
+   * @param allowedClasses - The list of classes the user is allowed to access.
+   * @param hasEventAccess - Whether the user has access to event videos.
+   * @param adminUser - The admin user performing the action.
+   * @returns A promise that resolves with the updated user object and an audit log entry.
+   */
+  updateUserAccess(userId: string, allowedClasses: string[], hasEventAccess: boolean, adminUser: User): Promise<WriteResult<{ updatedUser: User }>>;
+
+  /**
    * Retrieves all unique taxonomy data (dance types, moves, class levels, events) along with their usage counts.
    * This is used to populate dropdowns in the UI for filtering and data entry.
    * @returns A promise that resolves to an object containing arrays of unique taxonomy items with counts.

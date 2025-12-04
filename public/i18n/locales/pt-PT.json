@@ -6,6 +6,7 @@
     "delete": "Apagar",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
+    "save": "Guardar",
     "undoneWarning": "Esta ação não pode ser desfeita.",
     "none": "Nenhum"
   },
@@ -42,8 +43,8 @@
     "events": "Eventos",
     "sortByLabel": "Ordenar Por",
     "sortOptions": {
-      "dateAdded_desc": "Data Adição (Recentes)",
-      "dateAdded_asc": "Data Adição (Antigos)",
+      "date_desc": "Data (Recentes)",
+      "date_asc": "Data (Antigos)",
       "videoLength_desc": "Duração (Longos)",
       "videoLength_asc": "Duração (Curtos)",
       "numberOfMoves_desc": "Movimentos (Mais)",
@@ -215,6 +216,19 @@
     "demoteModal": {
       "title": "Despromover {{userName}} de Admin?",
       "description": "Isto irá revogar os seus privilégios administrativos. Ele tornar-se-á um utilizador padrão com acesso apenas de visualização."
+    },
+    "access": "Gerir Acesso",
+    "accessModal": {
+      "title": "Gerir Acesso para {{userName}}",
+      "hasEventAccess": "Tem Acesso a Eventos",
+      "allowedClasses": "Turmas Permitidas",
+      "noClasses": "Nenhum nível de turma disponível"
+    },
+    "deleteAllRejected": "Apagar Todos os Rejeitados",
+    "deleteAllRejectedModal": {
+      "title": "Apagar Todos os Utilizadores Rejeitados?",
+      "description": "Isto irá apagar permanentemente todos os utilizadores com estado rejeitado. Esta ação não pode ser desfeita.",
+      "count": "{{count}} utilizador(es) rejeitado(s) será(ão) apagado(s)."
     }
   },
   "auditLog": {
@@ -256,7 +270,12 @@
       "updated": "Estado do utilizador atualizado.",
       "update_failed": "Falha ao atualizar o utilizador. As alterações foram revertidas.",
       "role_updated": "Função do utilizador atualizada.",
-      "role_update_failed": "Falha ao atualizar a função do utilizador. Por favor, tente novamente."
+      "role_update_failed": "Falha ao atualizar a função do utilizador. Por favor, tente novamente.",
+      "access_updated": "Acesso do utilizador atualizado com sucesso.",
+      "access_update_failed": "Falha ao atualizar o acesso do utilizador. Por favor, tente novamente.",
+      "noRejectedUsers": "Nenhum utilizador rejeitado para apagar.",
+      "rejectedDeleted": "{{count}} utilizador(es) rejeitado(s) apagado(s) com sucesso.",
+      "delete_failed": "Falha ao apagar utilizadores rejeitados. Por favor, tente novamente."
     },
     "tags": {
       "updated": "Tags atualizadas com sucesso!",

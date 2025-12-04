@@ -2,7 +2,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   FacebookAuthProvider,
-  TwitterAuthProvider,
+
   OAuthProvider,
   signOut,
   onAuthStateChanged,
@@ -28,7 +28,7 @@ export interface AuthProviderUser {
 export interface AuthService {
   signInWithGoogle(): Promise<AuthProviderUser | null>;
   signInWithFacebook(): Promise<AuthProviderUser | null>;
-  signInWithTwitter(): Promise<AuthProviderUser | null>;
+
   signInWithOutlook(): Promise<AuthProviderUser | null>;
   logout(): Promise<void>;
   onAuthStateChanged(callback: (user: AuthProviderUser | null) => void): () => void;
@@ -71,10 +71,7 @@ class LoginBackendService implements AuthService {
     return this._signInWithProvider(provider);
   }
 
-  async signInWithTwitter(): Promise<AuthProviderUser | null> {
-    const provider = new TwitterAuthProvider();
-    return this._signInWithProvider(provider);
-  }
+
 
   async signInWithOutlook(): Promise<AuthProviderUser | null> {
     const provider = new OAuthProvider('microsoft.com');

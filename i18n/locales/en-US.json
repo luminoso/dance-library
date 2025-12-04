@@ -6,6 +6,7 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "save": "Save",
     "undoneWarning": "This action cannot be undone.",
     "none": "None"
   },
@@ -42,8 +43,8 @@
     "events": "Events",
     "sortByLabel": "Sort By",
     "sortOptions": {
-      "dateAdded_desc": "Date Added (Newest)",
-      "dateAdded_asc": "Date Added (Oldest)",
+      "date_desc": "Date (Newest)",
+      "date_asc": "Date (Oldest)",
       "videoLength_desc": "Duration (Longest)",
       "videoLength_asc": "Duration (Shortest)",
       "numberOfMoves_desc": "Moves (Most)",
@@ -221,6 +222,13 @@
     "demoteModal": {
       "title": "Demote {{userName}} from Admin?",
       "description": "This will revoke their administrative privileges. They will become a standard user with view-only access."
+    },
+    "access": "Manage Access",
+    "accessModal": {
+      "title": "Manage Access for {{userName}}",
+      "hasEventAccess": "Has Event Access",
+      "allowedClasses": "Allowed Classes",
+      "noClasses": "No class levels available"
     }
   },
   "auditLog": {
@@ -263,6 +271,8 @@
       "update_failed": "Failed to update user. Changes have been reverted.",
       "role_updated": "User role updated.",
       "role_update_failed": "Failed to update user role. Please try again.",
+      "access_updated": "User access updated successfully.",
+      "access_update_failed": "Failed to update user access. Please try again.",
       "noRejectedUsers": "No rejected users to delete.",
       "rejectedDeleted": "Successfully deleted {{count}} rejected user(s).",
       "delete_failed": "Failed to delete rejected users. Please try again."

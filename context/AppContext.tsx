@@ -122,7 +122,7 @@ interface AppContextType {
   uniqueEvents: string[];
   // Async Actions
   fetchVideo: (id: string) => Promise<DanceVideo | null>;
-  login: (provider: 'google' | 'facebook' | 'twitter' | 'outlook') => Promise<void>;
+  login: (provider: 'google' | 'facebook' | 'outlook') => Promise<void>;
   logout: () => Promise<void>;
   addVideo: (videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>) => Promise<{ success: boolean; error?: string }>;
   updateVideo: (updatedVideo: DanceVideo) => Promise<{ success: boolean; error?: string }>;
@@ -138,6 +138,7 @@ interface AppContextType {
   renameCategory: (categoryType: 'class' | 'event', oldName: string, newName: string) => Promise<void>;
   mergeCategory: (categoryType: 'class' | 'event', sourceName: string, targetName: string) => Promise<void>;
   deleteCategory: (categoryType: 'class' | 'event', name: string) => Promise<void>;
+  updateUserAccess: (user: User, allowedClasses: string[], hasEventAccess: boolean) => Promise<void>;
   fetchAndShowDanceInfo: (danceName: string) => Promise<void>;
 }
 
@@ -331,7 +332,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [showToast]);
 
   // ASYNC ACTIONS
-  const login = useCallback(async (provider: 'google' | 'facebook' | 'twitter' | 'outlook') => {
+  const login = useCallback(async (provider: 'google' | 'facebook' | 'outlook') => {
     let authUser = null;
     try {
       switch (provider) {
@@ -341,9 +342,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         case 'facebook':
           authUser = await loginBackendService.signInWithFacebook();
           break;
-        case 'twitter':
-          authUser = await loginBackendService.signInWithTwitter();
-          break;
+
         case 'outlook':
           authUser = await loginBackendService.signInWithOutlook();
           break;
@@ -519,6 +518,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [state.user, showToast, t]);
 
+  const updateUserAccess = useCallback(async (userToUpdate: User, allowedClasses: string[], hasEventAccess: boolean) => {
+    if (!state.user) return;
+    try {
+      const { updatedUser, newAuditLogEntry } = await backendService.updateUserAccess(userToUpdate.id, allowedClasses, hasEventAccess, state.user);
+      dispatch({ type: 'UPDATE_USER', payload: updatedUser });
+      dispatch({ type: 'ADD_AUDIT_LOGS', payload: [newAuditLogEntry] });
+      showToast(t('toasts.user.access_updated'), 'success');
+    } catch (error: any) {
+      console.error('Failed to update user access:', error);
+      if (error.message.includes("Permission Denied")) {
+        showToast(t('toasts.auth.permissionDenied'), 'error');
+      } else {
+        showToast(t('toasts.user.access_update_failed'), 'error');
+      }
+    }
+  }, [state.user, showToast, t]);
+
   const deleteAllRejectedUsers = useCallback(async () => {
     if (!state.user) return;
 
@@ -618,6 +634,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     renameCategory,
     mergeCategory,
     deleteCategory,
+    updateUserAccess,
     fetchAndShowDanceInfo
   };
 

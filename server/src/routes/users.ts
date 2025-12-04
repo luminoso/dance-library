@@ -204,6 +204,53 @@ router.put('/:id/demote', requireAdmin, async (req: Request, res: Response, next
 });
 
 /**
+ * PUT /api/users/:id/access
+ * Update user access (allowed classes and event access)
+ */
+router.put('/:id/access', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { id } = req.params;
+        const { allowedClasses, hasEventAccess } = req.body;
+        const adminUser = (req as any).user;
+
+        // Validate allowedClasses is an array
+        if (allowedClasses !== undefined && !Array.isArray(allowedClasses)) {
+            return res.status(400).json({ message: 'allowedClasses must be an array' });
+        }
+
+        // Validate hasEventAccess is a boolean
+        if (hasEventAccess !== undefined && typeof hasEventAccess !== 'boolean') {
+            return res.status(400).json({ message: 'hasEventAccess must be a boolean' });
+        }
+
+        // Get user info
+        const user = await userService.findById(id);
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Update user access
+        const updatedUser = await userService.updateAccess(id, allowedClasses || [], hasEventAccess || false);
+
+        // Create audit log
+        const action = `Updated access for user: ${user.name}. Classes: [${(allowedClasses || []).join(', ')}], Event Access: ${hasEventAccess}`;
+        const newAuditLogEntry = await auditService.log({
+            user_name: adminUser.name,
+            action,
+            details: JSON.stringify({ allowedClasses, hasEventAccess })
+        });
+
+        res.json({
+            updatedUser: transformUser(updatedUser),
+            newAuditLogEntry: transformAuditEntry(newAuditLogEntry)
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+/**
  * DELETE /api/users/rejected
  * Delete all rejected users
  */

@@ -59,6 +59,24 @@ export async function authenticateToken(
     }
 }
 
+/**
+ * Optional authentication middleware
+ * If token provided, verifies it. If not, proceeds as guest.
+ */
+export async function optionalAuthenticateToken(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return next();
+    }
+
+    return authenticateToken(req, res, next);
+}
+
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
     const user = (req as any).user;
     if (!user || user.role !== 'admin') {

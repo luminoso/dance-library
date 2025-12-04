@@ -13,6 +13,8 @@ export function transformUser(user: User): any {
         email: user.email,
         status: user.status,
         role: user.role,
+        allowedClasses: user.allowed_classes || [],
+        hasEventAccess: user.has_event_access || false,
         createdAt: toISOString(user.created_at),
         updatedAt: toISOString(user.updated_at)
     };

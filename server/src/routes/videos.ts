@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, optionalAuthenticateToken } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { auditService } from '../services/auditService';
 
@@ -39,14 +39,52 @@ router.get('/taxonomy', async (req: Request, res: Response, next: NextFunction) 
  * GET /api/videos/:id
  * Get a single video by ID
  */
-router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.get('/:id', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
+        const user = (req as any).user;
 
         const video = await videoService.getById(id);
 
         if (!video) {
             return res.status(404).json({ message: 'Video not found' });
+        }
+
+        // Check visibility
+        let isVisible = true;
+        if (video.class_level || video.event) {
+            if (!user) {
+                isVisible = false;
+            } else if (user.role !== 'admin') {
+                const allowedClasses = user.allowed_classes || [];
+                const hasEventAccess = user.has_event_access || false;
+
+                const hasClassAccess = video.class_level ? allowedClasses.includes(video.class_level) : false;
+                const hasEventAccessRight = video.event ? hasEventAccess : false;
+
+                // If video has class, need class access. If video has event, need event access.
+                // If has both, need at least one? Or both?
+                // Logic in getFiltered was:
+                // 1. No class/event -> visible
+                // 2. Has class -> need class access
+                // 3. Has event -> need event access
+                // If it has BOTH, the getFiltered logic (OR) says: if class match OR event match -> visible.
+
+                const matchesClass = video.class_level ? allowedClasses.includes(video.class_level) : false;
+                const matchesEvent = video.event ? hasEventAccess : false;
+
+                // If it has only class -> matchesClass
+                // If it has only event -> matchesEvent
+                // If it has both -> matchesClass || matchesEvent
+
+                if (video.class_level && !video.event) isVisible = matchesClass;
+                else if (!video.class_level && video.event) isVisible = matchesEvent;
+                else if (video.class_level && video.event) isVisible = matchesClass || matchesEvent;
+            }
+        }
+
+        if (!isVisible) {
+            return res.status(403).json({ message: 'Access denied to this video' });
         }
 
         // Map to camelCase for frontend
@@ -75,7 +113,7 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
  * GET /api/videos
  * Get filtered and paginated videos
  */
-router.get('/', async (req: Request, res: Response, next: NextFunction) => {
+router.get('/', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const {
             page = '1',
@@ -86,7 +124,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
             dateRange,
             customDate,
             context,
-            sortBy = 'dateAdded_desc'
+            sortBy = 'date_desc'
         } = req.query;
 
         const pageNum = parseInt(page as string);
@@ -149,6 +187,22 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
             } else if (type === 'event') {
                 filters.eventName = value;
             }
+        }
+
+        // Add user access info
+        const user = (req as any).user;
+        if (user) {
+            filters.userAccess = {
+                isAdmin: user.role === 'admin',
+                allowedClasses: user.allowed_classes || [],
+                hasEventAccess: user.has_event_access || false
+            };
+        } else {
+            filters.userAccess = {
+                isAdmin: false,
+                allowedClasses: [],
+                hasEventAccess: false
+            };
         }
 
         const result = await videoService.getFiltered(filters);

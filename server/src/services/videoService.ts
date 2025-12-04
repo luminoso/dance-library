@@ -165,6 +165,11 @@ export class VideoService {
         sortBy?: string;
         page: number;
         perPage: number;
+        userAccess?: {
+            isAdmin: boolean;
+            allowedClasses: string[];
+            hasEventAccess: boolean;
+        };
     }): Promise<{ videos: DanceVideo[]; total: number; page: number; perPage: number; totalPages: number }> {
         let query = this.collection as FirebaseFirestore.Query;
 
@@ -180,7 +185,7 @@ export class VideoService {
         }
 
         // Sort - map camelCase to snake_case for Firestore
-        const sortFieldRaw = filters.sortBy?.split('_')[0] || 'dateAdded';
+        const sortFieldRaw = filters.sortBy?.split('_')[0] || 'date';
         const sortFieldMap: Record<string, string> = {
             'dateAdded': 'date_added',
             'videoLength': 'video_length',
@@ -213,6 +218,23 @@ export class VideoService {
                 return video;
             })
         );
+
+        // Filter by user access
+        if (filters.userAccess && !filters.userAccess.isAdmin) {
+            const { allowedClasses, hasEventAccess } = filters.userAccess;
+            allVideos = allVideos.filter(video => {
+                // 1. If video has no class AND no event, it's visible (public)
+                if (!video.class_level && !video.event) return true;
+
+                // 2. If video has class, user must have access to that class
+                if (video.class_level && allowedClasses.includes(video.class_level)) return true;
+
+                // 3. If video has event, user must have event access
+                if (video.event && hasEventAccess) return true;
+
+                return false;
+            });
+        }
 
         // Filter by move (in memory)
         if (filters.move) {

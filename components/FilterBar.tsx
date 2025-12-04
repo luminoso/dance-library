@@ -123,8 +123,8 @@ const FilterBar: React.FC = () => {
               className={`w-full py-2 px-4 bg-slate-800 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${filters.sortBy ? 'border-red-500' : 'border-slate-700'
                 }`}
             >
-              <option value="dateAdded_desc">{t('filter.sortOptions.dateAdded_desc')}</option>
-              <option value="dateAdded_asc">{t('filter.sortOptions.dateAdded_asc')}</option>
+              <option value="date_desc">{t('filter.sortOptions.date_desc')}</option>
+              <option value="date_asc">{t('filter.sortOptions.date_asc')}</option>
               <option value="videoLength_desc">{t('filter.sortOptions.videoLength_desc')}</option>
               <option value="videoLength_asc">{t('filter.sortOptions.videoLength_asc')}</option>
               <option value="numberOfMoves_desc">{t('filter.sortOptions.numberOfMoves_desc')}</option>
