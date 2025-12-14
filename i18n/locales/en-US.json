@@ -229,6 +229,10 @@
       "hasEventAccess": "Has Event Access",
       "allowedClasses": "Allowed Classes",
       "noClasses": "No class levels available"
+    },
+    "tags": {
+      "events": "Events",
+      "moreClasses": "+{{count}} more"
     }
   },
   "auditLog": {

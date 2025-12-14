@@ -7,6 +7,7 @@ import DemoteIcon from '../icons/DemoteIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import EditIcon from '../icons/EditIcon';
 import Modal from '../common/Modal';
+import DropdownMenu, { type DropdownMenuItem } from '../common/DropdownMenu';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
 
@@ -55,6 +56,67 @@ const ManageUsers: React.FC = () => {
     return sorted.filter(user => user.status === filter);
   }, [users, filter]);
 
+  const getActionsForUser = (user: User): DropdownMenuItem[] => {
+    const actions: DropdownMenuItem[] = [];
+
+    if (user.status === 'pending') {
+      actions.push({
+        label: t('manageUsers.approve'),
+        icon: <ApproveIcon />,
+        onClick: () => approveUser(user),
+      });
+      actions.push({
+        label: t('manageUsers.reject'),
+        icon: <RejectIcon />,
+        onClick: () => rejectUser(user),
+        isDestructive: true,
+      });
+    }
+
+    if (user.status === 'rejected') {
+      actions.push({
+        label: t('manageUsers.approve'),
+        icon: <ApproveIcon />,
+        onClick: () => approveUser(user),
+      });
+    }
+
+    if (user.status === 'approved' && currentUser && user.id !== currentUser.id) {
+      actions.push({
+        label: t('manageUsers.access'),
+        icon: <EditIcon />,
+        onClick: () => openAccessModal(user),
+      });
+
+      if (user.role === 'user') {
+        actions.push({
+          label: t('manageUsers.promote'),
+          icon: <PromoteIcon />,
+          onClick: () => setModalState({ action: 'promote', user }),
+          isPromote: true,
+        });
+      }
+
+      if (user.role === 'admin') {
+        actions.push({
+          label: t('manageUsers.demote'),
+          icon: <DemoteIcon />,
+          onClick: () => setModalState({ action: 'demote', user }),
+          isDestructive: true,
+        });
+      }
+
+      actions.push({
+        label: t('manageUsers.revoke'),
+        icon: <RejectIcon />,
+        onClick: () => rejectUser(user),
+        isDestructive: true,
+      });
+    }
+
+    return actions;
+  };
+
   const StatusBadge: React.FC<{ status: User['status'] }> = ({ status }) => {
     const statusMap = {
       pending: 'bg-yellow-500/20 text-yellow-300',
@@ -62,7 +124,7 @@ const ManageUsers: React.FC = () => {
       rejected: 'bg-red-500/20 text-red-300',
     };
     return (
-      <span className={`px-2 py-2 text-xs font-semibold rounded-full ${statusMap[status]}`}>
+      <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${statusMap[status]}`}>
         {t(`manageUsers.status.${status}`)}
       </span>
     );
@@ -71,12 +133,41 @@ const ManageUsers: React.FC = () => {
   const RoleBadge: React.FC<{ role: User['role'] }> = ({ role }) => {
     if (role === 'admin') {
       return (
-        <span className="px-2 py-2 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300">
+        <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-500/20 text-blue-300">
           {t('manageUsers.role.admin')}
         </span>
       );
     }
     return null;
+  };
+
+  const UserTags: React.FC<{ user: User }> = ({ user }) => {
+    const classes = user.allowedClasses || [];
+    const maxVisibleClasses = 2;
+    const visibleClasses = classes.slice(0, maxVisibleClasses);
+    const remainingCount = classes.length - maxVisibleClasses;
+
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusBadge status={user.status} />
+        <RoleBadge role={user.role} />
+        {user.hasEventAccess && (
+          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-500/20 text-purple-300">
+            {t('manageUsers.tags.events')}
+          </span>
+        )}
+        {visibleClasses.map(cls => (
+          <span key={cls} className="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-600 text-slate-300">
+            {cls}
+          </span>
+        ))}
+        {remainingCount > 0 && (
+          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-700 text-slate-400">
+            {t('manageUsers.tags.moreClasses', { count: remainingCount })}
+          </span>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -94,7 +185,7 @@ const ManageUsers: React.FC = () => {
           {users.filter(u => u.status === 'rejected').length > 0 && (
             <button
               onClick={() => setModalState({ action: 'deleteAllRejected', user: null })}
-              className="px-4 py-2 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-md text-sm font-semibold transition-colors flex items-center gap-2"
+              className="px-3 py-1.5 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-md text-sm font-medium transition-colors flex items-center gap-2"
             >
               <DeleteIcon />
               <span className="hidden sm:inline">{t('manageUsers.deleteAllRejected')}</span>
@@ -102,39 +193,21 @@ const ManageUsers: React.FC = () => {
           )}
         </div>
 
-        <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+        <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
           {filteredUsers.length > 0 ? filteredUsers.map(user => (
-            <div key={user.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-slate-700/50 p-3 rounded-md gap-4">
-              <div>
-                <p className="font-semibold text-slate-200">{user.name}</p>
-                <p className="text-sm text-slate-400">{user.email}</p>
+            <div key={user.id} className="flex items-center justify-between bg-slate-700/50 p-3 rounded-md gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-shrink">
+                    <p className="font-medium text-slate-200 truncate">{user.name}</p>
+                    <p className="text-sm text-slate-400 truncate">{user.email}</p>
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <UserTags user={user} />
+                </div>
               </div>
-              <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto">
-                <StatusBadge status={user.status} />
-                <RoleBadge role={user.role} />
-                <div className="flex-grow" />
-                {user.status === 'pending' && (
-                  <>
-                    <ActionButton icon={<ApproveIcon />} label={t('manageUsers.approve')} onClick={() => approveUser(user)} />
-                    <ActionButton icon={<RejectIcon />} label={t('manageUsers.reject')} onClick={() => rejectUser(user)} isDestructive />
-                  </>
-                )}
-                {user.status === 'rejected' && (
-                  <ActionButton icon={<ApproveIcon />} label={t('manageUsers.approve')} onClick={() => approveUser(user)} />
-                )}
-                {user.status === 'approved' && currentUser && user.id !== currentUser.id && (
-                  <>
-                    <ActionButton icon={<EditIcon />} label={t('manageUsers.access')} onClick={() => openAccessModal(user)} />
-                    {user.role === 'user' && (
-                      <ActionButton icon={<PromoteIcon />} label={t('manageUsers.promote')} onClick={() => setModalState({ action: 'promote', user })} isPromote />
-                    )}
-                    {user.role === 'admin' && (
-                      <ActionButton icon={<DemoteIcon />} label={t('manageUsers.demote')} onClick={() => setModalState({ action: 'demote', user })} isDestructive />
-                    )}
-                    <ActionButton icon={<RejectIcon />} label={t('manageUsers.revoke')} onClick={() => rejectUser(user)} isDestructive />
-                  </>
-                )}
-              </div>
+              <DropdownMenu items={getActionsForUser(user)} />
             </div>
           )) : (
             <p className="text-slate-500 text-center py-8">{t('manageUsers.noUsers')}</p>
@@ -249,22 +322,6 @@ const FilterButton: React.FC<{ label: string, filter: StatusFilter, activeFilter
       }`}
   >
     {label}
-  </button>
-);
-
-const ActionButton: React.FC<{ icon: React.ReactNode, label: string, onClick: () => void, isDestructive?: boolean, isPromote?: boolean }> = ({ icon, label, onClick, isDestructive, isPromote }) => (
-  <button
-    onClick={onClick}
-    title={label}
-    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition-colors ${isDestructive
-      ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
-      : isPromote
-        ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
-        : 'bg-green-500/20 text-green-300 hover:bg-green-500/30'
-      }`}
-  >
-    {icon}
-    <span className="hidden sm:inline">{label}</span>
   </button>
 );
 

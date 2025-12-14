@@ -17,14 +17,18 @@ interface VideoPlayerProps {
 }
 
 const formatTime = (seconds: number): string => {
-  const mins = Math.floor(seconds / 60);
+  const hours = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
 const parseTimestampToSeconds = (timestamp: string): number => {
   const parts = timestamp.split(':').map(Number);
-  if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+  if (parts.length === 3 && parts.every(p => !isNaN(p))) {
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+  if (parts.length === 2 && parts.every(p => !isNaN(p))) {
     return parts[0] * 60 + parts[1];
   }
   return 0;
@@ -92,6 +96,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     if (!danceToUse) return [];
     return uniqueMoves.filter(m => m.dance === danceToUse).map(m => m.name).sort();
   }, [uniqueMoves, video?.danceName, isEditing, editableDanceName]);
+
+  const sortedMoves = useMemo(() => {
+    if (!video?.moves) return [];
+    return [...video.moves].sort((a, b) => a.timestamp - b.timestamp);
+  }, [video?.moves]);
 
   useEffect(() => {
     const loadVideo = async () => {
@@ -213,12 +222,16 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       }
       setEditableDateAdded(dateAddedValue);
 
-      setEditableMoves(video.moves.map(m => ({
-        id: m.id,
-        selectedMove: m.name,
-        newMoveName: '',
-        timestamp: formatTime(m.timestamp)
-      })));
+      setEditableMoves(
+        [...video.moves]
+          .sort((a, b) => a.timestamp - b.timestamp)
+          .map(m => ({
+            id: m.id,
+            selectedMove: m.name,
+            newMoveName: '',
+            timestamp: formatTime(m.timestamp)
+          }))
+      );
       setEditableDescription(video.description || '');
       const categoryType = video.classLevel ? 'class' : video.event ? 'event' : null;
       setEditableCategory(categoryType);
@@ -314,11 +327,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       setEditableDanceName('');
     }
     // Reset moves when dance type changes
-    setEditableMoves([{ id: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00' }]);
+    setEditableMoves([{ id: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00:00' }]);
   };
 
   const handleAddMove = () => {
-    setEditableMoves([...editableMoves, { id: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00' }]);
+    setEditableMoves([...editableMoves, { id: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00:00' }]);
   };
 
   return (
@@ -551,7 +564,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                             />
                           )}
                         </div>
-                        <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="MM:SS" pattern="[0-5]?\d:[0-5]\d" className="w-20 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500" />
+                        <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="HH:mm:ss" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500" />
                         <button type="button" onClick={() => handleRemoveMove(index)} className="p-2 text-red-400 hover:bg-red-500/20 rounded-full transition-colors" title={t('videoPlayer.removeMove')}><DeleteIcon /></button>
                       </div>
                     ))}
@@ -571,9 +584,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 </div>
               ) : (
                 <>
-                  {Array.isArray(video.moves) && video.moves.length > 0 ? (
+                  {sortedMoves.length > 0 ? (
                     <ul className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
-                      {video.moves.map(move => (
+                      {sortedMoves.map(move => (
                         <li key={move.id} className="group flex items-center gap-4 p-3 rounded-md hover:bg-slate-700/50 transition-colors">
                           <button onClick={() => seekTo(move.timestamp)} className="flex-shrink-0 px-4 py-2 bg-slate-700 text-blue-300 text-sm font-mono rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
                             {formatTime(move.timestamp)}

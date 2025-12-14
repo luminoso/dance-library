@@ -224,6 +224,10 @@
       "allowedClasses": "Turmas Permitidas",
       "noClasses": "Nenhum nível de turma disponível"
     },
+    "tags": {
+      "events": "Eventos",
+      "moreClasses": "+{{count}} mais"
+    },
     "deleteAllRejected": "Apagar Todos os Rejeitados",
     "deleteAllRejectedModal": {
       "title": "Apagar Todos os Utilizadores Rejeitados?",
