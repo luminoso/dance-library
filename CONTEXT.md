@@ -1,0 +1,82 @@
+# Dance video gallery
+
+A members-only gallery of YouTube dance class and event recordings, tagged by dance and by the moves taught, with per-user access to restricted content.
+
+## Language
+
+### Content
+
+**Video**:
+A YouTube recording of one dance class or event, tagged with one Dance and any number of Moves.
+_Avoid_: movie, clip, item
+
+**Dance**:
+The style a Video belongs to (for example Salsa). A Dance is one kind of Tag.
+_Avoid_: dance type, dance name
+
+**Move**:
+A named step taught in a Video, placed at a timestamp, belonging to a Dance. A Move is one kind of Tag.
+_Avoid_: step, figure
+
+**Tag**:
+A Dance or Move name shared across Videos. Tags can be renamed, merged and deleted for every Video at once.
+
+**Category**:
+A Video's context: its Class level, its Event, or both. A Video with neither is Public.
+_Avoid_: context, type
+
+**Class level**:
+The teaching level of a class Video (for example Beginner).
+
+**Event**:
+The named event a Video was recorded at.
+
+**Taxonomy**:
+Every Tag and Category currently used by at least one Video.
+
+**Draft**:
+The in-progress form state for creating or editing a Video before it is saved.
+
+### Access
+
+**User**:
+An account with a Status and a Role.
+_Avoid_: member, account
+
+**Status**:
+Where a User sits in approval: pending, approved or rejected. Only approved Users see any content.
+
+**Role**:
+What an approved User may administer: user or admin.
+
+**Access**:
+An approved User's list of allowed Class levels plus whether they have Event access.
+_Avoid_: permissions
+
+**Viewer**:
+Whoever is looking at content right now: an approved User with their Access, or an anonymous visitor such as a link-preview crawler.
+
+**Public video**:
+A Video with no Category. Visible to every approved User and described to anonymous Viewers.
+
+**Restricted video**:
+A Video with a Class level or an Event. Visible when the Viewer's Access covers the Class level or grants Event access; a Video with both is visible when either does.
+
+### Library
+
+**Library**:
+The Videos a Viewer may see, narrowed by their Filter and shown a page at a time.
+_Avoid_: gallery, list, feed
+
+**Filter**:
+The Viewer's current query over the Library: free text, Dance, Move, date window, Category and sort order.
+
+**Facets**:
+The Taxonomy with a count per option, computed under every part of the Filter except the option's own dimension.
+_Avoid_: filter options, counts
+
+### Administration
+
+**Audit event**:
+A record that a User did something notable: an event kind plus the operands needed to describe it, rendered into the reader's language when shown.
+_Avoid_: audit log entry, action string, log line
