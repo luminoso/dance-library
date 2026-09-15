@@ -30,8 +30,6 @@ export const INITIAL_FILTERS = {
   generalSearch: '',
   danceType: '',
   move: '',
-  dateRange: '',
-  customDate: '',
   context: '',
   sortBy: 'date_desc',
 };

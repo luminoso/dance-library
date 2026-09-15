@@ -14,10 +14,6 @@ const FilterBar: React.FC = () => {
     const { name, value } = e.target;
     const newFilters = { ...filters, [name]: value };
 
-    if (name === 'dateRange' && value !== 'custom') {
-      newFilters.customDate = '';
-    }
-
     dispatch({ type: 'SET_FILTERS', payload: newFilters });
   };
 

@@ -24,13 +24,6 @@ export interface DanceVideo {
     moves?: DanceMove[];
 }
 
-export interface FilterOptions {
-    danceTypes: { name: string; count: number }[];
-    moves: { name: string; dance: string; count: number }[];
-    classLevels: { name: string; count: number }[];
-    events: { name: string; count: number }[];
-}
-
 export class VideoService {
     private collection = db.collection(collections.videos);
 
@@ -151,66 +144,14 @@ export class VideoService {
     }
 
     /**
-     * Get filtered and paginated videos
+     * Get every video with its moves loaded
      */
-    async getFiltered(filters: {
-        generalSearch?: string;
-        danceType?: string;
-        move?: string;
-        dateRange?: string;
-        customDate?: string;
-        context?: string;
-        classLevel?: string;
-        eventName?: string;
-        sortBy?: string;
-        page: number;
-        perPage: number;
-        userAccess?: {
-            isAdmin: boolean;
-            allowedClasses: string[];
-            hasEventAccess: boolean;
-        };
-    }): Promise<{ videos: DanceVideo[]; total: number; page: number; perPage: number; totalPages: number }> {
-        let query = this.collection as FirebaseFirestore.Query;
+    // ponytail: whole collection per request (ADR-0002); cache the fetched set if it grows past a few thousand.
+    // ponytail: one moves fetch per video; collapse with a collectionGroup('moves') query if the round trips hurt.
+    async getAll(): Promise<DanceVideo[]> {
+        const snapshot = await this.collection.get();
 
-        // Apply filters
-        if (filters.danceType) {
-            query = query.where('dance_name', '==', filters.danceType);
-        }
-
-        if (filters.context === 'class' && filters.classLevel) {
-            query = query.where('class_level', '==', filters.classLevel);
-        } else if (filters.context === 'event' && filters.eventName) {
-            query = query.where('event', '==', filters.eventName);
-        }
-
-        // Sort - map camelCase to snake_case for Firestore
-        const sortFieldRaw = filters.sortBy?.split('_')[0] || 'date';
-        const sortFieldMap: Record<string, string> = {
-            'dateAdded': 'date_added',
-            'videoLength': 'video_length',
-            'numberOfMoves': 'number_of_moves'
-        };
-        const sortField = sortFieldMap[sortFieldRaw] || sortFieldRaw;
-        const sortDirection = filters.sortBy?.includes('_asc') ? 'asc' : 'desc';
-
-        console.log('[VideoService.getFiltered] 🔍 Query setup:', {
-            sortFieldRaw,
-            sortField,
-            sortDirection,
-            danceType: filters.danceType,
-            context: filters.context,
-            classLevel: filters.classLevel
-        });
-
-        query = query.orderBy(sortField as any, sortDirection as any);
-
-        // Get all matching docs (we'll filter moves and general search in memory)
-        console.log('[VideoService.getFiltered] Executing Firestore query...');
-        const snapshot = await query.get();
-        console.log('[VideoService.getFiltered] Query returned', snapshot.size, 'documents');
-
-        let allVideos = await Promise.all(
+        return Promise.all(
             snapshot.docs.map(async doc => {
                 const video = { id: doc.id, ...doc.data() } as DanceVideo;
                 const movesSnapshot = await doc.ref.collection('moves').get();
@@ -218,113 +159,6 @@ export class VideoService {
                 return video;
             })
         );
-
-        // Filter by user access
-        if (filters.userAccess && !filters.userAccess.isAdmin) {
-            const { allowedClasses, hasEventAccess } = filters.userAccess;
-            allVideos = allVideos.filter(video => {
-                // 1. If video has no class AND no event, it's visible (public)
-                if (!video.class_level && !video.event) return true;
-
-                // 2. If video has class, user must have access to that class
-                if (video.class_level && allowedClasses.includes(video.class_level)) return true;
-
-                // 3. If video has event, user must have event access
-                if (video.event && hasEventAccess) return true;
-
-                return false;
-            });
-        }
-
-        // Filter by move (in memory)
-        if (filters.move) {
-            allVideos = allVideos.filter(v =>
-                v.moves?.some(m => m.name === filters.move)
-            );
-        }
-
-        // Filter by general search (in memory)
-        if (filters.generalSearch) {
-            const searchLower = filters.generalSearch.toLowerCase();
-            allVideos = allVideos.filter(v =>
-                v.dance_name.toLowerCase().includes(searchLower) ||
-                v.description?.toLowerCase().includes(searchLower) ||
-                v.moves?.some(m => m.name.toLowerCase().includes(searchLower))
-            );
-        }
-
-        // Pagination
-        const total = allVideos.length;
-        const start = (filters.page - 1) * filters.perPage;
-        const videos = allVideos.slice(start, start + filters.perPage);
-
-        return {
-            videos,
-            total,
-            page: filters.page,
-            perPage: filters.perPage,
-            totalPages: Math.ceil(total / filters.perPage),
-        };
-    }
-
-    /**
-     * Get taxonomy data (all unique values with counts)
-     */
-    async getTaxonomy(): Promise<FilterOptions> {
-        const snapshot = await this.collection.get();
-
-        const danceTypesMap = new Map<string, number>();
-        const movesMap = new Map<string, { dance: string; count: number }>();
-        const classLevelsMap = new Map<string, number>();
-        const eventsMap = new Map<string, number>();
-
-        for (const doc of snapshot.docs) {
-            const video = doc.data() as DanceVideo;
-
-            // Dance types
-            if (video.dance_name) {
-                danceTypesMap.set(video.dance_name, (danceTypesMap.get(video.dance_name) || 0) + 1);
-            }
-
-            // Class levels
-            if (video.class_level) {
-                classLevelsMap.set(video.class_level, (classLevelsMap.get(video.class_level) || 0) + 1);
-            }
-
-            // Events
-            if (video.event) {
-                eventsMap.set(video.event, (eventsMap.get(video.event) || 0) + 1);
-            }
-
-            // Moves
-            const movesSnapshot = await doc.ref.collection('moves').get();
-            movesSnapshot.docs.forEach(moveDoc => {
-                const move = moveDoc.data() as DanceMove;
-                if (move.name) {
-                    const existing = movesMap.get(move.name);
-                    if (existing) {
-                        existing.count++;
-                    } else {
-                        movesMap.set(move.name, { dance: video.dance_name, count: 1 });
-                    }
-                }
-            });
-        }
-
-        return {
-            danceTypes: Array.from(danceTypesMap.entries())
-                .map(([name, count]) => ({ name, count }))
-                .sort((a, b) => a.name.localeCompare(b.name)),
-            moves: Array.from(movesMap.entries())
-                .map(([name, { dance, count }]) => ({ name, dance, count }))
-                .sort((a, b) => a.name.localeCompare(b.name)),
-            classLevels: Array.from(classLevelsMap.entries())
-                .map(([name, count]) => ({ name, count }))
-                .sort((a, b) => a.name.localeCompare(b.name)),
-            events: Array.from(eventsMap.entries())
-                .map(([name, count]) => ({ name, count }))
-                .sort((a, b) => a.name.localeCompare(b.name)),
-        };
     }
 
     /**

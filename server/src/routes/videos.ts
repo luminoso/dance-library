@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { authenticateToken, optionalAuthenticateToken, requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
+import { queryVideos, Filter } from '../services/videoQuery';
 import { auditService } from '../services/auditService';
 
 const router = Router();
@@ -20,15 +21,16 @@ const isValidYoutubeVideoId = (videoId: string | null | undefined): boolean => {
  * GET /api/videos/taxonomy
  * Get all unique taxonomy data (dance types, moves, class levels, events)
  */
-router.get('/taxonomy', async (req: Request, res: Response, next: NextFunction) => {
+router.get('/taxonomy', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const taxonomy = await videoService.getTaxonomy();
+        const { facets } = queryVideos(await videoService.getAll(), (req as any).user || null, {}, 1, 0);
 
+        // The Library reads filterOptions.dances, this route's callers read taxonomy.danceTypes.
         res.json({
-            danceTypes: taxonomy.danceTypes,
-            moves: taxonomy.moves,
-            classLevels: taxonomy.classLevels,
-            events: taxonomy.events
+            danceTypes: facets.dances,
+            moves: facets.moves,
+            classLevels: facets.classLevels,
+            events: facets.events
         });
     } catch (error) {
         next(error);
@@ -58,17 +60,6 @@ router.get('/:id', optionalAuthenticateToken, async (req: Request, res: Response
             } else if (user.role !== 'admin') {
                 const allowedClasses = user.allowed_classes || [];
                 const hasEventAccess = user.has_event_access || false;
-
-                const hasClassAccess = video.class_level ? allowedClasses.includes(video.class_level) : false;
-                const hasEventAccessRight = video.event ? hasEventAccess : false;
-
-                // If video has class, need class access. If video has event, need event access.
-                // If has both, need at least one? Or both?
-                // Logic in getFiltered was:
-                // 1. No class/event -> visible
-                // 2. Has class -> need class access
-                // 3. Has event -> need event access
-                // If it has BOTH, the getFiltered logic (OR) says: if class match OR event match -> visible.
 
                 const matchesClass = video.class_level ? allowedClasses.includes(video.class_level) : false;
                 const matchesEvent = video.event ? hasEventAccess : false;
@@ -115,137 +106,45 @@ router.get('/:id', optionalAuthenticateToken, async (req: Request, res: Response
  */
 router.get('/', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const {
-            page = '1',
-            perPage = '20',
-            generalSearch,
-            danceType,
-            move,
-            dateRange,
-            customDate,
-            context,
-            sortBy = 'date_desc'
-        } = req.query;
+        const { page = '1', perPage = '20', generalSearch, danceType, move, context, sortBy = 'date_desc' } = req.query;
 
-        const pageNum = parseInt(page as string);
-        const perPageNum = parseInt(perPage as string);
-
-        // Build filter object
-        const filters: any = {
-            page: pageNum,
-            perPage: perPageNum,
+        const filter: Filter = {
+            generalSearch: generalSearch as string,
+            danceType: danceType as string,
+            move: move as string,
+            context: context as string,
             sortBy: sortBy as string
         };
 
-        if (generalSearch) {
-            filters.generalSearch = generalSearch as string;
-        }
-
-        if (danceType) {
-            filters.danceType = danceType as string;
-        }
-
-        if (move) {
-            filters.move = move as string;
-        }
-
-        if (dateRange && dateRange !== 'all') {
-            const now = new Date();
-            let cutoffDate: Date;
-
-            switch (dateRange) {
-                case '2w':
-                    cutoffDate = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
-                    break;
-                case '2m':
-                    cutoffDate = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
-                    break;
-                case '6m':
-                    cutoffDate = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
-                    break;
-                case '1y':
-                    cutoffDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-                    break;
-                case 'custom':
-                    if (customDate) {
-                        cutoffDate = new Date(customDate as string);
-                    } else {
-                        cutoffDate = new Date(0);
-                    }
-                    break;
-                default:
-                    cutoffDate = new Date(0);
-            }
-
-            filters.dateFrom = cutoffDate.toISOString();
-        }
-
-        if (context) {
-            const [type, value] = (context as string).split(':');
-            if (type === 'class') {
-                filters.classLevel = value;
-            } else if (type === 'event') {
-                filters.eventName = value;
-            }
-        }
-
-        // Add user access info
-        const user = (req as any).user;
-        if (user) {
-            filters.userAccess = {
-                isAdmin: user.role === 'admin',
-                allowedClasses: user.allowed_classes || [],
-                hasEventAccess: user.has_event_access || false
-            };
-        } else {
-            filters.userAccess = {
-                isAdmin: false,
-                allowedClasses: [],
-                hasEventAccess: false
-            };
-        }
-
-        const result = await videoService.getFiltered(filters);
-
-        // Map videos to camelCase for frontend
-        const mappedVideos = result.videos.map(video => ({
-            id: video.id,
-            youtubeVideoId: video.youtube_video_id,
-            danceName: video.dance_name,
-            date: video.date,
-            dateAdded: video.date_added,
-            videoLength: video.video_length,
-            numberOfMoves: video.number_of_moves,
-            classLevel: video.class_level,
-            event: video.event,
-            description: video.description,
-            uploadedBy: video.uploaded_by,
-            createdAt: video.created_at,
-            updatedAt: video.updated_at,
-            moves: video.moves || []
-        }));
-
-        // Get taxonomy for filter options (filtered by current query)
-        const taxonomy = await videoService.getTaxonomy();
-
-        console.log('[GET /api/videos] 🔍 Response:', {
-            videosCount: mappedVideos.length,
-            total: result.total,
-            filters,
-            firstVideo: mappedVideos[0] || 'none'
-        });
+        const result = queryVideos(
+            await videoService.getAll(),
+            (req as any).user || null,
+            filter,
+            parseInt(page as string),
+            parseInt(perPage as string)
+        );
 
         res.json({
             paginatedVideos: {
-                data: mappedVideos,
+                data: result.videos.map(video => ({
+                    id: video.id,
+                    youtubeVideoId: video.youtube_video_id,
+                    danceName: video.dance_name,
+                    date: video.date,
+                    dateAdded: video.date_added,
+                    videoLength: video.video_length,
+                    numberOfMoves: video.number_of_moves,
+                    classLevel: video.class_level,
+                    event: video.event,
+                    description: video.description,
+                    uploadedBy: video.uploaded_by,
+                    createdAt: video.created_at,
+                    updatedAt: video.updated_at,
+                    moves: video.moves || []
+                })),
                 total: result.total
             },
-            filterOptions: {
-                dances: taxonomy.danceTypes,
-                moves: taxonomy.moves,
-                classLevels: taxonomy.classLevels,
-                events: taxonomy.events
-            }
+            filterOptions: result.facets
         });
     } catch (error) {
         next(error);
@@ -303,10 +202,10 @@ router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Resp
             const newVideo = await videoService.create(videoData, moves || []);
 
             // Check for new taxonomy entries and create audit logs
-            const taxonomy = await videoService.getTaxonomy();
+            const { facets } = queryVideos(await videoService.getAll(), user, {}, 1, 0);
 
             // Check if dance type is new (count === 1 means it was just added)
-            const danceTypeEntry = taxonomy.danceTypes.find((d: any) => d.name === danceName);
+            const danceTypeEntry = facets.dances.find(d => d.name === danceName);
             if (danceTypeEntry && danceTypeEntry.count === 1) {
                 await auditService.log({
                     user_name: user.name,
@@ -317,7 +216,7 @@ router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Resp
 
             // Check if class level is new
             if (classLevel) {
-                const classLevelEntry = taxonomy.classLevels.find((c: any) => c.name === classLevel);
+                const classLevelEntry = facets.classLevels.find(c => c.name === classLevel);
                 if (classLevelEntry && classLevelEntry.count === 1) {
                     await auditService.log({
                         user_name: user.name,
@@ -329,7 +228,7 @@ router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Resp
 
             // Check if event is new
             if (event) {
-                const eventEntry = taxonomy.events.find((e: any) => e.name === event);
+                const eventEntry = facets.events.find(e => e.name === event);
                 if (eventEntry && eventEntry.count === 1) {
                     await auditService.log({
                         user_name: user.name,
@@ -343,7 +242,7 @@ router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Resp
             if (moves && Array.isArray(moves)) {
                 const uniqueMoveNames = [...new Set(moves.map((m: any) => m.name))];
                 for (const moveName of uniqueMoveNames) {
-                    const moveEntry = taxonomy.moves.find((m: any) => m.name === moveName);
+                    const moveEntry = facets.moves.find(m => m.name === moveName);
                     if (moveEntry && moveEntry.count === 1) {
                         await auditService.log({
                             user_name: user.name,
