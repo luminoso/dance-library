@@ -41,14 +41,6 @@ export async function authenticateToken(
         const userDoc = userSnapshot.docs[0];
         const user = { id: userDoc.id, ...userDoc.data() } as any;
 
-        if (user.status !== 'approved' && user.status !== 'pending' && user.status !== 'new_pending') {
-            if (user.status === 'rejected') {
-                return res.status(403).json({
-                    message: 'Your account has been rejected.'
-                });
-            }
-        }
-
         // Attach user to request
         (req as any).user = user;
         (req as any).firebaseUser = decodedToken;
@@ -59,22 +51,12 @@ export async function authenticateToken(
     }
 }
 
-/**
- * Optional authentication middleware
- * If token provided, verifies it. If not, proceeds as guest.
- */
-export async function optionalAuthenticateToken(
-    req: Request,
-    res: Response,
-    next: NextFunction
-) {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return next();
+export function requireApproved(req: Request, res: Response, next: NextFunction) {
+    const user = (req as any).user;
+    if (!user || user.status !== 'approved') {
+        return res.status(403).json({ message: 'Permission Denied: Your account is not approved' });
     }
-
-    return authenticateToken(req, res, next);
+    next();
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {

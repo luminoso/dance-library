@@ -155,6 +155,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, duration);
   }, []);
 
+  // Only an approved user is signed in; everyone else stays on the login screen with a toast.
+  const rejectUnapproved = useCallback((status: string) => {
+    dispatch({ type: 'SET_USER', payload: null });
+    if (status === 'pending') showToast(t('toasts.login.pending'), 'info');
+    else if (status === 'new_pending') showToast(t('toasts.login.newUser'), 'info');
+    else showToast(t('toasts.login.rejected'), 'error');
+  }, [showToast, t]);
+
   // Session restoration using Firebase Auth listener
   useEffect(() => {
     const unsubscribe = loginBackendService.onAuthStateChanged(async (firebaseUser) => {
@@ -164,13 +172,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // User is logged in with Firebase, now sync with our backend
         try {
           const { user } = await backendService.checkSession();
-          if (user) {
+          if (user && user.status === 'approved') {
             console.log('[AppContext] Session restored/synced for:', user.email);
             dispatch({ type: 'SET_USER', payload: user });
+          } else if (user) {
+            rejectUnapproved(user.status);
           } else {
-            // Firebase user exists but backend user doesn't? 
+            // Firebase user exists but backend user doesn't?
             // This might happen if registration failed or user was deleted.
-            // For now, we treat it as not logged in, or we could try to auto-register.
             console.warn('[AppContext] Firebase user exists but backend session check failed.');
             dispatch({ type: 'SET_USER', payload: null });
           }
@@ -189,10 +198,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // Cleanup subscription on unmount
     return () => unsubscribe();
-  }, []);
+  }, [rejectUnapproved]);
 
   // Central data fetching effect
   useEffect(() => {
+    // Every /api route below /api/auth now requires an approved user, so a signed-out
+    // visitor has nothing to load and must not be shown a failure toast.
+    if (!state.user) {
+      dispatch({ type: 'SET_FILTERED_DATA', payload: { videos: [], total: 0, page: 1, filterOptions: initialState.filterOptions } });
+      dispatch({ type: 'SET_TAXONOMY_DATA', payload: initialState.taxonomy });
+      dispatch({ type: 'SET_USERS', payload: [] });
+      dispatch({ type: 'SET_AUDITLOG', payload: [] });
+      dispatch({ type: 'SET_LOADING', payload: false });
+      return;
+    }
+
     const loadData = async () => {
       // Don't set loading to true if it's not the initial load, to avoid flicker
       if (state.videos.length === 0) {
@@ -354,18 +374,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (result.user && result.status === 'approved') {
         dispatch({ type: 'SET_USER', payload: result.user });
         showToast(t('toasts.login.success', { name: result.user.name }), 'success');
-      } else if (result.status === 'pending') {
-        showToast(t('toasts.login.pending'), 'info');
-      } else if (result.status === 'new_pending') {
-        showToast(t('toasts.login.newUser'), 'info');
-        if (result.newAuditLogEntry) dispatch({ type: 'ADD_AUDIT_LOGS', payload: [result.newAuditLogEntry] });
       } else {
-        showToast(t('toasts.login.rejected'), 'error');
+        if (result.newAuditLogEntry) dispatch({ type: 'ADD_AUDIT_LOGS', payload: [result.newAuditLogEntry] });
+        rejectUnapproved(result.status);
       }
     } else {
       showToast('Login was cancelled or failed to retrieve user information.', 'error');
     }
-  }, [showToast, t]);
+  }, [showToast, t, rejectUnapproved]);
 
   const logout = useCallback(async () => {
     if (!state.user) return;

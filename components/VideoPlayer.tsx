@@ -16,6 +16,11 @@ interface VideoPlayerProps {
   videoId: string;
 }
 
+const toDateInput = (value?: string): string => {
+  const parsed = value ? new Date(value) : null;
+  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().split('T')[0] : '';
+};
+
 const formatTime = (seconds: number): string => {
   const hours = Math.floor(seconds / 3600);
   const mins = Math.floor((seconds % 3600) / 60);
@@ -192,35 +197,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       setEditableDanceName(video.danceName);
       setEditableDuration(formatTime(video.videoLength || 0));
 
-      // Parse date (class/event date) safely
-      let dateValue = '';
-      if (video.date) {
-        try {
-          const parsedDate = new Date(video.date);
-          if (!isNaN(parsedDate.getTime())) {
-            dateValue = parsedDate.toISOString().split('T')[0];
-          }
-        } catch (error) {
-          console.error('Error parsing date:', error);
-        }
-      }
-      setEditableDate(dateValue);
-
-      // Parse dateAdded safely with error handling
-      let dateAddedValue = '';
-      if (video.dateAdded) {
-        try {
-          const parsedDate = new Date(video.dateAdded);
-          if (!isNaN(parsedDate.getTime())) {
-            dateAddedValue = parsedDate.toISOString().split('T')[0];
-          }
-        } catch (error) {
-          console.error('Error parsing dateAdded:', error);
-          // Fall back to current date if parsing fails
-          dateAddedValue = new Date().toISOString().split('T')[0];
-        }
-      }
-      setEditableDateAdded(dateAddedValue);
+      setEditableDate(toDateInput(video.date));
+      setEditableDateAdded(toDateInput(video.dateAdded));
 
       setEditableMoves(
         [...video.moves]

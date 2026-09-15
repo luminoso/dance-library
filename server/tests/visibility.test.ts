@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canView, Viewer, VideoAccess } from '../src/services/visibility';
+import { canView, isPublic, Viewer, VideoAccess } from '../src/services/visibility';
 
 const admin: Viewer = { role: 'admin', status: 'approved' };
 const pendingAdmin: Viewer = { role: 'admin', status: 'pending' };
@@ -31,6 +31,7 @@ const rows: [string, Viewer | null, VideoAccess, boolean][] = [
     ['other class level is hidden', beginner, advancedClass, false],
     ['event video is hidden without event access', beginner, congress, false],
     ['event video is visible with event access', eventGoer, congress, true],
+    ['class video is hidden from an event-only viewer', eventGoer, beginnerClass, false],
     ['both, matching neither', beginner, advancedAtCongress, false],
     ['both, matching the class level', beginner, beginnerAtCongress, true],
     ['both, matching the event only', eventGoer, advancedAtCongress, true],
@@ -39,5 +40,19 @@ const rows: [string, Viewer | null, VideoAccess, boolean][] = [
 for (const [name, viewer, video, expected] of rows) {
     test(name, () => {
         assert.equal(canView(viewer, video), expected);
+    });
+}
+
+const publicRows: [string, VideoAccess, boolean][] = [
+    ['a video with no category is public', publicVideo, true],
+    ['a video stored with null category fields is public', { class_level: null, event: null }, true],
+    ['a class video is not public', beginnerClass, false],
+    ['an event video is not public', congress, false],
+    ['a video with both is not public', advancedAtCongress, false],
+];
+
+for (const [name, video, expected] of publicRows) {
+    test(name, () => {
+        assert.equal(isPublic(video), expected);
     });
 }

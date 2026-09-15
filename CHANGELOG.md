@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Shared video links preview public videos; restricted videos are no longer described to anonymous visitors.
+- Pending users no longer see a broken library after reload.
+
 ## 0.1.1
 
 - Category filtering in the library works.

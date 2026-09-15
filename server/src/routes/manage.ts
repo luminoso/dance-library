@@ -1,12 +1,11 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { authenticateToken, requireAdmin } from '../middleware/auth';
+import { requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { auditService } from '../services/auditService';
 
 const router = Router();
 
-// All management routes require authentication and admin role
-router.use(authenticateToken, requireAdmin);
+router.use(requireAdmin);
 
 /**
  * PUT /api/manage/tags/rename

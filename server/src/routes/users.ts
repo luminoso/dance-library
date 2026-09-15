@@ -1,13 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { userService } from '../services/userService';
 import { auditService } from '../services/auditService';
-import { authenticateToken, requireAdmin } from '../middleware/auth';
+import { requireAdmin } from '../middleware/auth';
 import { transformUser, transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
-// All user routes require authentication and admin role
-router.use(authenticateToken, requireAdmin);
+router.use(requireAdmin);
 
 /**
  * GET /api/users

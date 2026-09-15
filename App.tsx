@@ -19,6 +19,9 @@ import { useRouteMatch } from './hooks/useRouteMatch';
 import Link from './components/routing/Link';
 import { useNavigate } from './hooks/useRouter';
 
+// server/src/routes/pages.ts declares the same key and writes it before bouncing to / (ADR-0001).
+const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';
+
 const LibraryPage = () => (
   <>
     <FilterBar />
@@ -32,12 +35,10 @@ const App: React.FC = () => {
   const { user, toasts, geminiInfo } = state;
   const navigate = useNavigate();
 
-  // Check for pending video path from OG redirect (when user clicks shared link)
   React.useEffect(() => {
-    const pendingPath = sessionStorage.getItem('pendingVideoPath');
+    const pendingPath = sessionStorage.getItem(PENDING_VIDEO_PATH_KEY);
     if (pendingPath) {
-      sessionStorage.removeItem('pendingVideoPath');
-      // Navigate to the video page
+      sessionStorage.removeItem(PENDING_VIDEO_PATH_KEY);
       navigate(pendingPath);
     }
   }, [navigate]);

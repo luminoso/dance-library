@@ -1,8 +1,10 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { authenticateToken, optionalAuthenticateToken, requireAdmin } from '../middleware/auth';
+import { requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { queryVideos, Filter } from '../services/videoQuery';
+import { readVideo } from '../services/videoRead';
 import { auditService } from '../services/auditService';
+import { transformVideo } from '../utils/transformers';
 
 const router = Router();
 
@@ -21,7 +23,7 @@ const isValidYoutubeVideoId = (videoId: string | null | undefined): boolean => {
  * GET /api/videos/taxonomy
  * Get all unique taxonomy data (dance types, moves, class levels, events)
  */
-router.get('/taxonomy', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/taxonomy', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { facets } = queryVideos(await videoService.getAll(), (req as any).user || null, {}, 1, 0);
 
@@ -41,60 +43,16 @@ router.get('/taxonomy', optionalAuthenticateToken, async (req: Request, res: Res
  * GET /api/videos/:id
  * Get a single video by ID
  */
-router.get('/:id', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
-        const user = (req as any).user;
-
-        const video = await videoService.getById(id);
+        // A forbidden Video is reported as missing so the response does not confirm it exists.
+        const video = await readVideo((req as any).user, req.params.id);
 
         if (!video) {
             return res.status(404).json({ message: 'Video not found' });
         }
 
-        // Check visibility
-        let isVisible = true;
-        if (video.class_level || video.event) {
-            if (!user) {
-                isVisible = false;
-            } else if (user.role !== 'admin') {
-                const allowedClasses = user.allowed_classes || [];
-                const hasEventAccess = user.has_event_access || false;
-
-                const matchesClass = video.class_level ? allowedClasses.includes(video.class_level) : false;
-                const matchesEvent = video.event ? hasEventAccess : false;
-
-                // If it has only class -> matchesClass
-                // If it has only event -> matchesEvent
-                // If it has both -> matchesClass || matchesEvent
-
-                if (video.class_level && !video.event) isVisible = matchesClass;
-                else if (!video.class_level && video.event) isVisible = matchesEvent;
-                else if (video.class_level && video.event) isVisible = matchesClass || matchesEvent;
-            }
-        }
-
-        if (!isVisible) {
-            return res.status(403).json({ message: 'Access denied to this video' });
-        }
-
-        // Map to camelCase for frontend
-        res.json({
-            id: video.id,
-            youtubeVideoId: video.youtube_video_id,
-            danceName: video.dance_name,
-            date: video.date,
-            dateAdded: video.date_added,
-            videoLength: video.video_length,
-            numberOfMoves: video.number_of_moves,
-            classLevel: video.class_level,
-            event: video.event,
-            description: video.description,
-            uploadedBy: video.uploaded_by,
-            createdAt: video.created_at,
-            updatedAt: video.updated_at,
-            moves: video.moves || []
-        });
+        res.json(video);
     } catch (error) {
         next(error);
     }
@@ -104,7 +62,7 @@ router.get('/:id', optionalAuthenticateToken, async (req: Request, res: Response
  * GET /api/videos
  * Get filtered and paginated videos
  */
-router.get('/', optionalAuthenticateToken, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { page = '1', perPage = '20', generalSearch, danceType, move, context, sortBy = 'date_desc' } = req.query;
 
@@ -126,22 +84,7 @@ router.get('/', optionalAuthenticateToken, async (req: Request, res: Response, n
 
         res.json({
             paginatedVideos: {
-                data: result.videos.map(video => ({
-                    id: video.id,
-                    youtubeVideoId: video.youtube_video_id,
-                    danceName: video.dance_name,
-                    date: video.date,
-                    dateAdded: video.date_added,
-                    videoLength: video.video_length,
-                    numberOfMoves: video.number_of_moves,
-                    classLevel: video.class_level,
-                    event: video.event,
-                    description: video.description,
-                    uploadedBy: video.uploaded_by,
-                    createdAt: video.created_at,
-                    updatedAt: video.updated_at,
-                    moves: video.moves || []
-                })),
+                data: result.videos.map(transformVideo),
                 total: result.total
             },
             filterOptions: result.facets
@@ -155,7 +98,7 @@ router.get('/', optionalAuthenticateToken, async (req: Request, res: Response, n
  * POST /api/videos
  * Create a new video (admin only)
  */
-router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
 
@@ -261,22 +204,7 @@ router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Resp
             });
 
             res.json({
-                newVideo: {
-                    id: newVideo.id,
-                    youtubeVideoId: newVideo.youtube_video_id,
-                    danceName: newVideo.dance_name,
-                    date: newVideo.date,
-                    dateAdded: newVideo.date_added,
-                    videoLength: newVideo.video_length,
-                    numberOfMoves: newVideo.number_of_moves,
-                    classLevel: newVideo.class_level,
-                    event: newVideo.event,
-                    description: newVideo.description,
-                    uploadedBy: newVideo.uploaded_by,
-                    createdAt: newVideo.created_at,
-                    updatedAt: newVideo.updated_at,
-                    moves: newVideo.moves || []
-                },
+                newVideo: transformVideo(newVideo),
                 newAuditLogEntry: {
                     id: auditEntry.id,
                     timestamp: auditEntry.timestamp,
@@ -300,7 +228,7 @@ router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Resp
  * PUT /api/videos/:id
  * Update an existing video (admin only)
  */
-router.put('/:id', authenticateToken, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
 
@@ -364,12 +292,12 @@ router.put('/:id', authenticateToken, requireAdmin, async (req: Request, res: Re
             if (existingVideo.video_length !== videoLength) {
                 changes.push(`Length: ${existingVideo.video_length}s → ${videoLength}s`);
             }
-            if (existingVideo.class_level !== (classLevel || '')) {
+            if ((existingVideo.class_level || '') !== (classLevel || '')) {
                 const oldVal = existingVideo.class_level || 'none';
                 const newVal = classLevel || 'none';
                 changes.push(`Class: "${oldVal}" → "${newVal}"`);
             }
-            if (existingVideo.event !== (event || '')) {
+            if ((existingVideo.event || '') !== (event || '')) {
                 const oldVal = existingVideo.event || 'none';
                 const newVal = event || 'none';
                 changes.push(`Event: "${oldVal}" → "${newVal}"`);
@@ -408,22 +336,7 @@ router.put('/:id', authenticateToken, requireAdmin, async (req: Request, res: Re
             });
 
             res.json({
-                updatedVideo: {
-                    id: updatedVideo.id,
-                    youtubeVideoId: updatedVideo.youtube_video_id,
-                    danceName: updatedVideo.dance_name,
-                    date: updatedVideo.date,
-                    dateAdded: updatedVideo.date_added,
-                    videoLength: updatedVideo.video_length,
-                    numberOfMoves: updatedVideo.number_of_moves,
-                    classLevel: updatedVideo.class_level,
-                    event: updatedVideo.event,
-                    description: updatedVideo.description,
-                    uploadedBy: updatedVideo.uploaded_by,
-                    createdAt: updatedVideo.created_at,
-                    updatedAt: updatedVideo.updated_at,
-                    moves: updatedVideo.moves || []
-                },
+                updatedVideo: transformVideo(updatedVideo),
                 newAuditLogEntry: {
                     id: auditEntry.id,
                     timestamp: auditEntry.timestamp,
@@ -447,7 +360,7 @@ router.put('/:id', authenticateToken, requireAdmin, async (req: Request, res: Re
  * DELETE /api/videos/:id
  * Delete a video (admin only)
  */
-router.delete('/:id', authenticateToken, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/:id', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
 

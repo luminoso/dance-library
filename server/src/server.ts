@@ -28,13 +28,14 @@ import usersRouter from './routes/users';
 import auditRouter from './routes/audit';
 import manageRouter from './routes/manage';
 import pagesRouter from './routes/pages';
+import { authenticateToken, requireApproved } from './middleware/auth';
 
-// API routes
+// API routes. Only /api/auth is reachable before approval, so pending users can read their own status.
 app.use('/api/auth', authRouter);
-app.use('/api/videos', videosRouter);
-app.use('/api/users', usersRouter);
-app.use('/api/audit', auditRouter);
-app.use('/api/manage', manageRouter);
+app.use('/api/videos', authenticateToken, requireApproved, videosRouter);
+app.use('/api/users', authenticateToken, requireApproved, usersRouter);
+app.use('/api/audit', authenticateToken, requireApproved, auditRouter);
+app.use('/api/manage', authenticateToken, requireApproved, manageRouter);
 
 // Page routes (for dynamic OG meta tags)
 app.use('/video', pagesRouter);
