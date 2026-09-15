@@ -1,13 +1,10 @@
+// Must precede ./db/firestore, which reads FIREBASE_* at import time.
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import session from 'express-session';
 import { initializeFirestore } from './db/firestore';
 import { errorHandler } from './middleware/errorHandler';
-import { SESSION_DURATION_DAYS, SESSION_SECRET_DEFAULT, DEFAULT_PORT, DEFAULT_CLIENT_URL } from './constants';
-
-// Load environment variables
-dotenv.config();
+import { DEFAULT_PORT, DEFAULT_CLIENT_URL } from './constants';
 
 const app = express();
 const PORT = process.env.PORT || DEFAULT_PORT;
@@ -18,22 +15,6 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
-
-// Session configuration
-// For Cloud Run, we use in-memory sessions (stateless)
-// For Render or local with persistent storage, we could use SQLite
-// In production Cloud Run, consider using Firestore or Redis for sessions
-app.use(session({
-    secret: process.env.SESSION_SECRET || SESSION_SECRET_DEFAULT,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,  // Prevents JavaScript access (XSS protection)
-        secure: process.env.NODE_ENV === 'production', // HTTPS only in production
-        sameSite: 'lax', // CSRF protection
-        maxAge: SESSION_DURATION_DAYS * 24 * 60 * 60 * 1000 // Convert days to milliseconds
-    }
-}));
 
 // Health check endpoint
 app.get('/health', (req, res) => {

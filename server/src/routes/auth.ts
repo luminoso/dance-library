@@ -2,7 +2,6 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { userService } from '../services/userService';
 import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
-import { SESSION_COOKIE_NAME } from '../constants';
 import { transformUser, transformAuditEntry } from '../utils/transformers';
 
 const router = Router();

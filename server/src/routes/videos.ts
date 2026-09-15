@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { authenticateToken, optionalAuthenticateToken } from '../middleware/auth';
+import { authenticateToken, optionalAuthenticateToken, requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { auditService } from '../services/auditService';
 
@@ -256,13 +256,9 @@ router.get('/', optionalAuthenticateToken, async (req: Request, res: Response, n
  * POST /api/videos
  * Create a new video (admin only)
  */
-router.post('/', authenticateToken, async (req: Request, res: Response, next: NextFunction) => {
+router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
-
-        if (user.role !== 'admin') {
-            return res.status(403).json({ message: 'Permission Denied: Admin access required' });
-        }
 
         const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
 
@@ -405,13 +401,9 @@ router.post('/', authenticateToken, async (req: Request, res: Response, next: Ne
  * PUT /api/videos/:id
  * Update an existing video (admin only)
  */
-router.put('/:id', authenticateToken, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id', authenticateToken, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
-
-        if (user.role !== 'admin') {
-            return res.status(403).json({ message: 'Permission Denied: Admin access required' });
-        }
 
         const { id } = req.params;
         const { youtubeVideoId, danceName, date, dateAdded, videoLength, moves, classLevel, event, description } = req.body;
@@ -556,13 +548,9 @@ router.put('/:id', authenticateToken, async (req: Request, res: Response, next: 
  * DELETE /api/videos/:id
  * Delete a video (admin only)
  */
-router.delete('/:id', authenticateToken, async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/:id', authenticateToken, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
-
-        if (user.role !== 'admin') {
-            return res.status(403).json({ message: 'Permission Denied: Admin access required' });
-        }
 
         const { id } = req.params;
 
