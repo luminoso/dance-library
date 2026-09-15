@@ -46,6 +46,7 @@ import videosRouter from './routes/videos';
 import usersRouter from './routes/users';
 import auditRouter from './routes/audit';
 import manageRouter from './routes/manage';
+import pagesRouter from './routes/pages';
 
 // API routes
 app.use('/api/auth', authRouter);
@@ -53,6 +54,9 @@ app.use('/api/videos', videosRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/audit', auditRouter);
 app.use('/api/manage', manageRouter);
+
+// Page routes (for dynamic OG meta tags)
+app.use('/video', pagesRouter);
 
 // Error handling middleware (must be last)
 app.use(errorHandler);

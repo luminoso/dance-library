@@ -32,6 +32,16 @@ const App: React.FC = () => {
   const { user, toasts, geminiInfo } = state;
   const navigate = useNavigate();
 
+  // Check for pending video path from OG redirect (when user clicks shared link)
+  React.useEffect(() => {
+    const pendingPath = sessionStorage.getItem('pendingVideoPath');
+    if (pendingPath) {
+      sessionStorage.removeItem('pendingVideoPath');
+      // Navigate to the video page
+      navigate(pendingPath);
+    }
+  }, [navigate]);
+
   const videoMatch = useRouteMatch('/video/:videoId');
   const adminMatch = useRouteMatch('/admin/*');
   const privacyMatch = useRouteMatch('/privacy');
