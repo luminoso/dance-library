@@ -192,7 +192,11 @@
       "pending": "Pendentes",
       "approved": "Aprovados",
       "rejected": "Rejeitados",
-      "all": "Todos"
+      "all": "Todos",
+      "searchEmail": "Pesquisar por email...",
+      "allPermissions": "Todas as Permissões",
+      "adminOnly": "Apenas Admins",
+      "hasEventAccess": "Com Acesso a Eventos"
     },
     "status": {
       "pending": "pendente",

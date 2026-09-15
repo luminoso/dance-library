@@ -6,18 +6,22 @@ import PromoteIcon from '../icons/PromoteIcon';
 import DemoteIcon from '../icons/DemoteIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import EditIcon from '../icons/EditIcon';
+import SearchIcon from '../icons/SearchIcon';
 import Modal from '../common/Modal';
 import DropdownMenu, { type DropdownMenuItem } from '../common/DropdownMenu';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
+type PermissionFilter = 'all' | 'admin' | 'events' | string;
 
 const ManageUsers: React.FC = () => {
   const { t } = useTranslation();
   const { state, approveUser, rejectUser, promoteUser, demoteUser, deleteAllRejectedUsers, updateUserAccess, uniqueClassLevels } = useAppContext();
   const { user: currentUser, users } = state;
-  const [filter, setFilter] = useState<StatusFilter>('pending');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
+  const [emailSearch, setEmailSearch] = useState('');
+  const [permissionFilter, setPermissionFilter] = useState<PermissionFilter>('all');
   const [modalState, setModalState] = useState<{
     action: 'promote' | 'demote' | 'deleteAllRejected' | 'manageAccess' | null;
     user: User | null;
@@ -49,12 +53,33 @@ const ManageUsers: React.FC = () => {
   };
 
   const filteredUsers = useMemo(() => {
-    const sorted = [...users].sort((a, b) => a.name.localeCompare(b.name));
-    if (filter === 'all') {
-      return sorted;
+    let result = [...users].sort((a, b) => a.name.localeCompare(b.name));
+
+    // Filter by status
+    if (statusFilter !== 'all') {
+      result = result.filter(user => user.status === statusFilter);
     }
-    return sorted.filter(user => user.status === filter);
-  }, [users, filter]);
+
+    // Filter by email search
+    if (emailSearch.trim()) {
+      const searchLower = emailSearch.toLowerCase().trim();
+      result = result.filter(user => user.email.toLowerCase().includes(searchLower));
+    }
+
+    // Filter by permission
+    if (permissionFilter !== 'all') {
+      if (permissionFilter === 'admin') {
+        result = result.filter(user => user.role === 'admin');
+      } else if (permissionFilter === 'events') {
+        result = result.filter(user => user.hasEventAccess);
+      } else {
+        // Filter by specific class level
+        result = result.filter(user => user.allowedClasses?.includes(permissionFilter));
+      }
+    }
+
+    return result;
+  }, [users, statusFilter, emailSearch, permissionFilter]);
 
   const getActionsForUser = (user: User): DropdownMenuItem[] => {
     const actions: DropdownMenuItem[] = [];
@@ -175,12 +200,39 @@ const ManageUsers: React.FC = () => {
       <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
         <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('manageUsers.title')}</h2>
 
+        {/* Search and Permission Filters */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-4">
+          <div className="relative flex-1">
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder={t('manageUsers.filters.searchEmail')}
+              value={emailSearch}
+              onChange={(e) => setEmailSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 placeholder-slate-400 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+          <select
+            value={permissionFilter}
+            onChange={(e) => setPermissionFilter(e.target.value)}
+            className="px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+          >
+            <option value="all">{t('manageUsers.filters.allPermissions')}</option>
+            <option value="admin">{t('manageUsers.filters.adminOnly')}</option>
+            <option value="events">{t('manageUsers.filters.hasEventAccess')}</option>
+            {uniqueClassLevels.map(cls => (
+              <option key={cls} value={cls}>{cls}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Status Tabs */}
         <div className="flex items-center justify-between gap-2 mb-6 border-b border-slate-700">
           <div className="flex items-center gap-2">
-            <FilterButton label={t('manageUsers.filters.pending')} filter="pending" activeFilter={filter} onClick={setFilter} />
-            <FilterButton label={t('manageUsers.filters.approved')} filter="approved" activeFilter={filter} onClick={setFilter} />
-            <FilterButton label={t('manageUsers.filters.rejected')} filter="rejected" activeFilter={filter} onClick={setFilter} />
-            <FilterButton label={t('manageUsers.filters.all')} filter="all" activeFilter={filter} onClick={setFilter} />
+            <FilterButton label={t('manageUsers.filters.pending')} filter="pending" activeFilter={statusFilter} onClick={setStatusFilter} />
+            <FilterButton label={t('manageUsers.filters.approved')} filter="approved" activeFilter={statusFilter} onClick={setStatusFilter} />
+            <FilterButton label={t('manageUsers.filters.rejected')} filter="rejected" activeFilter={statusFilter} onClick={setStatusFilter} />
+            <FilterButton label={t('manageUsers.filters.all')} filter="all" activeFilter={statusFilter} onClick={setStatusFilter} />
           </div>
           {users.filter(u => u.status === 'rejected').length > 0 && (
             <button

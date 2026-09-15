@@ -192,7 +192,11 @@
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
-      "all": "All"
+      "all": "All",
+      "searchEmail": "Search by email...",
+      "allPermissions": "All Permissions",
+      "adminOnly": "Admins Only",
+      "hasEventAccess": "Has Event Access"
     },
     "deleteAllRejected": "Delete All Rejected",
     "deleteAllRejectedModal": {
