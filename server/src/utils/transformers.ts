@@ -23,7 +23,7 @@ export function transformUser(user: User): any {
 /**
  * Helper to convert Firestore Timestamp to ISO string
  */
-function toISOString(timestamp: any): string {
+export function toISOString(timestamp: any): string {
     if (!timestamp) return new Date().toISOString();
 
     // If it's already a string, return it
@@ -56,8 +56,9 @@ export function transformAuditEntry(entry: AuditLogEntry): any {
         id: entry.id,
         timestamp: toISOString(entry.timestamp),
         userName: entry.user_name,
-        action: entry.action,
-        details: entry.details
+        kind: entry.kind,
+        operands: entry.operands,
+        action: entry.action
     };
 }
 

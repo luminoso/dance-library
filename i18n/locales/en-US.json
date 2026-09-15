@@ -233,23 +233,50 @@
   "auditLog": {
     "byUser": "by {{user}}",
     "noEntries": "No log entries yet.",
+    "none": "none",
+    "changes_prefix": "Changes:",
+    "change": "{{field}} from \"{{from}}\" to \"{{to}}\"",
+    "units": {
+      "videos": "videos",
+      "moves": "move instances"
+    },
+    "yesNo": {
+      "true": "yes",
+      "false": "no"
+    },
+    "fields": {
+      "youtubeVideoId": "YouTube ID",
+      "danceName": "Dance",
+      "date": "Date",
+      "dateAdded": "Date added",
+      "videoLength": "Length in seconds",
+      "classLevel": "Class level",
+      "event": "Event",
+      "description": "Description",
+      "moveAdded": "Move added",
+      "moveRemoved": "Move removed",
+      "moveRenamed": "Move renamed",
+      "moveRetimed": "Move timestamp"
+    },
     "uploadedVideo": "Uploaded video for dance: {{danceName}}.",
     "updatedVideo": "Updated video: {{danceName}}.",
     "deletedVideo": "Deleted video: {{danceName}}.",
-    "changes_prefix": "Changes:",
-    "renamedTag": "Renamed {{tagType}} tag from \"{{oldName}}\" to \"{{newName}}\".",
-    "mergedTag": "Merged {{tagType}} tag \"{{sourceName}}\" into \"{{targetName}}\".",
-    "deletedTag": "Deleted {{tagType}} tag \"{{tagName}}\".",
-    "renamedCategory": "Renamed {{categoryType}} category from \"{{oldName}}\" to \"{{newName}}\".",
-    "mergedCategory": "Merged {{categoryType}} category \"{{sourceName}}\" into \"{{targetName}}\".",
-    "deletedCategory": "Deleted {{categoryType}} category \"{{tagName}}\".",
-    "approvedUser": "Approved user account for '{{userName}}'.",
-    "rejectedUser": "Rejected user account for '{{userName}}'.",
+    "addedTag": "Added new {{tagType}} tag: \"{{name}}\".",
+    "addedCategory": "Added new {{categoryType}} category: \"{{name}}\".",
+    "renamedTag": "Renamed {{tagType}} tag from \"{{oldName}}\" to \"{{newName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "mergedTag": "Merged {{tagType}} tag \"{{sourceName}}\" into \"{{targetName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "deletedTag": "Deleted {{tagType}} tag \"{{tagName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "renamedCategory": "Renamed {{categoryType}} category from \"{{oldName}}\" to \"{{newName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "mergedCategory": "Merged {{categoryType}} category \"{{sourceName}}\" into \"{{targetName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "deletedCategory": "Deleted {{categoryType}} category \"{{tagName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "approvedUser": "Approved the account of '{{userName}}' ({{email}}), previously {{fromStatus}}.",
+    "rejectedUser": "Rejected the account of '{{userName}}' ({{email}}).",
     "promotedUser": "Promoted user '{{userName}}' to admin.",
     "demotedUser": "Demoted admin '{{userName}}' to user.",
-    "loggedIn": "User '{{userName}}' logged in.",
-    "loggedOut": "User '{{userName}}' logged out.",
-    "newUser": "New user '{{userName}}' registered and is pending approval."
+    "updatedUserAccess": "Updated access for '{{userName}}'. Class levels: {{allowedClasses}}. Event access: {{hasEventAccess}}.",
+    "deletedRejectedUsers": "Deleted {{count}} rejected user accounts.",
+    "newUser": "New user '{{userName}}' ({{email}}) registered and is pending approval.",
+    "loggedOut": "User '{{userName}}' logged out."
   },
   "toasts": {
     "login": {

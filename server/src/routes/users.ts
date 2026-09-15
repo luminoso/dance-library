@@ -55,12 +55,10 @@ router.put('/:id/approve', async (req: Request, res: Response, next: NextFunctio
         // Update user status
         const updatedUser = await userService.updateStatus(id, 'approved');
 
-        // Create audit log
-        const action = `Approved user: ${user.name} (${user.email}). Status changed from "${user.status}" to "approved".`;
         const newAuditLogEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'approvedUser',
+            operands: { userName: user.name, email: user.email, fromStatus: user.status }
         });
 
         res.json({
@@ -91,12 +89,10 @@ router.put('/:id/reject', async (req: Request, res: Response, next: NextFunction
         // Update user status
         const updatedUser = await userService.updateStatus(id, 'rejected');
 
-        // Create audit log
-        const action = `Rejected user: ${user.name} (${user.email})`;
         const newAuditLogEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'rejectedUser',
+            operands: { userName: user.name, email: user.email }
         });
 
         res.json({
@@ -127,12 +123,10 @@ router.put('/:id/promote', async (req: Request, res: Response, next: NextFunctio
         // Update user role
         const updatedUser = await userService.updateRole(id, 'admin');
 
-        // Create audit log
-        const action = `Promoted user to admin: ${user.name}`;
         const newAuditLogEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'promotedUser',
+            operands: { userName: user.name }
         });
 
         res.json({
@@ -168,12 +162,10 @@ router.put('/:id/demote', async (req: Request, res: Response, next: NextFunction
         // Update user role
         const updatedUser = await userService.updateRole(id, 'user');
 
-        // Create audit log
-        const action = `Demoted user from admin: ${user.name}`;
         const newAuditLogEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'demotedUser',
+            operands: { userName: user.name }
         });
 
         res.json({
@@ -215,12 +207,10 @@ router.put('/:id/access', async (req: Request, res: Response, next: NextFunction
         // Update user access
         const updatedUser = await userService.updateAccess(id, allowedClasses || [], hasEventAccess || false);
 
-        // Create audit log
-        const action = `Updated access for user: ${user.name}. Classes: [${(allowedClasses || []).join(', ')}], Event Access: ${hasEventAccess}`;
         const newAuditLogEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: JSON.stringify({ allowedClasses, hasEventAccess })
+            kind: 'updatedUserAccess',
+            operands: { userName: user.name, allowedClasses: allowedClasses || [], hasEventAccess: hasEventAccess || false }
         });
 
         res.json({
@@ -250,12 +240,10 @@ router.delete('/rejected', async (req: Request, res: Response, next: NextFunctio
             });
         }
 
-        // Create audit log
-        const action = `Deleted ${deletedCount} rejected user(s)`;
         const newAuditLogEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'deletedRejectedUsers',
+            operands: { count: deletedCount }
         });
 
         res.json({

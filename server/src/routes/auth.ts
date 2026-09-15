@@ -47,12 +47,10 @@ router.post('/login', authenticateToken, async (req: Request, res: Response, nex
             role: 'user'
         });
 
-        // Create audit log entry
-        const action = `New user registration: ${newUser.name} (${newUser.email})`;
         const newAuditLogEntry = await auditService.log({
             user_name: newUser.name,
-            action,
-            details: 'Registered via Firebase Auth'
+            kind: 'newUser',
+            operands: { userName: newUser.name, email: newUser.email }
         });
 
         res.json({
@@ -77,12 +75,10 @@ router.post('/logout', authenticateToken, async (req: Request, res: Response, ne
             return res.status(401).json({ message: 'Not authenticated' });
         }
 
-        // Create audit log entry
-        const action = `User logged out.`;
         const newAuditLogEntry = await auditService.log({
             user_name: user.name,
-            action,
-            details: ''
+            kind: 'loggedOut',
+            operands: { userName: user.name }
         });
 
         // No server-side session to destroy with stateless JWT

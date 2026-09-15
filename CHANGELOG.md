@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- The audit log is fully translated for new entries.
+
 ## 0.1.2
 
 - Shared video links preview public videos; restricted videos are no longer described to anonymous visitors.

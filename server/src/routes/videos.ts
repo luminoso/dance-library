@@ -4,7 +4,8 @@ import { videoService } from '../services/videoService';
 import { queryVideos, Filter } from '../services/videoQuery';
 import { readVideo } from '../services/videoRead';
 import { auditService } from '../services/auditService';
-import { transformVideo } from '../utils/transformers';
+import { diffVideo } from '../services/videoDiff';
+import { transformVideo, transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
@@ -152,8 +153,8 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
             if (danceTypeEntry && danceTypeEntry.count === 1) {
                 await auditService.log({
                     user_name: user.name,
-                    action: `Added new dance type: "${danceName}" (via video upload).`,
-                    details: ''
+                    kind: 'addedTag',
+                    operands: { tagType: 'dance', name: danceName }
                 });
             }
 
@@ -163,8 +164,8 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
                 if (classLevelEntry && classLevelEntry.count === 1) {
                     await auditService.log({
                         user_name: user.name,
-                        action: `Added new class level: "${classLevel}" (via video upload).`,
-                        details: ''
+                        kind: 'addedCategory',
+                        operands: { categoryType: 'class', name: classLevel }
                     });
                 }
             }
@@ -175,8 +176,8 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
                 if (eventEntry && eventEntry.count === 1) {
                     await auditService.log({
                         user_name: user.name,
-                        action: `Added new event: "${event}" (via video upload).`,
-                        details: ''
+                        kind: 'addedCategory',
+                        operands: { categoryType: 'event', name: event }
                     });
                 }
             }
@@ -189,28 +190,22 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
                     if (moveEntry && moveEntry.count === 1) {
                         await auditService.log({
                             user_name: user.name,
-                            action: `Added new move: "${moveName}" (via video upload).`,
-                            details: ''
+                            kind: 'addedTag',
+                            operands: { tagType: 'move', name: moveName }
                         });
                     }
                 }
             }
 
-            // Create main audit log
             const auditEntry = await auditService.log({
                 user_name: user.name,
-                action: `Uploaded video for dance: ${danceName}.`,
-                details: ''
+                kind: 'uploadedVideo',
+                operands: { danceName }
             });
 
             res.json({
                 newVideo: transformVideo(newVideo),
-                newAuditLogEntry: {
-                    id: auditEntry.id,
-                    timestamp: auditEntry.timestamp,
-                    userName: auditEntry.user_name,
-                    action: auditEntry.action
-                }
+                newAuditLogEntry: transformAuditEntry(auditEntry)
             });
         } catch (dbError: any) {
             console.error('[POST /api/videos] Failed to create video:', dbError);
@@ -274,75 +269,15 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
             // Update video with new moves
             const updatedVideo = await videoService.update(id, updates, moves || []);
 
-            // Detect changes for audit log
-            const changes: string[] = [];
-
-            if (existingVideo.youtube_video_id !== youtubeVideoId) {
-                changes.push(`YouTube ID: "${existingVideo.youtube_video_id}" → "${youtubeVideoId}"`);
-            }
-            if (existingVideo.dance_name !== danceName) {
-                changes.push(`Dance: "${existingVideo.dance_name}" → "${danceName}"`);
-            }
-            if (existingVideo.date !== date) {
-                changes.push(`Date: "${existingVideo.date}" → "${date}"`);
-            }
-            if (dateAdded && existingVideo.date_added !== dateAdded) {
-                changes.push(`Date Added: "${existingVideo.date_added}" → "${dateAdded}"`);
-            }
-            if (existingVideo.video_length !== videoLength) {
-                changes.push(`Length: ${existingVideo.video_length}s → ${videoLength}s`);
-            }
-            if ((existingVideo.class_level || '') !== (classLevel || '')) {
-                const oldVal = existingVideo.class_level || 'none';
-                const newVal = classLevel || 'none';
-                changes.push(`Class: "${oldVal}" → "${newVal}"`);
-            }
-            if ((existingVideo.event || '') !== (event || '')) {
-                const oldVal = existingVideo.event || 'none';
-                const newVal = event || 'none';
-                changes.push(`Event: "${oldVal}" → "${newVal}"`);
-            }
-            if (existingVideo.description !== (description || '')) {
-                changes.push(`Description updated`);
-            }
-
-            // Check for move changes
-            const oldMoveNames = (existingVideo.moves || []).map((m: any) => m.name).sort();
-            const newMoveNames = (moves || []).map((m: any) => m.name).sort();
-
-            const addedMoves = newMoveNames.filter((m: string) => !oldMoveNames.includes(m));
-            const removedMoves = oldMoveNames.filter((m: string) => !newMoveNames.includes(m));
-
-            if (addedMoves.length > 0) {
-                changes.push(`Added moves: ${addedMoves.join(', ')}`);
-            }
-            if (removedMoves.length > 0) {
-                changes.push(`Removed moves: ${removedMoves.join(', ')}`);
-            }
-
-            // Create audit log
-            let action = `Updated video: ${danceName}.`;
-            let details = '';
-
-            if (changes.length > 0) {
-                action = `Updated video: ${danceName}. Changes: ${changes.join('; ')}.`;
-                details = JSON.stringify({ changes });
-            }
-
             const auditEntry = await auditService.log({
                 user_name: user.name,
-                action,
-                details
+                kind: 'updatedVideo',
+                operands: { danceName, changes: diffVideo(existingVideo, updatedVideo) }
             });
 
             res.json({
                 updatedVideo: transformVideo(updatedVideo),
-                newAuditLogEntry: {
-                    id: auditEntry.id,
-                    timestamp: auditEntry.timestamp,
-                    userName: auditEntry.user_name,
-                    action: auditEntry.action
-                }
+                newAuditLogEntry: transformAuditEntry(auditEntry)
             });
         } catch (dbError: any) {
             console.error('[PUT /api/videos] Failed to update video:', dbError);
@@ -377,20 +312,14 @@ router.delete('/:id', requireAdmin, async (req: Request, res: Response, next: Ne
             // Delete video (also deletes associated moves)
             await videoService.delete(id);
 
-            // Create audit log
             const auditEntry = await auditService.log({
                 user_name: user.name,
-                action: `Deleted video for dance: ${video.dance_name}.`,
-                details: ''
+                kind: 'deletedVideo',
+                operands: { danceName: video.dance_name }
             });
 
             res.json({
-                newAuditLogEntry: {
-                    id: auditEntry.id,
-                    timestamp: auditEntry.timestamp,
-                    userName: auditEntry.user_name,
-                    action: auditEntry.action
-                }
+                newAuditLogEntry: transformAuditEntry(auditEntry)
             });
         } catch (dbError: any) {
             console.error('[DELETE /api/videos] Failed to delete video:', dbError);

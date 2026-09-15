@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { auditService } from '../services/auditService';
+import { transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
@@ -30,23 +31,13 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
-        // Create audit log
-        const action = `Renamed ${tagType} tag from "${oldName}" to "${newName}" (affected ${affectedCount} ${tagType === 'dance' ? 'video(s)' : 'move instance(s)'}).`;
-
         const auditEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'renamedTag',
+            operands: { tagType, oldName, newName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves' }
         });
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditEntry.id,
-                timestamp: auditEntry.timestamp,
-                userName: auditEntry.user_name,
-                action: auditEntry.action
-            }
-        });
+        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
     } catch (error) {
         next(error);
     }
@@ -75,23 +66,13 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
-        // Create audit log
-        const action = `Merged ${tagType} tag "${sourceName}" into "${targetName}" (affected ${affectedCount} ${tagType === 'dance' ? 'video(s)' : 'move instance(s)'}).`;
-
         const auditEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'mergedTag',
+            operands: { tagType, sourceName, targetName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves' }
         });
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditEntry.id,
-                timestamp: auditEntry.timestamp,
-                userName: auditEntry.user_name,
-                action: auditEntry.action
-            }
-        });
+        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
     } catch (error) {
         next(error);
     }
@@ -116,23 +97,13 @@ router.delete('/tags/:type/:name', async (req: Request, res: Response, next: Nex
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
-        // Create audit log
-        const action = `Deleted ${type} tag: "${name}" (deleted ${affectedCount} ${type === 'dance' ? 'video(s)' : 'move instance(s)'}).`;
-
         const auditEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'deletedTag',
+            operands: { tagType: type, tagName: name, affectedCount, affectedUnit: type === 'dance' ? 'videos' : 'moves' }
         });
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditEntry.id,
-                timestamp: auditEntry.timestamp,
-                userName: auditEntry.user_name,
-                action: auditEntry.action
-            }
-        });
+        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
     } catch (error) {
         next(error);
     }
@@ -161,23 +132,13 @@ router.put('/categories/rename', async (req: Request, res: Response, next: NextF
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
-        // Create audit log
-        const action = `Renamed ${categoryType} category from "${oldName}" to "${newName}" (affected ${affectedCount} video(s)).`;
-
         const auditEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'renamedCategory',
+            operands: { categoryType, oldName, newName, affectedCount, affectedUnit: 'videos' }
         });
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditEntry.id,
-                timestamp: auditEntry.timestamp,
-                userName: auditEntry.user_name,
-                action: auditEntry.action
-            }
-        });
+        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
     } catch (error) {
         next(error);
     }
@@ -206,23 +167,13 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
-        // Create audit log
-        const action = `Merged ${categoryType} category "${sourceName}" into "${targetName}" (affected ${affectedCount} video(s)).`;
-
         const auditEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'mergedCategory',
+            operands: { categoryType, sourceName, targetName, affectedCount, affectedUnit: 'videos' }
         });
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditEntry.id,
-                timestamp: auditEntry.timestamp,
-                userName: auditEntry.user_name,
-                action: auditEntry.action
-            }
-        });
+        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
     } catch (error) {
         next(error);
     }
@@ -247,23 +198,13 @@ router.delete('/categories/:type/:name', async (req: Request, res: Response, nex
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
-        // Create audit log
-        const action = `Deleted ${type} category: "${name}" (removed from ${affectedCount} video(s)).`;
-
         const auditEntry = await auditService.log({
             user_name: adminUser.name,
-            action,
-            details: ''
+            kind: 'deletedCategory',
+            operands: { categoryType: type, tagName: name, affectedCount, affectedUnit: 'videos' }
         });
 
-        res.json({
-            newAuditLogEntry: {
-                id: auditEntry.id,
-                timestamp: auditEntry.timestamp,
-                userName: auditEntry.user_name,
-                action: auditEntry.action
-            }
-        });
+        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
     } catch (error) {
         next(error);
     }

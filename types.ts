@@ -38,8 +38,10 @@ export interface AuditLogEntry {
   id: string;
   timestamp: string;
   userName: string;
-  action: string;
-  details?: string;
+  kind?: string;
+  operands?: Record<string, unknown>;
+  // Rows written before audit events became data carry English prose here instead.
+  action?: string;
 }
 
 export interface Filters {

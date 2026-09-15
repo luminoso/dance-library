@@ -233,23 +233,50 @@
   "auditLog": {
     "byUser": "por {{user}}",
     "noEntries": "Ainda não existem entradas no registo.",
+    "none": "nenhum",
+    "changes_prefix": "Alterações:",
+    "change": "{{field}} de \"{{from}}\" para \"{{to}}\"",
+    "units": {
+      "videos": "vídeos",
+      "moves": "ocorrências do passo"
+    },
+    "yesNo": {
+      "true": "sim",
+      "false": "não"
+    },
+    "fields": {
+      "youtubeVideoId": "ID do YouTube",
+      "danceName": "Dança",
+      "date": "Data",
+      "dateAdded": "Data de adição",
+      "videoLength": "Duração em segundos",
+      "classLevel": "Nível da aula",
+      "event": "Evento",
+      "description": "Descrição",
+      "moveAdded": "Passo adicionado",
+      "moveRemoved": "Passo removido",
+      "moveRenamed": "Passo renomeado",
+      "moveRetimed": "Marcação do passo"
+    },
     "uploadedVideo": "Carregou o vídeo para a dança: {{danceName}}.",
     "updatedVideo": "Atualizou o vídeo: {{danceName}}.",
     "deletedVideo": "Apagou o vídeo: {{danceName}}.",
-    "changes_prefix": "Alterações:",
-    "renamedTag": "Renomeou a tag de {{tagType}} de \"{{oldName}}\" para \"{{newName}}\".",
-    "mergedTag": "Juntou a tag de {{tagType}} \"{{sourceName}}\" em \"{{targetName}}\".",
-    "deletedTag": "Apagou a tag de {{tagType}} \"{{tagName}}\".",
-    "renamedCategory": "Renomeou a categoria de {{categoryType}} de \"{{oldName}}\" para \"{{newName}}\".",
-    "mergedCategory": "Juntou a categoria de {{categoryType}} \"{{sourceName}}\" em \"{{targetName}}\".",
-    "deletedCategory": "Apagou a categoria de {{categoryType}} \"{{tagName}}\".",
-    "approvedUser": "Aprovou a conta de utilizador para '{{userName}}'.",
-    "rejectedUser": "Rejeitou a conta de utilizador para '{{userName}}'.",
+    "addedTag": "Adicionou a nova tag de {{tagType}}: \"{{name}}\".",
+    "addedCategory": "Adicionou a nova categoria de {{categoryType}}: \"{{name}}\".",
+    "renamedTag": "Renomeou a tag de {{tagType}} de \"{{oldName}}\" para \"{{newName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "mergedTag": "Juntou a tag de {{tagType}} \"{{sourceName}}\" em \"{{targetName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "deletedTag": "Apagou a tag de {{tagType}} \"{{tagName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "renamedCategory": "Renomeou a categoria de {{categoryType}} de \"{{oldName}}\" para \"{{newName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "mergedCategory": "Juntou a categoria de {{categoryType}} \"{{sourceName}}\" em \"{{targetName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "deletedCategory": "Apagou a categoria de {{categoryType}} \"{{tagName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "approvedUser": "Aprovou a conta de '{{userName}}' ({{email}}), anteriormente {{fromStatus}}.",
+    "rejectedUser": "Rejeitou a conta de '{{userName}}' ({{email}}).",
     "promotedUser": "Promoveu o utilizador '{{userName}}' a admin.",
     "demotedUser": "Despromoveu o admin '{{userName}}' a utilizador.",
-    "loggedIn": "O utilizador '{{userName}}' iniciou sessão.",
-    "loggedOut": "O utilizador '{{userName}}' terminou sessão.",
-    "newUser": "Novo utilizador '{{userName}}' registado e a aguardar aprovação."
+    "updatedUserAccess": "Atualizou o acesso de '{{userName}}'. Níveis de aula: {{allowedClasses}}. Acesso a eventos: {{hasEventAccess}}.",
+    "deletedRejectedUsers": "Apagou {{count}} contas de utilizador rejeitadas.",
+    "newUser": "Novo utilizador '{{userName}}' ({{email}}) registado e a aguardar aprovação.",
+    "loggedOut": "O utilizador '{{userName}}' terminou sessão."
   },
   "toasts": {
     "login": {
