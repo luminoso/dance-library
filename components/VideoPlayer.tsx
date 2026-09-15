@@ -1,70 +1,30 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import type { DanceVideo, DanceMove } from '../types';
+import type { DanceVideo } from '../types';
 import BackIcon from './icons/BackIcon';
 import EditIcon from './icons/EditIcon';
 import DeleteIcon from './icons/DeleteIcon';
 import PlusIcon from './icons/PlusIcon';
 import InfoIcon from './icons/InfoIcon';
 import Modal from './common/Modal';
+import RadioOption from './common/RadioOption';
 import { useTranslation } from '../i18n';
-import { ADD_NEW_TAG_VALUE, DEFAULT_PLAYBACK_RATES } from '../services/constants';
+import { ADD_NEW_TAG_VALUE, DEFAULT_PLAYBACK_RATES, INITIAL_FILTERS } from '../services/constants';
+import { draftFromVideo, formatTimestamp, newDraftMove, videoFromDraft, type DraftMove, type VideoDraft } from '../services/videoDraft';
 import { useAppContext } from '../context/AppContext';
 import { useLibrary } from '../context/LibraryContext';
-import { INITIAL_FILTERS } from '../services/constants';
+import { useYouTubeApi } from '../hooks/useYouTubeApi';
 import { useNavigate } from '../hooks/useRouter';
 
 interface VideoPlayerProps {
   videoId: string;
 }
 
-const toDateInput = (value?: string): string => {
-  const parsed = value ? new Date(value) : null;
-  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().split('T')[0] : '';
-};
-
-const formatTime = (seconds: number): string => {
-  const hours = Math.floor(seconds / 3600);
-  const mins = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-};
-
-const parseTimestampToSeconds = (timestamp: string): number => {
-  const parts = timestamp.split(':').map(Number);
-  if (parts.length === 3 && parts.every(p => !isNaN(p))) {
-    return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  }
-  if (parts.length === 2 && parts.every(p => !isNaN(p))) {
-    return parts[0] * 60 + parts[1];
-  }
-  return 0;
-};
-
-const getYoutubeVideoId = (url: string): string | null => {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  return (match && match[2].length === 11) ? match[2] : null;
-};
-
-const RadioOption: React.FC<{ id: string, name: string, label: string, checked: boolean, onChange: () => void }> = ({ id, name, label, checked, onChange }) => (
-  <div className="flex items-center">
-    <input id={id} name={name} type="radio" checked={checked} onChange={onChange} className="h-4 w-4 text-blue-600 border-slate-500 focus:ring-blue-500" />
-    <label htmlFor={id} className="ml-2 block text-sm text-slate-300">{label}</label>
-  </div>
-);
-
-type EditableMoveState = {
-  id: string;
-  selectedMove: string;
-  newMoveName: string;
-  timestamp: string;
-};
-
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const { t, language } = useTranslation();
   const { user, fetchAndShowDanceInfo } = useAppContext();
   const { uniqueDanceTypes, uniqueMoves, uniqueClassLevels, uniqueEvents, updateVideo, deleteVideo, fetchVideo, setFilters } = useLibrary();
   const navigate = useNavigate();
+  const isApiReady = useYouTubeApi();
 
   const [video, setVideo] = useState<DanceVideo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -74,34 +34,27 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const [currentSpeed, setCurrentSpeed] = useState<number>(1);
   const playbackRates = DEFAULT_PLAYBACK_RATES;
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState<VideoDraft | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [editableYoutubeUrl, setEditableYoutubeUrl] = useState('');
-  const [editableYoutubeVideoId, setEditableYoutubeVideoId] = useState<string | null>(null);
-  const [editableSelectedDanceType, setEditableSelectedDanceType] = useState('');
-  const [editableDanceName, setEditableDanceName] = useState('');
-  const [editableDuration, setEditableDuration] = useState('00:00');
-  const [editableDate, setEditableDate] = useState('');
-  const [editableDateAdded, setEditableDateAdded] = useState('');
-  const [editableMoves, setEditableMoves] = useState<EditableMoveState[]>([]);
-  const [editableDescription, setEditableDescription] = useState('');
-  const [editableCategory, setEditableCategory] = useState<'class' | 'event' | null>(null);
-  const [editableSelectedClassLevel, setEditableSelectedClassLevel] = useState('');
-  const [editableNewClassLevel, setEditableNewClassLevel] = useState('');
-  const [editableSelectedEvent, setEditableSelectedEvent] = useState('');
-  const [editableNewEvent, setEditableNewEvent] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const isAddingNewDanceType = editableSelectedDanceType === ADD_NEW_TAG_VALUE;
-  const isAddingNewClassLevel = editableSelectedClassLevel === ADD_NEW_TAG_VALUE;
-  const isAddingNewEvent = editableSelectedEvent === ADD_NEW_TAG_VALUE;
+  const isAddingNewDanceType = draft?.selectedDanceType === ADD_NEW_TAG_VALUE;
+  const isAddingNewClassLevel = draft?.selectedClassLevel === ADD_NEW_TAG_VALUE;
+  const isAddingNewEvent = draft?.selectedEvent === ADD_NEW_TAG_VALUE;
+
+  const updateDraft = (patch: Partial<VideoDraft>) => setDraft(current => current && { ...current, ...patch });
+
+  const updateMove = (index: number, patch: Partial<DraftMove>) => setDraft(current => current && {
+    ...current,
+    moves: current.moves.map((move, i) => (i === index ? { ...move, ...patch } : move)),
+  });
 
   const movesForSelectedDance = useMemo(() => {
-    const danceToUse = isEditing ? editableDanceName : video?.danceName;
+    const danceToUse = draft ? draft.danceName : video?.danceName;
     if (!danceToUse) return [];
     return uniqueMoves.filter(m => m.dance === danceToUse).map(m => m.name).sort();
-  }, [uniqueMoves, video?.danceName, isEditing, editableDanceName]);
+  }, [uniqueMoves, video?.danceName, draft?.danceName]);
 
   const sortedMoves = useMemo(() => {
     if (!video?.moves) return [];
@@ -119,39 +72,24 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   }, [videoId, fetchVideo]);
 
   useEffect(() => {
-    if (!video || !video.youtubeVideoId) return;
-    let playerInstance: any = null;
+    if (!isApiReady || !playerRef.current || !video?.youtubeVideoId) return;
 
-    const createPlayer = () => {
-      if (playerRef.current && (window as any).YT) {
-        playerInstance = new (window as any).YT.Player(playerRef.current, {
-          height: '100%',
-          width: '100%',
-          videoId: video.youtubeVideoId,
-          playerVars: { playsinline: 1, autoplay: 0, controls: 1, rel: 0 },
-          events: { 'onReady': (event: any) => setPlayer(event.target) },
-        });
-      }
-    };
-
-    if (!(window as any).YT || !(window as any).YT.Player) {
-      const tag = document.createElement('script');
-      tag.src = "https://www.youtube.com/iframe_api";
-      const firstScriptTag = document.getElementsByTagName('script')[0];
-      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
-      (window as any).onYouTubeIframeAPIReady = createPlayer;
-    } else {
-      createPlayer();
-    }
+    const instance = new (window as any).YT.Player(playerRef.current, {
+      height: '100%',
+      width: '100%',
+      videoId: video.youtubeVideoId,
+      playerVars: { playsinline: 1, autoplay: 0, controls: 1, rel: 0 },
+      events: { onReady: (event: any) => setPlayer(event.target) },
+    });
 
     return () => {
-      playerInstance?.destroy();
+      instance.destroy();
       setPlayer(null);
     };
-  }, [video?.youtubeVideoId]);
+  }, [video?.youtubeVideoId, isApiReady]);
 
   useEffect(() => {
-    setIsEditing(false);
+    setDraft(null);
     setShowDeleteModal(false);
   }, [video]);
 
@@ -187,80 +125,28 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   };
 
   const handleToggleEdit = () => {
-    if (!isEditing) {
-      // Construct YouTube URL from video ID
-      const youtubeUrl = video.youtubeVideoId
-        ? `https://www.youtube.com/watch?v=${video.youtubeVideoId}`
-        : '';
-      setEditableYoutubeUrl(youtubeUrl);
-      setEditableYoutubeVideoId(video.youtubeVideoId || null);
-      setEditableSelectedDanceType(video.danceName);
-      setEditableDanceName(video.danceName);
-      setEditableDuration(formatTime(video.videoLength || 0));
-
-      setEditableDate(toDateInput(video.date));
-      setEditableDateAdded(toDateInput(video.dateAdded));
-
-      setEditableMoves(
-        [...video.moves]
-          .sort((a, b) => a.timestamp - b.timestamp)
-          .map(m => ({
-            id: m.id,
-            selectedMove: m.name,
-            newMoveName: '',
-            timestamp: formatTime(m.timestamp)
-          }))
-      );
-      setEditableDescription(video.description || '');
-      const categoryType = video.classLevel ? 'class' : video.event ? 'event' : null;
-      setEditableCategory(categoryType);
-      setEditableSelectedClassLevel(video.classLevel || '');
-      setEditableSelectedEvent(video.event || '');
-      setEditableNewClassLevel('');
-      setEditableNewEvent('');
-      setEditError(null);
-    }
-    setIsEditing(!isEditing);
+    setEditError(null);
+    setDraft(draft ? null : draftFromVideo(video));
   };
 
   const handleSaveChanges = async () => {
+    if (!draft) return;
     setEditError(null);
 
-    // Validate dance name
-    const finalDanceName = editableSelectedDanceType === ADD_NEW_TAG_VALUE
-      ? editableDanceName.trim()
-      : editableSelectedDanceType;
-
-    if (!finalDanceName) {
+    const edited = videoFromDraft(draft);
+    if (!edited.danceName) {
       setEditError(t('uploadForm.errors.requiredFields'));
       return;
     }
 
-    const updatedMoves: DanceMove[] = editableMoves
-      .map(m => {
-        const name = m.selectedMove === ADD_NEW_TAG_VALUE ? m.newMoveName.trim() : m.selectedMove;
-        return { id: m.id, name: name, timestamp: parseTimestampToSeconds(m.timestamp) };
-      })
-      .filter(m => m.name !== '')
-      .sort((a, b) => a.timestamp - b.timestamp);
-
-    const updatedVideoData: DanceVideo = {
+    const result = await updateVideo({
       ...video,
-      danceName: finalDanceName,
-      date: editableDate ? new Date(editableDate).toISOString() : video.date,
-      dateAdded: editableDateAdded ? new Date(editableDateAdded).toISOString() : video.dateAdded,
-      moves: updatedMoves,
-      description: editableDescription.trim() || undefined,
-      classLevel: editableCategory === 'class' ? (isAddingNewClassLevel ? editableNewClassLevel.trim() : editableSelectedClassLevel) : undefined,
-      event: editableCategory === 'event' ? (isAddingNewEvent ? editableNewEvent.trim() : editableSelectedEvent) : undefined,
-    };
-
-    const result = await updateVideo(updatedVideoData);
+      ...edited,
+      date: draft.date ? new Date(draft.date).toISOString() : video.date,
+      dateAdded: draft.dateAdded ? new Date(draft.dateAdded).toISOString() : video.dateAdded,
+    });
     if (result.success) {
-      // Re-fetch the video data to ensure it's fresh after update
-      const refreshedVideo = await fetchVideo(videoId);
-      setVideo(refreshedVideo);
-      setIsEditing(false);
+      setVideo(await fetchVideo(videoId));
     } else {
       setEditError(result.error || t('toasts.video.update_failed'));
     }
@@ -277,41 +163,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     }
   };
 
-  const handleMoveChange = (index: number, field: keyof EditableMoveState, value: string) => {
-    const newMoves = [...editableMoves];
-    const currentMove = { ...newMoves[index] };
-
-    if (field === 'selectedMove') {
-      currentMove.selectedMove = value;
-      if (value !== ADD_NEW_TAG_VALUE) currentMove.newMoveName = '';
-    } else if (field === 'newMoveName') {
-      currentMove.newMoveName = value;
-    } else {
-      currentMove.timestamp = value;
-    }
-    newMoves[index] = currentMove;
-    setEditableMoves(newMoves);
-  };
-
-  const handleRemoveMove = (index: number) => {
-    setEditableMoves(editableMoves.filter((_, i) => i !== index));
-  };
+  const handleRemoveMove = (index: number) => setDraft(current => current && {
+    ...current,
+    moves: current.moves.filter((_, i) => i !== index),
+  });
 
   const handleDanceTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
-    setEditableSelectedDanceType(value);
-    if (value !== ADD_NEW_TAG_VALUE) {
-      setEditableDanceName(value);
-    } else {
-      setEditableDanceName('');
-    }
-    // Reset moves when dance type changes
-    setEditableMoves([{ id: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00:00' }]);
+    updateDraft({
+      selectedDanceType: value,
+      danceName: value === ADD_NEW_TAG_VALUE ? '' : value,
+      moves: [newDraftMove()],
+    });
   };
 
-  const handleAddMove = () => {
-    setEditableMoves([...editableMoves, { id: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00:00' }]);
-  };
+  const handleAddMove = () => setDraft(current => current && { ...current, moves: [...current.moves, newDraftMove()] });
 
   return (
     <>
@@ -344,7 +210,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               )}
               <p className="text-slate-400">{new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
 
-              {video.description && !isEditing && (
+              {video.description && !draft && (
                 <p className="text-slate-300 mt-3 whitespace-pre-wrap">{video.description}</p>
               )}
 
@@ -364,8 +230,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
           <div className="lg:w-1/3">
             <div className="bg-slate-800 rounded-lg shadow-lg p-6 h-full">
               <div className="flex justify-between items-start gap-4 border-b-2 border-slate-700 pb-2 mb-4">
-                <h3 className="text-2xl font-bold text-blue-400">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
-                {user?.role === 'admin' && !isEditing && (
+                <h3 className="text-2xl font-bold text-blue-400">{draft ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
+                {user?.role === 'admin' && !draft && (
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-slate-300 transition-colors">
                       <EditIcon /> <span className="hidden sm:inline">{t('common.edit')}</span>
@@ -377,19 +243,19 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 )}
               </div>
 
-              {isEditing ? (
+              {draft ? (
                 <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
                   <div>
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.youtubeUrlLabel')}</label>
                     <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
-                      {editableYoutubeUrl}
+                      {video.youtubeVideoId ? `https://www.youtube.com/watch?v=${video.youtubeVideoId}` : ''}
                     </div>
-                    {editableYoutubeVideoId && (
+                    {video.youtubeVideoId && (
                       <div className="mt-2 aspect-video bg-black rounded-lg overflow-hidden">
                         <iframe
-                          key={editableYoutubeVideoId}
+                          key={video.youtubeVideoId}
                           className="w-full h-full"
-                          src={`https://www.youtube.com/embed/${editableYoutubeVideoId}`}
+                          src={`https://www.youtube.com/embed/${video.youtubeVideoId}`}
                           title="YouTube Preview"
                           frameBorder="0"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -402,7 +268,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <label htmlFor="editableDanceName" className="block text-sm font-medium text-slate-300">{t('uploadForm.danceNameLabel')}</label>
                     <select
                       id="editableDanceName"
-                      value={editableSelectedDanceType}
+                      value={draft.selectedDanceType}
                       onChange={handleDanceTypeChange}
                       className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       required={!isAddingNewDanceType}
@@ -418,8 +284,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                       <input
                         type="text"
                         placeholder={t('uploadForm.newDanceNamePlaceholder')}
-                        value={editableDanceName}
-                        onChange={(e) => setEditableDanceName(e.target.value)}
+                        value={draft.danceName}
+                        onChange={(e) => updateDraft({ danceName: e.target.value })}
                         className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         required
                         autoFocus
@@ -431,8 +297,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <input
                       type="date"
                       id="editableDate"
-                      value={editableDate}
-                      onChange={(e) => setEditableDate(e.target.value)}
+                      value={draft.date}
+                      onChange={(e) => updateDraft({ date: e.target.value })}
                       className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       required
                     />
@@ -440,7 +306,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   <div className="border-t border-slate-700 pt-4">
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.durationLabel')}</label>
                     <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
-                      {editableDuration}
+                      {formatTimestamp(video.videoLength || 0)}
                     </div>
                   </div>
                   <div className="border-t border-slate-700 pt-4">
@@ -448,8 +314,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <input
                       type="date"
                       id="editableDateAdded"
-                      value={editableDateAdded}
-                      onChange={(e) => setEditableDateAdded(e.target.value)}
+                      value={draft.dateAdded}
+                      onChange={(e) => updateDraft({ dateAdded: e.target.value })}
                       className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
@@ -457,8 +323,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <label htmlFor="editableDescription" className="block text-sm font-medium text-slate-300">{t('videoPlayer.descriptionLabel')}</label>
                     <textarea
                       id="editableDescription"
-                      value={editableDescription}
-                      onChange={(e) => setEditableDescription(e.target.value)}
+                      value={draft.description}
+                      onChange={(e) => updateDraft({ description: e.target.value })}
                       rows={4}
                       className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       placeholder={t('videoPlayer.descriptionPlaceholder')}
@@ -467,15 +333,15 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   <div className="border-t border-slate-700 pt-4">
                     <label className="block text-sm font-medium text-slate-300 mb-2">{t('uploadForm.categoryLabel')}</label>
                     <div className="flex items-center gap-4 mb-2 bg-slate-700/50 p-2 rounded-md">
-                      <RadioOption id="edit-cat-none" name="edit-category" label={t('common.none')} checked={editableCategory === null} onChange={() => setEditableCategory(null)} />
-                      <RadioOption id="edit-cat-class" name="edit-category" label={t('uploadForm.categoryClass')} checked={editableCategory === 'class'} onChange={() => setEditableCategory('class')} />
-                      <RadioOption id="edit-cat-event" name="edit-category" label={t('uploadForm.categoryEvent')} checked={editableCategory === 'event'} onChange={() => setEditableCategory('event')} />
+                      <RadioOption id="edit-cat-none" name="edit-category" label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
+                      <RadioOption id="edit-cat-class" name="edit-category" label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
+                      <RadioOption id="edit-cat-event" name="edit-category" label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
                     </div>
-                    {editableCategory === 'class' && (
+                    {draft.category === 'class' && (
                       <div>
                         <select
-                          value={editableSelectedClassLevel}
-                          onChange={(e) => setEditableSelectedClassLevel(e.target.value)}
+                          value={draft.selectedClassLevel}
+                          onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
                           className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         >
                           <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
@@ -486,19 +352,19 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           <input
                             type="text"
                             placeholder={t('uploadForm.newClassLevelPlaceholder')}
-                            value={editableNewClassLevel}
-                            onChange={(e) => setEditableNewClassLevel(e.target.value)}
+                            value={draft.newClassLevel}
+                            onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
                             className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                             required autoFocus
                           />
                         )}
                       </div>
                     )}
-                    {editableCategory === 'event' && (
+                    {draft.category === 'event' && (
                       <div>
                         <select
-                          value={editableSelectedEvent}
-                          onChange={(e) => setEditableSelectedEvent(e.target.value)}
+                          value={draft.selectedEvent}
+                          onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
                           className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         >
                           <option value="" disabled>{t('uploadForm.selectEvent')}</option>
@@ -509,8 +375,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           <input
                             type="text"
                             placeholder={t('uploadForm.newEventPlaceholder')}
-                            value={editableNewEvent}
-                            onChange={(e) => setEditableNewEvent(e.target.value)}
+                            value={draft.newEvent}
+                            onChange={(e) => updateDraft({ newEvent: e.target.value })}
                             className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                             required autoFocus
                           />
@@ -520,12 +386,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   </div>
 
                   <div className="border-t border-slate-700 pt-4 space-y-3">
-                    {editableMoves.map((move, index) => (
+                    {draft.moves.map((move, index) => (
                       <div key={move.id} className="flex items-start gap-2 bg-slate-700/50 p-2 rounded-md">
                         <div className="flex-grow min-w-0">
                           <select
                             value={move.selectedMove}
-                            onChange={(e) => handleMoveChange(index, 'selectedMove', e.target.value)}
+                            onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
                             className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500"
                           >
                             <option value="" disabled>{t('videoPlayer.selectMove')}</option>
@@ -537,13 +403,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                               type="text"
                               placeholder={t('videoPlayer.newMoveNamePlaceholder')}
                               value={move.newMoveName}
-                              onChange={(e) => handleMoveChange(index, 'newMoveName', e.target.value)}
+                              onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
                               className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500"
                               required autoFocus
                             />
                           )}
                         </div>
-                        <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="HH:mm:ss" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500" />
+                        <input type="text" value={move.timestamp} onChange={(e) => updateMove(index, { timestamp: e.target.value })} placeholder="MM:SS" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500" />
                         <button type="button" onClick={() => handleRemoveMove(index)} className="p-2 text-red-400 hover:bg-red-500/20 rounded-full transition-colors" title={t('videoPlayer.removeMove')}><DeleteIcon /></button>
                       </div>
                     ))}
@@ -568,7 +434,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                       {sortedMoves.map(move => (
                         <li key={move.id} className="group flex items-center gap-4 p-3 rounded-md hover:bg-slate-700/50 transition-colors">
                           <button onClick={() => seekTo(move.timestamp)} className="flex-shrink-0 px-4 py-2 bg-slate-700 text-blue-300 text-sm font-mono rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                            {formatTime(move.timestamp)}
+                            {formatTimestamp(move.timestamp)}
                           </button>
                           <button onClick={() => handleSearchByMove(move.name)} className="text-left text-lg font-semibold text-slate-200 hover:text-blue-400 transition-colors truncate">
                             {move.name}

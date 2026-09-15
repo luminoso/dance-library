@@ -6,7 +6,7 @@ import { useTranslation } from '../i18n';
 import { useAppContext } from './AppContext';
 import { initialLibraryState, libraryReducer } from './libraryReducer';
 
-type VideoDraft = Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>;
+type NewVideo = Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>;
 type WriteOutcome = { success: boolean; error?: string };
 
 interface LibraryContextType {
@@ -25,7 +25,7 @@ interface LibraryContextType {
   setPage: (page: number) => void;
   refresh: () => Promise<void>;
   fetchVideo: (id: string) => Promise<DanceVideo | null>;
-  addVideo: (video: VideoDraft) => Promise<WriteOutcome>;
+  addVideo: (video: NewVideo) => Promise<WriteOutcome>;
   updateVideo: (video: DanceVideo) => Promise<WriteOutcome>;
   deleteVideo: (videoId: string) => Promise<WriteOutcome>;
 }
@@ -72,7 +72,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     else if (error instanceof ApiError && error.status === 403) showToast(t('toasts.auth.permissionDenied'), 'error');
   }, [showToast, t]);
 
-  const addVideo = useCallback(async (video: VideoDraft): Promise<WriteOutcome> => {
+  const addVideo = useCallback(async (video: NewVideo): Promise<WriteOutcome> => {
     try {
       await backendService.addVideo(video);
       showToast(t('toasts.video.added'), 'success');

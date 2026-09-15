@@ -1,70 +1,50 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import type { DanceVideo, DanceMove } from '../types';
 import UploadIcon from './icons/UploadIcon';
+import RadioOption from './common/RadioOption';
 import { useTranslation } from '../i18n';
 import { ADD_NEW_TAG_VALUE } from '../services/constants';
+import { formatTimestamp, getYoutubeVideoId, newDraftMove, videoFromDraft, type DraftMove, type VideoDraft } from '../services/videoDraft';
 import { useLibrary } from '../context/LibraryContext';
+import { useYouTubeApi } from '../hooks/useYouTubeApi';
 import { useNavigate } from '../hooks/useRouter';
 
 interface VideoUploadFormProps {
   onUploadComplete: () => void;
 }
 
-const parseTimestampToSeconds = (timestamp: string): number => {
-  const parts = timestamp.split(':').map(Number);
-  if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-    return parts[0] * 60 + parts[1];
-  }
-  if (parts.length === 1 && !isNaN(parts[0])) {
-    return parts[0];
-  }
-  return 0;
-};
-
-const getYoutubeVideoId = (url: string): string | null => {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  return (match && match[2].length === 11) ? match[2] : null;
-};
-
-const RadioOption: React.FC<{ id: string, name: string, label: string, checked: boolean, onChange: () => void }> = ({ id, name, label, checked, onChange }) => (
-  <div className="flex items-center">
-    <input id={id} name={name} type="radio" checked={checked} onChange={onChange} className="h-4 w-4 text-blue-600 border-slate-500 focus:ring-blue-500" />
-    <label htmlFor={id} className="ml-2 block text-sm text-slate-300">{label}</label>
-  </div>
-);
-
-type FormMove = {
-  key: string;
-  selectedMove: string; // Can be an existing move name or the ADD_NEW_TAG_VALUE
-  newMoveName: string;
-  timestamp: string;
-};
-
-
 const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { uniqueDanceTypes, uniqueMoves, addVideo, uniqueClassLevels, uniqueEvents } = useLibrary();
+  const isApiReady = useYouTubeApi();
 
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState<number>(0);
   const [isLoadingDuration, setIsLoadingDuration] = useState(false);
-  const [danceName, setDanceName] = useState('');
-  const [selectedDanceType, setSelectedDanceType] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [description, setDescription] = useState('');
-  const [moves, setMoves] = useState<FormMove[]>([{ key: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00' }]);
-
-  const [category, setCategory] = useState<'class' | 'event' | null>(null);
-  const [selectedClassLevel, setSelectedClassLevel] = useState('');
-  const [newClassLevel, setNewClassLevel] = useState('');
-  const [selectedEvent, setSelectedEvent] = useState('');
-  const [newEvent, setNewEvent] = useState('');
+  const [draft, setDraft] = useState<VideoDraft>({
+    selectedDanceType: '',
+    danceName: '',
+    date: new Date().toISOString().split('T')[0],
+    dateAdded: '',
+    description: '',
+    category: null,
+    selectedClassLevel: '',
+    newClassLevel: '',
+    selectedEvent: '',
+    newEvent: '',
+    moves: [newDraftMove()],
+  });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const updateDraft = (patch: Partial<VideoDraft>) => setDraft(current => ({ ...current, ...patch }));
+
+  const updateMove = (index: number, patch: Partial<DraftMove>) => setDraft(current => ({
+    ...current,
+    moves: current.moves.map((move, i) => (i === index ? { ...move, ...patch } : move)),
+  }));
 
   useEffect(() => {
     const videoId = getYoutubeVideoId(youtubeUrl);
@@ -74,171 +54,96 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
     } else {
       setError(null);
     }
-    // Reset duration when video changes
     if (!videoId) {
       setVideoDuration(0);
     }
   }, [youtubeUrl, t]);
 
-  // Load YouTube IFrame API and get video duration
+  // The hidden player exists only to read the duration YouTube does not expose any other way.
   useEffect(() => {
     if (!youtubeVideoId) {
       setIsLoadingDuration(false);
       return;
     }
-
     setIsLoadingDuration(true);
-    let player: any = null;
+    if (!isApiReady) return;
 
-    const onPlayerReady = (event: any) => {
-      const duration = event.target.getDuration();
-      setVideoDuration(Math.floor(duration));
-      setIsLoadingDuration(false);
-      // Clean up player after getting duration
-      setTimeout(() => {
-        player?.destroy();
-      }, 100);
-    };
-
-    const onPlayerError = (event: any) => {
-      console.error('YouTube player error:', event);
-      setIsLoadingDuration(false);
-      setError('Failed to load video duration from YouTube. Please check the video URL.');
-    };
-
-    const createPlayer = () => {
-      if ((window as any).YT && (window as any).YT.Player) {
-        const tempDiv = document.createElement('div');
-        document.body.appendChild(tempDiv);
-
-        player = new (window as any).YT.Player(tempDiv, {
-          height: '1',
-          width: '1',
-          videoId: youtubeVideoId,
-          events: {
-            'onReady': onPlayerReady,
-            'onError': onPlayerError,
-          },
-        });
-      }
-    };
-
-    if (!(window as any).YT || !(window as any).YT.Player) {
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      const firstScriptTag = document.getElementsByTagName('script')[0];
-      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
-      (window as any).onYouTubeIframeAPIReady = createPlayer;
-    } else {
-      createPlayer();
-    }
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const player = new (window as any).YT.Player(host, {
+      height: '1',
+      width: '1',
+      videoId: youtubeVideoId,
+      events: {
+        onReady: (event: any) => {
+          setVideoDuration(Math.floor(event.target.getDuration()));
+          setIsLoadingDuration(false);
+        },
+        onError: (event: any) => {
+          console.error('YouTube player error:', event);
+          setIsLoadingDuration(false);
+          setError('Failed to load video duration from YouTube. Please check the video URL.');
+        },
+      },
+    });
 
     return () => {
-      if (player) {
-        player.destroy();
-      }
+      player.destroy();
+      host.remove();
     };
-  }, [youtubeVideoId]);
+  }, [youtubeVideoId, isApiReady]);
 
   const handleCancel = () => {
     navigate('/');
   };
 
   const movesForSelectedDance = useMemo(() => {
-    if (!danceName) return [];
-    return uniqueMoves.filter(m => m.dance === danceName).map(m => m.name).sort();
-  }, [uniqueMoves, danceName]);
+    if (!draft.danceName) return [];
+    return uniqueMoves.filter(m => m.dance === draft.danceName).map(m => m.name).sort();
+  }, [uniqueMoves, draft.danceName]);
 
-  const isAddingNewDanceType = selectedDanceType === ADD_NEW_TAG_VALUE;
-  const isAddingNewClassLevel = selectedClassLevel === ADD_NEW_TAG_VALUE;
-  const isAddingNewEvent = selectedEvent === ADD_NEW_TAG_VALUE;
+  const isAddingNewDanceType = draft.selectedDanceType === ADD_NEW_TAG_VALUE;
+  const isAddingNewClassLevel = draft.selectedClassLevel === ADD_NEW_TAG_VALUE;
+  const isAddingNewEvent = draft.selectedEvent === ADD_NEW_TAG_VALUE;
 
   const handleDanceTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
-    setSelectedDanceType(value);
-    if (value !== ADD_NEW_TAG_VALUE) {
-      setDanceName(value);
-    } else {
-      setDanceName('');
-    }
-    setMoves([{ key: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00' }]);
+    updateDraft({
+      selectedDanceType: value,
+      danceName: value === ADD_NEW_TAG_VALUE ? '' : value,
+      moves: [newDraftMove()],
+    });
   };
 
-  const handleAddMove = () => {
-    setMoves([...moves, { key: crypto.randomUUID(), selectedMove: '', newMoveName: '', timestamp: '00:00' }]);
-  };
+  const handleAddMove = () => setDraft(current => ({ ...current, moves: [...current.moves, newDraftMove()] }));
 
-  const handleMoveChange = (index: number, field: 'selectedMove' | 'newMoveName' | 'timestamp', value: string) => {
-    const newMoves = [...moves];
-    const currentMove = { ...newMoves[index] };
-
-    if (field === 'selectedMove') {
-      currentMove.selectedMove = value;
-      if (value !== ADD_NEW_TAG_VALUE) currentMove.newMoveName = '';
-    } else if (field === 'newMoveName') {
-      currentMove.newMoveName = value;
-    } else {
-      currentMove.timestamp = value;
-    }
-    newMoves[index] = currentMove;
-    setMoves(newMoves);
-  };
-
-  const handleRemoveMove = (index: number) => {
-    const newMoves = moves.filter((_, i) => i !== index);
-    setMoves(newMoves);
-  };
+  const handleRemoveMove = (index: number) => setDraft(current => ({
+    ...current,
+    moves: current.moves.filter((_, i) => i !== index),
+  }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log('[VideoUploadForm] Form submission - current state:', {
-      youtubeUrl,
-      youtubeVideoId,
-      videoDuration,
-      danceName,
-      date
-    });
-
-    if (!youtubeVideoId || !danceName || !date) {
+    const newVideoData = videoFromDraft(draft);
+    if (!youtubeVideoId || !newVideoData.danceName || !draft.date) {
       setError(t('uploadForm.errors.requiredFields'));
       return;
     }
 
-    const finalMoves = moves
-      .map(move => {
-        const name = move.selectedMove === ADD_NEW_TAG_VALUE ? move.newMoveName.trim() : move.selectedMove;
-        return { name, timestamp: move.timestamp };
-      })
-      .filter(move => move.name !== '')
-      .map((move): DanceMove => ({
-        id: crypto.randomUUID(),
-        name: move.name,
-        timestamp: parseTimestampToSeconds(move.timestamp),
-      }))
-      .sort((a, b) => a.timestamp - b.timestamp);
-
-    const newVideoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'> = {
-      youtubeVideoId,
-      danceName,
-      date,
-      videoLength: videoDuration,
-      moves: finalMoves,
-      description: description.trim() || undefined,
-      classLevel: category === 'class' && selectedClassLevel ? (isAddingNewClassLevel ? newClassLevel.trim() : selectedClassLevel) : undefined,
-      event: category === 'event' && selectedEvent ? (isAddingNewEvent ? newEvent.trim() : selectedEvent) : undefined,
-    };
-
     setIsSubmitting(true);
     setError(null);
 
-    const result = await addVideo(newVideoData);
+    const result = await addVideo({
+      ...newVideoData,
+      youtubeVideoId,
+      date: draft.date,
+      videoLength: videoDuration,
+    });
     if (result.success) {
       onUploadComplete();
     } else {
-      // Display the specific error message from backend, or fallback to generic message
-      const errorMessage = result.error || t('uploadForm.errors.uploadFailed');
-      setError(errorMessage);
+      setError(result.error || t('uploadForm.errors.uploadFailed'));
       setIsSubmitting(false);
     }
   };
@@ -280,7 +185,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               <label htmlFor="danceName" className="block text-sm font-medium text-slate-300">{t('uploadForm.danceNameLabel')}</label>
               <select
                 id="danceName"
-                value={selectedDanceType}
+                value={draft.selectedDanceType}
                 onChange={handleDanceTypeChange}
                 className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 required={!isAddingNewDanceType}
@@ -296,8 +201,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                 <input
                   type="text"
                   placeholder={t('uploadForm.newDanceNamePlaceholder')}
-                  value={danceName}
-                  onChange={(e) => setDanceName(e.target.value)}
+                  value={draft.danceName}
+                  onChange={(e) => updateDraft({ danceName: e.target.value })}
                   className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   required
                   autoFocus
@@ -306,7 +211,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             </div>
             <div>
               <label htmlFor="date" className="block text-sm font-medium text-slate-300">{t('uploadForm.dateLabel')}</label>
-              <input type="date" id="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
+              <input type="date" id="date" value={draft.date} onChange={(e) => updateDraft({ date: e.target.value })} className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
               {isLoadingDuration && (
                 <p className="mt-1 text-sm text-blue-400 animate-pulse">
                   Loading video duration...
@@ -314,7 +219,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               )}
               {!isLoadingDuration && videoDuration > 0 && (
                 <p className="mt-1 text-sm text-green-400">
-                  ✓ {t('uploadForm.durationLabel')}: {Math.floor(videoDuration / 60)}:{String(videoDuration % 60).padStart(2, '0')}
+                  ✓ {t('uploadForm.durationLabel')}: {formatTimestamp(videoDuration)}
                 </p>
               )}
             </div>
@@ -324,8 +229,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             <label htmlFor="description" className="block text-sm font-medium text-slate-300">{t('uploadForm.descriptionLabel')}</label>
             <textarea
               id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              value={draft.description}
+              onChange={(e) => updateDraft({ description: e.target.value })}
               rows={3}
               className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               placeholder={t('uploadForm.descriptionPlaceholder')}
@@ -335,15 +240,15 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-2">{t('uploadForm.categoryLabel')}</label>
             <div className="flex items-center gap-4 mb-2 bg-slate-700/50 py-2 px-4 rounded-md">
-              <RadioOption id="cat-none" name="category" label={t('common.none')} checked={category === null} onChange={() => setCategory(null)} />
-              <RadioOption id="cat-class" name="category" label={t('uploadForm.categoryClass')} checked={category === 'class'} onChange={() => setCategory('class')} />
-              <RadioOption id="cat-event" name="category" label={t('uploadForm.categoryEvent')} checked={category === 'event'} onChange={() => setCategory('event')} />
+              <RadioOption id="cat-none" name="category" label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
+              <RadioOption id="cat-class" name="category" label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
+              <RadioOption id="cat-event" name="category" label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
             </div>
-            {category === 'class' && (
+            {draft.category === 'class' && (
               <div>
                 <select
-                  value={selectedClassLevel}
-                  onChange={(e) => setSelectedClassLevel(e.target.value)}
+                  value={draft.selectedClassLevel}
+                  onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
                   className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 >
                   <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
@@ -354,19 +259,19 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                   <input
                     type="text"
                     placeholder={t('uploadForm.newClassLevelPlaceholder')}
-                    value={newClassLevel}
-                    onChange={(e) => setNewClassLevel(e.target.value)}
+                    value={draft.newClassLevel}
+                    onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
                     className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     required autoFocus
                   />
                 )}
               </div>
             )}
-            {category === 'event' && (
+            {draft.category === 'event' && (
               <div>
                 <select
-                  value={selectedEvent}
-                  onChange={(e) => setSelectedEvent(e.target.value)}
+                  value={draft.selectedEvent}
+                  onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
                   className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 >
                   <option value="" disabled>{t('uploadForm.selectEvent')}</option>
@@ -377,8 +282,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                   <input
                     type="text"
                     placeholder={t('uploadForm.newEventPlaceholder')}
-                    value={newEvent}
-                    onChange={(e) => setNewEvent(e.target.value)}
+                    value={draft.newEvent}
+                    onChange={(e) => updateDraft({ newEvent: e.target.value })}
                     className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     required autoFocus
                   />
@@ -390,16 +295,16 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           <div>
             <h3 className="text-lg font-medium text-slate-300 mb-2">{t('uploadForm.movesTitle')}</h3>
             <div className="space-y-4 max-h-60 overflow-y-auto pr-2">
-              {moves.map((move, index) => (
-                <div key={move.key} className="flex items-start gap-4 bg-slate-700/50 py-2 px-4 rounded-md">
+              {draft.moves.map((move, index) => (
+                <div key={move.id} className="flex items-start gap-4 bg-slate-700/50 py-2 px-4 rounded-md">
                   <div className="flex-grow">
                     <select
                       value={move.selectedMove}
-                      onChange={(e) => handleMoveChange(index, 'selectedMove', e.target.value)}
+                      onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
                       className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500"
-                      disabled={!danceName}
+                      disabled={!draft.danceName}
                     >
-                      <option value="" disabled>{danceName ? t('uploadForm.selectMove') : t('uploadForm.selectDanceFirst')}</option>
+                      <option value="" disabled>{draft.danceName ? t('uploadForm.selectMove') : t('uploadForm.selectDanceFirst')}</option>
                       {movesForSelectedDance.map(mName => <option key={mName} value={mName}>{mName}</option>)}
                       <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewMove')}</option>
                     </select>
@@ -408,14 +313,14 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                         type="text"
                         placeholder={t('uploadForm.newMoveNamePlaceholder')}
                         value={move.newMoveName}
-                        onChange={(e) => handleMoveChange(index, 'newMoveName', e.target.value)}
+                        onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
                         className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500"
                         required
                         autoFocus
                       />
                     )}
                   </div>
-                  <input type="text" value={move.timestamp} onChange={(e) => handleMoveChange(index, 'timestamp', e.target.value)} placeholder="MM:SS" pattern="[0-5]?\d:[0-5]\d" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500" />
+                  <input type="text" value={move.timestamp} onChange={(e) => updateMove(index, { timestamp: e.target.value })} placeholder="MM:SS" pattern="(\d+:)?\d{1,2}:\d{1,2}|\d+" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500" />
                   <button type="button" onClick={() => handleRemoveMove(index)} className="text-red-400 hover:text-red-300 font-bold text-2xl leading-none mt-1">&times;</button>
                 </div>
               ))}

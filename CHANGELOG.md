@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Move timestamps read the same in the upload form and the edit screen.
+
 ## 0.1.4
 
 - Approved users see the library again; users and the audit log load only on the admin screens.
