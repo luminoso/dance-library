@@ -66,9 +66,6 @@
       "title": "Apagar \"{{videoName}}\"?",
       "description": "Tem a certeza que quer apagar este vídeo? Todos os dados associados serão removidos."
     },
-    "selectMove": "Selecione um movimento",
-    "addNewMove": "-- Adicionar novo movimento --",
-    "newMoveNamePlaceholder": "Introduza o nome do novo movimento",
     "removeMove": "Remover Movimento",
     "addMove": "Adicionar Movimento",
     "saveChanges": "Guardar Alterações",
@@ -127,7 +124,6 @@
     "selectDanceFirst": "Selecione a dança primeiro",
     "addNewMove": "-- Adicionar novo movimento --",
     "newMoveNamePlaceholder": "Introduza o nome do novo movimento",
-    "addAnotherMove": "+ Adicionar outro movimento",
     "submitButton": "Adicionar Vídeo",
     "submitting": "A adicionar...",
     "errors": {

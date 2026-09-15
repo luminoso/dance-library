@@ -3,16 +3,16 @@ import type { DanceVideo } from '../types';
 import BackIcon from './icons/BackIcon';
 import EditIcon from './icons/EditIcon';
 import DeleteIcon from './icons/DeleteIcon';
-import PlusIcon from './icons/PlusIcon';
 import InfoIcon from './icons/InfoIcon';
 import Modal from './common/Modal';
-import RadioOption from './common/RadioOption';
+import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
-import { ADD_NEW_TAG_VALUE, DEFAULT_PLAYBACK_RATES, INITIAL_FILTERS } from '../services/constants';
-import { draftFromVideo, formatTimestamp, newDraftMove, videoFromDraft, type DraftMove, type VideoDraft } from '../services/videoDraft';
+import { DEFAULT_PLAYBACK_RATES, INITIAL_FILTERS } from '../services/constants';
+import { draftFromVideo, emptyDraft, formatTimestamp, videoFromDraft } from '../services/videoDraft';
 import { useAppContext } from '../context/AppContext';
 import { useLibrary } from '../context/LibraryContext';
 import { apiBackendService as backendService } from '../services/apiBackend';
+import { useVideoDraft } from '../hooks/useVideoDraft';
 import { useYouTubeApi } from '../hooks/useYouTubeApi';
 import { useNavigate } from '../hooks/useRouter';
 
@@ -35,27 +35,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const [currentSpeed, setCurrentSpeed] = useState<number>(1);
   const playbackRates = DEFAULT_PLAYBACK_RATES;
 
-  const [draft, setDraft] = useState<VideoDraft | null>(null);
+  const draftControls = useVideoDraft(emptyDraft());
+  const { draft } = draftControls;
+  const [isEditing, setIsEditing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const isAddingNewDanceType = draft?.selectedDanceType === ADD_NEW_TAG_VALUE;
-  const isAddingNewClassLevel = draft?.selectedClassLevel === ADD_NEW_TAG_VALUE;
-  const isAddingNewEvent = draft?.selectedEvent === ADD_NEW_TAG_VALUE;
-
-  const updateDraft = (patch: Partial<VideoDraft>) => setDraft(current => current && { ...current, ...patch });
-
-  const updateMove = (index: number, patch: Partial<DraftMove>) => setDraft(current => current && {
-    ...current,
-    moves: current.moves.map((move, i) => (i === index ? { ...move, ...patch } : move)),
-  });
-
-  const movesForSelectedDance = useMemo(() => {
-    const danceToUse = draft ? draft.danceName : video?.danceName;
-    if (!danceToUse) return [];
-    return taxonomy.moves.filter(m => m.dance === danceToUse).map(m => m.name).sort();
-  }, [taxonomy.moves, video?.danceName, draft?.danceName]);
 
   const sortedMoves = useMemo(() => {
     if (!video?.moves) return [];
@@ -90,7 +75,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   }, [video?.youtubeVideoId, isApiReady]);
 
   useEffect(() => {
-    setDraft(null);
+    setIsEditing(false);
     setShowDeleteModal(false);
   }, [video]);
 
@@ -127,11 +112,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
 
   const handleToggleEdit = () => {
     setEditError(null);
-    setDraft(draft ? null : draftFromVideo(video));
+    if (!isEditing) draftControls.reset(draftFromVideo(video));
+    setIsEditing(!isEditing);
   };
 
   const handleSaveChanges = async () => {
-    if (!draft) return;
     setEditError(null);
 
     const edited = videoFromDraft(draft);
@@ -164,22 +149,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     }
   };
 
-  const handleRemoveMove = (index: number) => setDraft(current => current && {
-    ...current,
-    moves: current.moves.filter((_, i) => i !== index),
-  });
-
-  const handleDanceTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    updateDraft({
-      selectedDanceType: value,
-      danceName: value === ADD_NEW_TAG_VALUE ? '' : value,
-      moves: [newDraftMove()],
-    });
-  };
-
-  const handleAddMove = () => setDraft(current => current && { ...current, moves: [...current.moves, newDraftMove()] });
-
   return (
     <>
       <div className="container mx-auto p-4 md:p-8">
@@ -211,7 +180,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               )}
               {video.date && <p className="text-slate-400">{new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}</p>}
 
-              {video.description && !draft && (
+              {video.description && !isEditing && (
                 <p className="text-slate-300 mt-3 whitespace-pre-wrap">{video.description}</p>
               )}
 
@@ -231,8 +200,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
           <div className="lg:w-1/3">
             <div className="bg-slate-800 rounded-lg shadow-lg p-6 h-full">
               <div className="flex justify-between items-start gap-4 border-b-2 border-slate-700 pb-2 mb-4">
-                <h3 className="text-2xl font-bold text-blue-400">{draft ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
-                {user?.role === 'admin' && !draft && (
+                <h3 className="text-2xl font-bold text-blue-400">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
+                {user?.role === 'admin' && !isEditing && (
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-slate-300 transition-colors">
                       <EditIcon /> <span className="hidden sm:inline">{t('common.edit')}</span>
@@ -244,7 +213,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 )}
               </div>
 
-              {draft ? (
+              {isEditing ? (
                 <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
                   <div>
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.youtubeUrlLabel')}</label>
@@ -265,159 +234,32 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                       </div>
                     )}
                   </div>
-                  <div className="border-t border-slate-700 pt-4">
-                    <label htmlFor="editableDanceName" className="block text-sm font-medium text-slate-300">{t('uploadForm.danceNameLabel')}</label>
-                    <select
-                      id="editableDanceName"
-                      value={draft.selectedDanceType}
-                      onChange={handleDanceTypeChange}
-                      className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                      required={!isAddingNewDanceType}
-                    >
-                      <option value="" disabled>{t('uploadForm.selectDanceStyle')}</option>
-                      {taxonomy.dances.map(({ name }) => (
-                        <option key={name} value={name}>{name}</option>
-                      ))}
-                      <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewDance')}</option>
-                    </select>
-
-                    {isAddingNewDanceType && (
-                      <input
-                        type="text"
-                        placeholder={t('uploadForm.newDanceNamePlaceholder')}
-                        value={draft.danceName}
-                        onChange={(e) => updateDraft({ danceName: e.target.value })}
-                        className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                        required
-                        autoFocus
-                      />
-                    )}
-                  </div>
-                  <div className="border-t border-slate-700 pt-4">
-                    <label htmlFor="editableDate" className="block text-sm font-medium text-slate-300">{t('uploadForm.dateLabel')}</label>
-                    <input
-                      type="date"
-                      id="editableDate"
-                      value={draft.date}
-                      onChange={(e) => updateDraft({ date: e.target.value })}
-                      className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                      required
-                    />
-                  </div>
-                  <div className="border-t border-slate-700 pt-4">
-                    <label className="block text-sm font-medium text-slate-300">{t('uploadForm.durationLabel')}</label>
-                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
-                      {formatTimestamp(video.videoLength || 0)}
-                    </div>
-                  </div>
-                  <div className="border-t border-slate-700 pt-4">
-                    <label htmlFor="editableDateAdded" className="block text-sm font-medium text-slate-300">{t('videoPlayer.dateAddedLabel')}</label>
-                    <input
-                      type="date"
-                      id="editableDateAdded"
-                      value={draft.dateAdded}
-                      onChange={(e) => updateDraft({ dateAdded: e.target.value })}
-                      className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    />
-                  </div>
-                  <div className="border-t border-slate-700 pt-4">
-                    <label htmlFor="editableDescription" className="block text-sm font-medium text-slate-300">{t('videoPlayer.descriptionLabel')}</label>
-                    <textarea
-                      id="editableDescription"
-                      value={draft.description}
-                      onChange={(e) => updateDraft({ description: e.target.value })}
-                      rows={4}
-                      className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                      placeholder={t('videoPlayer.descriptionPlaceholder')}
-                    />
-                  </div>
-                  <div className="border-t border-slate-700 pt-4">
-                    <label className="block text-sm font-medium text-slate-300 mb-2">{t('uploadForm.categoryLabel')}</label>
-                    <div className="flex items-center gap-4 mb-2 bg-slate-700/50 p-2 rounded-md">
-                      <RadioOption id="edit-cat-none" name="edit-category" label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
-                      <RadioOption id="edit-cat-class" name="edit-category" label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
-                      <RadioOption id="edit-cat-event" name="edit-category" label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
-                    </div>
-                    {draft.category === 'class' && (
-                      <div>
-                        <select
-                          value={draft.selectedClassLevel}
-                          onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
-                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                        >
-                          <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
-                          {taxonomy.classLevels.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-                          <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewClassLevel')}</option>
-                        </select>
-                        {isAddingNewClassLevel && (
-                          <input
-                            type="text"
-                            placeholder={t('uploadForm.newClassLevelPlaceholder')}
-                            value={draft.newClassLevel}
-                            onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
-                            className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                            required autoFocus
-                          />
-                        )}
-                      </div>
-                    )}
-                    {draft.category === 'event' && (
-                      <div>
-                        <select
-                          value={draft.selectedEvent}
-                          onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
-                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                        >
-                          <option value="" disabled>{t('uploadForm.selectEvent')}</option>
-                          {taxonomy.events.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-                          <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewEvent')}</option>
-                        </select>
-                        {isAddingNewEvent && (
-                          <input
-                            type="text"
-                            placeholder={t('uploadForm.newEventPlaceholder')}
-                            value={draft.newEvent}
-                            onChange={(e) => updateDraft({ newEvent: e.target.value })}
-                            className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                            required autoFocus
-                          />
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border-t border-slate-700 pt-4 space-y-3">
-                    {draft.moves.map((move, index) => (
-                      <div key={move.id} className="flex items-start gap-2 bg-slate-700/50 p-2 rounded-md">
-                        <div className="flex-grow min-w-0">
-                          <select
-                            value={move.selectedMove}
-                            onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
-                            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500"
-                          >
-                            <option value="" disabled>{t('videoPlayer.selectMove')}</option>
-                            {movesForSelectedDance.map(mName => <option key={mName} value={mName}>{mName}</option>)}
-                            <option value={ADD_NEW_TAG_VALUE}>{t('videoPlayer.addNewMove')}</option>
-                          </select>
-                          {move.selectedMove === ADD_NEW_TAG_VALUE && (
-                            <input
-                              type="text"
-                              placeholder={t('videoPlayer.newMoveNamePlaceholder')}
-                              value={move.newMoveName}
-                              onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
-                              className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500"
-                              required autoFocus
-                            />
-                          )}
+                  <VideoDraftFields
+                    idPrefix="edit"
+                    controls={draftControls}
+                    taxonomy={taxonomy}
+                    descriptionLabel={t('videoPlayer.descriptionLabel')}
+                    descriptionPlaceholder={t('videoPlayer.descriptionPlaceholder')}
+                    descriptionRows={4}
+                    danceDateClass="space-y-4"
+                    sectionClass="border-t border-slate-700 pt-4"
+                    afterDate={
+                      <>
+                        <label className="block text-sm font-medium text-slate-300 mt-4">{t('uploadForm.durationLabel')}</label>
+                        <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
+                          {formatTimestamp(video.videoLength || 0)}
                         </div>
-                        <input type="text" value={move.timestamp} onChange={(e) => updateMove(index, { timestamp: e.target.value })} placeholder="MM:SS" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:ring-blue-500 focus:border-blue-500" />
-                        <button type="button" onClick={() => handleRemoveMove(index)} className="p-2 text-red-400 hover:bg-red-500/20 rounded-full transition-colors" title={t('videoPlayer.removeMove')}><DeleteIcon /></button>
-                      </div>
-                    ))}
-                    <button onClick={handleAddMove} className="w-full mt-2 flex items-center justify-center gap-2 text-sm text-blue-400 hover:text-blue-300 font-semibold p-2 rounded-md hover:bg-slate-700 transition-colors">
-                      <PlusIcon /> {t('videoPlayer.addMove')}
-                    </button>
-                  </div>
+                        <label htmlFor="edit-dateAdded" className="block text-sm font-medium text-slate-300 mt-4">{t('videoPlayer.dateAddedLabel')}</label>
+                        <input
+                          type="date"
+                          id="edit-dateAdded"
+                          value={draft.dateAdded}
+                          onChange={(e) => draftControls.updateDraft({ dateAdded: e.target.value })}
+                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        />
+                      </>
+                    }
+                  />
                   {editError && (
                     <div className="mt-3 p-3 bg-red-900/20 border border-red-500/50 rounded-md">
                       <p className="text-red-400 text-sm">{editError}</p>

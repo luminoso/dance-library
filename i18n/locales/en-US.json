@@ -66,9 +66,6 @@
       "title": "Delete \"{{videoName}}\"?",
       "description": "Are you sure you want to delete this video? All associated data will be removed."
     },
-    "selectMove": "Select a move",
-    "addNewMove": "-- Add new move --",
-    "newMoveNamePlaceholder": "Enter new move name",
     "removeMove": "Remove Move",
     "addMove": "Add Move",
     "saveChanges": "Save Changes",
@@ -127,7 +124,6 @@
     "selectDanceFirst": "Select dance first",
     "addNewMove": "-- Add new move --",
     "newMoveNamePlaceholder": "Enter new move name",
-    "addAnotherMove": "+ Add another move",
     "submitButton": "Add Video",
     "submitting": "Adding...",
     "errors": {

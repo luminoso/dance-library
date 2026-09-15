@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import UploadIcon from './icons/UploadIcon';
-import RadioOption from './common/RadioOption';
+import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
-import { ADD_NEW_TAG_VALUE } from '../services/constants';
-import { formatTimestamp, getYoutubeVideoId, newDraftMove, videoFromDraft, type DraftMove, type VideoDraft } from '../services/videoDraft';
+import { emptyDraft, formatTimestamp, getYoutubeVideoId, videoFromDraft } from '../services/videoDraft';
 import { useLibrary } from '../context/LibraryContext';
+import { useVideoDraft } from '../hooks/useVideoDraft';
 import { useYouTubeApi } from '../hooks/useYouTubeApi';
 import { useNavigate } from '../hooks/useRouter';
 
@@ -22,29 +22,11 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState<number>(0);
   const [isLoadingDuration, setIsLoadingDuration] = useState(false);
-  const [draft, setDraft] = useState<VideoDraft>({
-    selectedDanceType: '',
-    danceName: '',
-    date: new Date().toISOString().split('T')[0],
-    dateAdded: '',
-    description: '',
-    category: null,
-    selectedClassLevel: '',
-    newClassLevel: '',
-    selectedEvent: '',
-    newEvent: '',
-    moves: [newDraftMove()],
-  });
+  const draftControls = useVideoDraft(emptyDraft());
+  const { draft } = draftControls;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const updateDraft = (patch: Partial<VideoDraft>) => setDraft(current => ({ ...current, ...patch }));
-
-  const updateMove = (index: number, patch: Partial<DraftMove>) => setDraft(current => ({
-    ...current,
-    moves: current.moves.map((move, i) => (i === index ? { ...move, ...patch } : move)),
-  }));
 
   useEffect(() => {
     const videoId = getYoutubeVideoId(youtubeUrl);
@@ -96,31 +78,6 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   const handleCancel = () => {
     navigate('/');
   };
-
-  const movesForSelectedDance = useMemo(() => {
-    if (!draft.danceName) return [];
-    return taxonomy.moves.filter(m => m.dance === draft.danceName).map(m => m.name).sort();
-  }, [taxonomy.moves, draft.danceName]);
-
-  const isAddingNewDanceType = draft.selectedDanceType === ADD_NEW_TAG_VALUE;
-  const isAddingNewClassLevel = draft.selectedClassLevel === ADD_NEW_TAG_VALUE;
-  const isAddingNewEvent = draft.selectedEvent === ADD_NEW_TAG_VALUE;
-
-  const handleDanceTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    updateDraft({
-      selectedDanceType: value,
-      danceName: value === ADD_NEW_TAG_VALUE ? '' : value,
-      moves: [newDraftMove()],
-    });
-  };
-
-  const handleAddMove = () => setDraft(current => ({ ...current, moves: [...current.moves, newDraftMove()] }));
-
-  const handleRemoveMove = (index: number) => setDraft(current => ({
-    ...current,
-    moves: current.moves.filter((_, i) => i !== index),
-  }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -180,153 +137,32 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <label htmlFor="danceName" className="block text-sm font-medium text-slate-300">{t('uploadForm.danceNameLabel')}</label>
-              <select
-                id="danceName"
-                value={draft.selectedDanceType}
-                onChange={handleDanceTypeChange}
-                className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                required={!isAddingNewDanceType}
-              >
-                <option value="" disabled>{t('uploadForm.selectDanceStyle')}</option>
-                {taxonomy.dances.map(({ name }) => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-                <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewDance')}</option>
-              </select>
-
-              {isAddingNewDanceType && (
-                <input
-                  type="text"
-                  placeholder={t('uploadForm.newDanceNamePlaceholder')}
-                  value={draft.danceName}
-                  onChange={(e) => updateDraft({ danceName: e.target.value })}
-                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  required
-                  autoFocus
-                />
-              )}
-            </div>
-            <div>
-              <label htmlFor="date" className="block text-sm font-medium text-slate-300">{t('uploadForm.dateLabel')}</label>
-              <input type="date" id="date" value={draft.date} onChange={(e) => updateDraft({ date: e.target.value })} className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
-              {isLoadingDuration && (
-                <p className="mt-1 text-sm text-blue-400 animate-pulse">
-                  {t('uploadForm.loadingDuration')}
-                </p>
-              )}
-              {!isLoadingDuration && videoDuration > 0 && (
-                <p className="mt-1 text-sm text-green-400">
-                  ✓ {t('uploadForm.durationLabel')}: {formatTimestamp(videoDuration)}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="description" className="block text-sm font-medium text-slate-300">{t('uploadForm.descriptionLabel')}</label>
-            <textarea
-              id="description"
-              value={draft.description}
-              onChange={(e) => updateDraft({ description: e.target.value })}
-              rows={3}
-              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder={t('uploadForm.descriptionPlaceholder')}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">{t('uploadForm.categoryLabel')}</label>
-            <div className="flex items-center gap-4 mb-2 bg-slate-700/50 py-2 px-4 rounded-md">
-              <RadioOption id="cat-none" name="category" label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
-              <RadioOption id="cat-class" name="category" label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
-              <RadioOption id="cat-event" name="category" label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
-            </div>
-            {draft.category === 'class' && (
-              <div>
-                <select
-                  value={draft.selectedClassLevel}
-                  onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
-                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                >
-                  <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
-                  {taxonomy.classLevels.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-                  <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewClassLevel')}</option>
-                </select>
-                {isAddingNewClassLevel && (
-                  <input
-                    type="text"
-                    placeholder={t('uploadForm.newClassLevelPlaceholder')}
-                    value={draft.newClassLevel}
-                    onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
-                    className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    required autoFocus
-                  />
+          <VideoDraftFields
+            idPrefix="upload"
+            controls={draftControls}
+            taxonomy={taxonomy}
+            descriptionLabel={t('uploadForm.descriptionLabel')}
+            descriptionPlaceholder={t('uploadForm.descriptionPlaceholder')}
+            descriptionRows={3}
+            danceDateClass="grid grid-cols-1 md:grid-cols-2 gap-8"
+            movesTitle={t('uploadForm.movesTitle')}
+            movesListClass="max-h-60 overflow-y-auto pr-2"
+            requireDanceForMoves
+            afterDate={
+              <>
+                {isLoadingDuration && (
+                  <p className="mt-1 text-sm text-blue-400 animate-pulse">
+                    {t('uploadForm.loadingDuration')}
+                  </p>
                 )}
-              </div>
-            )}
-            {draft.category === 'event' && (
-              <div>
-                <select
-                  value={draft.selectedEvent}
-                  onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
-                  className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                >
-                  <option value="" disabled>{t('uploadForm.selectEvent')}</option>
-                  {taxonomy.events.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-                  <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewEvent')}</option>
-                </select>
-                {isAddingNewEvent && (
-                  <input
-                    type="text"
-                    placeholder={t('uploadForm.newEventPlaceholder')}
-                    value={draft.newEvent}
-                    onChange={(e) => updateDraft({ newEvent: e.target.value })}
-                    className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    required autoFocus
-                  />
+                {!isLoadingDuration && videoDuration > 0 && (
+                  <p className="mt-1 text-sm text-green-400">
+                    ✓ {t('uploadForm.durationLabel')}: {formatTimestamp(videoDuration)}
+                  </p>
                 )}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <h3 className="text-lg font-medium text-slate-300 mb-2">{t('uploadForm.movesTitle')}</h3>
-            <div className="space-y-4 max-h-60 overflow-y-auto pr-2">
-              {draft.moves.map((move, index) => (
-                <div key={move.id} className="flex items-start gap-4 bg-slate-700/50 py-2 px-4 rounded-md">
-                  <div className="flex-grow">
-                    <select
-                      value={move.selectedMove}
-                      onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
-                      className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500"
-                      disabled={!draft.danceName}
-                    >
-                      <option value="" disabled>{draft.danceName ? t('uploadForm.selectMove') : t('uploadForm.selectDanceFirst')}</option>
-                      {movesForSelectedDance.map(mName => <option key={mName} value={mName}>{mName}</option>)}
-                      <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewMove')}</option>
-                    </select>
-                    {move.selectedMove === ADD_NEW_TAG_VALUE && (
-                      <input
-                        type="text"
-                        placeholder={t('uploadForm.newMoveNamePlaceholder')}
-                        value={move.newMoveName}
-                        onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
-                        className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500"
-                        required
-                        autoFocus
-                      />
-                    )}
-                  </div>
-                  <input type="text" value={move.timestamp} onChange={(e) => updateMove(index, { timestamp: e.target.value })} placeholder="MM:SS" pattern="(\d+:)?\d{1,2}:\d{1,2}|\d+" className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-4 text-sm focus:ring-blue-500 focus:border-blue-500" />
-                  <button type="button" onClick={() => handleRemoveMove(index)} className="text-red-400 hover:text-red-300 font-bold text-2xl leading-none mt-1">&times;</button>
-                </div>
-              ))}
-            </div>
-            <button type="button" onClick={handleAddMove} className="mt-4 text-sm text-blue-400 hover:text-blue-300 font-semibold">{t('uploadForm.addAnotherMove')}</button>
-          </div>
+              </>
+            }
+          />
         </fieldset>
 
         {error && <p className="text-red-400 text-sm">{error}</p>}

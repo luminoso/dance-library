@@ -50,6 +50,20 @@ export const newDraftMove = (): DraftMove => ({
   timestamp: formatTimestamp(0),
 });
 
+export const emptyDraft = (): VideoDraft => ({
+  selectedDanceType: '',
+  danceName: '',
+  date: new Date().toISOString().split('T')[0],
+  dateAdded: '',
+  description: '',
+  category: null,
+  selectedClassLevel: '',
+  newClassLevel: '',
+  selectedEvent: '',
+  newEvent: '',
+  moves: [newDraftMove()],
+});
+
 const toDateInput = (value?: string): string => {
   const parsed = value ? new Date(value) : null;
   return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().split('T')[0] : '';
