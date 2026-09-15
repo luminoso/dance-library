@@ -11,7 +11,7 @@ import LogIcon from './icons/LogIcon';
 import UserCheckIcon from './icons/UserCheckIcon';
 import { useTranslation } from '../i18n';
 import { LIBRARY_VERSION } from '../services/constants';
-import { useAppContext } from '../context/AppContext';
+import { useAdmin } from '../context/AdminContext';
 import { useRouteMatch } from '../hooks/useRouteMatch';
 import { useNavigate } from '../hooks/useRouter';
 import Link from './routing/Link';
@@ -20,13 +20,13 @@ type AdminView = 'upload' | 'manage-dances' | 'manage-moves' | 'manage-categorie
 
 const AdminDashboard: React.FC = () => {
   const { t } = useTranslation();
-  const { state } = useAppContext();
+  const { users } = useAdmin();
   const navigate = useNavigate();
 
   const match = useRouteMatch('/admin/:view');
   const activeView = (match?.params.view || 'upload') as AdminView;
 
-  const pendingUsersCount = useMemo(() => state.users.filter(u => u.status === 'pending').length, [state.users]);
+  const pendingUsersCount = useMemo(() => users.filter(u => u.status === 'pending').length, [users]);
 
   const handleUploadComplete = () => {
     navigate('/');

@@ -1,12 +1,11 @@
 import React from 'react';
 import { useTranslation } from '../../i18n';
-import { useAppContext } from '../../context/AppContext';
+import { useAdmin } from '../../context/AdminContext';
 import { renderAuditEvent } from '../../i18n/renderAuditEvent';
 
 const AuditLogView: React.FC = () => {
   const { t, language } = useTranslation();
-  const { state } = useAppContext();
-  const { auditLog: logs } = state;
+  const { auditLog: logs } = useAdmin();
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">

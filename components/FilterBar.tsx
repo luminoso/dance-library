@@ -3,22 +3,19 @@ import SearchIcon from './icons/SearchIcon';
 import ClearIcon from './icons/ClearIcon';
 import { useTranslation } from '../i18n';
 import { INITIAL_FILTERS } from '../services/constants';
-import { useAppContext } from '../context/AppContext';
+import { useLibrary } from '../context/LibraryContext';
 
 const FilterBar: React.FC = () => {
   const { t } = useTranslation();
-  const { state, dispatch } = useAppContext();
-  const { filters, filterOptions } = state;
+  const { filters, filterOptions, setFilters } = useLibrary();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    const newFilters = { ...filters, [name]: value };
-
-    dispatch({ type: 'SET_FILTERS', payload: newFilters });
+    setFilters({ ...filters, [name]: value });
   };
 
   const handleResetFilters = () => {
-    dispatch({ type: 'SET_FILTERS', payload: INITIAL_FILTERS });
+    setFilters(INITIAL_FILTERS);
   };
 
   const totalAllDances = useMemo(() => filterOptions.dances.reduce((sum, item) => sum + item.count, 0), [filterOptions.dances]);

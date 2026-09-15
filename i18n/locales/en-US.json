@@ -283,7 +283,9 @@
       "success": "Welcome back, {{name}}!",
       "pending": "Your account is awaiting approval.",
       "rejected": "Your account access has been rejected.",
-      "newUser": "Account created! An admin will review your request."
+      "newUser": "Account created! An admin will review your request.",
+      "failed": "Login failed. Please try again.",
+      "cancelled": "Login was cancelled before we could read your account details."
     },
     "video": {
       "added": "Video added successfully!",
@@ -316,6 +318,12 @@
     },
     "auth": {
       "permissionDenied": "Permission Denied: You do not have the required permissions for this action."
+    },
+    "library": {
+      "loadFailed": "Could not load the library. Please refresh the page."
+    },
+    "admin": {
+      "loadFailed": "Could not load the users and the audit log."
     }
   },
   "geminiModal": {

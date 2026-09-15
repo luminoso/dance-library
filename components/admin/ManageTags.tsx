@@ -4,7 +4,8 @@ import EditIcon from '../icons/EditIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import MergeIcon from '../icons/MergeIcon';
 import { useTranslation } from '../../i18n';
-import { useAppContext } from '../../context/AppContext';
+import { useLibrary } from '../../context/LibraryContext';
+import { useAdmin } from '../../context/AdminContext';
 
 interface ManageTagsProps {
   tagType: 'dance' | 'move';
@@ -18,8 +19,8 @@ interface TagItem {
 
 const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const { t } = useTranslation();
-  const { state, renameTag, mergeTags, deleteTag } = useAppContext();
-  const { taxonomy } = state;
+  const { taxonomy } = useLibrary();
+  const { renameTag, mergeTags, deleteTag } = useAdmin();
 
   const [modalState, setModalState] = useState<{
     action: 'rename' | 'merge' | 'delete' | null;

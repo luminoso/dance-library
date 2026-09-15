@@ -4,14 +4,15 @@ import EditIcon from '../icons/EditIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import MergeIcon from '../icons/MergeIcon';
 import { useTranslation } from '../../i18n';
-import { useAppContext } from '../../context/AppContext';
+import { useLibrary } from '../../context/LibraryContext';
+import { useAdmin } from '../../context/AdminContext';
 
 type CategoryType = 'class' | 'event';
 
 const ManageCategories: React.FC = () => {
   const { t } = useTranslation();
-  const { state, renameCategory, mergeCategory, deleteCategory } = useAppContext();
-  const { taxonomy } = state;
+  const { taxonomy } = useLibrary();
+  const { renameCategory, mergeCategory, deleteCategory } = useAdmin();
 
   const [modalState, setModalState] = useState<{
     action: 'rename' | 'merge' | 'delete' | null;

@@ -59,6 +59,13 @@ export interface FilterOptions {
   events: { name: string; count: number }[];
 }
 
+export interface Taxonomy {
+  danceTypes: { name: string; count: number }[];
+  moves: { name: string; dance: string; count: number }[];
+  classLevels: { name: string; count: number }[];
+  events: { name: string; count: number }[];
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;

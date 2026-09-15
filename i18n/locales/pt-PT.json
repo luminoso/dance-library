@@ -283,7 +283,9 @@
       "success": "Bem-vindo de volta, {{name}}!",
       "pending": "A sua conta aguarda aprovação.",
       "rejected": "O acesso da sua conta foi rejeitado.",
-      "newUser": "Conta criada! Um admin irá rever o seu pedido."
+      "newUser": "Conta criada! Um admin irá rever o seu pedido.",
+      "failed": "A sessão não foi iniciada. Tente novamente.",
+      "cancelled": "O início de sessão foi cancelado antes de podermos ler os dados da conta."
     },
     "video": {
       "added": "Vídeo adicionado com sucesso!",
@@ -316,6 +318,12 @@
     },
     "auth": {
       "permissionDenied": "Acesso Negado: Não tem as permissões necessárias para esta ação."
+    },
+    "library": {
+      "loadFailed": "Não foi possível carregar a biblioteca. Atualize a página."
+    },
+    "admin": {
+      "loadFailed": "Não foi possível carregar os utilizadores e o registo de auditoria."
     }
   },
   "geminiModal": {

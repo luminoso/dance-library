@@ -9,6 +9,7 @@ import Modal from './common/Modal';
 import { useTranslation } from '../i18n';
 import { ADD_NEW_TAG_VALUE, DEFAULT_PLAYBACK_RATES } from '../services/constants';
 import { useAppContext } from '../context/AppContext';
+import { useLibrary } from '../context/LibraryContext';
 import { INITIAL_FILTERS } from '../services/constants';
 import { useNavigate } from '../hooks/useRouter';
 
@@ -61,8 +62,8 @@ type EditableMoveState = {
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const { t, language } = useTranslation();
-  const { state, dispatch, uniqueDanceTypes, uniqueMoves, updateVideo, deleteVideo, fetchAndShowDanceInfo, uniqueClassLevels, uniqueEvents, fetchVideo } = useAppContext();
-  const { user } = state;
+  const { user, fetchAndShowDanceInfo } = useAppContext();
+  const { uniqueDanceTypes, uniqueMoves, uniqueClassLevels, uniqueEvents, updateVideo, deleteVideo, fetchVideo, setFilters } = useLibrary();
   const navigate = useNavigate();
 
   const [video, setVideo] = useState<DanceVideo | null>(null);
@@ -181,7 +182,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   };
 
   const handleSearchByMove = (moveName: string) => {
-    dispatch({ type: 'SET_FILTERS', payload: { ...INITIAL_FILTERS, move: moveName } });
+    setFilters({ ...INITIAL_FILTERS, move: moveName });
     navigate('/');
   };
 

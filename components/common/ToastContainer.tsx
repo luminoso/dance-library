@@ -1,20 +1,11 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import type { Toast } from '../../types';
 import ToastMessage from './Toast';
 import { useAppContext } from '../../context/AppContext';
 
-interface ToastContainerProps {
-  toasts: Toast[];
-}
+const ToastContainer: React.FC = () => {
+  const { toasts, removeToast } = useAppContext();
 
-const ToastContainer: React.FC<ToastContainerProps> = ({ toasts }) => {
-  const { dispatch } = useAppContext();
-
-  const handleRemoveToast = (id: string) => {
-    dispatch({ type: 'REMOVE_TOAST', payload: id });
-  };
-  
   const portalElement = document.body;
 
   return createPortal(
@@ -27,7 +18,7 @@ const ToastContainer: React.FC<ToastContainerProps> = ({ toasts }) => {
           <ToastMessage
             key={toast.id}
             toast={toast}
-            onRemove={handleRemoveToast}
+            onRemove={removeToast}
           />
         ))}
       </div>

@@ -4,13 +4,9 @@ import { useTranslation } from '../../i18n';
 import SparklesIcon from '../icons/SparklesIcon';
 
 const GeminiInfoModal: React.FC = () => {
-    const { state, dispatch } = useAppContext();
+    const { geminiInfo, closeGeminiInfo } = useAppContext();
     const { t } = useTranslation();
-    const { title, content, isLoading } = state.geminiInfo;
-
-    const handleClose = () => {
-        dispatch({ type: 'CLOSE_GEMINI_MODAL' });
-    };
+    const { title, content, isLoading } = geminiInfo;
 
     const formattedContent = useMemo(() => {
         if (!content) return null;
@@ -48,7 +44,7 @@ const GeminiInfoModal: React.FC = () => {
     return (
         <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={handleClose}
+            onClick={closeGeminiInfo}
         >
             <div
                 className="bg-slate-800 w-full max-w-2xl rounded-lg shadow-2xl border border-slate-700 flex flex-col"
@@ -74,7 +70,7 @@ const GeminiInfoModal: React.FC = () => {
                 <div className="p-4 bg-slate-800/50 border-t border-slate-700 flex justify-end">
                      <button
                         type="button"
-                        onClick={handleClose}
+                        onClick={closeGeminiInfo}
                         className="px-6 py-2 bg-blue-600 rounded-md text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-slate-800"
                     >
                         {t('common.cancel')}

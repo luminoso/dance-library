@@ -5,11 +5,12 @@ import { useTranslation } from '../i18n';
 import Pagination from './common/Pagination';
 import { VIDEOS_PER_PAGE } from '../services/constants';
 import { useAppContext } from '../context/AppContext';
+import { useLibrary } from '../context/LibraryContext';
 import { useNavigate } from '../hooks/useRouter';
 
 const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ video, onSelect }) => {
   const { language, t } = useTranslation();
-  const { user } = useAppContext().state;
+  const { user } = useAppContext();
   const hasValidVideoId = video.youtubeVideoId && video.youtubeVideoId.length === 11;
   const thumbnailUrl = hasValidVideoId
     ? `https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`
@@ -89,14 +90,9 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
 
 const VideoLibrary: React.FC = () => {
   const { t } = useTranslation();
-  const { state, dispatch } = useAppContext();
+  const { user } = useAppContext();
+  const { videos, page, total, isLoading, setPage } = useLibrary();
   const navigate = useNavigate();
-  const { videos, videoPagination, user, isLoading } = state;
-  const totalVideos = videoPagination.total;
-
-  const handlePageChange = (page: number) => {
-    dispatch({ type: 'SET_VIDEO_PAGE', payload: page });
-  };
 
   const handleSelectVideo = (video: DanceVideo) => {
     navigate(`/video/${video.id}`);
@@ -121,23 +117,23 @@ const VideoLibrary: React.FC = () => {
             ))}
           </div>
           <Pagination
-            currentPage={videoPagination.page}
-            totalItems={totalVideos}
+            currentPage={page}
+            totalItems={total}
             itemsPerPage={VIDEOS_PER_PAGE}
-            onPageChange={handlePageChange}
+            onPageChange={setPage}
           />
         </>
       ) : (
         <div className="text-center py-20 bg-slate-800/50 rounded-lg">
           <h3 className="text-2xl font-semibold text-slate-300">{t('library.noVideosFound')}</h3>
           <p className="text-slate-500 mt-2">
-            {totalVideos === 0
+            {total === 0
               ? user?.role === 'admin'
                 ? t('library.emptyAdmin')
                 : t('library.emptyPublic')
               : t('library.adjustFilters')}
           </p>
-          {totalVideos === 0 && user?.role === 'admin' && (
+          {total === 0 && user?.role === 'admin' && (
             <button
               onClick={handleShowUploadForm}
               className="mt-6 flex items-center gap-2 mx-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-md transition-colors"

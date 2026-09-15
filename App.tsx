@@ -13,6 +13,8 @@ import UploadIcon from './components/icons/UploadIcon';
 import { useTranslation } from './i18n';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useAppContext } from './context/AppContext';
+import { LibraryProvider } from './context/LibraryContext';
+import { AdminProvider } from './context/AdminContext';
 import ToastContainer from './components/common/ToastContainer';
 import GeminiInfoModal from './components/common/GeminiInfoModal';
 import { useRouteMatch } from './hooks/useRouteMatch';
@@ -31,8 +33,7 @@ const LibraryPage = () => (
 
 const App: React.FC = () => {
   const { t } = useTranslation();
-  const { state, logout } = useAppContext();
-  const { user, toasts, geminiInfo } = state;
+  const { user, logout, geminiInfo } = useAppContext();
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -48,8 +49,6 @@ const App: React.FC = () => {
   const privacyMatch = useRouteMatch('/privacy');
   const termsMatch = useRouteMatch('/terms');
 
-  console.log('[App] Render. Matches:', { videoMatch, adminMatch, privacyMatch, termsMatch });
-
   const handleShowUploadForm = () => {
     if (user?.role !== 'admin') return;
     navigate('/admin/upload');
@@ -60,7 +59,7 @@ const App: React.FC = () => {
       return <VideoPlayer videoId={videoMatch.params.videoId} />;
     }
     if (adminMatch && user?.role === 'admin') {
-      return <AdminDashboard />;
+      return <AdminProvider><AdminDashboard /></AdminProvider>;
     }
     return <LibraryPage />;
   };
@@ -69,7 +68,7 @@ const App: React.FC = () => {
   if (privacyMatch) {
     return (
       <>
-        <ToastContainer toasts={toasts} />
+        <ToastContainer />
         <PrivacyPolicy />
         <Footer />
       </>
@@ -79,7 +78,7 @@ const App: React.FC = () => {
   if (termsMatch) {
     return (
       <>
-        <ToastContainer toasts={toasts} />
+        <ToastContainer />
         <TermsOfService />
         <Footer />
       </>
@@ -89,7 +88,7 @@ const App: React.FC = () => {
   if (!user) {
     return (
       <>
-        <ToastContainer toasts={toasts} />
+        <ToastContainer />
         <div className="min-h-screen flex flex-col">
           <div className="flex-1 flex items-center justify-center">
             <LoginPage />
@@ -103,8 +102,8 @@ const App: React.FC = () => {
   const isLibraryView = !adminMatch;
 
   return (
-    <>
-      <ToastContainer toasts={toasts} />
+    <LibraryProvider>
+      <ToastContainer />
       {geminiInfo.isOpen && <GeminiInfoModal />}
       <main className="min-h-screen bg-slate-900 text-slate-100 font-sans">
         <div className="w-full h-1 bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500"></div>
@@ -158,7 +157,7 @@ const App: React.FC = () => {
         {renderPage()}
         <Footer />
       </main>
-    </>
+    </LibraryProvider>
   );
 };
 

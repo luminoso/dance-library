@@ -3,7 +3,7 @@ import type { DanceVideo, DanceMove } from '../types';
 import UploadIcon from './icons/UploadIcon';
 import { useTranslation } from '../i18n';
 import { ADD_NEW_TAG_VALUE } from '../services/constants';
-import { useAppContext } from '../context/AppContext';
+import { useLibrary } from '../context/LibraryContext';
 import { useNavigate } from '../hooks/useRouter';
 
 interface VideoUploadFormProps {
@@ -45,7 +45,7 @@ type FormMove = {
 const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { uniqueDanceTypes, uniqueMoves, addVideo, uniqueClassLevels, uniqueEvents } = useAppContext();
+  const { uniqueDanceTypes, uniqueMoves, addVideo, uniqueClassLevels, uniqueEvents } = useLibrary();
 
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null);

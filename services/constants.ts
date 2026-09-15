@@ -7,8 +7,6 @@ export const ADD_NEW_TAG_VALUE = '__ADD_NEW__';
 
 // Pagination constants
 export const VIDEOS_PER_PAGE = 24;
-export const USERS_PER_PAGE = 10;
-export const LOGS_PER_PAGE = 15;
 
 // Gemini AI Configuration
 export const GEMINI_MODEL_NAME = 'gemini-2.5-flash';

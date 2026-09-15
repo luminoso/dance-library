@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- Approved users see the library again; users and the audit log load only on the admin screens.
+
 ## 0.1.3
 
 - The audit log is fully translated for new entries.

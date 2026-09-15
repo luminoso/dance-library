@@ -11,14 +11,17 @@ import Modal from '../common/Modal';
 import DropdownMenu, { type DropdownMenuItem } from '../common/DropdownMenu';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
+import { useLibrary } from '../../context/LibraryContext';
+import { useAdmin } from '../../context/AdminContext';
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PermissionFilter = 'all' | 'admin' | 'events' | string;
 
 const ManageUsers: React.FC = () => {
   const { t } = useTranslation();
-  const { state, approveUser, rejectUser, promoteUser, demoteUser, deleteAllRejectedUsers, updateUserAccess, uniqueClassLevels } = useAppContext();
-  const { user: currentUser, users } = state;
+  const { user: currentUser } = useAppContext();
+  const { uniqueClassLevels } = useLibrary();
+  const { users, runUserCommand } = useAdmin();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
   const [emailSearch, setEmailSearch] = useState('');
   const [permissionFilter, setPermissionFilter] = useState<PermissionFilter>('all');
@@ -88,12 +91,12 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.approve'),
         icon: <ApproveIcon />,
-        onClick: () => approveUser(user),
+        onClick: () => runUserCommand({ kind: 'approve', user }),
       });
       actions.push({
         label: t('manageUsers.reject'),
         icon: <RejectIcon />,
-        onClick: () => rejectUser(user),
+        onClick: () => runUserCommand({ kind: 'reject', user }),
         isDestructive: true,
       });
     }
@@ -102,7 +105,7 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.approve'),
         icon: <ApproveIcon />,
-        onClick: () => approveUser(user),
+        onClick: () => runUserCommand({ kind: 'approve', user }),
       });
     }
 
@@ -134,7 +137,7 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.revoke'),
         icon: <RejectIcon />,
-        onClick: () => rejectUser(user),
+        onClick: () => runUserCommand({ kind: 'reject', user }),
         isDestructive: true,
       });
     }
@@ -272,7 +275,7 @@ const ManageUsers: React.FC = () => {
           title={t('manageUsers.promoteModal.title', { userName: modalState.user.name })}
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
-            if (modalState.user) promoteUser(modalState.user);
+            if (modalState.user) runUserCommand({ kind: 'promote', user: modalState.user });
             setModalState({ action: null, user: null });
           }}
           confirmLabel={t('manageUsers.promote')}
@@ -286,7 +289,7 @@ const ManageUsers: React.FC = () => {
           title={t('manageUsers.demoteModal.title', { userName: modalState.user.name })}
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
-            if (modalState.user) demoteUser(modalState.user);
+            if (modalState.user) runUserCommand({ kind: 'demote', user: modalState.user });
             setModalState({ action: null, user: null });
           }}
           confirmLabel={t('manageUsers.demote')}
@@ -302,7 +305,7 @@ const ManageUsers: React.FC = () => {
           title={t('manageUsers.deleteAllRejectedModal.title')}
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
-            deleteAllRejectedUsers();
+            runUserCommand({ kind: 'deleteRejected' });
             setModalState({ action: null, user: null });
           }}
           confirmLabel={t('common.delete')}
@@ -320,7 +323,7 @@ const ManageUsers: React.FC = () => {
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
             if (modalState.user) {
-              updateUserAccess(modalState.user, accessForm.allowedClasses, accessForm.hasEventAccess);
+              runUserCommand({ kind: 'access', user: modalState.user, allowedClasses: accessForm.allowedClasses, hasEventAccess: accessForm.hasEventAccess });
             }
             setModalState({ action: null, user: null });
           }}
