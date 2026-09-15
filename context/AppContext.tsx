@@ -1,8 +1,7 @@
 import React, { createContext, useReducer, useContext, useMemo, useCallback, useEffect } from 'react';
 import type { DanceVideo, AuditLogEntry, User, Filters, Toast, PaginatedResponse, FilterOptions } from '../types';
 import { INITIAL_FILTERS, VIDEOS_PER_PAGE, USERS_PER_PAGE, LOGS_PER_PAGE } from '../services/constants';
-import { BackendService } from '../services/backend';
-import { apiBackendService } from '../services/apiBackend';
+import { apiBackendService as backendService, ApiError } from '../services/apiBackend';
 import { getDanceStyleInfo } from '../services/geminiService';
 import { useTranslation } from '../i18n';
 import { loginBackendService } from '../services/login_backend';
@@ -143,11 +142,6 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
-
-// Instantiate the backend service once, outside the component.
-// Instantiate the backend service once, outside the component.
-const backendService: BackendService = apiBackendService;
-
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(appReducer, initialState);
@@ -418,7 +412,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       // Show toast in development mode or for permission errors
       const isDev = import.meta.env?.DEV ?? false;
-      if (isDev || error.message?.includes("Permission Denied")) {
+      if (isDev || (error instanceof ApiError && error.status === 403)) {
         showToast(isDev ? errorMessage : t('toasts.auth.permissionDenied'), 'error');
       }
 
@@ -444,7 +438,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       // Show toast in development mode or for permission errors
       const isDev = import.meta.env?.DEV ?? false;
-      if (isDev || error.message?.includes("Permission Denied")) {
+      if (isDev || (error instanceof ApiError && error.status === 403)) {
         showToast(isDev ? errorMessage : t('toasts.auth.permissionDenied'), 'error');
       }
 
@@ -469,7 +463,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(t('toasts.user.updated'), 'success');
     } catch (error: any) {
       console.error(`Failed to change user status:`, error);
-      if (error.message.includes("Permission Denied")) {
+      if (error instanceof ApiError && error.status === 403) {
         showToast(t('toasts.auth.permissionDenied'), 'error');
       } else {
         showToast(t('toasts.user.update_failed'), 'error');
@@ -489,7 +483,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(t('toasts.user.role_updated'), 'success');
     } catch (error: any) {
       console.error('Failed to promote user:', error);
-      if (error.message.includes("Permission Denied")) {
+      if (error instanceof ApiError && error.status === 403) {
         showToast(t('toasts.auth.permissionDenied'), 'error');
       } else {
         showToast(t('toasts.user.role_update_failed'), 'error');
@@ -510,7 +504,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(t('toasts.user.role_updated'), 'success');
     } catch (error: any) {
       console.error('Failed to demote user:', error);
-      if (error.message.includes("Permission Denied")) {
+      if (error instanceof ApiError && error.status === 403) {
         showToast(t('toasts.auth.permissionDenied'), 'error');
       } else {
         showToast(t('toasts.user.role_update_failed'), 'error');
@@ -527,7 +521,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(t('toasts.user.access_updated'), 'success');
     } catch (error: any) {
       console.error('Failed to update user access:', error);
-      if (error.message.includes("Permission Denied")) {
+      if (error instanceof ApiError && error.status === 403) {
         showToast(t('toasts.auth.permissionDenied'), 'error');
       } else {
         showToast(t('toasts.user.access_update_failed'), 'error');
@@ -556,7 +550,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(t('toasts.user.rejectedDeleted', { count: deletedCount }), 'success');
     } catch (error: any) {
       console.error('Failed to delete rejected users:', error);
-      if (error.message.includes("Permission Denied")) {
+      if (error instanceof ApiError && error.status === 403) {
         showToast(t('toasts.auth.permissionDenied'), 'error');
       } else {
         showToast(t('toasts.user.delete_failed'), 'error');
@@ -573,7 +567,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await getFreshData();
     } catch (error: any) {
       console.error("Failed to update:", error);
-      if (error.message.includes("Permission Denied")) {
+      if (error instanceof ApiError && error.status === 403) {
         showToast(t('toasts.auth.permissionDenied'), 'error');
       } else {
         showToast(errorToast, 'error');

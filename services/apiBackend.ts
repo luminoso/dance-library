@@ -1,10 +1,20 @@
-import { BackendService, WriteResult } from './backend';
 import { DanceVideo, AuditLogEntry, User, Filters, PaginatedResponse, FilterOptions } from '../types';
 import { loginBackendService } from './login_backend';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-class APIBackendService implements BackendService {
+export type WriteResult<T = {}> = T & {
+  newAuditLogEntry: AuditLogEntry;
+};
+
+export class ApiError extends Error {
+    constructor(message: string, readonly status: number) {
+        super(message);
+        this.name = 'ApiError';
+    }
+}
+
+class APIBackendService {
 
     private async _getHeaders(): Promise<HeadersInit> {
         const headers: HeadersInit = {
@@ -32,7 +42,7 @@ class APIBackendService implements BackendService {
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.message || `API Error: ${response.statusText}`);
+            throw new ApiError(errorData.message || `API Error: ${response.statusText}`, response.status);
         }
 
         return response.json();
@@ -125,7 +135,7 @@ class APIBackendService implements BackendService {
 
     async renameTag(tagType: 'dance' | 'move', oldName: string, newName: string, user: User): Promise<WriteResult> {
         return await this._fetch<WriteResult>('/manage/tags/rename', {
-            method: 'POST',
+            method: 'PUT',
             body: JSON.stringify({ tagType, oldName, newName })
         });
     }
@@ -138,15 +148,14 @@ class APIBackendService implements BackendService {
     }
 
     async deleteTag(tagType: 'dance' | 'move', name: string, user: User): Promise<WriteResult> {
-        return await this._fetch<WriteResult>('/manage/tags/delete', {
-            method: 'POST',
-            body: JSON.stringify({ tagType, name })
+        return await this._fetch<WriteResult>(`/manage/tags/${tagType}/${encodeURIComponent(name)}`, {
+            method: 'DELETE'
         });
     }
 
     async renameCategory(categoryType: 'class' | 'event', oldName: string, newName: string, user: User): Promise<WriteResult> {
         return await this._fetch<WriteResult>('/manage/categories/rename', {
-            method: 'POST',
+            method: 'PUT',
             body: JSON.stringify({ categoryType, oldName, newName })
         });
     }
@@ -159,9 +168,8 @@ class APIBackendService implements BackendService {
     }
 
     async deleteCategory(categoryType: 'class' | 'event', name: string, user: User): Promise<WriteResult> {
-        return await this._fetch<WriteResult>('/manage/categories/delete', {
-            method: 'POST',
-            body: JSON.stringify({ categoryType, name })
+        return await this._fetch<WriteResult>(`/manage/categories/${categoryType}/${encodeURIComponent(name)}`, {
+            method: 'DELETE'
         });
     }
 

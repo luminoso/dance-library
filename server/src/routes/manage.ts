@@ -1,25 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { auditService } from '../services/auditService';
 
 const router = Router();
 
 // All management routes require authentication and admin role
-router.use(authenticateToken);
-
-/**
- * Middleware to check admin role
- */
-const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
-    const user = (req as any).user;
-    if (user.role !== 'admin') {
-        return res.status(403).json({ message: 'Permission Denied: Admin access required' });
-    }
-    next();
-};
-
-router.use(requireAdmin);
+router.use(authenticateToken, requireAdmin);
 
 /**
  * PUT /api/manage/tags/rename

@@ -1,36 +1,19 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { userService } from '../services/userService';
 import { auditService } from '../services/auditService';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, requireAdmin } from '../middleware/auth';
 import { transformUser, transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
 // All user routes require authentication and admin role
-router.use(authenticateToken);
-
-/**
- * Middleware to check admin role
- */
-const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
-    const user = (req as any).user;
-
-    if (!user) {
-        return res.status(401).json({ message: 'Authentication required' });
-    }
-
-    if (user.role !== 'admin') {
-        return res.status(403).json({ message: 'Permission Denied: Admin access required' });
-    }
-
-    next();
-};
+router.use(authenticateToken, requireAdmin);
 
 /**
  * GET /api/users
  * Get all users with optional status filter
  */
-router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { status = 'all', page = '1', perPage = '100' } = req.query;
 
@@ -58,7 +41,7 @@ router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunc
  * PUT /api/users/:id/approve
  * Approve a user
  */
-router.put('/:id/approve', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id/approve', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
@@ -94,7 +77,7 @@ router.put('/:id/approve', requireAdmin, async (req: Request, res: Response, nex
  * PUT /api/users/:id/reject
  * Reject a user
  */
-router.put('/:id/reject', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id/reject', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
@@ -130,7 +113,7 @@ router.put('/:id/reject', requireAdmin, async (req: Request, res: Response, next
  * PUT /api/users/:id/promote
  * Promote a user to admin
  */
-router.put('/:id/promote', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id/promote', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
@@ -166,7 +149,7 @@ router.put('/:id/promote', requireAdmin, async (req: Request, res: Response, nex
  * PUT /api/users/:id/demote
  * Demote a user from admin
  */
-router.put('/:id/demote', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id/demote', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
         const adminUser = (req as any).user;
@@ -207,7 +190,7 @@ router.put('/:id/demote', requireAdmin, async (req: Request, res: Response, next
  * PUT /api/users/:id/access
  * Update user access (allowed classes and event access)
  */
-router.put('/:id/access', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.put('/:id/access', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
         const { allowedClasses, hasEventAccess } = req.body;
@@ -254,7 +237,7 @@ router.put('/:id/access', requireAdmin, async (req: Request, res: Response, next
  * DELETE /api/users/rejected
  * Delete all rejected users
  */
-router.delete('/rejected', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/rejected', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const adminUser = (req as any).user;
 

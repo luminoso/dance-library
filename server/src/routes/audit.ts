@@ -1,35 +1,18 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { auditService } from '../services/auditService';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, requireAdmin } from '../middleware/auth';
 import { transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
 // All audit routes require authentication and admin role
-router.use(authenticateToken);
-
-/**
- * Middleware to check admin role
- */
-const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
-    const user = (req as any).user;
-
-    if (!user) {
-        return res.status(401).json({ message: 'Authentication required' });
-    }
-
-    if (user.role !== 'admin') {
-        return res.status(403).json({ message: 'Permission Denied: Admin access required' });
-    }
-
-    next();
-};
+router.use(authenticateToken, requireAdmin);
 
 /**
  * GET /api/audit
  * Get audit log entries with pagination
  */
-router.get('/', requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { page = '1', perPage = '50' } = req.query;
 

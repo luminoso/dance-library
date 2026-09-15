@@ -79,8 +79,11 @@ export async function optionalAuthenticateToken(
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
     const user = (req as any).user;
-    if (!user || user.role !== 'admin') {
-        return res.status(403).json({ message: 'Admin access required' });
+    if (!user) {
+        return res.status(401).json({ message: 'Authentication required' });
+    }
+    if (user.role !== 'admin') {
+        return res.status(403).json({ message: 'Permission Denied: Admin access required' });
     }
     next();
 }

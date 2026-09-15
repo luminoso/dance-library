@@ -46,8 +46,6 @@ export interface Filters {
   generalSearch: string;
   danceType: string;
   move: string;
-  dateRange: string;
-  customDate: string;
   context: string;
   sortBy: string;
 }
