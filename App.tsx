@@ -19,7 +19,7 @@ import ToastContainer from './components/common/ToastContainer';
 import GeminiInfoModal from './components/common/GeminiInfoModal';
 import { useRouteMatch } from './hooks/useRouteMatch';
 import Link from './components/routing/Link';
-import { useNavigate } from './hooks/useRouter';
+import { useNavigate, useRouter } from './hooks/useRouter';
 
 // server/src/routes/pages.ts declares the same key and writes it before bouncing to / (ADR-0001).
 const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';
@@ -34,6 +34,7 @@ const LibraryPage = () => (
 const App: React.FC = () => {
   const { t } = useTranslation();
   const { user, logout, geminiInfo } = useAppContext();
+  const { path } = useRouter();
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -45,7 +46,7 @@ const App: React.FC = () => {
   }, [navigate]);
 
   const videoMatch = useRouteMatch('/video/:videoId');
-  const adminMatch = useRouteMatch('/admin/*');
+  const isAdminRoute = path === '/admin' || path.startsWith('/admin/');
   const privacyMatch = useRouteMatch('/privacy');
   const termsMatch = useRouteMatch('/terms');
 
@@ -58,7 +59,7 @@ const App: React.FC = () => {
     if (videoMatch) {
       return <VideoPlayer videoId={videoMatch.params.videoId} />;
     }
-    if (adminMatch && user?.role === 'admin') {
+    if (isAdminRoute && user?.role === 'admin') {
       return <AdminProvider><AdminDashboard /></AdminProvider>;
     }
     return <LibraryPage />;
@@ -99,7 +100,7 @@ const App: React.FC = () => {
     );
   }
 
-  const isLibraryView = !adminMatch;
+  const isLibraryView = !isAdminRoute;
 
   return (
     <LibraryProvider>

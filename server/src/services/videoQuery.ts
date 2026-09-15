@@ -52,8 +52,8 @@ function matches(video: DanceVideo, filter: Filter): boolean {
         const separator = filter.context.indexOf(':');
         const type = filter.context.slice(0, separator);
         const value = filter.context.slice(separator + 1);
-        if (type === 'class') return video.class_level === value;
-        if (type === 'event') return video.event === value;
+        if (type === 'class') return equalsIgnoreCase(video.class_level, value);
+        if (type === 'event') return equalsIgnoreCase(video.event, value);
         return false;
     }
 

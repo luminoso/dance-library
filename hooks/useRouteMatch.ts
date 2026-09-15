@@ -1,31 +1,22 @@
 import { useMemo } from 'react';
 import { useRouter } from './useRouter';
 
-/** A pattern segment starting with ':' captures; a pattern ending in '/*' captures the rest under '*'. */
+/** A pattern segment starting with ':' captures. */
 export const matchRoute = (pattern: string, path: string): { params: Record<string, string> } | null => {
   const params: Record<string, string> = {};
   const patternSegments = pattern.split('/').filter(Boolean);
   const pathSegments = path.split('/').filter(Boolean);
 
-  const hasWildcard = pattern.endsWith('/*');
-  const patternBaseLength = hasWildcard ? patternSegments.length - 1 : patternSegments.length;
+  if (pathSegments.length !== patternSegments.length) return null;
 
-  if (pathSegments.length < patternBaseLength) return null;
-  if (!hasWildcard && pathSegments.length !== patternSegments.length) return null;
-
-  for (let i = 0; i < patternBaseLength; i++) {
+  for (let i = 0; i < patternSegments.length; i++) {
     const patternSeg = patternSegments[i];
-    const pathSeg = pathSegments[i];
 
     if (patternSeg.startsWith(':')) {
-      params[patternSeg.slice(1)] = pathSeg;
-    } else if (patternSeg !== pathSeg) {
+      params[patternSeg.slice(1)] = pathSegments[i];
+    } else if (patternSeg !== pathSegments[i]) {
       return null;
     }
-  }
-
-  if (hasWildcard) {
-    params['*'] = pathSegments.slice(patternBaseLength).join('/');
   }
 
   return { params };

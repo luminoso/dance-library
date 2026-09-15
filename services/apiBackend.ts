@@ -1,4 +1,4 @@
-import { DanceVideo, AuditLogEntry, User, Filters, PaginatedResponse, FilterOptions, Taxonomy } from '../types';
+import { DanceVideo, AuditLogEntry, User, Filters, PaginatedResponse, FilterOptions } from '../types';
 import { loginBackendService } from './login_backend';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
@@ -15,22 +15,14 @@ export class ApiError extends Error {
 
 class APIBackendService {
 
-    private async _getHeaders(): Promise<HeadersInit> {
-        const headers: HeadersInit = {
-            'Content-Type': 'application/json',
-        };
+    private async _fetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+        const headers: HeadersInit = { 'Content-Type': 'application/json' };
 
         const user = loginBackendService.getCurrentUser();
         if (user && user.getIdToken) {
-            const token = await user.getIdToken();
-            headers['Authorization'] = `Bearer ${token}`;
+            headers['Authorization'] = `Bearer ${await user.getIdToken()}`;
         }
 
-        return headers;
-    }
-
-    private async _fetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-        const headers = await this._getHeaders();
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             ...options,
             headers: {
@@ -200,8 +192,8 @@ class APIBackendService {
         });
     }
 
-    async getTaxonomyData(): Promise<Taxonomy> {
-        return await this._fetch<Taxonomy>('/videos/taxonomy');
+    async getTaxonomyData(): Promise<FilterOptions> {
+        return await this._fetch<FilterOptions>('/videos/taxonomy');
     }
 }
 

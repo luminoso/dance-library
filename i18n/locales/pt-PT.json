@@ -12,7 +12,6 @@
   },
   "app": {
     "title": "Biblioteca de Dança",
-    "adminLogin": "Login de Admin",
     "uploadVideo": "Carregar Vídeo",
     "public": "Biblioteca",
     "admin": "Admin",
@@ -50,14 +49,17 @@
     "adjustFilters": "Tente ajustar os seus filtros.",
     "addFirstVideo": "Adicionar Primeiro Vídeo",
     "moves": "Movimentos",
-    "noMovesRecorded": "Nenhum movimento registado"
+    "noMovesRecorded": "Nenhum movimento registado",
+    "thumbnailAlt": "Miniatura de {{danceName}}",
+    "missingVideoId": "ID de vídeo em falta",
+    "clickToFix": "Clique para editar e corrigir",
+    "needsFix": "Precisa de correção"
   },
   "videoPlayer": {
     "backToLibrary": "Voltar para a Biblioteca",
     "playbackSpeed": "Velocidade de Reprodução",
     "movesTitle": "Movimentos neste Vídeo",
     "editingTitle": "A Editar Vídeo",
-    "editMoves": "Editar Vídeo",
     "editVideo": "Editar Vídeo",
     "deleteVideo": "Apagar Vídeo",
     "deleteModal": {
@@ -83,8 +85,7 @@
   "login": {
     "title": "Portal de Administração",
     "instructions": "Inicie sessão para gerir a biblioteca de vídeos. Novas contas requerem aprovação de admin.",
-    "signInWith": "Entrar com {{provider}}",
-    "backToSite": "Voltar ao site público"
+    "signInWith": "Entrar com {{provider}}"
   },
   "admin": {
     "nav": {
@@ -108,8 +109,8 @@
     "selectDanceStyle": "Selecione um estilo de dança",
     "addNewDance": "-- Adicionar novo estilo --",
     "newDanceNamePlaceholder": "Introduza o novo nome da dança",
+    "dateLabel": "Data da Aula",
     "durationLabel": "Duração do Vídeo",
-    "durationPlaceholder": "MM:SS",
     "descriptionLabel": "Descrição (Opcional)",
     "descriptionPlaceholder": "Adicione notas sobre a aula, evento, ou vídeo...",
     "categoryLabel": "Categoria",
@@ -200,8 +201,7 @@
       "rejected": "rejeitado"
     },
     "role": {
-      "admin": "admin",
-      "user": "utilizador"
+      "admin": "admin"
     },
     "approve": "Aprovar",
     "reject": "Rejeitar",

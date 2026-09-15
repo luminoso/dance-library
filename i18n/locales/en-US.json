@@ -12,7 +12,6 @@
   },
   "app": {
     "title": "Dance Library",
-    "adminLogin": "Admin Login",
     "uploadVideo": "Upload Video",
     "public": "Library",
     "admin": "Admin",
@@ -50,14 +49,17 @@
     "adjustFilters": "Try adjusting your filters.",
     "addFirstVideo": "Add First Video",
     "moves": "Moves",
-    "noMovesRecorded": "No moves recorded"
+    "noMovesRecorded": "No moves recorded",
+    "thumbnailAlt": "Thumbnail for {{danceName}}",
+    "missingVideoId": "Missing Video ID",
+    "clickToFix": "Click to edit and fix",
+    "needsFix": "Needs Fix"
   },
   "videoPlayer": {
     "backToLibrary": "Back to Library",
     "playbackSpeed": "Playback Speed",
     "movesTitle": "Moves in this Video",
     "editingTitle": "Editing Video",
-    "editMoves": "Edit Video",
     "editVideo": "Edit Video",
     "deleteVideo": "Delete Video",
     "deleteModal": {
@@ -83,8 +85,7 @@
   "login": {
     "title": "Admin Portal",
     "instructions": "Sign in to manage the video library. New accounts require admin approval.",
-    "signInWith": "Sign in with {{provider}}",
-    "backToSite": "Back to public site"
+    "signInWith": "Sign in with {{provider}}"
   },
   "admin": {
     "nav": {
@@ -108,8 +109,8 @@
     "selectDanceStyle": "Select a dance style",
     "addNewDance": "-- Add new dance type --",
     "newDanceNamePlaceholder": "Enter new dance name",
+    "dateLabel": "Class Date",
     "durationLabel": "Video Duration",
-    "durationPlaceholder": "MM:SS",
     "descriptionLabel": "Description (Optional)",
     "descriptionPlaceholder": "Add any notes about the class, event, or video...",
     "categoryLabel": "Category",
@@ -206,8 +207,7 @@
       "rejected": "rejected"
     },
     "role": {
-      "admin": "admin",
-      "user": "user"
+      "admin": "admin"
     },
     "approve": "Approve",
     "reject": "Reject",

@@ -20,45 +20,44 @@ test('a legacy row renders its English action unchanged', () => {
     assert.equal(renderAuditEvent(entry({ action: 'Uploaded video for dance: Salsa.' }), t), 'Uploaded video for dance: Salsa.');
 });
 
-test('a known kind translates its tag type and unit operands', () => {
-    const rendered = renderAuditEvent(entry({
-        kind: 'deletedTag',
-        operands: { tagType: 'move', tagName: 'Copa', affectedCount: 3, affectedUnit: 'moves' }
-    }), t);
-    assert.equal(rendered, 'auditLog.deletedTag({"tagType":"auditLog.tagTypes.move","tagName":"Copa","affectedCount":"3","affectedUnit":"auditLog.units.moves"})');
-});
+const operandRows: [string, string, Record<string, unknown>, string][] = [
+    [
+        'a tag type and a unit',
+        'deletedTag',
+        { tagType: 'move', tagName: 'Copa', affectedCount: 3, affectedUnit: 'moves' },
+        '{"tagType":"auditLog.tagTypes.move","tagName":"Copa","affectedCount":"3","affectedUnit":"auditLog.units.moves"}'
+    ],
+    [
+        'a category type',
+        'renamedCategory',
+        { categoryType: 'class', oldName: 'Beginner', newName: 'Basics', affectedCount: 2, affectedUnit: 'videos' },
+        '{"categoryType":"auditLog.categoryTypes.class","oldName":"Beginner","newName":"Basics","affectedCount":"2","affectedUnit":"auditLog.units.videos"}'
+    ],
+    [
+        'a status',
+        'approvedUser',
+        { userName: 'Rui', email: 'rui@example.com', fromStatus: 'pending' },
+        '{"userName":"Rui","email":"rui@example.com","fromStatus":"manageUsers.status.pending"}'
+    ],
+    [
+        'an array and a boolean',
+        'updatedUserAccess',
+        { userName: 'Rui', allowedClasses: ['Beginner', 'Advanced'], hasEventAccess: true },
+        '{"userName":"Rui","allowedClasses":"Beginner, Advanced","hasEventAccess":"auditLog.yesNo.true"}'
+    ],
+    [
+        'an empty array',
+        'updatedUserAccess',
+        { userName: 'Rui', allowedClasses: [], hasEventAccess: false },
+        '{"userName":"Rui","allowedClasses":"auditLog.none","hasEventAccess":"auditLog.yesNo.false"}'
+    ],
+];
 
-test('a known kind translates its category type operand', () => {
-    const rendered = renderAuditEvent(entry({
-        kind: 'renamedCategory',
-        operands: { categoryType: 'class', oldName: 'Beginner', newName: 'Basics', affectedCount: 2, affectedUnit: 'videos' }
-    }), t);
-    assert.match(rendered, /"categoryType":"auditLog.categoryTypes.class"/);
-});
-
-test('a known kind translates its status operand', () => {
-    const rendered = renderAuditEvent(entry({
-        kind: 'approvedUser',
-        operands: { userName: 'Rui', email: 'rui@example.com', fromStatus: 'pending' }
-    }), t);
-    assert.equal(rendered, 'auditLog.approvedUser({"userName":"Rui","email":"rui@example.com","fromStatus":"manageUsers.status.pending"})');
-});
-
-test('an array operand is joined and a boolean operand is translated', () => {
-    const rendered = renderAuditEvent(entry({
-        kind: 'updatedUserAccess',
-        operands: { userName: 'Rui', allowedClasses: ['Beginner', 'Advanced'], hasEventAccess: true }
-    }), t);
-    assert.equal(rendered, 'auditLog.updatedUserAccess({"userName":"Rui","allowedClasses":"Beginner, Advanced","hasEventAccess":"auditLog.yesNo.true"})');
-});
-
-test('an empty array operand falls back to the none key', () => {
-    const rendered = renderAuditEvent(entry({
-        kind: 'updatedUserAccess',
-        operands: { userName: 'Rui', allowedClasses: [], hasEventAccess: false }
-    }), t);
-    assert.match(rendered, /"allowedClasses":"auditLog.none"/);
-});
+for (const [name, kind, operands, expected] of operandRows) {
+    test(`a known kind translates ${name}`, () => {
+        assert.equal(renderAuditEvent(entry({ kind, operands }), t), `auditLog.${kind}(${expected})`);
+    });
+}
 
 test('updatedVideo appends the changes prefix and every change', () => {
     const rendered = renderAuditEvent(entry({

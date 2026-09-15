@@ -21,7 +21,7 @@ export class AuditService {
         user_name: string;
         kind: string;
         operands: Record<string, unknown>;
-    }): Promise<AuditLogEntry> {
+    }): Promise<void> {
         const id = generateId();
         const timestamp = serverTimestamp();
 
@@ -34,11 +34,6 @@ export class AuditService {
         };
 
         await this.collection.doc(id).set(logEntry);
-
-        return {
-            ...logEntry,
-            timestamp: new Date().toISOString(),
-        };
     }
 
     /**

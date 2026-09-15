@@ -14,6 +14,12 @@ interface GeminiInfo {
 
 const CLOSED_GEMINI_INFO: GeminiInfo = { isOpen: false, title: '', content: '', isLoading: false };
 
+const SIGN_IN = {
+  google: () => loginBackendService.signInWithGoogle(),
+  facebook: () => loginBackendService.signInWithFacebook(),
+  outlook: () => loginBackendService.signInWithOutlook(),
+};
+
 interface AppContextType {
   user: User | null;
   login: (provider: 'google' | 'facebook' | 'outlook') => Promise<void>;
@@ -68,17 +74,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const login = useCallback(async (provider: 'google' | 'facebook' | 'outlook') => {
     let authUser = null;
     try {
-      switch (provider) {
-        case 'google':
-          authUser = await loginBackendService.signInWithGoogle();
-          break;
-        case 'facebook':
-          authUser = await loginBackendService.signInWithFacebook();
-          break;
-        case 'outlook':
-          authUser = await loginBackendService.signInWithOutlook();
-          break;
-      }
+      authUser = await SIGN_IN[provider]();
     } catch (error) {
       console.error(`Sign in with ${provider} failed`, error);
       showToast(t('toasts.login.failed'), 'error');

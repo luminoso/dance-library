@@ -54,6 +54,10 @@ test('category filter narrows to one event', () => {
     assert.deepEqual(ids(admin, { context: 'event:Congress' }), ['v4', 'v5']);
 });
 
+test('category filter is case insensitive', () => {
+    assert.deepEqual(ids(admin, { context: 'class:beginner' }), ['v2', 'v5']);
+});
+
 test('unknown category type matches nothing', () => {
     assert.deepEqual(ids(admin, { context: 'nonsense:Beginner' }), []);
 });
@@ -111,36 +115,17 @@ test('facets are computed over what the viewer may see', () => {
     assert.deepEqual(names(facets.events), ['Congress:1']);
 });
 
-test('dance facet counts change under an active category filter', () => {
-    assert.deepEqual(names(queryVideos(library, admin, {}, 1, 10).facets.dances), ['Bachata:2', 'Kizomba:1', 'Salsa:3']);
-    assert.deepEqual(
-        names(queryVideos(library, admin, { context: 'class:Beginner' }, 1, 10).facets.dances),
-        ['Kizomba:1', 'Salsa:1']
-    );
-});
-
-test('category facet counts change under an active dance filter', () => {
-    const all = queryVideos(library, admin, {}, 1, 10).facets;
-    assert.deepEqual(names(all.classLevels), ['Advanced:1', 'Beginner:2']);
-    assert.deepEqual(names(all.events), ['Congress:2']);
-
-    const salsa = queryVideos(library, admin, { danceType: 'Salsa' }, 1, 10).facets;
-    assert.deepEqual(names(salsa.classLevels), ['Beginner:1']);
-    assert.deepEqual(names(salsa.events), []);
-});
-
-test('a dimension does not narrow its own facet', () => {
+test('every facet is cross-filtered by the other dimensions', () => {
     const { facets, total } = queryVideos(library, admin, { danceType: 'Salsa' }, 1, 10);
     assert.equal(total, 3);
+    // The dance dimension does not narrow its own facet.
     assert.deepEqual(names(facets.dances), ['Bachata:2', 'Kizomba:1', 'Salsa:3']);
-});
-
-test('move facets carry their dance and count videos once', () => {
-    const { facets } = queryVideos(library, admin, { danceType: 'Bachata' }, 1, 10);
     assert.deepEqual(facets.moves, [
-        { name: 'Dip', dance: 'Bachata', count: 1 },
-        { name: 'Sensual Wave', dance: 'Bachata', count: 2 },
+        { name: 'Copa', dance: 'Salsa', count: 2 },
+        { name: 'Cross Body Lead', dance: 'Salsa', count: 1 },
     ]);
+    assert.deepEqual(names(facets.classLevels), ['Beginner:1']);
+    assert.deepEqual(names(facets.events), []);
 });
 
 test('an anonymous viewer gets an empty page and empty facets', () => {

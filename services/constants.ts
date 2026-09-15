@@ -1,4 +1,3 @@
-export const UPLOAD_SUCCESS_COUNTDOWN_SECONDS = 5;
 export const DEFAULT_LANGUAGE = 'pt-PT';
 
 // App-wide constants

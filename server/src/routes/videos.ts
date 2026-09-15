@@ -5,7 +5,7 @@ import { queryVideos, Filter } from '../services/videoQuery';
 import { readVideo } from '../services/videoRead';
 import { auditService } from '../services/auditService';
 import { diffVideo } from '../services/videoDiff';
-import { transformVideo, transformAuditEntry } from '../utils/transformers';
+import { transformVideo } from '../utils/transformers';
 
 const router = Router();
 
@@ -28,13 +28,7 @@ router.get('/taxonomy', async (req: Request, res: Response, next: NextFunction) 
     try {
         const { facets } = queryVideos(await videoService.getAll(), (req as any).user || null, {}, 1, 0);
 
-        // The Library reads filterOptions.dances, this route's callers read taxonomy.danceTypes.
-        res.json({
-            danceTypes: facets.dances,
-            moves: facets.moves,
-            classLevels: facets.classLevels,
-            events: facets.events
-        });
+        res.json(facets);
     } catch (error) {
         next(error);
     }
@@ -104,8 +98,6 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
         const user = (req as any).user;
 
         const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
-
-        console.log('[POST /api/videos] Received request:', { youtubeVideoId, danceName, date, videoLength, movesCount: moves?.length });
 
         // Validate required fields
         if (!youtubeVideoId) {
@@ -186,7 +178,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
             if (moves && Array.isArray(moves)) {
                 const uniqueMoveNames = [...new Set(moves.map((m: any) => m.name))];
                 for (const moveName of uniqueMoveNames) {
-                    const moveEntry = facets.moves.find(m => m.name === moveName);
+                    const moveEntry = facets.moves.find(m => m.name === moveName && m.dance === danceName);
                     if (moveEntry && moveEntry.count === 1) {
                         await auditService.log({
                             user_name: user.name,
@@ -197,16 +189,13 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
                 }
             }
 
-            const auditEntry = await auditService.log({
+            await auditService.log({
                 user_name: user.name,
                 kind: 'uploadedVideo',
                 operands: { danceName }
             });
 
-            res.json({
-                newVideo: transformVideo(newVideo),
-                newAuditLogEntry: transformAuditEntry(auditEntry)
-            });
+            res.json({ newVideo: transformVideo(newVideo) });
         } catch (dbError: any) {
             console.error('[POST /api/videos] Failed to create video:', dbError);
             return res.status(500).json({
@@ -259,7 +248,7 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
                 youtube_video_id: youtubeVideoId,
                 dance_name: danceName,
                 date,
-                date_added: dateAdded,
+                date_added: dateAdded || existingVideo.date_added,
                 video_length: videoLength,
                 class_level: classLevel || '',
                 event: event || '',
@@ -269,16 +258,13 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
             // Update video with new moves
             const updatedVideo = await videoService.update(id, updates, moves || []);
 
-            const auditEntry = await auditService.log({
+            await auditService.log({
                 user_name: user.name,
                 kind: 'updatedVideo',
                 operands: { danceName, changes: diffVideo(existingVideo, updatedVideo) }
             });
 
-            res.json({
-                updatedVideo: transformVideo(updatedVideo),
-                newAuditLogEntry: transformAuditEntry(auditEntry)
-            });
+            res.json({ updatedVideo: transformVideo(updatedVideo) });
         } catch (dbError: any) {
             console.error('[PUT /api/videos] Failed to update video:', dbError);
             return res.status(500).json({
@@ -312,15 +298,13 @@ router.delete('/:id', requireAdmin, async (req: Request, res: Response, next: Ne
             // Delete video (also deletes associated moves)
             await videoService.delete(id);
 
-            const auditEntry = await auditService.log({
+            await auditService.log({
                 user_name: user.name,
                 kind: 'deletedVideo',
                 operands: { danceName: video.dance_name }
             });
 
-            res.json({
-                newAuditLogEntry: transformAuditEntry(auditEntry)
-            });
+            res.json({ success: true });
         } catch (dbError: any) {
             console.error('[DELETE /api/videos] Failed to delete video:', dbError);
             return res.status(500).json({

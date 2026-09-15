@@ -2,7 +2,6 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { requireAdmin } from '../middleware/auth';
 import { videoService } from '../services/videoService';
 import { auditService } from '../services/auditService';
-import { transformAuditEntry } from '../utils/transformers';
 
 const router = Router();
 
@@ -31,13 +30,13 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
-        const auditEntry = await auditService.log({
+        await auditService.log({
             user_name: adminUser.name,
             kind: 'renamedTag',
             operands: { tagType, oldName, newName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves' }
         });
 
-        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
+        res.json({ affectedCount });
     } catch (error) {
         next(error);
     }
@@ -66,13 +65,13 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
-        const auditEntry = await auditService.log({
+        await auditService.log({
             user_name: adminUser.name,
             kind: 'mergedTag',
             operands: { tagType, sourceName, targetName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves' }
         });
 
-        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
+        res.json({ affectedCount });
     } catch (error) {
         next(error);
     }
@@ -97,13 +96,13 @@ router.delete('/tags/:type/:name', async (req: Request, res: Response, next: Nex
             return res.status(400).json({ message: 'Invalid tag type' });
         }
 
-        const auditEntry = await auditService.log({
+        await auditService.log({
             user_name: adminUser.name,
             kind: 'deletedTag',
             operands: { tagType: type, tagName: name, affectedCount, affectedUnit: type === 'dance' ? 'videos' : 'moves' }
         });
 
-        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
+        res.json({ affectedCount });
     } catch (error) {
         next(error);
     }
@@ -132,13 +131,13 @@ router.put('/categories/rename', async (req: Request, res: Response, next: NextF
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
-        const auditEntry = await auditService.log({
+        await auditService.log({
             user_name: adminUser.name,
             kind: 'renamedCategory',
             operands: { categoryType, oldName, newName, affectedCount, affectedUnit: 'videos' }
         });
 
-        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
+        res.json({ affectedCount });
     } catch (error) {
         next(error);
     }
@@ -167,13 +166,13 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
-        const auditEntry = await auditService.log({
+        await auditService.log({
             user_name: adminUser.name,
             kind: 'mergedCategory',
             operands: { categoryType, sourceName, targetName, affectedCount, affectedUnit: 'videos' }
         });
 
-        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
+        res.json({ affectedCount });
     } catch (error) {
         next(error);
     }
@@ -198,13 +197,13 @@ router.delete('/categories/:type/:name', async (req: Request, res: Response, nex
             return res.status(400).json({ message: 'Invalid category type' });
         }
 
-        const auditEntry = await auditService.log({
+        await auditService.log({
             user_name: adminUser.name,
             kind: 'deletedCategory',
             operands: { categoryType: type, tagName: name, affectedCount, affectedUnit: 'videos' }
         });
 
-        res.json({ newAuditLogEntry: transformAuditEntry(auditEntry) });
+        res.json({ affectedCount });
     } catch (error) {
         next(error);
     }

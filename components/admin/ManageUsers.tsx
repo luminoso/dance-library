@@ -20,8 +20,8 @@ type PermissionFilter = 'all' | 'admin' | 'events' | string;
 const ManageUsers: React.FC = () => {
   const { t } = useTranslation();
   const { user: currentUser } = useAppContext();
-  const { uniqueClassLevels } = useLibrary();
-  const { users, runUserCommand } = useAdmin();
+  const { taxonomy } = useLibrary();
+  const { users, approveUser, rejectUser, promoteUser, demoteUser, updateUserAccess, deleteRejectedUsers } = useAdmin();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
   const [emailSearch, setEmailSearch] = useState('');
   const [permissionFilter, setPermissionFilter] = useState<PermissionFilter>('all');
@@ -91,12 +91,12 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.approve'),
         icon: <ApproveIcon />,
-        onClick: () => runUserCommand({ kind: 'approve', user }),
+        onClick: () => approveUser(user.id),
       });
       actions.push({
         label: t('manageUsers.reject'),
         icon: <RejectIcon />,
-        onClick: () => runUserCommand({ kind: 'reject', user }),
+        onClick: () => rejectUser(user.id),
         isDestructive: true,
       });
     }
@@ -105,7 +105,7 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.approve'),
         icon: <ApproveIcon />,
-        onClick: () => runUserCommand({ kind: 'approve', user }),
+        onClick: () => approveUser(user.id),
       });
     }
 
@@ -137,7 +137,7 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.revoke'),
         icon: <RejectIcon />,
-        onClick: () => runUserCommand({ kind: 'reject', user }),
+        onClick: () => rejectUser(user.id),
         isDestructive: true,
       });
     }
@@ -223,8 +223,8 @@ const ManageUsers: React.FC = () => {
             <option value="all">{t('manageUsers.filters.allPermissions')}</option>
             <option value="admin">{t('manageUsers.filters.adminOnly')}</option>
             <option value="events">{t('manageUsers.filters.hasEventAccess')}</option>
-            {uniqueClassLevels.map(cls => (
-              <option key={cls} value={cls}>{cls}</option>
+            {taxonomy.classLevels.map(({ name }) => (
+              <option key={name} value={name}>{name}</option>
             ))}
           </select>
         </div>
@@ -275,7 +275,7 @@ const ManageUsers: React.FC = () => {
           title={t('manageUsers.promoteModal.title', { userName: modalState.user.name })}
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
-            if (modalState.user) runUserCommand({ kind: 'promote', user: modalState.user });
+            if (modalState.user) promoteUser(modalState.user.id);
             setModalState({ action: null, user: null });
           }}
           confirmLabel={t('manageUsers.promote')}
@@ -289,7 +289,7 @@ const ManageUsers: React.FC = () => {
           title={t('manageUsers.demoteModal.title', { userName: modalState.user.name })}
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
-            if (modalState.user) runUserCommand({ kind: 'demote', user: modalState.user });
+            if (modalState.user) demoteUser(modalState.user.id);
             setModalState({ action: null, user: null });
           }}
           confirmLabel={t('manageUsers.demote')}
@@ -305,7 +305,7 @@ const ManageUsers: React.FC = () => {
           title={t('manageUsers.deleteAllRejectedModal.title')}
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
-            runUserCommand({ kind: 'deleteRejected' });
+            deleteRejectedUsers();
             setModalState({ action: null, user: null });
           }}
           confirmLabel={t('common.delete')}
@@ -323,7 +323,7 @@ const ManageUsers: React.FC = () => {
           onClose={() => setModalState({ action: null, user: null })}
           onConfirm={() => {
             if (modalState.user) {
-              runUserCommand({ kind: 'access', user: modalState.user, allowedClasses: accessForm.allowedClasses, hasEventAccess: accessForm.hasEventAccess });
+              updateUserAccess(modalState.user.id, accessForm.allowedClasses, accessForm.hasEventAccess);
             }
             setModalState({ action: null, user: null });
           }}
@@ -344,19 +344,19 @@ const ManageUsers: React.FC = () => {
             <div>
               <h4 className="text-sm font-semibold text-slate-400 mb-2">{t('manageUsers.accessModal.allowedClasses')}</h4>
               <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-900/50 rounded-md">
-                {uniqueClassLevels.map(cls => (
-                  <div key={cls} className="flex items-center gap-2">
+                {taxonomy.classLevels.map(({ name }) => (
+                  <div key={name} className="flex items-center gap-2">
                     <input
                       type="checkbox"
-                      id={`class-${cls}`}
-                      checked={accessForm.allowedClasses.includes(cls)}
-                      onChange={() => handleClassToggle(cls)}
+                      id={`class-${name}`}
+                      checked={accessForm.allowedClasses.includes(name)}
+                      onChange={() => handleClassToggle(name)}
                       className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800"
                     />
-                    <label htmlFor={`class-${cls}`} className="text-sm text-slate-300">{cls}</label>
+                    <label htmlFor={`class-${name}`} className="text-sm text-slate-300">{name}</label>
                   </div>
                 ))}
-                {uniqueClassLevels.length === 0 && (
+                {taxonomy.classLevels.length === 0 && (
                   <p className="text-xs text-slate-500 col-span-2">{t('manageUsers.accessModal.noClasses')}</p>
                 )}
               </div>

@@ -18,21 +18,6 @@ export class UserService {
     private collection = db.collection(collections.users);
 
     /**
-     * Find user by Firebase UID
-     */
-    async findByFirebaseUid(firebaseUid: string): Promise<User | null> {
-        const snapshot = await this.collection
-            .where('firebase_uid', '==', firebaseUid)
-            .limit(1)
-            .get();
-
-        if (snapshot.empty) return null;
-
-        const doc = snapshot.docs[0];
-        return { id: doc.id, ...doc.data() } as User;
-    }
-
-    /**
      * Find user by email
      */
     async findByEmail(email: string): Promise<User | null> {
@@ -128,13 +113,6 @@ export class UserService {
             allowed_classes: allowedClasses,
             has_event_access: hasEventAccess
         });
-    }
-
-    /**
-     * Delete user
-     */
-    async delete(userId: string): Promise<void> {
-        await this.collection.doc(userId).delete();
     }
 
     /**

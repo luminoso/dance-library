@@ -11,7 +11,6 @@ interface ManageTagsProps {
   tagType: 'dance' | 'move';
 }
 
-// Fix: Define a consistent interface for tag objects to help with type inference.
 interface TagItem {
   name: string;
   count: number;
@@ -32,7 +31,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
 
   const uniqueTags = useMemo((): TagItem[] => {
     if (tagType === 'dance') {
-      return taxonomy.danceTypes;
+      return taxonomy.dances;
     }
 
     // Handle moves
@@ -58,7 +57,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
 
   const allTagNamesForMerge = useMemo(() => {
     if (tagType === 'dance') {
-      return taxonomy.danceTypes.map(t => t.name).sort((a, b) => a.localeCompare(b));
+      return taxonomy.dances.map(t => t.name).sort((a, b) => a.localeCompare(b));
     }
     // For moves, get a unique set of names across all dances
     const uniqueMoveNames = Array.from(new Set(taxonomy.moves.map(t => t.name)));
@@ -69,7 +68,6 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     return Array.from(new Set(taxonomy.moves.map(m => m.dance))).sort();
   }, [taxonomy.moves]);
 
-  // Fix: Add explicit type to `tag` parameter to resolve compiler error.
   const filteredTags = uniqueTags.filter((tag: TagItem) => tag.name.toLowerCase().includes(textFilter.toLowerCase()));
 
   const handleRename = (newName: string) => {

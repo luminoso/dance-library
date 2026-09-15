@@ -15,7 +15,7 @@ interface VideoUploadFormProps {
 const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { uniqueDanceTypes, uniqueMoves, addVideo, uniqueClassLevels, uniqueEvents } = useLibrary();
+  const { taxonomy, addVideo } = useLibrary();
   const isApiReady = useYouTubeApi();
 
   const [youtubeUrl, setYoutubeUrl] = useState('');
@@ -99,8 +99,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
 
   const movesForSelectedDance = useMemo(() => {
     if (!draft.danceName) return [];
-    return uniqueMoves.filter(m => m.dance === draft.danceName).map(m => m.name).sort();
-  }, [uniqueMoves, draft.danceName]);
+    return taxonomy.moves.filter(m => m.dance === draft.danceName).map(m => m.name).sort();
+  }, [taxonomy.moves, draft.danceName]);
 
   const isAddingNewDanceType = draft.selectedDanceType === ADD_NEW_TAG_VALUE;
   const isAddingNewClassLevel = draft.selectedClassLevel === ADD_NEW_TAG_VALUE;
@@ -191,8 +191,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                 required={!isAddingNewDanceType}
               >
                 <option value="" disabled>{t('uploadForm.selectDanceStyle')}</option>
-                {uniqueDanceTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
+                {taxonomy.dances.map(({ name }) => (
+                  <option key={name} value={name}>{name}</option>
                 ))}
                 <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewDance')}</option>
               </select>
@@ -252,7 +252,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                   className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 >
                   <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
-                  {uniqueClassLevels.map(level => <option key={level} value={level}>{level}</option>)}
+                  {taxonomy.classLevels.map(({ name }) => <option key={name} value={name}>{name}</option>)}
                   <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewClassLevel')}</option>
                 </select>
                 {isAddingNewClassLevel && (
@@ -275,7 +275,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                   className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 >
                   <option value="" disabled>{t('uploadForm.selectEvent')}</option>
-                  {uniqueEvents.map(event => <option key={event} value={event}>{event}</option>)}
+                  {taxonomy.events.map(({ name }) => <option key={name} value={name}>{name}</option>)}
                   <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewEvent')}</option>
                 </select>
                 {isAddingNewEvent && (

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo } from 'react';
-import type { DanceVideo, FilterOptions, Filters, Taxonomy } from '../types';
+import type { DanceVideo, FilterOptions, Filters } from '../types';
 import { VIDEOS_PER_PAGE } from '../services/constants';
-import { apiBackendService as backendService, ApiError } from '../services/apiBackend';
+import { apiBackendService as backendService } from '../services/apiBackend';
 import { useTranslation } from '../i18n';
 import { useAppContext } from './AppContext';
 import { initialLibraryState, libraryReducer } from './libraryReducer';
@@ -16,15 +16,11 @@ interface LibraryContextType {
   isLoading: boolean;
   filters: Filters;
   filterOptions: FilterOptions;
-  taxonomy: Taxonomy;
-  uniqueDanceTypes: string[];
-  uniqueMoves: Taxonomy['moves'];
-  uniqueClassLevels: string[];
-  uniqueEvents: string[];
+  taxonomy: FilterOptions;
   setFilters: (filters: Filters) => void;
   setPage: (page: number) => void;
   refresh: () => Promise<void>;
-  fetchVideo: (id: string) => Promise<DanceVideo | null>;
+  reloadTaxonomy: () => Promise<void>;
   addVideo: (video: NewVideo) => Promise<WriteOutcome>;
   updateVideo: (video: DanceVideo) => Promise<WriteOutcome>;
   deleteVideo: (videoId: string) => Promise<WriteOutcome>;
@@ -41,10 +37,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const refresh = useCallback(async () => {
     try {
-      const [filtered, taxonomy] = await Promise.all([
-        backendService.getFilteredData(filters, page, VIDEOS_PER_PAGE),
-        backendService.getTaxonomyData(),
-      ]);
+      const filtered = await backendService.getFilteredData(filters, page, VIDEOS_PER_PAGE);
       dispatch({
         type: 'SET_VIDEOS',
         payload: {
@@ -53,7 +46,6 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
           filterOptions: filtered.filterOptions,
         },
       });
-      dispatch({ type: 'SET_TAXONOMY', payload: taxonomy });
     } catch (error) {
       console.error('Failed to load the library:', error);
       showToast(t('toasts.library.loadFailed'), 'error', 10000);
@@ -62,69 +54,61 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [filters, page, showToast, t]);
 
+  // The Taxonomy covers the whole Library, so only a write can change it.
+  const reloadTaxonomy = useCallback(async () => {
+    try {
+      dispatch({ type: 'SET_TAXONOMY', payload: await backendService.getTaxonomyData() });
+    } catch (error) {
+      console.error('Failed to load the taxonomy:', error);
+    }
+  }, []);
+
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  const showWriteError = useCallback((error: unknown) => {
-    const isDev = import.meta.env?.DEV ?? false;
-    if (isDev) showToast(error instanceof Error ? error.message : String(error), 'error');
-    else if (error instanceof ApiError && error.status === 403) showToast(t('toasts.auth.permissionDenied'), 'error');
-  }, [showToast, t]);
+  useEffect(() => {
+    reloadTaxonomy();
+  }, [reloadTaxonomy]);
 
-  const addVideo = useCallback(async (video: NewVideo): Promise<WriteOutcome> => {
+  const run = useCallback(async (
+    write: () => Promise<void>,
+    successKey: string,
+    logLabel: string
+  ): Promise<WriteOutcome> => {
     try {
-      await backendService.addVideo(video);
-      showToast(t('toasts.video.added'), 'success');
-      await refresh();
+      await write();
+      showToast(t(successKey), 'success');
+      await Promise.all([refresh(), reloadTaxonomy()]);
       return { success: true };
     } catch (error) {
-      console.error('Failed to add video:', error);
+      console.error(logLabel, error);
       return { success: false, error: error instanceof Error ? error.message : undefined };
     }
-  }, [showToast, t, refresh]);
+  }, [showToast, t, refresh, reloadTaxonomy]);
 
-  const updateVideo = useCallback(async (video: DanceVideo): Promise<WriteOutcome> => {
-    try {
-      await backendService.updateVideo(video);
-      showToast(t('toasts.video.updated'), 'success');
-      await refresh();
-      return { success: true };
-    } catch (error) {
-      console.error('Failed to update video:', error);
-      showWriteError(error);
-      await refresh();
-      return { success: false, error: error instanceof Error ? error.message : undefined };
-    }
-  }, [showToast, t, refresh, showWriteError]);
+  const addVideo = useCallback((video: NewVideo) =>
+    run(() => backendService.addVideo(video), 'toasts.video.added', 'Failed to add video:'), [run]);
 
-  const deleteVideo = useCallback(async (videoId: string): Promise<WriteOutcome> => {
-    try {
-      await backendService.deleteVideo(videoId);
-      showToast(t('toasts.video.deleted'), 'success');
-      await refresh();
-      return { success: true };
-    } catch (error) {
-      console.error('Failed to delete video:', error);
-      showWriteError(error);
-      return { success: false, error: error instanceof Error ? error.message : undefined };
-    }
-  }, [showToast, t, refresh, showWriteError]);
+  const updateVideo = useCallback((video: DanceVideo) =>
+    run(() => backendService.updateVideo(video), 'toasts.video.updated', 'Failed to update video:'), [run]);
 
-  const value: LibraryContextType = {
+  const deleteVideo = useCallback((videoId: string) =>
+    run(() => backendService.deleteVideo(videoId), 'toasts.video.deleted', 'Failed to delete video:'), [run]);
+
+  const setFilters = useCallback((filters: Filters) => dispatch({ type: 'SET_FILTERS', payload: filters }), []);
+  const setPage = useCallback((page: number) => dispatch({ type: 'SET_PAGE', payload: page }), []);
+
+  const value = useMemo<LibraryContextType>(() => ({
     ...state,
-    uniqueDanceTypes: useMemo(() => state.taxonomy.danceTypes.map(d => d.name), [state.taxonomy.danceTypes]),
-    uniqueMoves: state.taxonomy.moves,
-    uniqueClassLevels: useMemo(() => state.taxonomy.classLevels.map(c => c.name), [state.taxonomy.classLevels]),
-    uniqueEvents: useMemo(() => state.taxonomy.events.map(e => e.name), [state.taxonomy.events]),
-    setFilters: useCallback((filters: Filters) => dispatch({ type: 'SET_FILTERS', payload: filters }), []),
-    setPage: useCallback((page: number) => dispatch({ type: 'SET_PAGE', payload: page }), []),
+    setFilters,
+    setPage,
     refresh,
-    fetchVideo: useCallback((id: string) => backendService.getVideo(id), []),
+    reloadTaxonomy,
     addVideo,
     updateVideo,
     deleteVideo,
-  };
+  }), [state, setFilters, setPage, refresh, reloadTaxonomy, addVideo, updateVideo, deleteVideo]);
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 };

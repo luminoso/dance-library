@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- The library loads the tag list once instead of on every filter change.
+- Missing video ids and thumbnails are described in the reader's language.
+
 ## 0.1.6
 
 - Audit log entries name tag and category types in the reader's language.

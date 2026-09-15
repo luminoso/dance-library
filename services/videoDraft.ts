@@ -40,7 +40,7 @@ export const getYoutubeVideoId = (url: string): string | null => {
   return (match && match[2].length === 11) ? match[2] : null;
 };
 
-export const resolveTag = (selected: string, newName: string): string =>
+const resolveTag = (selected: string, newName: string): string =>
   selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
 
 export const newDraftMove = (): DraftMove => ({

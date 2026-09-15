@@ -8,9 +8,6 @@ test('a path matches its pattern and captures the params', () => {
     ['/privacy', '/privacy/', {}],
     ['/video/:videoId', '/video/abc123', { videoId: 'abc123' }],
     ['/admin/:view', '/admin/manage-users', { view: 'manage-users' }],
-    ['/admin/*', '/admin', { '*': '' }],
-    ['/admin/*', '/admin/manage-users', { '*': 'manage-users' }],
-    ['/admin/*', '/admin/manage/users/rui', { '*': 'manage/users/rui' }],
   ];
   for (const [pattern, path, params] of rows) {
     assert.deepEqual(matchRoute(pattern, path), { params }, `${pattern} against ${path}`);
@@ -23,7 +20,7 @@ test('a path that is not the route does not match', () => {
     ['/privacy', '/'],
     ['/video/:videoId', '/video'],
     ['/video/:videoId', '/video/abc123/edit'],
-    ['/admin/*', '/video/abc123'],
+    ['/admin/:view', '/admin'],
   ];
   for (const [pattern, path] of rows) {
     assert.equal(matchRoute(pattern, path), null, `${pattern} against ${path}`);

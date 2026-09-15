@@ -2,13 +2,6 @@ import { AuditLogEntry } from '../types';
 
 type Translate = (key: string, options?: Record<string, string | number>) => string;
 
-/** Mirrors VideoChange in server/src/services/videoDiff.ts. */
-interface VideoChange {
-    field: string;
-    from: string;
-    to: string;
-}
-
 export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     if (!entry.kind) return entry.action || '';
 
@@ -30,7 +23,7 @@ export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     const text = t(key, params);
     if (text === key) return `${entry.kind} ${JSON.stringify(operands)}`;
 
-    const changes = (operands.changes || []) as VideoChange[];
+    const changes = (operands.changes || []) as { field: string; from: string; to: string }[];
     if (changes.length === 0) return text;
 
     const list = changes.map(change => t('auditLog.change', {

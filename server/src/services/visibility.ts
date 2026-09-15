@@ -11,7 +11,7 @@ export interface VideoAccess {
 }
 
 /** A Public video has no Category. */
-export function isPublic(video: VideoAccess): boolean {
+function isPublic(video: VideoAccess): boolean {
     return !video.class_level && !video.event;
 }
 
@@ -23,4 +23,9 @@ export function canView(viewer: Viewer | null | undefined, video: VideoAccess): 
 
     if (video.class_level && (viewer.allowed_classes || []).includes(video.class_level)) return true;
     return Boolean(video.event && viewer.has_event_access);
+}
+
+/** An anonymous Viewer is a link-preview crawler and reads Public videos only (ADR-0004). */
+export function canRead(viewer: Viewer | null | undefined, video: VideoAccess): boolean {
+    return viewer ? canView(viewer, video) : isPublic(video);
 }

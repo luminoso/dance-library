@@ -8,7 +8,7 @@ export interface DanceVideo {
   id: string;
   youtubeVideoId: string;
   danceName: string;
-  date: string; // ISO string format of class/event
+  date?: string; // ISO string format of class/event
   dateAdded: string; // ISO string format of when video was added
   videoLength: number; // in seconds
   numberOfMoves: number;
@@ -54,13 +54,6 @@ export interface Filters {
 
 export interface FilterOptions {
   dances: { name: string; count: number }[];
-  moves: { name: string; dance: string; count: number }[];
-  classLevels: { name: string; count: number }[];
-  events: { name: string; count: number }[];
-}
-
-export interface Taxonomy {
-  danceTypes: { name: string; count: number }[];
   moves: { name: string; dance: string; count: number }[];
   classLevels: { name: string; count: number }[];
   events: { name: string; count: number }[];

@@ -47,23 +47,19 @@ test('a truthy date is converted', () => {
     assert.equal(transformVideo(video({ date: ISO })).date, ISO);
 });
 
-test('an empty class level and event become undefined', () => {
-    const wire = transformVideo(video({ class_level: '', event: '' }));
-    assert.equal(wire.classLevel, undefined);
-    assert.equal(wire.event, undefined);
-});
+const categories: [string, any, any, string | undefined, string | undefined][] = [
+    ['empty strings', '', '', undefined, undefined],
+    ['nulls', null, null, undefined, undefined],
+    ['set values', 'Beginner', 'Congress', 'Beginner', 'Congress'],
+];
 
-test('a null class level and event become undefined', () => {
-    const wire = transformVideo(video({ class_level: null as any, event: null as any }));
-    assert.equal(wire.classLevel, undefined);
-    assert.equal(wire.event, undefined);
-});
-
-test('a set class level and event are passed through', () => {
-    const wire = transformVideo(video({ class_level: 'Beginner', event: 'Congress' }));
-    assert.equal(wire.classLevel, 'Beginner');
-    assert.equal(wire.event, 'Congress');
-});
+for (const [name, class_level, event, classLevel, expectedEvent] of categories) {
+    test(`a category stored as ${name}`, () => {
+        const wire = transformVideo(video({ class_level, event }));
+        assert.equal(wire.classLevel, classLevel);
+        assert.equal(wire.event, expectedEvent);
+    });
+}
 
 test('missing moves become an empty list', () => {
     assert.deepEqual(transformVideo(video({ moves: undefined })).moves, []);

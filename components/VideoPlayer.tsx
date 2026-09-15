@@ -12,6 +12,7 @@ import { ADD_NEW_TAG_VALUE, DEFAULT_PLAYBACK_RATES, INITIAL_FILTERS } from '../s
 import { draftFromVideo, formatTimestamp, newDraftMove, videoFromDraft, type DraftMove, type VideoDraft } from '../services/videoDraft';
 import { useAppContext } from '../context/AppContext';
 import { useLibrary } from '../context/LibraryContext';
+import { apiBackendService as backendService } from '../services/apiBackend';
 import { useYouTubeApi } from '../hooks/useYouTubeApi';
 import { useNavigate } from '../hooks/useRouter';
 
@@ -22,7 +23,7 @@ interface VideoPlayerProps {
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const { t, language } = useTranslation();
   const { user, fetchAndShowDanceInfo } = useAppContext();
-  const { uniqueDanceTypes, uniqueMoves, uniqueClassLevels, uniqueEvents, updateVideo, deleteVideo, fetchVideo, setFilters } = useLibrary();
+  const { taxonomy, updateVideo, deleteVideo, setFilters } = useLibrary();
   const navigate = useNavigate();
   const isApiReady = useYouTubeApi();
 
@@ -53,8 +54,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const movesForSelectedDance = useMemo(() => {
     const danceToUse = draft ? draft.danceName : video?.danceName;
     if (!danceToUse) return [];
-    return uniqueMoves.filter(m => m.dance === danceToUse).map(m => m.name).sort();
-  }, [uniqueMoves, video?.danceName, draft?.danceName]);
+    return taxonomy.moves.filter(m => m.dance === danceToUse).map(m => m.name).sort();
+  }, [taxonomy.moves, video?.danceName, draft?.danceName]);
 
   const sortedMoves = useMemo(() => {
     if (!video?.moves) return [];
@@ -64,12 +65,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   useEffect(() => {
     const loadVideo = async () => {
       setIsLoading(true);
-      const fetchedVideo = await fetchVideo(videoId);
+      const fetchedVideo = await backendService.getVideo(videoId);
       setVideo(fetchedVideo);
       setIsLoading(false);
     };
     loadVideo();
-  }, [videoId, fetchVideo]);
+  }, [videoId]);
 
   useEffect(() => {
     if (!isApiReady || !playerRef.current || !video?.youtubeVideoId) return;
@@ -146,7 +147,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       dateAdded: draft.dateAdded ? new Date(draft.dateAdded).toISOString() : video.dateAdded,
     });
     if (result.success) {
-      setVideo(await fetchVideo(videoId));
+      setVideo(await backendService.getVideo(videoId));
     } else {
       setEditError(result.error || t('toasts.video.update_failed'));
     }
@@ -208,7 +209,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   {video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : `${t('videoPlayer.event')}: ${video.event}`}
                 </p>
               )}
-              <p className="text-slate-400">{new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+              {video.date && <p className="text-slate-400">{new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}</p>}
 
               {video.description && !draft && (
                 <p className="text-slate-300 mt-3 whitespace-pre-wrap">{video.description}</p>
@@ -274,8 +275,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                       required={!isAddingNewDanceType}
                     >
                       <option value="" disabled>{t('uploadForm.selectDanceStyle')}</option>
-                      {uniqueDanceTypes.map(type => (
-                        <option key={type} value={type}>{type}</option>
+                      {taxonomy.dances.map(({ name }) => (
+                        <option key={name} value={name}>{name}</option>
                       ))}
                       <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewDance')}</option>
                     </select>
@@ -345,7 +346,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         >
                           <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
-                          {uniqueClassLevels.map(level => <option key={level} value={level}>{level}</option>)}
+                          {taxonomy.classLevels.map(({ name }) => <option key={name} value={name}>{name}</option>)}
                           <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewClassLevel')}</option>
                         </select>
                         {isAddingNewClassLevel && (
@@ -368,7 +369,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         >
                           <option value="" disabled>{t('uploadForm.selectEvent')}</option>
-                          {uniqueEvents.map(event => <option key={event} value={event}>{event}</option>)}
+                          {taxonomy.events.map(({ name }) => <option key={name} value={name}>{name}</option>)}
                           <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewEvent')}</option>
                         </select>
                         {isAddingNewEvent && (

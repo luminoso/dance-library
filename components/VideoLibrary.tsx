@@ -26,7 +26,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
           <>
             <img
               src={thumbnailUrl}
-              alt={`Thumbnail for ${video.danceName}`}
+              alt={t('library.thumbnailAlt', { danceName: video.danceName })}
               className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
               loading="lazy"
             />
@@ -37,9 +37,9 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
             <svg className="w-16 h-16 text-red-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <p className="text-red-400 text-sm font-semibold text-center px-4">Missing Video ID</p>
+            <p className="text-red-400 text-sm font-semibold text-center px-4">{t('library.missingVideoId')}</p>
             {user?.role === 'admin' && (
-              <p className="text-slate-400 text-xs text-center px-4 mt-1">Click to edit and fix</p>
+              <p className="text-slate-400 text-xs text-center px-4 mt-1">{t('library.clickToFix')}</p>
             )}
           </div>
         )}
@@ -53,12 +53,12 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
-            Needs Fix
+            {t('library.needsFix')}
           </div>
         )}
         <div className="absolute bottom-0 left-0 p-4">
           <h3 className="text-xl font-bold text-white">{video.danceName}</h3>
-          <p className="text-sm text-slate-300">{new Date(video.date).toLocaleDateString(language)}</p>
+          {video.date && <p className="text-sm text-slate-300">{new Date(video.date).toLocaleDateString(language)}</p>}
         </div>
       </div>
       <div className="p-4 flex-grow flex flex-col">
