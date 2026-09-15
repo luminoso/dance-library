@@ -75,7 +75,10 @@
     "descriptionPlaceholder": "Adicione notas sobre este vídeo...",
     "getDanceInfo": "Obter informação sobre este estilo de dança",
     "classLevel": "Nível da Turma",
-    "event": "Evento"
+    "event": "Evento",
+    "dateAddedLabel": "Data de Adição",
+    "loading": "A carregar o vídeo...",
+    "notFound": "Vídeo não encontrado."
   },
   "login": {
     "title": "Portal de Administração",
@@ -129,8 +132,10 @@
     "errors": {
       "invalidUrl": "Por favor, introduza um URL de vídeo do YouTube válido.",
       "requiredFields": "Por favor, preencha todos os campos obrigatórios: URL do YouTube válido, Nome da Dança e Data.",
-      "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente."
-    }
+      "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente.",
+      "durationFailed": "Não foi possível carregar a duração do vídeo do YouTube. Verifique o URL do vídeo."
+    },
+    "loadingDuration": "A carregar a duração do vídeo..."
   },
   "manageTags": {
     "title_dance": "Gerir Estilos de Dança",
@@ -276,7 +281,15 @@
     "updatedUserAccess": "Atualizou o acesso de '{{userName}}'. Níveis de aula: {{allowedClasses}}. Acesso a eventos: {{hasEventAccess}}.",
     "deletedRejectedUsers": "Apagou {{count}} contas de utilizador rejeitadas.",
     "newUser": "Novo utilizador '{{userName}}' ({{email}}) registado e a aguardar aprovação.",
-    "loggedOut": "O utilizador '{{userName}}' terminou sessão."
+    "loggedOut": "O utilizador '{{userName}}' terminou sessão.",
+    "tagTypes": {
+      "dance": "dança",
+      "move": "passo"
+    },
+    "categoryTypes": {
+      "class": "aula",
+      "event": "evento"
+    }
   },
   "toasts": {
     "login": {

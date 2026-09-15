@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Audit log entries name tag and category types in the reader's language.
+- The admin footer shows the real app version.
+- The upload and video screens are fully translated.
+
 ## 0.1.5
 
 - Move timestamps read the same in the upload form and the edit screen.

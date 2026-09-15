@@ -94,11 +94,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   }, [video]);
 
   if (isLoading) {
-    return <div className="text-center p-20 text-slate-400">Loading video...</div>;
+    return <div className="text-center p-20 text-slate-400">{t('videoPlayer.loading')}</div>;
   }
 
   if (!video) {
-    return <div className="text-center p-20 text-slate-400">Video not found.</div>;
+    return <div className="text-center p-20 text-slate-400">{t('videoPlayer.notFound')}</div>;
   }
 
   const seekTo = (seconds: number) => {
@@ -256,7 +256,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           key={video.youtubeVideoId}
                           className="w-full h-full"
                           src={`https://www.youtube.com/embed/${video.youtubeVideoId}`}
-                          title="YouTube Preview"
+                          title={t('uploadForm.youtubePlayerTitle')}
                           frameBorder="0"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen>
@@ -310,7 +310,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     </div>
                   </div>
                   <div className="border-t border-slate-700 pt-4">
-                    <label htmlFor="editableDateAdded" className="block text-sm font-medium text-slate-300">Date Added</label>
+                    <label htmlFor="editableDateAdded" className="block text-sm font-medium text-slate-300">{t('videoPlayer.dateAddedLabel')}</label>
                     <input
                       type="date"
                       id="editableDateAdded"

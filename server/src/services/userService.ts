@@ -172,14 +172,6 @@ export class UserService {
         await batch.commit();
         return snapshot.size;
     }
-
-    /**
-     * Get all users (for admin purposes)
-     */
-    async getAll(): Promise<User[]> {
-        const snapshot = await this.collection.get();
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
-    }
 }
 
 // Export singleton instance

@@ -10,7 +10,6 @@ import FolderIcon from './icons/FolderIcon';
 import LogIcon from './icons/LogIcon';
 import UserCheckIcon from './icons/UserCheckIcon';
 import { useTranslation } from '../i18n';
-import { LIBRARY_VERSION } from '../services/constants';
 import { useAdmin } from '../context/AdminContext';
 import { useRouteMatch } from '../hooks/useRouteMatch';
 import { useNavigate } from '../hooks/useRouter';
@@ -101,7 +100,7 @@ const AdminDashboard: React.FC = () => {
         </main>
       </div>
       <footer className="text-center text-xs text-slate-500 py-4 container mx-auto mt-4">
-        {t('admin.footer.version', { version: LIBRARY_VERSION })}
+        {t('admin.footer.version', { version: __APP_VERSION__ })}
       </footer>
     </>
   );

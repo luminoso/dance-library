@@ -76,5 +76,3 @@ export interface Toast {
   message: string;
   type: 'success' | 'error' | 'info';
 }
-
-export type AdminView = 'upload' | 'manage-dances' | 'manage-moves' | 'manage-categories' | 'manage-users' | 'audit-log';

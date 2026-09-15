@@ -18,6 +18,8 @@ export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     for (const [name, value] of Object.entries(operands)) {
         if (name === 'changes') continue;
         if (name === 'affectedUnit') params[name] = t(`auditLog.units.${value}`);
+        else if (name === 'tagType') params[name] = t(`auditLog.tagTypes.${value}`);
+        else if (name === 'categoryType') params[name] = t(`auditLog.categoryTypes.${value}`);
         else if (name === 'fromStatus') params[name] = t(`manageUsers.status.${value}`);
         else if (typeof value === 'boolean') params[name] = t(`auditLog.yesNo.${value}`);
         else if (Array.isArray(value)) params[name] = value.join(', ') || t('auditLog.none');

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { renderAuditEvent } from '../i18n/renderAuditEvent';
 import type { AuditLogEntry } from '../types';
 
-const known = new Set(['auditLog.deletedTag', 'auditLog.updatedVideo', 'auditLog.updatedUserAccess', 'auditLog.approvedUser']);
+const known = new Set(['auditLog.deletedTag', 'auditLog.renamedCategory', 'auditLog.updatedVideo', 'auditLog.updatedUserAccess', 'auditLog.approvedUser']);
 
 /** Stands in for i18n useTranslation: a known key renders with its operands, a missing one returns the key. */
 const t = (key: string, options?: Record<string, string | number>): string =>
@@ -20,12 +20,20 @@ test('a legacy row renders its English action unchanged', () => {
     assert.equal(renderAuditEvent(entry({ action: 'Uploaded video for dance: Salsa.' }), t), 'Uploaded video for dance: Salsa.');
 });
 
-test('a known kind translates its unit operand', () => {
+test('a known kind translates its tag type and unit operands', () => {
     const rendered = renderAuditEvent(entry({
         kind: 'deletedTag',
         operands: { tagType: 'move', tagName: 'Copa', affectedCount: 3, affectedUnit: 'moves' }
     }), t);
-    assert.equal(rendered, 'auditLog.deletedTag({"tagType":"move","tagName":"Copa","affectedCount":"3","affectedUnit":"auditLog.units.moves"})');
+    assert.equal(rendered, 'auditLog.deletedTag({"tagType":"auditLog.tagTypes.move","tagName":"Copa","affectedCount":"3","affectedUnit":"auditLog.units.moves"})');
+});
+
+test('a known kind translates its category type operand', () => {
+    const rendered = renderAuditEvent(entry({
+        kind: 'renamedCategory',
+        operands: { categoryType: 'class', oldName: 'Beginner', newName: 'Basics', affectedCount: 2, affectedUnit: 'videos' }
+    }), t);
+    assert.match(rendered, /"categoryType":"auditLog.categoryTypes.class"/);
 });
 
 test('a known kind translates its status operand', () => {

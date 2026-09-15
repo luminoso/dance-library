@@ -75,7 +75,10 @@
     "descriptionPlaceholder": "Add notes about this video...",
     "getDanceInfo": "Get info about this dance style",
     "classLevel": "Class Level",
-    "event": "Event"
+    "event": "Event",
+    "dateAddedLabel": "Date Added",
+    "loading": "Loading video...",
+    "notFound": "Video not found."
   },
   "login": {
     "title": "Admin Portal",
@@ -129,8 +132,10 @@
     "errors": {
       "invalidUrl": "Please enter a valid YouTube video URL.",
       "requiredFields": "Please fill all required fields: valid YouTube URL, Dance Name, and Date.",
-      "uploadFailed": "Failed to add video. Please try again."
-    }
+      "uploadFailed": "Failed to add video. Please try again.",
+      "durationFailed": "Failed to load video duration from YouTube. Please check the video URL."
+    },
+    "loadingDuration": "Loading video duration..."
   },
   "manageTags": {
     "title_dance": "Manage Dance Types",
@@ -276,7 +281,15 @@
     "updatedUserAccess": "Updated access for '{{userName}}'. Class levels: {{allowedClasses}}. Event access: {{hasEventAccess}}.",
     "deletedRejectedUsers": "Deleted {{count}} rejected user accounts.",
     "newUser": "New user '{{userName}}' ({{email}}) registered and is pending approval.",
-    "loggedOut": "User '{{userName}}' logged out."
+    "loggedOut": "User '{{userName}}' logged out.",
+    "tagTypes": {
+      "dance": "dance",
+      "move": "move"
+    },
+    "categoryTypes": {
+      "class": "class",
+      "event": "event"
+    }
   },
   "toasts": {
     "login": {

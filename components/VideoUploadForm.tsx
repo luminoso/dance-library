@@ -82,7 +82,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
         onError: (event: any) => {
           console.error('YouTube player error:', event);
           setIsLoadingDuration(false);
-          setError('Failed to load video duration from YouTube. Please check the video URL.');
+          setError(t('uploadForm.errors.durationFailed'));
         },
       },
     });
@@ -91,7 +91,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
       player.destroy();
       host.remove();
     };
-  }, [youtubeVideoId, isApiReady]);
+  }, [youtubeVideoId, isApiReady, t]);
 
   const handleCancel = () => {
     navigate('/');
@@ -214,7 +214,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               <input type="date" id="date" value={draft.date} onChange={(e) => updateDraft({ date: e.target.value })} className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
               {isLoadingDuration && (
                 <p className="mt-1 text-sm text-blue-400 animate-pulse">
-                  Loading video duration...
+                  {t('uploadForm.loadingDuration')}
                 </p>
               )}
               {!isLoadingDuration && videoDuration > 0 && (

@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** Injected by the `define` block in vite.config.ts from the root package.json version. */
+declare const __APP_VERSION__: string;
+
 interface ImportMetaEnv {
     readonly VITE_API_URL?: string;
     readonly DEV: boolean;
