@@ -117,7 +117,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               id="youtubeUrl"
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-xs py-2 px-4 focus:border-blue-500 sm:text-sm"
               placeholder={t('uploadForm.youtubeUrlPlaceholder')}
               required
             />
@@ -168,10 +168,10 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
         {error && <p className="text-red-400 text-sm">{error}</p>}
 
         <div className="flex justify-end gap-4 pt-4">
-          <button type="button" onClick={handleCancel} className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 focus:ring-offset-slate-800" disabled={isSubmitting}>{t('common.cancel')}</button>
+          <button type="button" onClick={handleCancel} className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700" disabled={isSubmitting}>{t('common.cancel')}</button>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-slate-800 disabled:bg-blue-400 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-6 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed"
             disabled={isSubmitting || !youtubeVideoId || isLoadingDuration || videoDuration === 0}
           >
             {isSubmitting ? (

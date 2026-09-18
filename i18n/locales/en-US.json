@@ -84,6 +84,11 @@
     "instructions": "Sign in to manage the video library. New accounts require admin approval.",
     "signInWith": "Sign in with {{provider}}"
   },
+  "footer": {
+    "copyright": "© {{year}} Dance Move Library.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
   "admin": {
     "nav": {
       "upload": "Upload Video",

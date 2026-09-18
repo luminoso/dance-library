@@ -1,7 +1,7 @@
 import type { WireVideo } from './transformers';
 
 export const SITE_TITLE = 'Dance Move Library';
-export const SITE_DESCRIPTION = 'Your personal dance video library. Organize, search, and learn dance moves with timestamped video tutorials.';
+export const SITE_DESCRIPTION = "The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped.";
 
 // App.tsx declares the same key and consumes it after the bounce below (ADR-0001).
 const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';

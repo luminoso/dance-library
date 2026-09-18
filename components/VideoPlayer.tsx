@@ -158,7 +158,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
         </button>
 
         <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-grow lg:w-2/3">
+          <div className="grow lg:w-2/3">
             <div className="aspect-video bg-black rounded-lg overflow-hidden shadow-2xl">
               <div ref={playerRef} className="w-full h-full" />
             </div>
@@ -202,7 +202,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               <div className="flex justify-between items-start gap-4 border-b-2 border-slate-700 pb-2 mb-4">
                 <h3 className="text-2xl font-bold text-blue-400">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
                 {user?.role === 'admin' && !isEditing && (
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-slate-300 transition-colors">
                       <EditIcon /> <span className="hidden sm:inline">{t('common.edit')}</span>
                     </button>
@@ -217,7 +217,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
                   <div>
                     <label className="block text-sm font-medium text-slate-300">{t('uploadForm.youtubeUrlLabel')}</label>
-                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
+                    <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-xs py-2 px-4 text-slate-400 text-sm">
                       {video.youtubeVideoId ? `https://www.youtube.com/watch?v=${video.youtubeVideoId}` : ''}
                     </div>
                     {video.youtubeVideoId && (
@@ -246,7 +246,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     afterDate={
                       <>
                         <label className="block text-sm font-medium text-slate-300 mt-4">{t('uploadForm.durationLabel')}</label>
-                        <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-sm py-2 px-4 text-slate-400 text-sm">
+                        <div className="mt-1 block w-full bg-slate-700/50 border border-slate-600 rounded-md shadow-xs py-2 px-4 text-slate-400 text-sm">
                           {formatTimestamp(video.videoLength || 0)}
                         </div>
                         <label htmlFor="edit-dateAdded" className="block text-sm font-medium text-slate-300 mt-4">{t('videoPlayer.dateAddedLabel')}</label>
@@ -255,7 +255,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                           id="edit-dateAdded"
                           value={draft.dateAdded}
                           onChange={(e) => draftControls.updateDraft({ dateAdded: e.target.value })}
-                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-sm py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                          className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-xs py-2 px-4 focus:border-blue-500 sm:text-sm"
                         />
                       </>
                     }
@@ -276,7 +276,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <ul className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
                       {sortedMoves.map(move => (
                         <li key={move.id} className="group flex items-center gap-4 p-3 rounded-md hover:bg-slate-700/50 transition-colors">
-                          <button onClick={() => seekTo(move.timestamp)} className="flex-shrink-0 px-4 py-2 bg-slate-700 text-blue-300 text-sm font-mono rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <button onClick={() => seekTo(move.timestamp)} className="shrink-0 px-4 py-2 bg-slate-700 text-blue-300 text-sm font-mono rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
                             {formatTimestamp(move.timestamp)}
                           </button>
                           <button onClick={() => handleSearchByMove(move.name)} className="text-left text-lg font-semibold text-slate-200 hover:text-blue-400 transition-colors truncate">

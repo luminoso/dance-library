@@ -84,6 +84,11 @@
     "instructions": "Inicie sessão para gerir a biblioteca de vídeos. Novas contas requerem aprovação de admin.",
     "signInWith": "Entrar com {{provider}}"
   },
+  "footer": {
+    "copyright": "© {{year}} Dance Move Library.",
+    "privacy": "Política de Privacidade",
+    "terms": "Termos de Serviço"
+  },
   "admin": {
     "nav": {
       "upload": "Carregar Vídeo",

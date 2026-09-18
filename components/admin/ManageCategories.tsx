@@ -65,7 +65,7 @@ const ManageCategories: React.FC = () => {
         placeholder={t('manageCategories.filterPlaceholder', { categoryType: categoryTypeName })}
         value={textFilter}
         onChange={(e) => setTextFilter(e.target.value)}
-        className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500 mb-6"
+        className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500 mb-6"
       />
 
       <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">

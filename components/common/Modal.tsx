@@ -54,7 +54,7 @@ const Modal: React.FC<ModalProps> = ({
               id="modal-input"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
               autoFocus
             />
           </div>
@@ -67,7 +67,7 @@ const Modal: React.FC<ModalProps> = ({
               id="modal-select"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
               autoFocus
             >
               {selectOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -79,16 +79,16 @@ const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 focus:ring-offset-slate-800"
+            className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700"
           >
             {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className={`px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 ${isDestructive
-                ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
-                : 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500'
+            className={`px-6 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white ${isDestructive
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-blue-600 hover:bg-blue-700'
               }`}
           >
             {finalConfirmLabel}

@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wght.css";
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-base: #12100E;
+  --color-surface: #1A1714;
+  --color-raised: #211D19;
+  --color-hairline: #332D26;
+  --color-skeleton: #2A241F;
+  --color-ink: #EDEAE6;
+  --color-ink-muted: #A9A29A;
+  --color-ink-disabled: #736C64;
+  --color-signal: #FFB020;
+  --color-signal-pressed: #E09200;
+  --color-ok: #4ADE80;
+  --color-error: #F2635B;
+
+  --text-display: 2rem;
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 700;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 1.2;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.3;
+  --text-h2--font-weight: 600;
+  --text-h3: 1rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--font-weight: 600;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.4;
+  --text-small--font-weight: 400;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.3;
+  --text-micro--font-weight: 500;
+
+  --container-reading: 960px;
+  --container-narrow: 720px;
+
+  --radius-control: 6px;
+
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+
+  --duration-state: 120ms;
+  --duration-entrance: 180ms;
+  --default-transition-duration: var(--duration-state);
+  --default-transition-timing-function: cubic-bezier(.2, 0, 0, 1);
+}
+
+@utility wide {
+  margin-inline: auto;
+  max-width: 1536px;
+  padding-inline: 16px;
+
+  @media (width >= 768px) {
+    padding-inline: 24px;
+  }
+}
+
+@utility duration-state {
+  transition-duration: var(--duration-state);
+}
+
+@utility duration-entrance {
+  transition-duration: var(--duration-entrance);
+}
+
+/* Both durations are read through :root, so this one override also reaches
+   --default-transition-duration and every bare `transition`. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-state: 0ms;
+    --duration-entrance: 0ms;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  /* v4 preflight drops the pointer cursor that browsers give buttons. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}

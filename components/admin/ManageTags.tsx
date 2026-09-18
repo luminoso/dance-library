@@ -104,13 +104,13 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           placeholder={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
           value={textFilter}
           onChange={(e) => setTextFilter(e.target.value)}
-          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
         />
         {tagType === 'move' && (
           <select
             value={danceFilter}
             onChange={(e) => setDanceFilter(e.target.value)}
-            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
           >
             <option value="">{t('manageTags.filterByDance')}</option>
             {uniqueDanceNamesForFilter.map(dance => <option key={dance} value={dance}>{dance}</option>)}

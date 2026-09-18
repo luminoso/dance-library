@@ -212,13 +212,13 @@ const ManageUsers: React.FC = () => {
               placeholder={t('manageUsers.filters.searchEmail')}
               value={emailSearch}
               onChange={(e) => setEmailSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 placeholder-slate-400 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 placeholder-slate-400 text-sm focus:border-blue-500"
             />
           </div>
           <select
             value={permissionFilter}
             onChange={(e) => setPermissionFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 text-sm focus:border-blue-500"
           >
             <option value="all">{t('manageUsers.filters.allPermissions')}</option>
             <option value="admin">{t('manageUsers.filters.adminOnly')}</option>
@@ -253,7 +253,7 @@ const ManageUsers: React.FC = () => {
             <div key={user.id} className="flex items-center justify-between bg-slate-700/50 p-3 rounded-md gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-3">
-                  <div className="min-w-0 flex-shrink">
+                  <div className="min-w-0 shrink">
                     <p className="font-medium text-slate-200 truncate">{user.name}</p>
                     <p className="text-sm text-slate-400 truncate">{user.email}</p>
                   </div>
@@ -336,7 +336,7 @@ const ManageUsers: React.FC = () => {
                 id="eventAccess"
                 checked={accessForm.hasEventAccess}
                 onChange={(e) => handleAccessChange('hasEventAccess', e.target.checked)}
-                className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800"
+                className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500"
               />
               <label htmlFor="eventAccess" className="text-slate-200">{t('manageUsers.accessModal.hasEventAccess')}</label>
             </div>
@@ -351,7 +351,7 @@ const ManageUsers: React.FC = () => {
                       id={`class-${name}`}
                       checked={accessForm.allowedClasses.includes(name)}
                       onChange={() => handleClassToggle(name)}
-                      className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-800"
+                      className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500"
                     />
                     <label htmlFor={`class-${name}`} className="text-sm text-slate-300">{name}</label>
                   </div>

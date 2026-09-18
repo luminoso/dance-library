@@ -11,19 +11,19 @@ const LoginPage: React.FC = () => {
   const { login } = useAppContext();
 
   return (
-    <div className="flex items-center justify-center bg-slate-900 p-4">
-      <div className="w-full max-w-md p-8 space-y-6 bg-slate-800 rounded-lg shadow-2xl">
+    <div className="flex items-center justify-center p-4">
+      <div className="w-full max-w-md p-8 space-y-6 bg-surface border border-hairline rounded-control">
         <div>
-          <h1 className="text-center text-4xl font-extrabold text-white tracking-tight">
+          <h1 className="text-display">
             {t('app.title')}
           </h1>
-          <h2 className="mt-2 text-center text-lg text-blue-400">
+          <h2 className="mt-2 text-h2 text-signal">
             {t('login.title')}
           </h2>
         </div>
 
         <div className="space-y-4">
-          <p className="text-center text-slate-400">{t('login.instructions')}</p>
+          <p className="text-ink-muted">{t('login.instructions')}</p>
           <SocialButton provider="Google" icon={<GoogleIcon />} onClick={() => login('google')} />
           <SocialButton provider="Facebook" icon={<FacebookIcon />} onClick={() => login('facebook')} />
           <SocialButton provider="Microsoft" icon={<OutlookIcon />} onClick={() => login('outlook')} />
@@ -38,7 +38,7 @@ const SocialButton: React.FC<{ provider: string; icon: React.ReactNode; onClick:
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center justify-center gap-4 py-4 px-4 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors text-slate-200 font-medium"
+      className="w-full flex items-center gap-4 py-4 px-4 bg-raised border border-hairline rounded-control transition hover:border-signal text-ink font-medium"
     >
       {icon}
       {t('login.signInWith', { provider })}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- The library has a new look: a warm dark base, the Archivo typeface and one amber colour for active and primary controls, applied so far to the sign-in page, the masthead, the footer and the legal pages.
+- Styles ship with the build instead of being compiled in the browser, so pages no longer flash unstyled on load.
+- Every control shows a visible outline when reached by keyboard.
+- The footer links and copyright line follow the reader's language.
+- The site description used on the page and in link previews describes the school's library.
+
 ## 0.1.7
 
 - The library loads the tag list once instead of on every filter change.

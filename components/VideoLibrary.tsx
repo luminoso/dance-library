@@ -61,7 +61,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
           {video.date && <p className="text-sm text-slate-300">{new Date(video.date).toLocaleDateString(language)}</p>}
         </div>
       </div>
-      <div className="p-4 flex-grow flex flex-col">
+      <div className="p-4 grow flex flex-col">
         {video.description && (
           <p className="text-sm text-slate-400 mb-4 line-clamp-2">
             {video.description}

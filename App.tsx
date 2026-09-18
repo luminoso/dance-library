@@ -16,6 +16,7 @@ import { useAppContext } from './context/AppContext';
 import { LibraryProvider } from './context/LibraryContext';
 import { AdminProvider } from './context/AdminContext';
 import ToastContainer from './components/common/ToastContainer';
+import PageHeader from './components/common/PageHeader';
 import GeminiInfoModal from './components/common/GeminiInfoModal';
 import { useRouteMatch } from './hooks/useRouteMatch';
 import Link from './components/routing/Link';
@@ -23,6 +24,9 @@ import { useNavigate, useRouter } from './hooks/useRouter';
 
 // server/src/routes/pages.ts declares the same key and writes it before bouncing to / (ADR-0001).
 const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';
+
+const navPill = (isActive: boolean) =>
+  `px-4 py-2 text-small rounded-control transition ${isActive ? 'bg-signal text-base font-semibold' : 'text-ink-muted hover:text-ink'}`;
 
 const LibraryPage = () => (
   <>
@@ -106,54 +110,51 @@ const App: React.FC = () => {
     <LibraryProvider>
       <ToastContainer />
       {geminiInfo.isOpen && <GeminiInfoModal />}
-      <main className="min-h-screen bg-slate-900 text-slate-100 font-sans">
-        <div className="w-full h-1 bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500"></div>
-
-        <header className="bg-slate-800 p-4 shadow-md border-b border-slate-700">
-          <div className="container mx-auto flex justify-between items-center gap-4">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight whitespace-nowrap">
-              <Link to="/" className="hover:text-blue-400 transition-colors">{t('app.title')}</Link>
-            </h1>
-
-            <div className="flex items-center gap-2 md:gap-4">
-              {user.role === 'admin' && (
-                <button
-                  onClick={handleShowUploadForm}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm transition-colors text-sm font-semibold"
-                >
-                  <UploadIcon />
-                  <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
-                </button>
-              )}
-
-              <div className="hidden md:flex items-center gap-4">
-                <div className="flex items-center gap-2 text-blue-400">
-                  <UserIcon />
-                  <div className="flex flex-col">
-                    <span className="font-semibold">{user.name}</span>
-                    <span className="text-xs text-slate-400">{user.email}</span>
-                  </div>
-                </div>
-                {user.role === 'admin' && (
-                  <div className="flex items-center bg-slate-700 rounded-full p-1">
-                    <Link to="/" className={`px-4 py-2 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.public')}</Link>
-                    <Link to="/admin" className={`px-4 py-2 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-600'}`}>{t('app.admin')}</Link>
-                  </div>
-                )}
-              </div>
-              <LanguageSwitcher />
-              <button onClick={logout} className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors" title={t('app.logout')}>
-                <LogoutIcon />
+      <main className="min-h-screen">
+        <PageHeader>
+          <div className="flex items-center gap-2 md:gap-4">
+            {user.role === 'admin' && (
+              <button
+                onClick={handleShowUploadForm}
+                className="flex items-center gap-2 px-4 py-2 bg-signal text-base rounded-control hover:bg-signal-pressed transition text-small font-semibold"
+              >
+                <UploadIcon />
+                <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
               </button>
+            )}
+
+            <div className="hidden md:flex items-center gap-4">
+              <div className="flex items-center gap-2 text-ink-muted">
+                <UserIcon />
+                <div className="flex flex-col">
+                  <span className="text-ink font-semibold">{user.name}</span>
+                  <span className="text-micro">{user.email}</span>
+                </div>
+              </div>
+              {user.role === 'admin' && (
+                <div className="flex items-center gap-1 bg-raised rounded-control p-1">
+                  <Link to="/" className={navPill(isLibraryView)}>{t('app.public')}</Link>
+                  <Link to="/admin" className={navPill(!isLibraryView)}>{t('app.admin')}</Link>
+                </div>
+              )}
+            </div>
+            <LanguageSwitcher />
+            <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')}>
+              <LogoutIcon />
+            </button>
+          </div>
+        </PageHeader>
+
+        {user.role === 'admin' && (
+          <div className="md:hidden bg-surface border-b border-hairline">
+            <div className="wide py-4">
+              <div className="flex items-center gap-1 bg-raised rounded-control p-1">
+                <Link to="/" className={`w-1/2 text-center ${navPill(isLibraryView)}`}>{t('app.publicView')}</Link>
+                <Link to="/admin" className={`w-1/2 text-center ${navPill(!isLibraryView)}`}>{t('app.adminDashboard')}</Link>
+              </div>
             </div>
           </div>
-          {user.role === 'admin' && (
-            <div className="md:hidden flex items-center bg-slate-700 rounded-full p-1 mt-4">
-              <Link to="/" className={`w-1/2 text-center px-4 py-2 text-sm rounded-full transition-colors ${isLibraryView ? 'bg-blue-600 text-white' : 'text-slate-300'}`}>{t('app.publicView')}</Link>
-              <Link to="/admin" className={`w-1/2 text-center px-4 py-2 text-sm rounded-full transition-colors ${!isLibraryView ? 'bg-blue-600 text-white' : 'text-slate-300'}`}>{t('app.adminDashboard')}</Link>
-            </div>
-          )}
-        </header>
+        )}
 
         {renderPage()}
         <Footer />

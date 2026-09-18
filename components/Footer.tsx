@@ -1,20 +1,22 @@
 import React from 'react';
 import Link from './routing/Link';
+import { useTranslation } from '../i18n';
 
 const Footer: React.FC = () => {
+    const { t } = useTranslation();
     const currentYear = new Date().getFullYear();
 
     return (
-        <footer className="bg-slate-800 border-t border-slate-700 mt-16 py-4">
-            <div className="container mx-auto px-4 text-center">
-                <p className="text-xs text-slate-500">
-                    © {currentYear} Dance Move Library.
-                    <Link to="/privacy" className="ml-2 hover:text-slate-400 transition-colors">
-                        Privacy Policy
+        <footer className="bg-surface border-t border-hairline mt-16 py-4">
+            <div className="wide">
+                <p className="text-micro text-ink-muted">
+                    {t('footer.copyright', { year: currentYear })}
+                    <Link to="/privacy" className="ml-2 transition hover:text-ink">
+                        {t('footer.privacy')}
                     </Link>
                     <span className="mx-2">·</span>
-                    <Link to="/terms" className="hover:text-slate-400 transition-colors">
-                        Terms of Service
+                    <Link to="/terms" className="transition hover:text-ink">
+                        {t('footer.terms')}
                     </Link>
                 </p>
             </div>

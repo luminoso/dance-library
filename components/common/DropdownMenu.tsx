@@ -81,7 +81,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
             {isOpen && (
                 <div
                     ref={menuRef}
-                    className="absolute right-0 top-full mt-1 z-50 min-w-[160px] bg-slate-700 border border-slate-600 rounded-md shadow-lg py-1 animate-in fade-in zoom-in-95 duration-100"
+                    className="absolute right-0 top-full mt-1 z-50 min-w-[160px] bg-slate-700 border border-slate-600 rounded-md shadow-lg py-1"
                     role="menu"
                 >
                     {items.map((item, index) => (
@@ -96,7 +96,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
                                 }`}
                             role="menuitem"
                         >
-                            {item.icon && <span className="w-5 h-5 flex-shrink-0">{item.icon}</span>}
+                            {item.icon && <span className="w-5 h-5 shrink-0">{item.icon}</span>}
                             <span>{item.label}</span>
                         </button>
                     ))}

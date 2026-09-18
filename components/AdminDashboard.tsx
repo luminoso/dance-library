@@ -95,7 +95,7 @@ const AdminDashboard: React.FC = () => {
           </nav>
         </aside>
 
-        <main className="flex-grow">
+        <main className="grow">
           {renderActiveView()}
         </main>
       </div>
@@ -115,7 +115,7 @@ const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isAc
       }`}
   >
     {icon}
-    <span className="flex-grow">{label}</span>
+    <span className="grow">{label}</span>
     {badgeCount > 0 && (
       <span className="bg-pink-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
         {badgeCount}

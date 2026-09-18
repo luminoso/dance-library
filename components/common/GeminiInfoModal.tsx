@@ -56,13 +56,13 @@ const GeminiInfoModal: React.FC = () => {
                         {title}
                     </h3>
                 </div>
-                <div className="p-6 flex-grow overflow-y-auto max-h-[70vh]">
+                <div className="p-6 grow overflow-y-auto max-h-[70vh]">
                     {isLoading ? (
                         <div className="flex items-center justify-center h-40">
                             <p className="text-slate-400">{t('geminiModal.loading')}</p>
                         </div>
                     ) : (
-                        <div className="prose prose-invert prose-p:text-slate-300 prose-strong:text-slate-100">
+                        <div className="text-slate-300">
                             {formattedContent}
                         </div>
                     )}
@@ -71,7 +71,7 @@ const GeminiInfoModal: React.FC = () => {
                      <button
                         type="button"
                         onClick={closeGeminiInfo}
-                        className="px-6 py-2 bg-blue-600 rounded-md text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-slate-800"
+                        className="px-6 py-2 bg-blue-600 rounded-md text-sm font-medium text-white hover:bg-blue-700"
                     >
                         {t('common.cancel')}
                     </button>
