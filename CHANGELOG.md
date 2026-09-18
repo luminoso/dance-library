@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Dialogs, menus, toasts, pagination and the video form fields follow the new look.
+- The pagination buttons, the actions menu and the toast close button follow the reader's language.
+- The dance information panel shows placeholder lines while it waits for an answer.
+
 ## 0.2.0
 
 - The library has a new look: a warm dark base, the Archivo typeface and one amber colour for active and primary controls, applied so far to the sign-in page, the masthead, the footer and the legal pages.

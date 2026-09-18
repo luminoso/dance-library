@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from '../../i18n';
+import Button from './Button';
 
 interface PaginationProps {
   currentPage: number;
@@ -8,6 +10,7 @@ interface PaginationProps {
 }
 
 const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsPerPage, onPageChange }) => {
+  const { t } = useTranslation();
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   if (totalPages <= 1) {
@@ -39,7 +42,7 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsP
             if (i - l === 2) {
                 pageNumbers.push(<PageButton key={l + 1} page={l + 1} onClick={handlePageClick} />);
             } else if (i - l !== 1) {
-                pageNumbers.push(<span key={`ellipsis-${l}`} className="px-2 py-2 text-slate-400">...</span>);
+                pageNumbers.push(<span key={`ellipsis-${l}`} className="px-2 text-ink-muted">...</span>);
             }
         }
         pageNumbers.push(<PageButton key={i} page={i} isActive={currentPage === i} onClick={handlePageClick} />);
@@ -50,35 +53,37 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsP
   };
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-8">
-      <button
+    <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
+      <Button
+        size="sm"
+        variant="secondary"
         onClick={() => handlePageClick(currentPage - 1)}
         disabled={currentPage === 1}
-        className="px-4 py-2 bg-slate-800 text-slate-300 rounded-md hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Previous
-      </button>
+        {t('pagination.previous')}
+      </Button>
       {renderPageNumbers()}
-      <button
+      <Button
+        size="sm"
+        variant="secondary"
         onClick={() => handlePageClick(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="px-4 py-2 bg-slate-800 text-slate-300 rounded-md hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Next
-      </button>
+        {t('pagination.next')}
+      </Button>
     </div>
   );
 };
 
 const PageButton: React.FC<{ page: number; isActive?: boolean; onClick: (page: number) => void }> = ({ page, isActive = false, onClick }) => (
-    <button
+    <Button
+        size="sm"
+        variant={isActive ? 'primary' : 'secondary'}
+        aria-current={isActive ? 'page' : undefined}
         onClick={() => onClick(page)}
-        className={`w-10 h-10 rounded-md transition-colors text-sm font-semibold ${
-            isActive ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-        }`}
     >
         {page}
-    </button>
+    </Button>
 );
 
 export default Pagination;

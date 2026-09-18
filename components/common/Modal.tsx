@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from '../../i18n';
+import Button from './Button';
 
 interface ModalProps {
   title: string;
@@ -12,6 +13,9 @@ interface ModalProps {
   inputLabel?: string;
   selectOptions?: string[];
 }
+
+const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
+const LABEL_CLASS = 'block text-small font-medium text-ink-muted mb-1';
 
 const Modal: React.FC<ModalProps> = ({
   title,
@@ -35,26 +39,26 @@ const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition duration-entrance starting:opacity-0"
       onClick={onClose}
     >
       <div
-        className="bg-slate-800 w-full max-w-md rounded-lg shadow-2xl p-6 border border-slate-700"
+        className="bg-raised w-full max-w-md rounded-control shadow-overlay p-6 border border-hairline"
         onClick={e => e.stopPropagation()}
       >
-        <h3 className="text-2xl font-bold mb-4 text-slate-100">{title}</h3>
+        <h3 className="text-h2 mb-4">{title}</h3>
 
         {children}
 
         {inputType === 'text' && (
           <div className="mt-4">
-            <label htmlFor="modal-input" className="block text-sm font-medium text-slate-300 mb-1">{inputLabel}</label>
+            <label htmlFor="modal-input" className={LABEL_CLASS}>{inputLabel}</label>
             <input
               type="text"
               id="modal-input"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
+              className={FIELD_CLASS}
               autoFocus
             />
           </div>
@@ -62,12 +66,12 @@ const Modal: React.FC<ModalProps> = ({
 
         {inputType === 'select' && (
           <div className="mt-4">
-            <label htmlFor="modal-select" className="block text-sm font-medium text-slate-300 mb-1">{inputLabel}</label>
+            <label htmlFor="modal-select" className={LABEL_CLASS}>{inputLabel}</label>
             <select
               id="modal-select"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
+              className={FIELD_CLASS}
               autoFocus
             >
               {selectOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -76,23 +80,12 @@ const Modal: React.FC<ModalProps> = ({
         )}
 
         <div className="flex justify-end gap-4 pt-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700"
-          >
+          <Button variant="secondary" onClick={onClose}>
             {t('common.cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            className={`px-6 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white ${isDestructive
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-blue-600 hover:bg-blue-700'
-              }`}
-          >
+          </Button>
+          <Button variant={isDestructive ? 'danger' : 'primary'} onClick={handleConfirm}>
             {finalConfirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

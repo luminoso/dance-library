@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import MoreVerticalIcon from '../icons/MoreVerticalIcon';
+import { useTranslation } from '../../i18n';
 
 export interface DropdownMenuItem {
     label: string;
@@ -15,6 +16,7 @@ interface DropdownMenuProps {
 }
 
 const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) => {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -70,8 +72,8 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
             <button
                 ref={buttonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-600/50 transition-colors"
-                aria-label="Actions menu"
+                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
+                aria-label={t('common.actionsMenu')}
                 aria-expanded={isOpen}
                 aria-haspopup="true"
             >
@@ -81,18 +83,18 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
             {isOpen && (
                 <div
                     ref={menuRef}
-                    className="absolute right-0 top-full mt-1 z-50 min-w-[160px] bg-slate-700 border border-slate-600 rounded-md shadow-lg py-1"
+                    className="absolute right-0 top-full mt-1 z-50 min-w-40 bg-raised border border-hairline rounded-control shadow-overlay py-1 transition duration-entrance starting:opacity-0"
                     role="menu"
                 >
                     {items.map((item, index) => (
                         <button
                             key={index}
                             onClick={() => handleItemClick(item)}
-                            className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors ${item.isDestructive
-                                    ? 'text-red-400 hover:bg-red-500/20'
+                            className={`w-full flex items-center gap-2 px-3 py-2 text-small text-left transition ${item.isDestructive
+                                    ? 'text-error hover:bg-error/15'
                                     : item.isPromote
-                                        ? 'text-blue-400 hover:bg-blue-500/20'
-                                        : 'text-slate-200 hover:bg-slate-600'
+                                        ? 'text-signal hover:bg-signal/15'
+                                        : 'text-ink hover:bg-surface'
                                 }`}
                             role="menuitem"
                         >

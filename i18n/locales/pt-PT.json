@@ -8,7 +8,9 @@
     "confirm": "Confirmar",
     "save": "Guardar",
     "undoneWarning": "Esta ação não pode ser desfeita.",
-    "none": "Nenhum"
+    "none": "Nenhum",
+    "close": "Fechar",
+    "actionsMenu": "Menu de ações"
   },
   "app": {
     "title": "Biblioteca de Dança",
@@ -54,6 +56,10 @@
     "missingVideoId": "ID de vídeo em falta",
     "clickToFix": "Clique para editar e corrigir",
     "needsFix": "Precisa de correção"
+  },
+  "pagination": {
+    "previous": "Anterior",
+    "next": "Seguinte"
   },
   "videoPlayer": {
     "backToLibrary": "Voltar para a Biblioteca",

@@ -7,9 +7,9 @@ import { useTranslation } from '../../i18n';
 import { ADD_NEW_TAG_VALUE } from '../../services/constants';
 import type { VideoDraftControls } from '../../hooks/useVideoDraft';
 
-const FIELD_CLASS = 'mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-xs py-2 px-4 focus:border-blue-500 sm:text-sm';
+const FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const NEW_NAME_CLASS = FIELD_CLASS.replace('mt-1 ', 'mt-2 ');
-const LABEL_CLASS = 'block text-sm font-medium text-slate-300';
+const LABEL_CLASS = 'block text-small font-medium text-ink-muted';
 
 interface VideoDraftFieldsProps {
   /** Keeps ids and the category radio group unique when both screens render on one page. */
@@ -119,7 +119,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
 
       <div className={sectionClass}>
         <label className={`${LABEL_CLASS} mb-2`}>{t('uploadForm.categoryLabel')}</label>
-        <div className="flex items-center gap-4 mb-2 bg-slate-700/50 py-2 px-4 rounded-md">
+        <div className="flex items-center gap-4 mb-2 bg-raised py-2 px-4 rounded-control">
           <RadioOption id={`${idPrefix}-cat-none`} name={`${idPrefix}-category`} label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
           <RadioOption id={`${idPrefix}-cat-class`} name={`${idPrefix}-category`} label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
           <RadioOption id={`${idPrefix}-cat-event`} name={`${idPrefix}-category`} label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
@@ -173,15 +173,15 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
       </div>
 
       <div className={sectionClass}>
-        {movesTitle && <h3 className="text-lg font-medium text-slate-300 mb-2">{movesTitle}</h3>}
+        {movesTitle && <h3 className="text-h3 mb-2">{movesTitle}</h3>}
         <div className={`space-y-3 ${movesListClass}`}>
           {draft.moves.map((move, index) => (
-            <div key={move.id} className="flex items-start gap-2 bg-slate-700/50 p-2 rounded-md">
+            <div key={move.id} className="flex items-start gap-2 bg-raised p-2 rounded-control">
               <div className="grow min-w-0">
                 <select
                   value={move.selectedMove}
                   onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
-                  className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:border-blue-500"
+                  className="w-full bg-base border border-hairline rounded-control py-2 px-2 text-small"
                   disabled={movesDisabled}
                 >
                   <option value="" disabled>{movesDisabled ? t('uploadForm.selectDanceFirst') : t('uploadForm.selectMove')}</option>
@@ -194,7 +194,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                     placeholder={t('uploadForm.newMoveNamePlaceholder')}
                     value={move.newMoveName}
                     onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
-                    className="mt-2 block w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:border-blue-500"
+                    className="mt-2 block w-full bg-base border border-hairline rounded-control py-2 px-2 text-small"
                     required
                     autoFocus
                   />
@@ -206,15 +206,15 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                 onChange={(e) => updateMove(index, { timestamp: e.target.value })}
                 placeholder="MM:SS"
                 pattern="(\d+:)?\d{1,2}:\d{1,2}|\d+"
-                className="w-24 bg-slate-700 border border-slate-600 rounded-md py-2 px-2 text-sm focus:border-blue-500"
+                className="w-24 bg-base border border-hairline rounded-control py-2 px-2 text-small tabular-nums"
               />
-              <button type="button" onClick={() => removeMove(index)} className="p-2 text-red-400 hover:bg-red-500/20 rounded-full transition-colors" title={t('videoPlayer.removeMove')}>
+              <button type="button" onClick={() => removeMove(index)} className="p-2 text-error hover:bg-error/15 rounded-control transition" title={t('videoPlayer.removeMove')}>
                 <DeleteIcon />
               </button>
             </div>
           ))}
         </div>
-        <button type="button" onClick={addMove} className="w-full mt-2 flex items-center justify-center gap-2 text-sm text-blue-400 hover:text-blue-300 font-semibold p-2 rounded-md hover:bg-slate-700 transition-colors">
+        <button type="button" onClick={addMove} className="w-full mt-2 flex items-center justify-center gap-2 text-small text-signal font-semibold p-2 rounded-control hover:bg-raised transition">
           <PlusIcon /> {t('videoPlayer.addMove')}
         </button>
       </div>

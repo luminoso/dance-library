@@ -8,7 +8,9 @@
     "confirm": "Confirm",
     "save": "Save",
     "undoneWarning": "This action cannot be undone.",
-    "none": "None"
+    "none": "None",
+    "close": "Close",
+    "actionsMenu": "Actions menu"
   },
   "app": {
     "title": "Dance Library",
@@ -54,6 +56,10 @@
     "missingVideoId": "Missing Video ID",
     "clickToFix": "Click to edit and fix",
     "needsFix": "Needs Fix"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next"
   },
   "videoPlayer": {
     "backToLibrary": "Back to Library",
