@@ -4,6 +4,11 @@
 @theme {
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
+  /* Anything outside this palette now emits no CSS at all (ADR-0005). The
+     scrims over thumbnails and modals are the one exception that needs black. */
+  --color-*: initial;
+  --color-black: #000;
+
   --color-base: #12100E;
   --color-surface: #1A1714;
   --color-raised: #211D19;
