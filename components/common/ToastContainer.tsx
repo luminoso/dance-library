@@ -11,7 +11,7 @@ const ToastContainer: React.FC = () => {
   return createPortal(
     <div
       aria-live="assertive"
-      className="fixed inset-0 flex flex-col items-end px-4 py-6 pointer-events-none sm:p-6 z-[100]"
+      className="fixed inset-0 flex flex-col items-end justify-end p-4 sm:p-6 pointer-events-none z-[100]"
     >
       <div className="w-full max-w-sm space-y-4">
         {toasts.map((toast) => (

@@ -8,9 +8,9 @@ const PageHeader: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   return (
     <header className="bg-surface border-b border-hairline">
       <div className="wide flex items-center justify-between gap-4 py-4">
-        <h1 className="text-h1 whitespace-nowrap">
-          <Link to="/" className="transition hover:text-signal">{t('app.title')}</Link>
-        </h1>
+        <p className="text-h1 min-w-0 truncate">
+          <Link to="/" className="transition hover:text-ink-muted">{t('app.title')}</Link>
+        </p>
         {children}
       </div>
     </header>

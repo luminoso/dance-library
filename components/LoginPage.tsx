@@ -17,7 +17,7 @@ const LoginPage: React.FC = () => {
           <h1 className="text-display">
             {t('app.title')}
           </h1>
-          <h2 className="mt-2 text-h2 text-signal">
+          <h2 className="mt-2 text-h2 text-ink-muted">
             {t('login.title')}
           </h2>
         </div>

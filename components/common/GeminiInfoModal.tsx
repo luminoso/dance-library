@@ -4,6 +4,9 @@ import { useTranslation } from '../../i18n';
 import InfoIcon from '../icons/InfoIcon';
 import Button from './Button';
 
+const renderInline = (line: string) =>
+    line.split('**').map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part));
+
 const GeminiInfoModal: React.FC = () => {
     const { geminiInfo, closeGeminiInfo } = useAppContext();
     const { t } = useTranslation();
@@ -11,35 +14,39 @@ const GeminiInfoModal: React.FC = () => {
 
     const formattedContent = useMemo(() => {
         if (!content) return null;
-        
-        // Simple Markdown-to-JSX parser
-        const lines = content.split('\n');
-        return lines.map((line, index) => {
-            if (line.startsWith('### ')) {
-                return <h3 key={index} className="text-h3 mt-4 mb-1">{line.substring(4)}</h3>;
-            }
-            if (line.startsWith('## ')) {
-                return <h2 key={index} className="text-h2 mt-4 mb-2">{line.substring(3)}</h2>;
-            }
-            if (line.startsWith('# ')) {
-                return <h1 key={index} className="text-h1 mt-4 mb-2">{line.substring(2)}</h1>;
-            }
-            if (line.startsWith('* ')) {
-                return <li key={index} className="ml-6 list-disc text-body my-1">{line.substring(2)}</li>;
-            }
-            if (line.trim() === '') {
-                return <br key={index} />;
-            }
-            // Handle bold text **text**
-            const parts = line.split('**');
-            return (
-                <p key={index} className="text-body my-1">
-                    {parts.map((part, i) =>
-                        i % 2 === 1 ? <strong key={i}>{part}</strong> : part
-                    )}
-                </p>
+
+        const blocks: React.ReactNode[] = [];
+        let bullets: string[] = [];
+
+        const flushBullets = () => {
+            if (bullets.length === 0) return;
+            blocks.push(
+                <ul key={`list-${blocks.length}`} className="ml-6 list-disc space-y-1">
+                    {bullets.map((item, index) => <li key={index} className="text-body">{renderInline(item)}</li>)}
+                </ul>
             );
+            bullets = [];
+        };
+
+        content.split('\n').forEach(line => {
+            if (line.startsWith('* ')) {
+                bullets.push(line.substring(2));
+                return;
+            }
+            flushBullets();
+            if (line.startsWith('### ')) {
+                blocks.push(<h4 key={blocks.length} className="text-h3 mt-4 mb-1">{line.substring(4)}</h4>);
+            } else if (line.startsWith('## ')) {
+                blocks.push(<h3 key={blocks.length} className="text-h3 mt-4 mb-2">{line.substring(3)}</h3>);
+            } else if (line.startsWith('# ')) {
+                blocks.push(<h3 key={blocks.length} className="text-h2 mt-4 mb-2">{line.substring(2)}</h3>);
+            } else if (line.trim() !== '') {
+                blocks.push(<p key={blocks.length} className="text-body my-2">{renderInline(line)}</p>);
+            }
         });
+        flushBullets();
+
+        return blocks;
     }, [content]);
 
     return (
@@ -52,10 +59,10 @@ const GeminiInfoModal: React.FC = () => {
                 onClick={e => e.stopPropagation()}
             >
                 <div className="p-6 border-b border-hairline">
-                    <h3 className="text-h1 flex items-center gap-2">
+                    <h2 className="text-h2 flex items-center gap-2">
                         <InfoIcon />
                         {title}
-                    </h3>
+                    </h2>
                 </div>
                 <div className="p-6 grow overflow-y-auto max-h-[70vh]">
                     {isLoading ? (

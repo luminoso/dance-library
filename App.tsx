@@ -26,14 +26,18 @@ import { useNavigate, useRouter } from './hooks/useRouter';
 const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';
 
 const navPill = (isActive: boolean) =>
-  `px-4 py-2 text-small rounded-control transition ${isActive ? 'bg-signal text-base font-semibold' : 'text-ink-muted hover:text-ink'}`;
+  `px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`;
 
-const LibraryPage = () => (
-  <>
-    <FilterBar />
-    <VideoLibrary />
-  </>
-);
+const LibraryPage = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <h1 className="sr-only">{t('library.heading')}</h1>
+      <FilterBar />
+      <VideoLibrary />
+    </>
+  );
+};
 
 const App: React.FC = () => {
   const { t } = useTranslation();
@@ -132,29 +136,35 @@ const App: React.FC = () => {
                 </div>
               </div>
               {user.role === 'admin' && (
-                <div className="flex items-center gap-1 bg-raised rounded-control p-1">
+                <div className="flex items-center gap-2 border-b border-hairline">
                   <Link to="/" className={navPill(isLibraryView)}>{t('app.public')}</Link>
                   <Link to="/admin" className={navPill(!isLibraryView)}>{t('app.admin')}</Link>
                 </div>
               )}
+              <LanguageSwitcher />
+              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')}>
+                <LogoutIcon />
+              </button>
             </div>
-            <LanguageSwitcher />
-            <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')}>
-              <LogoutIcon />
-            </button>
           </div>
         </PageHeader>
 
-        {user.role === 'admin' && (
-          <div className="md:hidden bg-surface border-b border-hairline">
-            <div className="wide py-4">
-              <div className="flex items-center gap-1 bg-raised rounded-control p-1">
+        <div className="md:hidden bg-surface border-b border-hairline">
+          <div className="wide py-4 flex flex-col gap-4">
+            {user.role === 'admin' && (
+              <div className="flex items-center border-b border-hairline">
                 <Link to="/" className={`w-1/2 text-center ${navPill(isLibraryView)}`}>{t('app.publicView')}</Link>
                 <Link to="/admin" className={`w-1/2 text-center ${navPill(!isLibraryView)}`}>{t('app.adminDashboard')}</Link>
               </div>
+            )}
+            <div className="flex items-center justify-end gap-2">
+              <LanguageSwitcher />
+              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')}>
+                <LogoutIcon />
+              </button>
             </div>
           </div>
-        )}
+        </div>
 
         {renderPage()}
         <Footer />

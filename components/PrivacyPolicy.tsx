@@ -1,5 +1,6 @@
 import React from 'react';
 import PageHeader from './common/PageHeader';
+import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from '../i18n';
 import { privacy } from '../i18n/legal';
 
@@ -9,7 +10,9 @@ const PrivacyPolicy: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <PageHeader />
+      <PageHeader>
+        <LanguageSwitcher />
+      </PageHeader>
 
       <main className="wide py-16">
         <div className="max-w-narrow">

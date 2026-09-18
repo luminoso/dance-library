@@ -9,6 +9,7 @@ import EditIcon from '../icons/EditIcon';
 import SearchIcon from '../icons/SearchIcon';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
+import TabButton from '../common/TabButton';
 import DropdownMenu, { type DropdownMenuItem } from '../common/DropdownMenu';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
@@ -139,7 +140,6 @@ const ManageUsers: React.FC = () => {
           label: t('manageUsers.promote'),
           icon: <PromoteIcon />,
           onClick: () => setModalState({ action: 'promote', user }),
-          isPromote: true,
         });
       }
 
@@ -205,8 +205,8 @@ const ManageUsers: React.FC = () => {
 
   return (
     <>
-      <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
-        <h2 className="text-h1 mb-6">{t('manageUsers.title')}</h2>
+      <div className="bg-surface border border-hairline rounded-control p-6">
+        <h1 className="text-display mb-6">{t('manageUsers.title')}</h1>
 
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="relative flex-1">
@@ -234,7 +234,7 @@ const ManageUsers: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-4 mb-6 border-b border-hairline">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto">
             <TabButton label={t('manageUsers.filters.pending')} isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
             <TabButton label={t('manageUsers.filters.approved')} isActive={statusFilter === 'approved'} onClick={() => setStatusFilter('approved')} />
             <TabButton label={t('manageUsers.filters.rejected')} isActive={statusFilter === 'rejected'} onClick={() => setStatusFilter('rejected')} />
@@ -245,7 +245,7 @@ const ManageUsers: React.FC = () => {
               variant="danger"
               size="sm"
               icon={<DeleteIcon />}
-              className="mb-2"
+              className="mb-2 whitespace-nowrap"
               onClick={() => setModalState({ action: 'deleteAllRejected', user: null })}
             >
               <span className="hidden sm:inline">{t('manageUsers.deleteAllRejected')}</span>
@@ -264,18 +264,22 @@ const ManageUsers: React.FC = () => {
                 </div>
               ))}
             </div>
-          ) : filteredUsers.length > 0 ? filteredUsers.map(user => (
-            <div key={user.id} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-body text-ink truncate">{user.name}</p>
-                <p className="text-small text-ink-muted truncate">{user.email}</p>
-                <div className="mt-2">
-                  <UserTags user={user} />
+          ) : filteredUsers.length > 0 ? (
+            <div className="transition duration-entrance starting:opacity-0">
+              {filteredUsers.map(user => (
+                <div key={user.id} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-4">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-body text-ink truncate">{user.name}</p>
+                    <p className="text-small text-ink-muted truncate">{user.email}</p>
+                    <div className="mt-2">
+                      <UserTags user={user} />
+                    </div>
+                  </div>
+                  <DropdownMenu items={getActionsForUser(user)} />
                 </div>
-              </div>
-              <DropdownMenu items={getActionsForUser(user)} />
+              ))}
             </div>
-          )) : (
+          ) : (
             <p className="text-body text-ink-muted py-4">{t('manageUsers.noUsers')}</p>
           )}
         </div>
@@ -370,17 +374,5 @@ const ManageUsers: React.FC = () => {
     </>
   );
 };
-
-const TabButton: React.FC<{ label: string, isActive: boolean, onClick: () => void }> = ({ label, isActive, onClick }) => (
-  <button
-    onClick={onClick}
-    className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive
-      ? 'border-signal text-signal'
-      : 'border-transparent text-ink-muted hover:text-ink'
-      }`}
-  >
-    {label}
-  </button>
-);
 
 export default ManageUsers;

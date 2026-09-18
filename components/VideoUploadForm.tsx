@@ -108,8 +108,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   };
 
   return (
-    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
-      <h2 className="text-h1 mb-6">{t('uploadForm.title')}</h2>
+    <div className="bg-surface border border-hairline rounded-control p-6">
+      <h1 className="text-display mb-6">{t('uploadForm.title')}</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
         <fieldset disabled={isSubmitting} className="space-y-6">
           <div>

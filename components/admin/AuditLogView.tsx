@@ -8,8 +8,8 @@ const AuditLogView: React.FC = () => {
   const { auditLog: logs, isLoading } = useAdmin();
 
   return (
-    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
-      <h2 className="text-h1 mb-6">{t('admin.nav.auditLog')}</h2>
+    <div className="bg-surface border border-hairline rounded-control p-6">
+      <h1 className="text-display mb-6">{t('admin.nav.auditLog')}</h1>
 
       <div className="max-h-[70vh] overflow-y-auto pr-2">
         {isLoading ? (
@@ -25,15 +25,17 @@ const AuditLogView: React.FC = () => {
             ))}
           </div>
         ) : logs.length > 0 ? (
-          logs.map(log => (
-            <div key={log.id} className="border-t border-hairline first:border-t-0 py-4">
-              <p className="text-body text-ink">{renderAuditEvent(log, t)}</p>
-              <div className="flex justify-between items-center gap-4 mt-1 text-micro text-ink-muted">
-                <span>{t('auditLog.byUser', { user: log.userName })}</span>
-                <span className="tabular-nums">{new Date(log.timestamp).toLocaleString(language)}</span>
+          <div className="transition duration-entrance starting:opacity-0">
+            {logs.map(log => (
+              <div key={log.id} className="border-t border-hairline first:border-t-0 py-4">
+                <p className="text-body text-ink">{renderAuditEvent(log, t)}</p>
+                <div className="flex justify-between items-center gap-4 mt-1 text-micro text-ink-muted">
+                  <span>{t('auditLog.byUser', { user: log.userName })}</span>
+                  <span className="tabular-nums">{new Date(log.timestamp).toLocaleString(language)}</span>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         ) : (
           <p className="text-body text-ink-muted py-4">{t('auditLog.noEntries')}</p>
         )}

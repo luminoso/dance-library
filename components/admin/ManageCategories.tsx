@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import Modal from '../common/Modal';
+import ActionButton from '../common/ActionButton';
+import TabButton from '../common/TabButton';
 import EditIcon from '../icons/EditIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import MergeIcon from '../icons/MergeIcon';
@@ -55,10 +57,10 @@ const ManageCategories: React.FC = () => {
   const categoryTypeName = activeTab === 'class' ? t('manageCategories.categoryType_class') : t('manageCategories.categoryType_event');
 
   return (
-    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
-      <h2 className="text-h1 mb-6">{t('manageCategories.title')}</h2>
+    <div className="bg-surface border border-hairline rounded-control p-6">
+      <h1 className="text-display mb-6">{t('manageCategories.title')}</h1>
 
-      <div className="flex items-center gap-2 mb-6 border-b border-hairline">
+      <div className="flex items-center gap-2 mb-6 border-b border-hairline overflow-x-auto">
         <TabButton label={t('manageCategories.classLevelsTab')} isActive={activeTab === 'class'} onClick={() => setActiveTab('class')} />
         <TabButton label={t('manageCategories.eventsTab')} isActive={activeTab === 'event'} onClick={() => setActiveTab('event')} />
       </div>
@@ -72,21 +74,25 @@ const ManageCategories: React.FC = () => {
       />
 
       <div className="max-h-[60vh] overflow-y-auto pr-2">
-        {filteredCategories.length > 0 ? filteredCategories.map(category => (
-          <div key={category.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
-            <div className="flex items-center gap-4 min-w-0">
-              <span className="text-body text-ink truncate">{category.name}</span>
-              <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
-                {category.count}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', category: category.name })} />
-              <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', category: category.name })} />
-              <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', category: category.name })} isDestructive />
-            </div>
+        {filteredCategories.length > 0 ? (
+          <div className="transition duration-entrance starting:opacity-0">
+            {filteredCategories.map(category => (
+              <div key={category.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="text-body text-ink truncate">{category.name}</span>
+                  <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
+                    {category.count}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', category: category.name })} />
+                  <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', category: category.name })} />
+                  <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', category: category.name })} isDestructive />
+                </div>
+              </div>
+            ))}
           </div>
-        )) : (
+        ) : (
           <p className="text-body text-ink-muted py-4">{t('manageCategories.noCategories')}</p>
         )}
       </div>
@@ -138,27 +144,5 @@ const ManageCategories: React.FC = () => {
     </div>
   );
 };
-
-const TabButton: React.FC<{ label: string, isActive: boolean, onClick: () => void }> = ({ label, isActive, onClick }) => (
-  <button
-    onClick={onClick}
-    className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive
-      ? 'border-signal text-signal'
-      : 'border-transparent text-ink-muted hover:text-ink'
-      }`}
-  >
-    {label}
-  </button>
-);
-
-const ActionButton: React.FC<{ icon: React.ReactNode, title: string, onClick: () => void, isDestructive?: boolean }> = ({ icon, title, onClick, isDestructive }) => (
-  <button
-    onClick={onClick}
-    title={title}
-    className={`p-2 rounded-control transition ${isDestructive ? 'text-error hover:bg-error/15' : 'text-ink-muted hover:text-ink hover:bg-raised'}`}
-  >
-    {icon}
-  </button>
-)
 
 export default ManageCategories;

@@ -79,6 +79,7 @@ const PageButton: React.FC<{ page: number; isActive?: boolean; onClick: (page: n
     <Button
         size="sm"
         variant={isActive ? 'primary' : 'secondary'}
+        className="tabular-nums"
         aria-current={isActive ? 'page' : undefined}
         onClick={() => onClick(page)}
     >

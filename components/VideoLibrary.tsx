@@ -20,6 +20,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
   const thumbnailUrl = hasValidVideoId
     ? `https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`
     : '';
+  const date = video.date ? new Date(video.date).toLocaleDateString(language) : '';
 
   return (
     <button
@@ -29,20 +30,12 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
     >
       <div className="relative w-full aspect-video bg-base">
         {hasValidVideoId ? (
-          <>
-            <img
-              src={thumbnailUrl}
-              alt={t('library.thumbnailAlt', { danceName: video.danceName })}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-            {video.videoLength > 0 && (
-              <span className={`absolute top-2 left-2 bg-raised text-ink tabular-nums ${BADGE_CLASS}`}>
-                {formatTimestamp(video.videoLength)}
-              </span>
-            )}
-          </>
+          <img
+            src={thumbnailUrl}
+            alt={t('library.thumbnailAlt', { danceName: video.danceName })}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 bg-raised">
             <svg className="w-12 h-12 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,35 +60,33 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
             {t('library.needsFix')}
           </span>
         )}
-        <div className="absolute bottom-0 left-0 p-4">
-          <h3 className="text-h2 text-ink">{video.danceName}</h3>
-          {video.date && (
-            <p className="text-small text-ink tabular-nums">{new Date(video.date).toLocaleDateString(language)}</p>
-          )}
-        </div>
       </div>
-      <div className="p-4 grow flex flex-col">
+      <div className="p-4 flex flex-col gap-2">
+        <h2 className="text-h2 text-ink">{video.danceName}</h2>
+        {(date || video.videoLength > 0) && (
+          <p className="text-small text-ink-muted tabular-nums">
+            {[date, video.videoLength > 0 ? formatTimestamp(video.videoLength) : ''].filter(Boolean).join(' · ')}
+          </p>
+        )}
         {video.description && (
-          <p className="text-small text-ink-muted mb-4 line-clamp-2">
+          <p className="text-small text-ink-muted line-clamp-2">
             {video.description}
           </p>
         )}
-        <div className="mt-auto">
-          {video.moves.length > 0 ? (
-            <div>
-              <h4 className="text-micro text-ink-muted mb-2">{t('library.moves')}</h4>
-              <div className="flex flex-wrap gap-2">
-                {video.moves.map(move => (
-                  <span key={move.id} className={`bg-raised text-ink ${BADGE_CLASS}`}>
-                    {move.name}
-                  </span>
-                ))}
-              </div>
+        {video.moves.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-micro text-ink-muted">{t('library.moves')}</p>
+            <div className="flex flex-wrap gap-2">
+              {video.moves.map(move => (
+                <span key={move.id} className={`bg-raised text-ink ${BADGE_CLASS}`}>
+                  {move.name}
+                </span>
+              ))}
             </div>
-          ) : (
-            <p className="text-small text-ink-muted">{t('library.noMovesRecorded')}</p>
-          )}
-        </div>
+          </div>
+        ) : (
+          <p className="text-small text-ink-muted">{t('library.noMovesRecorded')}</p>
+        )}
       </div>
     </button>
   );
@@ -104,10 +95,14 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
 const CardSkeleton: React.FC = () => (
   <div className="bg-surface border border-hairline rounded-control overflow-hidden">
     <div className="w-full aspect-video bg-skeleton"></div>
+    {/* One block per block of the card body, at the same heights, so the grid
+        does not jump when the videos arrive. */}
     <div className="p-4 flex flex-col gap-2">
-      <div className="h-4 w-full bg-skeleton rounded-control"></div>
-      <div className="h-4 w-2/3 bg-skeleton rounded-control"></div>
-      <div className="h-8 w-1/2 bg-skeleton rounded-control"></div>
+      <div className="h-6 w-2/3 bg-skeleton rounded-control"></div>
+      <div className="h-5 w-1/2 bg-skeleton rounded-control"></div>
+      <div className="h-9 w-full bg-skeleton rounded-control"></div>
+      <div className="h-4 w-1/4 bg-skeleton rounded-control"></div>
+      <div className="h-6 w-3/4 bg-skeleton rounded-control"></div>
     </div>
   </div>
 );
@@ -141,7 +136,7 @@ const VideoLibrary: React.FC = () => {
     <div className="wide py-8">
       {videos.length > 0 ? (
         <>
-          <div className={GRID_CLASS}>
+          <div className={`${GRID_CLASS} transition duration-entrance starting:opacity-0`}>
             {videos.map(video => (
               <VideoCard key={video.id} video={video} onSelect={() => handleSelectVideo(video)} />
             ))}
@@ -155,7 +150,7 @@ const VideoLibrary: React.FC = () => {
         </>
       ) : (
         <div className="bg-surface border border-hairline rounded-control p-8">
-          <h3 className="text-h2 text-ink">{t('library.noVideosFound')}</h3>
+          <h2 className="text-h2 text-ink">{t('library.noVideosFound')}</h2>
           <p className="text-body text-ink-muted mt-2">
             {total === 0
               ? user?.role === 'admin'

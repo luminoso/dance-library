@@ -14,142 +14,144 @@
     "loading": "A carregar..."
   },
   "app": {
-    "title": "Biblioteca de Dança",
-    "uploadVideo": "Carregar Vídeo",
+    "title": "Dance Move Library",
+    "uploadVideo": "Carregar vídeo",
     "public": "Biblioteca",
     "admin": "Admin",
     "logout": "Sair",
     "publicView": "Biblioteca",
-    "adminDashboard": "Painel de Admin",
+    "adminDashboard": "Painel de admin",
     "loading": "A carregar a biblioteca..."
   },
   "filter": {
-    "searchLabel": "Pesquisar Tudo",
-    "searchPlaceholder": "Dança, nome do movimento...",
-    "danceTypeLabel": "Estilo de Dança",
+    "searchLabel": "Pesquisar tudo",
+    "searchPlaceholder": "Dança, movimento...",
+    "danceTypeLabel": "Dança",
     "all": "Todos",
-    "moveNameLabel": "Nome do Movimento",
-    "allMoves": "Todos os Movimentos",
-    "reset": "Limpar Filtros",
+    "moveNameLabel": "Movimento",
+    "allMoves": "Todos os movimentos",
+    "reset": "Limpar filtros",
     "categoryLabel": "Categoria",
-    "allCategories": "Todas as Categorias",
+    "allCategories": "Todas as categorias",
     "classes": "Aulas",
     "events": "Eventos",
-    "sortByLabel": "Ordenar Por",
+    "sortByLabel": "Ordenar por",
     "sortOptions": {
-      "date_desc": "Data (Recentes)",
-      "date_asc": "Data (Antigos)",
-      "videoLength_desc": "Duração (Longos)",
-      "videoLength_asc": "Duração (Curtos)",
-      "numberOfMoves_desc": "Movimentos (Mais)",
-      "numberOfMoves_asc": "Movimentos (Menos)"
+      "date_desc": "Data (recentes)",
+      "date_asc": "Data (antigos)",
+      "videoLength_desc": "Duração (longos)",
+      "videoLength_asc": "Duração (curtos)",
+      "numberOfMoves_desc": "Movimentos (mais)",
+      "numberOfMoves_asc": "Movimentos (menos)"
     }
   },
   "library": {
-    "noVideosFound": "Nenhum Vídeo Encontrado",
+    "noVideosFound": "Nenhum vídeo encontrado",
     "emptyAdmin": "A sua biblioteca está vazia. Clique abaixo para adicionar um vídeo.",
     "emptyPublic": "A biblioteca está vazia. Por favor, volte mais tarde.",
     "adjustFilters": "Tente ajustar os seus filtros.",
-    "addFirstVideo": "Adicionar Primeiro Vídeo",
+    "addFirstVideo": "Adicionar o primeiro vídeo",
     "moves": "Movimentos",
     "noMovesRecorded": "Nenhum movimento registado",
     "thumbnailAlt": "Miniatura de {{danceName}}",
     "missingVideoId": "ID de vídeo em falta",
     "clickToFix": "Clique para editar e corrigir",
-    "needsFix": "Precisa de correção"
+    "needsFix": "Precisa de correção",
+    "heading": "Biblioteca de vídeos",
+    "cardLabel": "Abrir {{danceName}}, {{date}}"
   },
   "pagination": {
     "previous": "Anterior",
     "next": "Seguinte"
   },
   "videoPlayer": {
-    "backToLibrary": "Voltar para a Biblioteca",
-    "playbackSpeed": "Velocidade de Reprodução",
-    "movesTitle": "Movimentos neste Vídeo",
-    "editingTitle": "A Editar Vídeo",
-    "editVideo": "Editar Vídeo",
-    "deleteVideo": "Apagar Vídeo",
+    "backToLibrary": "Voltar à biblioteca",
+    "playbackSpeed": "Velocidade de reprodução",
+    "movesTitle": "Movimentos neste vídeo",
+    "editingTitle": "A editar o vídeo",
+    "editVideo": "Editar vídeo",
+    "deleteVideo": "Apagar vídeo",
     "deleteModal": {
       "title": "Apagar \"{{videoName}}\"?",
       "description": "Tem a certeza que quer apagar este vídeo? Todos os dados associados serão removidos."
     },
-    "removeMove": "Remover Movimento",
-    "addMove": "Adicionar Movimento",
-    "saveChanges": "Guardar Alterações",
+    "removeMove": "Remover movimento",
+    "addMove": "Adicionar movimento",
+    "saveChanges": "Guardar alterações",
     "noMoves": "Nenhum movimento foi marcado neste vídeo.",
     "descriptionLabel": "Descrição",
     "descriptionPlaceholder": "Adicione notas sobre este vídeo...",
-    "getDanceInfo": "Obter informação sobre este estilo de dança",
-    "classLevel": "Nível da Turma",
+    "getDanceInfo": "Obter informação sobre esta dança",
+    "classLevel": "Nível da aula",
     "event": "Evento",
-    "dateAddedLabel": "Data de Adição",
+    "dateAddedLabel": "Data de adição",
     "loading": "A carregar o vídeo...",
     "notFound": "Vídeo não encontrado."
   },
   "login": {
-    "title": "Portal de Administração",
+    "title": "Inicie sessão na biblioteca",
     "instructions": "Inicie sessão para gerir a biblioteca de vídeos. Novas contas requerem aprovação de admin.",
     "signInWith": "Entrar com {{provider}}"
   },
   "footer": {
     "copyright": "© {{year}} Dance Move Library.",
-    "privacy": "Política de Privacidade",
-    "terms": "Termos de Serviço"
+    "privacy": "Política de privacidade",
+    "terms": "Termos de serviço"
   },
   "admin": {
     "nav": {
-      "upload": "Carregar Vídeo",
-      "manageDances": "Gerir Estilos de Dança",
-      "manageMoves": "Gerir Nomes de Movimentos",
-      "manageCategories": "Gerir Categorias",
-      "manageUsers": "Gerir Utilizadores",
-      "auditLog": "Registo de Auditoria"
+      "upload": "Carregar vídeo",
+      "manageDances": "Gerir danças",
+      "manageMoves": "Gerir movimentos",
+      "manageCategories": "Gerir categorias",
+      "manageUsers": "Gerir utilizadores",
+      "auditLog": "Registo de auditoria"
     },
     "footer": {
-      "version": "Versão da Biblioteca: {{version}}"
+      "version": "Versão da biblioteca: {{version}}"
     }
   },
   "uploadForm": {
-    "title": "Adicionar Novo Vídeo de Dança",
-    "youtubeUrlLabel": "URL do Vídeo do YouTube",
+    "title": "Adicionar novo vídeo de dança",
+    "youtubeUrlLabel": "URL do vídeo do YouTube",
     "youtubeUrlPlaceholder": "ex: https://www.youtube.com/watch?v=...",
     "youtubePlayerTitle": "Leitor de vídeo do YouTube",
-    "danceNameLabel": "Nome da Dança",
-    "selectDanceStyle": "Selecione um estilo de dança",
-    "addNewDance": "-- Adicionar novo estilo --",
-    "newDanceNamePlaceholder": "Introduza o novo nome da dança",
-    "dateLabel": "Data da Aula",
-    "durationLabel": "Duração do Vídeo",
-    "descriptionLabel": "Descrição (Opcional)",
+    "danceNameLabel": "Dança",
+    "selectDanceStyle": "Selecione uma dança",
+    "addNewDance": "-- Adicionar nova dança --",
+    "newDanceNamePlaceholder": "Introduza a nova dança",
+    "dateLabel": "Data da aula",
+    "durationLabel": "Duração do vídeo",
+    "descriptionLabel": "Descrição (opcional)",
     "descriptionPlaceholder": "Adicione notas sobre a aula, evento, ou vídeo...",
     "categoryLabel": "Categoria",
     "categoryClass": "Aula",
     "categoryEvent": "Evento",
     "selectClassLevel": "Selecione um nível",
     "addNewClassLevel": "-- Adicionar novo nível --",
-    "newClassLevelPlaceholder": "Introduza o nome do novo nível",
+    "newClassLevelPlaceholder": "Introduza o novo nível",
     "selectEvent": "Selecione um evento",
     "addNewEvent": "-- Adicionar novo evento --",
-    "newEventPlaceholder": "Introduza o nome do novo evento",
-    "movesTitle": "Movimentos e Timestamps",
+    "newEventPlaceholder": "Introduza o novo evento",
+    "movesTitle": "Movimentos e tempos",
     "selectMove": "Selecione um movimento",
-    "selectDanceFirst": "Selecione a dança primeiro",
+    "selectDanceFirst": "Selecione primeiro uma dança",
     "addNewMove": "-- Adicionar novo movimento --",
-    "newMoveNamePlaceholder": "Introduza o nome do novo movimento",
-    "submitButton": "Adicionar Vídeo",
+    "newMoveNamePlaceholder": "Introduza o novo movimento",
+    "submitButton": "Adicionar vídeo",
     "submitting": "A adicionar...",
     "errors": {
       "invalidUrl": "Por favor, introduza um URL de vídeo do YouTube válido.",
-      "requiredFields": "Por favor, preencha todos os campos obrigatórios: URL do YouTube válido, Nome da Dança e Data.",
+      "requiredFields": "Por favor, preencha todos os campos obrigatórios: um URL do YouTube válido, uma dança e uma data.",
       "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente.",
       "durationFailed": "Não foi possível carregar a duração do vídeo do YouTube. Verifique o URL do vídeo."
     },
     "loadingDuration": "A carregar a duração do vídeo..."
   },
   "manageTags": {
-    "title_dance": "Gerir Estilos de Dança",
-    "title_move": "Gerir Nomes de Movimentos",
-    "tagType_dance": "estilo",
+    "title_dance": "Gerir danças",
+    "title_move": "Gerir movimentos",
+    "tagType_dance": "dança",
     "tagType_move": "movimento",
     "filterPlaceholder": "Filtrar tags de {{tagType}}...",
     "filterByDance": "Filtrar por dança...",
@@ -165,13 +167,13 @@
     },
     "deleteModal": {
       "title": "Apagar \"{{tag}}\"?",
-      "description_dance": "Tem a certeza? Isto irá apagar todos os vídeos associados ao estilo de dança \"{{tag}}\".",
+      "description_dance": "Tem a certeza? Isto irá apagar todos os vídeos marcados com a dança \"{{tag}}\".",
       "description_move": "Tem a certeza? Isto irá remover o movimento \"{{tag}}\" de todos os vídeos onde está marcado."
     }
   },
   "manageCategories": {
-    "title": "Gerir Categorias",
-    "classLevelsTab": "Níveis de Aulas",
+    "title": "Gerir categorias",
+    "classLevelsTab": "Níveis de aula",
     "eventsTab": "Eventos",
     "categoryType_class": "nível de aula",
     "categoryType_event": "evento",
@@ -192,16 +194,16 @@
     }
   },
   "manageUsers": {
-    "title": "Gerir Utilizadores",
+    "title": "Gerir utilizadores",
     "filters": {
       "pending": "Pendentes",
       "approved": "Aprovados",
       "rejected": "Rejeitados",
       "all": "Todos",
       "searchEmail": "Pesquisar por email...",
-      "allPermissions": "Todas as Permissões",
-      "adminOnly": "Apenas Admins",
-      "hasEventAccess": "Com Acesso a Eventos"
+      "allPermissions": "Todas as permissões",
+      "adminOnly": "Apenas admins",
+      "hasEventAccess": "Com acesso a eventos"
     },
     "status": {
       "pending": "pendente",
@@ -218,27 +220,27 @@
     "demote": "Despromover",
     "noUsers": "Nenhum utilizador corresponde ao filtro atual.",
     "promoteModal": {
-      "title": "Promover {{userName}} a Admin?",
+      "title": "Promover {{userName}} a admin?",
       "description": "Isto irá conceder-lhes privilégios administrativos completos, incluindo a gestão de utilizadores e de todo o conteúdo de vídeo."
     },
     "demoteModal": {
-      "title": "Despromover {{userName}} de Admin?",
+      "title": "Despromover {{userName}} de admin?",
       "description": "Isto irá revogar os seus privilégios administrativos. Ele tornar-se-á um utilizador padrão com acesso apenas de visualização."
     },
-    "access": "Gerir Acesso",
+    "access": "Gerir acesso",
     "accessModal": {
-      "title": "Gerir Acesso para {{userName}}",
-      "hasEventAccess": "Tem Acesso a Eventos",
-      "allowedClasses": "Turmas Permitidas",
-      "noClasses": "Nenhum nível de turma disponível"
+      "title": "Gerir acesso de {{userName}}",
+      "hasEventAccess": "Tem acesso a eventos",
+      "allowedClasses": "Níveis de aula permitidos",
+      "noClasses": "Nenhum nível de aula disponível"
     },
     "tags": {
       "events": "Eventos",
       "moreClasses": "+{{count}} mais"
     },
-    "deleteAllRejected": "Apagar Todos os Rejeitados",
+    "deleteAllRejected": "Apagar todos os rejeitados",
     "deleteAllRejectedModal": {
-      "title": "Apagar Todos os Utilizadores Rejeitados?",
+      "title": "Apagar todos os utilizadores rejeitados?",
       "description": "Isto irá apagar permanentemente todos os utilizadores com estado rejeitado. Esta ação não pode ser desfeita.",
       "count": "{{count}} utilizador(es) rejeitado(s) será(ão) apagado(s)."
     }
@@ -251,7 +253,7 @@
     "change": "{{field}} de \"{{from}}\" para \"{{to}}\"",
     "units": {
       "videos": "vídeos",
-      "moves": "ocorrências do passo"
+      "moves": "ocorrências do movimento"
     },
     "yesNo": {
       "true": "sim",
@@ -266,10 +268,10 @@
       "classLevel": "Nível da aula",
       "event": "Evento",
       "description": "Descrição",
-      "moveAdded": "Passo adicionado",
-      "moveRemoved": "Passo removido",
-      "moveRenamed": "Passo renomeado",
-      "moveRetimed": "Marcação do passo"
+      "moveAdded": "Movimento adicionado",
+      "moveRemoved": "Movimento removido",
+      "moveRenamed": "Movimento renomeado",
+      "moveRetimed": "Marcação do movimento"
     },
     "uploadedVideo": "Carregou o vídeo para a dança: {{danceName}}.",
     "updatedVideo": "Atualizou o vídeo: {{danceName}}.",
@@ -292,7 +294,7 @@
     "loggedOut": "O utilizador '{{userName}}' terminou sessão.",
     "tagTypes": {
       "dance": "dança",
-      "move": "passo"
+      "move": "movimento"
     },
     "categoryTypes": {
       "class": "aula",
@@ -335,10 +337,10 @@
       "update_failed": "Falha ao atualizar as categorias. Por favor, atualize a página e tente novamente."
     },
     "gemini": {
-      "error": "Não foi possível obter informação sobre este estilo de dança."
+      "error": "Não foi possível obter informação sobre esta dança."
     },
     "auth": {
-      "permissionDenied": "Acesso Negado: Não tem as permissões necessárias para esta ação."
+      "permissionDenied": "Acesso negado: não tem as permissões necessárias para esta ação."
     },
     "library": {
       "loadFailed": "Não foi possível carregar a biblioteca. Atualize a página."

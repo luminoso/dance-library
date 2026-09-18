@@ -67,10 +67,6 @@
   }
 }
 
-@utility duration-state {
-  transition-duration: var(--duration-state);
-}
-
 @utility duration-entrance {
   transition-duration: var(--duration-entrance);
 }

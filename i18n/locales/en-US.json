@@ -14,141 +14,143 @@
     "loading": "Loading..."
   },
   "app": {
-    "title": "Dance Library",
-    "uploadVideo": "Upload Video",
+    "title": "Dance Move Library",
+    "uploadVideo": "Upload video",
     "public": "Library",
     "admin": "Admin",
     "logout": "Logout",
     "publicView": "Library",
-    "adminDashboard": "Admin Dashboard",
+    "adminDashboard": "Admin dashboard",
     "loading": "Loading library..."
   },
   "filter": {
-    "searchLabel": "Search Anything",
-    "searchPlaceholder": "Dance, move name...",
-    "danceTypeLabel": "Dance Type",
+    "searchLabel": "Search anything",
+    "searchPlaceholder": "Dance, move...",
+    "danceTypeLabel": "Dance",
     "all": "All",
-    "moveNameLabel": "Move Name",
-    "allMoves": "All Moves",
-    "reset": "Reset Filters",
+    "moveNameLabel": "Move",
+    "allMoves": "All moves",
+    "reset": "Clear filters",
     "categoryLabel": "Category",
-    "allCategories": "All Categories",
+    "allCategories": "All categories",
     "classes": "Classes",
     "events": "Events",
-    "sortByLabel": "Sort By",
+    "sortByLabel": "Sort by",
     "sortOptions": {
-      "date_desc": "Date (Newest)",
-      "date_asc": "Date (Oldest)",
-      "videoLength_desc": "Duration (Longest)",
-      "videoLength_asc": "Duration (Shortest)",
-      "numberOfMoves_desc": "Moves (Most)",
-      "numberOfMoves_asc": "Moves (Fewest)"
+      "date_desc": "Date (newest)",
+      "date_asc": "Date (oldest)",
+      "videoLength_desc": "Duration (longest)",
+      "videoLength_asc": "Duration (shortest)",
+      "numberOfMoves_desc": "Moves (most)",
+      "numberOfMoves_asc": "Moves (fewest)"
     }
   },
   "library": {
-    "noVideosFound": "No Videos Found",
+    "noVideosFound": "No videos found",
     "emptyAdmin": "Your library is empty. Click below to add a video.",
     "emptyPublic": "The library is empty. Please check back later.",
     "adjustFilters": "Try adjusting your filters.",
-    "addFirstVideo": "Add First Video",
+    "addFirstVideo": "Add first video",
     "moves": "Moves",
     "noMovesRecorded": "No moves recorded",
     "thumbnailAlt": "Thumbnail for {{danceName}}",
-    "missingVideoId": "Missing Video ID",
+    "missingVideoId": "Missing video ID",
     "clickToFix": "Click to edit and fix",
-    "needsFix": "Needs Fix"
+    "needsFix": "Needs fix",
+    "heading": "Video library",
+    "cardLabel": "Open {{danceName}}, {{date}}"
   },
   "pagination": {
     "previous": "Previous",
     "next": "Next"
   },
   "videoPlayer": {
-    "backToLibrary": "Back to Library",
-    "playbackSpeed": "Playback Speed",
-    "movesTitle": "Moves in this Video",
-    "editingTitle": "Editing Video",
-    "editVideo": "Edit Video",
-    "deleteVideo": "Delete Video",
+    "backToLibrary": "Back to library",
+    "playbackSpeed": "Playback speed",
+    "movesTitle": "Moves in this video",
+    "editingTitle": "Editing video",
+    "editVideo": "Edit video",
+    "deleteVideo": "Delete video",
     "deleteModal": {
       "title": "Delete \"{{videoName}}\"?",
       "description": "Are you sure you want to delete this video? All associated data will be removed."
     },
-    "removeMove": "Remove Move",
-    "addMove": "Add Move",
-    "saveChanges": "Save Changes",
+    "removeMove": "Remove move",
+    "addMove": "Add move",
+    "saveChanges": "Save changes",
     "noMoves": "No moves were timestamped for this video.",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Add notes about this video...",
-    "getDanceInfo": "Get info about this dance style",
-    "classLevel": "Class Level",
+    "getDanceInfo": "Get information about this dance",
+    "classLevel": "Class level",
     "event": "Event",
-    "dateAddedLabel": "Date Added",
+    "dateAddedLabel": "Date added",
     "loading": "Loading video...",
     "notFound": "Video not found."
   },
   "login": {
-    "title": "Admin Portal",
+    "title": "Sign in to the library",
     "instructions": "Sign in to manage the video library. New accounts require admin approval.",
     "signInWith": "Sign in with {{provider}}"
   },
   "footer": {
     "copyright": "© {{year}} Dance Move Library.",
-    "privacy": "Privacy Policy",
-    "terms": "Terms of Service"
+    "privacy": "Privacy policy",
+    "terms": "Terms of service"
   },
   "admin": {
     "nav": {
-      "upload": "Upload Video",
-      "manageDances": "Manage Dance Types",
-      "manageMoves": "Manage Move Names",
-      "manageCategories": "Manage Categories",
-      "manageUsers": "Manage Users",
-      "auditLog": "Audit Log"
+      "upload": "Upload video",
+      "manageDances": "Manage dances",
+      "manageMoves": "Manage moves",
+      "manageCategories": "Manage categories",
+      "manageUsers": "Manage users",
+      "auditLog": "Audit log"
     },
     "footer": {
-      "version": "Library Version: {{version}}"
+      "version": "Library version: {{version}}"
     }
   },
   "uploadForm": {
-    "title": "Add New Dance Video",
-    "youtubeUrlLabel": "YouTube Video URL",
+    "title": "Add new dance video",
+    "youtubeUrlLabel": "YouTube video URL",
     "youtubeUrlPlaceholder": "e.g., https://www.youtube.com/watch?v=...",
     "youtubePlayerTitle": "YouTube video player",
-    "danceNameLabel": "Dance Name",
-    "selectDanceStyle": "Select a dance style",
-    "addNewDance": "-- Add new dance type --",
-    "newDanceNamePlaceholder": "Enter new dance name",
-    "dateLabel": "Class Date",
-    "durationLabel": "Video Duration",
-    "descriptionLabel": "Description (Optional)",
+    "danceNameLabel": "Dance",
+    "selectDanceStyle": "Select a dance",
+    "addNewDance": "-- Add new dance --",
+    "newDanceNamePlaceholder": "Enter the new dance",
+    "dateLabel": "Class date",
+    "durationLabel": "Video duration",
+    "descriptionLabel": "Description (optional)",
     "descriptionPlaceholder": "Add any notes about the class, event, or video...",
     "categoryLabel": "Category",
     "categoryClass": "Class",
     "categoryEvent": "Event",
     "selectClassLevel": "Select a class level",
     "addNewClassLevel": "-- Add new class level --",
-    "newClassLevelPlaceholder": "Enter new class level name",
+    "newClassLevelPlaceholder": "Enter the new class level",
     "selectEvent": "Select an event",
     "addNewEvent": "-- Add new event --",
-    "newEventPlaceholder": "Enter new event name",
-    "movesTitle": "Moves & Timestamps",
+    "newEventPlaceholder": "Enter the new event",
+    "movesTitle": "Moves and timestamps",
     "selectMove": "Select a move",
-    "selectDanceFirst": "Select dance first",
+    "selectDanceFirst": "Select a dance first",
     "addNewMove": "-- Add new move --",
-    "newMoveNamePlaceholder": "Enter new move name",
-    "submitButton": "Add Video",
+    "newMoveNamePlaceholder": "Enter the new move",
+    "submitButton": "Add video",
     "submitting": "Adding...",
     "errors": {
       "invalidUrl": "Please enter a valid YouTube video URL.",
-      "requiredFields": "Please fill all required fields: valid YouTube URL, Dance Name, and Date.",
+      "requiredFields": "Please fill all required fields: a valid YouTube URL, a dance and a date.",
       "uploadFailed": "Failed to add video. Please try again.",
       "durationFailed": "Failed to load video duration from YouTube. Please check the video URL."
     },
     "loadingDuration": "Loading video duration..."
   },
   "manageTags": {
-    "title_dance": "Manage Dance Types",
-    "title_move": "Manage Move Names",
+    "title_dance": "Manage dances",
+    "title_move": "Manage moves",
     "tagType_dance": "dance",
     "tagType_move": "move",
     "filterPlaceholder": "Filter {{tagType}} tags...",
@@ -165,13 +167,13 @@
     },
     "deleteModal": {
       "title": "Delete \"{{tag}}\"?",
-      "description_dance": "Are you sure? This will delete all videos associated with the \"{{tag}}\" dance type.",
+      "description_dance": "Are you sure? This will delete every video tagged with the \"{{tag}}\" dance.",
       "description_move": "Are you sure? This will remove the \"{{tag}}\" move from all videos it's tagged in."
     }
   },
   "manageCategories": {
-    "title": "Manage Categories",
-    "classLevelsTab": "Class Levels",
+    "title": "Manage categories",
+    "classLevelsTab": "Class levels",
     "eventsTab": "Events",
     "categoryType_class": "class level",
     "categoryType_event": "event",
@@ -192,20 +194,20 @@
     }
   },
   "manageUsers": {
-    "title": "Manage Users",
+    "title": "Manage users",
     "filters": {
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
       "all": "All",
       "searchEmail": "Search by email...",
-      "allPermissions": "All Permissions",
-      "adminOnly": "Admins Only",
-      "hasEventAccess": "Has Event Access"
+      "allPermissions": "All permissions",
+      "adminOnly": "Admins only",
+      "hasEventAccess": "Has event access"
     },
-    "deleteAllRejected": "Delete All Rejected",
+    "deleteAllRejected": "Delete all rejected",
     "deleteAllRejectedModal": {
-      "title": "Delete All Rejected Users?",
+      "title": "Delete all rejected users?",
       "description": "This will permanently delete all users with rejected status. This action cannot be undone.",
       "count": "{{count}} rejected user(s) will be deleted."
     },
@@ -224,18 +226,18 @@
     "demote": "Demote",
     "noUsers": "No users match the current filter.",
     "promoteModal": {
-      "title": "Promote {{userName}} to Admin?",
+      "title": "Promote {{userName}} to admin?",
       "description": "This will grant them full administrative privileges, including managing users and all video content."
     },
     "demoteModal": {
-      "title": "Demote {{userName}} from Admin?",
+      "title": "Demote {{userName}} from admin?",
       "description": "This will revoke their administrative privileges. They will become a standard user with view-only access."
     },
-    "access": "Manage Access",
+    "access": "Manage access",
     "accessModal": {
-      "title": "Manage Access for {{userName}}",
-      "hasEventAccess": "Has Event Access",
-      "allowedClasses": "Allowed Classes",
+      "title": "Manage access for {{userName}}",
+      "hasEventAccess": "Has event access",
+      "allowedClasses": "Allowed class levels",
       "noClasses": "No class levels available"
     },
     "tags": {
@@ -335,10 +337,10 @@
       "update_failed": "Failed to update categories. Please refresh and try again."
     },
     "gemini": {
-      "error": "Could not retrieve information about this dance style."
+      "error": "Could not retrieve information about this dance."
     },
     "auth": {
-      "permissionDenied": "Permission Denied: You do not have the required permissions for this action."
+      "permissionDenied": "Permission denied: you do not have the required permissions for this action."
     },
     "library": {
       "loadFailed": "Could not load the library. Please refresh the page."

@@ -21,7 +21,7 @@ interface VideoPlayerProps {
   videoId: string;
 }
 
-const PANEL_CLASS = 'bg-surface border border-hairline rounded-control';
+const PANEL_CLASS = 'bg-surface border border-hairline rounded-control p-6';
 const READ_ONLY_FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-ink-muted text-small';
 const EDIT_LABEL_CLASS = 'block text-small font-medium text-ink-muted';
 
@@ -30,12 +30,12 @@ const PlayerSkeleton: React.FC<{ label: string }> = ({ label }) => (
     <div className="flex flex-col lg:flex-row gap-8">
       <div className="grow lg:w-2/3">
         <div className="aspect-video bg-skeleton rounded-control"></div>
-        <div className={`mt-4 p-4 flex flex-col gap-2 ${PANEL_CLASS}`}>
+        <div className={`mt-4 flex flex-col gap-2 ${PANEL_CLASS}`}>
           <div className="h-6 w-1/2 bg-skeleton rounded-control"></div>
           <div className="h-4 w-1/3 bg-skeleton rounded-control"></div>
         </div>
       </div>
-      <div className={`lg:w-1/3 p-6 ${PANEL_CLASS}`}>
+      <div className={`lg:w-1/3 ${PANEL_CLASS}`}>
         <div className="h-5 w-2/3 bg-skeleton rounded-control mb-4"></div>
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }, (_, index) => (
@@ -210,22 +210,22 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
 
         <div className="flex flex-col lg:flex-row gap-8">
           <div className="grow lg:w-2/3">
-            <div className="aspect-video bg-black rounded-control overflow-hidden">
+            <div className="aspect-video bg-black rounded-control overflow-hidden transition duration-entrance starting:opacity-0">
               <div ref={playerRef} className="w-full h-full" />
             </div>
-            <div className={`mt-4 p-4 ${PANEL_CLASS}`}>
+            <div className={`mt-4 ${PANEL_CLASS}`}>
               <div className="flex items-center gap-4">
-                <h2 className="text-h1 text-ink">{video.danceName}</h2>
+                <h1 className="text-display text-ink">{video.danceName}</h1>
                 <button
                   onClick={() => fetchAndShowDanceInfo(video.danceName)}
-                  className="p-2 rounded-control text-ink-muted hover:text-signal hover:bg-raised transition"
+                  className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                   title={t('videoPlayer.getDanceInfo')}
                 >
                   <InfoIcon />
                 </button>
               </div>
               {(video.classLevel || video.event) && (
-                <p className="text-small text-signal font-semibold mt-1">
+                <p className="text-small text-ink-muted mt-1">
                   {video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : `${t('videoPlayer.event')}: ${video.event}`}
                 </p>
               )}
@@ -246,7 +246,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <button
                       key={rate}
                       onClick={() => setSpeed(rate)}
-                      className={`px-4 py-2 rounded-control text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'bg-signal text-base' : 'bg-raised text-ink-muted hover:text-ink'}`}
+                      className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`}
                     >
                       {rate}x
                     </button>
@@ -257,9 +257,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
           </div>
 
           <div className="lg:w-1/3">
-            <div className={`p-6 h-full ${PANEL_CLASS}`}>
+            <div className={`h-full ${PANEL_CLASS}`}>
               <div className="flex flex-wrap justify-between items-center gap-4 border-b border-hairline pb-4 mb-4">
-                <h3 className="text-h2 text-ink">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h3>
+                <h2 className="text-h3 text-ink">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h2>
                 {user?.role === 'admin' && !isEditing && (
                   <div className="flex items-center gap-2">
                     <Button variant="secondary" size="sm" icon={<EditIcon />} onClick={handleToggleEdit} title={t('videoPlayer.editVideo')}>
@@ -330,18 +330,18 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               ) : (
                 <>
                   {sortedMoves.length > 0 ? (
-                    <ul className="max-h-[60vh] overflow-y-auto pr-2">
+                    <ul className="max-h-[60vh] overflow-y-auto pr-2 transition duration-entrance starting:opacity-0">
                       {sortedMoves.map(move => (
                         <li key={move.id} className="flex items-baseline gap-4 border-t border-hairline first:border-t-0 py-2">
                           <button
                             onClick={() => seekTo(move.timestamp)}
-                            className={`w-16 shrink-0 text-left text-small tabular-nums transition ${move.id === playingMoveId ? 'text-signal font-semibold' : 'text-ink-muted hover:text-ink'}`}
+                            className={`w-12 shrink-0 text-right text-small tabular-nums transition ${move.id === playingMoveId ? 'text-signal font-semibold' : 'text-ink-muted hover:text-ink'}`}
                           >
                             {formatTimestamp(move.timestamp)}
                           </button>
                           <button
                             onClick={() => handleSearchByMove(move.name)}
-                            className={`text-left text-body truncate transition ${move.id === playingMoveId ? 'text-signal font-semibold' : 'text-ink hover:text-signal'}`}
+                            className={`text-left text-body truncate transition ${move.id === playingMoveId ? 'text-signal font-semibold' : 'text-ink hover:underline'}`}
                           >
                             {move.name}
                           </button>

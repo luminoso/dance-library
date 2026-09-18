@@ -7,7 +7,9 @@ import { INITIAL_FILTERS } from '../services/constants';
 import { useLibrary } from '../context/LibraryContext';
 
 const LABEL_CLASS = 'block text-micro text-ink-muted mb-1';
-const FIELD_CLASS = 'w-full py-2 px-4 bg-raised text-ink text-body rounded-control border tabular-nums transition';
+const FIELD_CLASS = 'w-full h-10 py-2 px-4 bg-raised text-ink text-body rounded-control border transition';
+// The counts live inside the native option text, so the selects align them.
+const SELECT_CLASS = `${FIELD_CLASS} tabular-nums`;
 const fieldBorder = (isActive: boolean) => (isActive ? 'border-signal' : 'border-hairline');
 
 const FilterBar: React.FC = () => {
@@ -58,7 +60,7 @@ const FilterBar: React.FC = () => {
               name="context"
               value={filters.context}
               onChange={handleInputChange}
-              className={`${FIELD_CLASS} ${fieldBorder(Boolean(filters.context))}`}
+              className={`${SELECT_CLASS} ${fieldBorder(Boolean(filters.context))}`}
             >
               <option value="">{t('filter.allCategories')} ({totalAllCategories})</option>
               {filterOptions.classLevels.length > 0 && (
@@ -82,7 +84,7 @@ const FilterBar: React.FC = () => {
               name="danceType"
               value={filters.danceType}
               onChange={handleInputChange}
-              className={`${FIELD_CLASS} ${fieldBorder(Boolean(filters.danceType))}`}
+              className={`${SELECT_CLASS} ${fieldBorder(Boolean(filters.danceType))}`}
             >
               <option value="">{t('filter.all')} ({totalAllDances})</option>
               {filterOptions.dances.map(type => <option key={type.name} value={type.name}>{type.name} ({type.count})</option>)}
@@ -97,7 +99,7 @@ const FilterBar: React.FC = () => {
               name="move"
               value={filters.move}
               onChange={handleInputChange}
-              className={`${FIELD_CLASS} ${fieldBorder(Boolean(filters.move))}`}
+              className={`${SELECT_CLASS} ${fieldBorder(Boolean(filters.move))}`}
             >
               <option value="">{t('filter.allMoves')} ({totalAllMoves})</option>
               {filterOptions.moves.map(move => (
@@ -116,7 +118,7 @@ const FilterBar: React.FC = () => {
               name="sortBy"
               value={filters.sortBy}
               onChange={handleInputChange}
-              className={`${FIELD_CLASS} ${fieldBorder(filters.sortBy !== INITIAL_FILTERS.sortBy)}`}
+              className={`${SELECT_CLASS} ${fieldBorder(filters.sortBy !== INITIAL_FILTERS.sortBy)}`}
             >
               <option value="date_desc">{t('filter.sortOptions.date_desc')}</option>
               <option value="date_asc">{t('filter.sortOptions.date_asc')}</option>

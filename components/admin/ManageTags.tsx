@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import Modal from '../common/Modal';
+import ActionButton from '../common/ActionButton';
 import EditIcon from '../icons/EditIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import MergeIcon from '../icons/MergeIcon';
@@ -98,8 +99,8 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const tagTypeName = tagType === 'dance' ? t('manageTags.tagType_dance') : t('manageTags.tagType_move');
 
   return (
-    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
-      <h2 className="text-h1 mb-6">{title}</h2>
+    <div className="bg-surface border border-hairline rounded-control p-6">
+      <h1 className="text-display mb-6">{title}</h1>
 
       <div className={`grid grid-cols-1 ${tagType === 'move' ? 'md:grid-cols-2' : ''} gap-4 mb-6`}>
         <input
@@ -122,21 +123,25 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
       </div>
 
       <div className="max-h-[60vh] overflow-y-auto pr-2">
-        {filteredTags.length > 0 ? filteredTags.map(tag => (
-          <div key={tag.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
-            <div className="flex items-center gap-4 min-w-0">
-              <span className="text-body text-ink truncate">{tag.name}</span>
-              <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
-                {tag.count}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', tag: tag.name })} />
-              <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', tag: tag.name })} />
-              <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', tag: tag.name })} isDestructive />
-            </div>
+        {filteredTags.length > 0 ? (
+          <div className="transition duration-entrance starting:opacity-0">
+            {filteredTags.map(tag => (
+              <div key={tag.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="text-body text-ink truncate">{tag.name}</span>
+                  <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
+                    {tag.count}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', tag: tag.name })} />
+                  <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', tag: tag.name })} />
+                  <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', tag: tag.name })} isDestructive />
+                </div>
+              </div>
+            ))}
           </div>
-        )) : (
+        ) : (
           <p className="text-body text-ink-muted py-4">{t('manageTags.noTags')}</p>
         )}
       </div>
@@ -191,15 +196,5 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     </div>
   );
 };
-
-const ActionButton: React.FC<{ icon: React.ReactNode, title: string, onClick: () => void, isDestructive?: boolean }> = ({ icon, title, onClick, isDestructive }) => (
-  <button
-    onClick={onClick}
-    title={title}
-    className={`p-2 rounded-control transition ${isDestructive ? 'text-error hover:bg-error/15' : 'text-ink-muted hover:text-ink hover:bg-raised'}`}
-  >
-    {icon}
-  </button>
-)
 
 export default ManageTags;

@@ -48,7 +48,7 @@ const Modal: React.FC<ModalProps> = ({
         className="bg-raised w-full max-w-md rounded-control shadow-overlay p-6 border border-hairline"
         onClick={e => e.stopPropagation()}
       >
-        <h3 className="text-h2 mb-4">{title}</h3>
+        <h2 className="text-h2 mb-4">{title}</h2>
 
         {children}
 

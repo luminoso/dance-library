@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import type { Toast } from '../../types';
 import { useTranslation } from '../../i18n';
 
+// Matches the --duration-entrance token in index.css: the toast is unmounted
+// once its fade has finished.
+const ENTRANCE_MS = 180;
+
 interface ToastProps {
   toast: Toast;
   onRemove: (id: string) => void;
@@ -16,7 +20,7 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
     const timer = setTimeout(() => {
       setIsExiting(true);
       // Allow time for the animation before removing from DOM
-      const removeTimer = setTimeout(() => onRemove(toast.id), 300);
+      const removeTimer = setTimeout(() => onRemove(toast.id), ENTRANCE_MS);
       return () => clearTimeout(removeTimer);
     }, 3700); // Start exit animation slightly before it's removed by the context
 
@@ -25,7 +29,7 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
 
   const handleRemove = () => {
     setIsExiting(true);
-    setTimeout(() => onRemove(toast.id), 300);
+    setTimeout(() => onRemove(toast.id), ENTRANCE_MS);
   };
 
   const iconClasses = {

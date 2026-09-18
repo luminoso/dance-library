@@ -112,14 +112,14 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
           value={draft.description}
           onChange={(e) => updateDraft({ description: e.target.value })}
           rows={descriptionRows}
-          className={FIELD_CLASS}
+          className={`${FIELD_CLASS} resize-y`}
           placeholder={descriptionPlaceholder}
         />
       </div>
 
       <div className={sectionClass}>
         <label className={`${LABEL_CLASS} mb-2`}>{t('uploadForm.categoryLabel')}</label>
-        <div className="flex items-center gap-4 mb-2 bg-raised py-2 px-4 rounded-control">
+        <div className="flex items-center gap-4 mb-2 border border-hairline py-2 px-4 rounded-control">
           <RadioOption id={`${idPrefix}-cat-none`} name={`${idPrefix}-category`} label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
           <RadioOption id={`${idPrefix}-cat-class`} name={`${idPrefix}-category`} label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
           <RadioOption id={`${idPrefix}-cat-event`} name={`${idPrefix}-category`} label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
@@ -176,7 +176,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
         {movesTitle && <h3 className="text-h3 mb-2">{movesTitle}</h3>}
         <div className={`space-y-3 ${movesListClass}`}>
           {draft.moves.map((move, index) => (
-            <div key={move.id} className="flex items-start gap-2 bg-raised p-2 rounded-control">
+            <div key={move.id} className="flex items-start gap-2 border border-hairline p-2 rounded-control">
               <div className="grow min-w-0">
                 <select
                   value={move.selectedMove}
@@ -214,7 +214,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
             </div>
           ))}
         </div>
-        <button type="button" onClick={addMove} className="w-full mt-2 flex items-center justify-center gap-2 text-small text-signal font-semibold p-2 rounded-control hover:bg-raised transition">
+        <button type="button" onClick={addMove} className="w-full mt-2 flex items-center justify-center gap-2 text-small text-ink-muted hover:text-ink p-2 rounded-control transition">
           <PlusIcon /> {t('videoPlayer.addMove')}
         </button>
       </div>

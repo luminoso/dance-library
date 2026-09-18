@@ -50,7 +50,7 @@ const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <div className="wide py-8">
+    <div className="max-w-reading mx-auto px-4 py-8">
       <div className="flex flex-col md:flex-row gap-8">
         <aside className="md:w-64 shrink-0">
           <nav className="flex flex-col gap-1 bg-surface border border-hairline rounded-control p-2">
@@ -108,15 +108,15 @@ const AdminDashboard: React.FC = () => {
 const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isActive: boolean, badgeCount?: number }> = ({ to, label, icon, isActive, badgeCount = 0 }) => (
   <Link
     to={to}
-    className={`w-full flex items-center gap-4 px-4 py-3 rounded-control text-small text-left transition ${isActive
-      ? 'bg-signal text-base font-semibold'
-      : 'text-ink-muted hover:bg-raised hover:text-ink'
+    className={`w-full flex items-center gap-4 px-4 py-3 border-l-2 text-small text-left transition ${isActive
+      ? 'border-signal text-signal font-semibold'
+      : 'border-transparent text-ink-muted hover:bg-raised hover:text-ink'
       }`}
   >
     {icon}
     <span className="grow">{label}</span>
     {badgeCount > 0 && (
-      <span className={`text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full ${isActive ? 'bg-base text-signal' : 'bg-signal text-base'}`}>
+      <span className="text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">
         {badgeCount}
       </span>
     )}

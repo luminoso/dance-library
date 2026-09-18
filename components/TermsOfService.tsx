@@ -1,5 +1,6 @@
 import React from 'react';
 import PageHeader from './common/PageHeader';
+import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from '../i18n';
 import { DELETION_REQUEST_EMAIL, terms } from '../i18n/legal';
 
@@ -9,7 +10,9 @@ const TermsOfService: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <PageHeader />
+      <PageHeader>
+        <LanguageSwitcher />
+      </PageHeader>
 
       <main className="wide py-16">
         <div className="max-w-narrow">
@@ -22,7 +25,7 @@ const TermsOfService: React.FC = () => {
                 <p className="text-body">{section.body}</p>
                 {index === sections.length - 1 && (
                   <p className="text-body mt-4">
-                    <a href={`mailto:${DELETION_REQUEST_EMAIL}`} className="text-signal transition hover:text-signal-pressed">
+                    <a href={`mailto:${DELETION_REQUEST_EMAIL}`} className="text-ink underline transition hover:text-ink-muted">
                       {DELETION_REQUEST_EMAIL}
                     </a>
                   </p>

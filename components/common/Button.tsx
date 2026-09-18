@@ -3,7 +3,7 @@ import React from 'react';
 const VARIANT_CLASS = {
   primary: 'bg-signal text-base hover:bg-signal-pressed',
   secondary: 'bg-surface border border-hairline text-ink hover:border-signal',
-  danger: 'bg-error text-base hover:bg-error/85',
+  danger: 'bg-surface border border-error text-error hover:bg-error/10',
 };
 
 const SIZE_CLASS = {
@@ -11,6 +11,8 @@ const SIZE_CLASS = {
   md: 'px-6 py-2 text-body',
 };
 
+// A loading indicator has to move, so this one animation is exempt from the
+// reduced-motion rule the rest of the system honours.
 const Spinner = () => (
   <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -40,7 +42,7 @@ const Button: React.FC<ButtonProps> = ({
     {...rest}
     type={type}
     disabled={disabled || pending}
-    className={`inline-flex items-center justify-center gap-2 rounded-control font-semibold tabular-nums transition disabled:bg-raised disabled:text-ink-disabled disabled:border-hairline ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
+    className={`inline-flex items-center justify-center gap-2 rounded-control font-semibold transition disabled:bg-raised disabled:text-ink-disabled disabled:border-hairline ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
   >
     {pending ? <Spinner /> : icon}
     {children}
