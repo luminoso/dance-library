@@ -9,6 +9,7 @@ interface ModalProps {
   onConfirm: (inputValue?: any) => void;
   confirmLabel?: string;
   isDestructive?: boolean;
+  pending?: boolean;
   inputType?: 'text' | 'select';
   inputLabel?: string;
   selectOptions?: string[];
@@ -24,6 +25,7 @@ const Modal: React.FC<ModalProps> = ({
   onConfirm,
   confirmLabel,
   isDestructive = false,
+  pending = false,
   inputType,
   inputLabel,
   selectOptions = [],
@@ -83,7 +85,7 @@ const Modal: React.FC<ModalProps> = ({
           <Button variant="secondary" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button variant={isDestructive ? 'danger' : 'primary'} onClick={handleConfirm}>
+          <Button variant={isDestructive ? 'danger' : 'primary'} onClick={handleConfirm} pending={pending}>
             {finalConfirmLabel}
           </Button>
         </div>

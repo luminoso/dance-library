@@ -10,7 +10,8 @@
     "undoneWarning": "This action cannot be undone.",
     "none": "None",
     "close": "Close",
-    "actionsMenu": "Actions menu"
+    "actionsMenu": "Actions menu",
+    "loading": "Loading..."
   },
   "app": {
     "title": "Dance Library",

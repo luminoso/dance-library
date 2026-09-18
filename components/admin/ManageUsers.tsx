@@ -7,6 +7,7 @@ import DemoteIcon from '../icons/DemoteIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import EditIcon from '../icons/EditIcon';
 import SearchIcon from '../icons/SearchIcon';
+import Button from '../common/Button';
 import Modal from '../common/Modal';
 import DropdownMenu, { type DropdownMenuItem } from '../common/DropdownMenu';
 import { useTranslation } from '../../i18n';
@@ -17,20 +18,35 @@ import { useAdmin } from '../../context/AdminContext';
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PermissionFilter = 'all' | 'admin' | 'events' | string;
 
+const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
+const BADGE_CLASS = 'px-3 py-1 text-micro rounded-full';
+const NEUTRAL_BADGE_CLASS = `bg-raised text-ink-muted ${BADGE_CLASS}`;
+const CHECKBOX_CLASS = 'w-4 h-4 rounded-control border border-hairline bg-base accent-signal';
+
 const ManageUsers: React.FC = () => {
   const { t } = useTranslation();
   const { user: currentUser } = useAppContext();
   const { taxonomy } = useLibrary();
-  const { users, approveUser, rejectUser, promoteUser, demoteUser, updateUserAccess, deleteRejectedUsers } = useAdmin();
+  const { users, isLoading, approveUser, rejectUser, promoteUser, demoteUser, updateUserAccess, deleteRejectedUsers } = useAdmin();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
   const [emailSearch, setEmailSearch] = useState('');
   const [permissionFilter, setPermissionFilter] = useState<PermissionFilter>('all');
+  const [isPending, setIsPending] = useState(false);
   const [modalState, setModalState] = useState<{
     action: 'promote' | 'demote' | 'deleteAllRejected' | 'manageAccess' | null;
     user: User | null;
   }>({ action: null, user: null });
 
   const [accessForm, setAccessForm] = useState<{ allowedClasses: string[], hasEventAccess: boolean }>({ allowedClasses: [], hasEventAccess: false });
+
+  const closeModal = () => setModalState({ action: null, user: null });
+
+  const runCommand = async (command: Promise<void>) => {
+    setIsPending(true);
+    await command;
+    setIsPending(false);
+    closeModal();
+  };
 
   const openAccessModal = (user: User) => {
     setAccessForm({
@@ -54,6 +70,8 @@ const ManageUsers: React.FC = () => {
       }
     });
   };
+
+  const rejectedCount = users.filter(u => u.status === 'rejected').length;
 
   const filteredUsers = useMemo(() => {
     let result = [...users].sort((a, b) => a.name.localeCompare(b.name));
@@ -147,26 +165,15 @@ const ManageUsers: React.FC = () => {
 
   const StatusBadge: React.FC<{ status: User['status'] }> = ({ status }) => {
     const statusMap = {
-      pending: 'bg-yellow-500/20 text-yellow-300',
-      approved: 'bg-green-500/20 text-green-300',
-      rejected: 'bg-red-500/20 text-red-300',
+      pending: NEUTRAL_BADGE_CLASS,
+      approved: `bg-ok/15 text-ok ${BADGE_CLASS}`,
+      rejected: `bg-error/15 text-error ${BADGE_CLASS}`,
     };
     return (
-      <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${statusMap[status]}`}>
+      <span className={statusMap[status]}>
         {t(`manageUsers.status.${status}`)}
       </span>
     );
-  };
-
-  const RoleBadge: React.FC<{ role: User['role'] }> = ({ role }) => {
-    if (role === 'admin') {
-      return (
-        <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-500/20 text-blue-300">
-          {t('manageUsers.role.admin')}
-        </span>
-      );
-    }
-    return null;
   };
 
   const UserTags: React.FC<{ user: User }> = ({ user }) => {
@@ -176,21 +183,19 @@ const ManageUsers: React.FC = () => {
     const remainingCount = classes.length - maxVisibleClasses;
 
     return (
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={user.status} />
-        <RoleBadge role={user.role} />
+        {user.role === 'admin' && (
+          <span className={NEUTRAL_BADGE_CLASS}>{t('manageUsers.role.admin')}</span>
+        )}
         {user.hasEventAccess && (
-          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-500/20 text-purple-300">
-            {t('manageUsers.tags.events')}
-          </span>
+          <span className={NEUTRAL_BADGE_CLASS}>{t('manageUsers.tags.events')}</span>
         )}
         {visibleClasses.map(cls => (
-          <span key={cls} className="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-600 text-slate-300">
-            {cls}
-          </span>
+          <span key={cls} className={NEUTRAL_BADGE_CLASS}>{cls}</span>
         ))}
         {remainingCount > 0 && (
-          <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-700 text-slate-400">
+          <span className={`${NEUTRAL_BADGE_CLASS} tabular-nums`}>
             {t('manageUsers.tags.moreClasses', { count: remainingCount })}
           </span>
         )}
@@ -200,25 +205,24 @@ const ManageUsers: React.FC = () => {
 
   return (
     <>
-      <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-        <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('manageUsers.title')}</h2>
+      <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
+        <h2 className="text-h1 mb-6">{t('manageUsers.title')}</h2>
 
-        {/* Search and Permission Filters */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-4">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="relative flex-1">
-            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
             <input
               type="text"
               placeholder={t('manageUsers.filters.searchEmail')}
               value={emailSearch}
               onChange={(e) => setEmailSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 placeholder-slate-400 text-sm focus:border-blue-500"
+              className={`${FIELD_CLASS} pl-12`}
             />
           </div>
           <select
             value={permissionFilter}
             onChange={(e) => setPermissionFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-slate-200 text-sm focus:border-blue-500"
+            className={`${FIELD_CLASS} sm:w-56 shrink-0`}
           >
             <option value="all">{t('manageUsers.filters.allPermissions')}</option>
             <option value="admin">{t('manageUsers.filters.adminOnly')}</option>
@@ -229,35 +233,42 @@ const ManageUsers: React.FC = () => {
           </select>
         </div>
 
-        {/* Status Tabs */}
-        <div className="flex items-center justify-between gap-2 mb-6 border-b border-slate-700">
+        <div className="flex items-center justify-between gap-4 mb-6 border-b border-hairline">
           <div className="flex items-center gap-2">
-            <FilterButton label={t('manageUsers.filters.pending')} filter="pending" activeFilter={statusFilter} onClick={setStatusFilter} />
-            <FilterButton label={t('manageUsers.filters.approved')} filter="approved" activeFilter={statusFilter} onClick={setStatusFilter} />
-            <FilterButton label={t('manageUsers.filters.rejected')} filter="rejected" activeFilter={statusFilter} onClick={setStatusFilter} />
-            <FilterButton label={t('manageUsers.filters.all')} filter="all" activeFilter={statusFilter} onClick={setStatusFilter} />
+            <TabButton label={t('manageUsers.filters.pending')} isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
+            <TabButton label={t('manageUsers.filters.approved')} isActive={statusFilter === 'approved'} onClick={() => setStatusFilter('approved')} />
+            <TabButton label={t('manageUsers.filters.rejected')} isActive={statusFilter === 'rejected'} onClick={() => setStatusFilter('rejected')} />
+            <TabButton label={t('manageUsers.filters.all')} isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
           </div>
-          {users.filter(u => u.status === 'rejected').length > 0 && (
-            <button
+          {rejectedCount > 0 && (
+            <Button
+              variant="danger"
+              size="sm"
+              icon={<DeleteIcon />}
+              className="mb-2"
               onClick={() => setModalState({ action: 'deleteAllRejected', user: null })}
-              className="px-3 py-1.5 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-md text-sm font-medium transition-colors flex items-center gap-2"
             >
-              <DeleteIcon />
               <span className="hidden sm:inline">{t('manageUsers.deleteAllRejected')}</span>
-            </button>
+            </Button>
           )}
         </div>
 
-        <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
-          {filteredUsers.length > 0 ? filteredUsers.map(user => (
-            <div key={user.id} className="flex items-center justify-between bg-slate-700/50 p-3 rounded-md gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-3">
-                  <div className="min-w-0 shrink">
-                    <p className="font-medium text-slate-200 truncate">{user.name}</p>
-                    <p className="text-sm text-slate-400 truncate">{user.email}</p>
-                  </div>
+        <div className="max-h-[60vh] overflow-y-auto pr-2">
+          {isLoading ? (
+            <div role="status" aria-label={t('common.loading')}>
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="border-t border-hairline first:border-t-0 py-4">
+                  <div className="h-4 w-40 bg-skeleton rounded-control"></div>
+                  <div className="h-3 w-56 bg-skeleton rounded-control mt-2"></div>
+                  <div className="h-6 w-24 bg-skeleton rounded-full mt-2"></div>
                 </div>
+              ))}
+            </div>
+          ) : filteredUsers.length > 0 ? filteredUsers.map(user => (
+            <div key={user.id} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-body text-ink truncate">{user.name}</p>
+                <p className="text-small text-ink-muted truncate">{user.email}</p>
                 <div className="mt-2">
                   <UserTags user={user} />
                 </div>
@@ -265,7 +276,7 @@ const ManageUsers: React.FC = () => {
               <DropdownMenu items={getActionsForUser(user)} />
             </div>
           )) : (
-            <p className="text-slate-500 text-center py-8">{t('manageUsers.noUsers')}</p>
+            <p className="text-body text-ink-muted py-4">{t('manageUsers.noUsers')}</p>
           )}
         </div>
       </div>
@@ -273,61 +284,53 @@ const ManageUsers: React.FC = () => {
       {modalState.action === 'promote' && modalState.user && (
         <Modal
           title={t('manageUsers.promoteModal.title', { userName: modalState.user.name })}
-          onClose={() => setModalState({ action: null, user: null })}
-          onConfirm={() => {
-            if (modalState.user) promoteUser(modalState.user.id);
-            setModalState({ action: null, user: null });
-          }}
+          onClose={closeModal}
+          onConfirm={() => modalState.user && runCommand(promoteUser(modalState.user.id))}
           confirmLabel={t('manageUsers.promote')}
+          pending={isPending}
         >
-          <p className="text-slate-400">{t('manageUsers.promoteModal.description')}</p>
+          <p className="text-body text-ink-muted">{t('manageUsers.promoteModal.description')}</p>
         </Modal>
       )}
 
       {modalState.action === 'demote' && modalState.user && (
         <Modal
           title={t('manageUsers.demoteModal.title', { userName: modalState.user.name })}
-          onClose={() => setModalState({ action: null, user: null })}
-          onConfirm={() => {
-            if (modalState.user) demoteUser(modalState.user.id);
-            setModalState({ action: null, user: null });
-          }}
+          onClose={closeModal}
+          onConfirm={() => modalState.user && runCommand(demoteUser(modalState.user.id))}
           confirmLabel={t('manageUsers.demote')}
           isDestructive
+          pending={isPending}
         >
-          <p className="text-slate-400">{t('manageUsers.demoteModal.description')}</p>
-          <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+          <p className="text-body text-ink-muted">{t('manageUsers.demoteModal.description')}</p>
+          <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
         </Modal>
       )}
 
       {modalState.action === 'deleteAllRejected' && (
         <Modal
           title={t('manageUsers.deleteAllRejectedModal.title')}
-          onClose={() => setModalState({ action: null, user: null })}
-          onConfirm={() => {
-            deleteRejectedUsers();
-            setModalState({ action: null, user: null });
-          }}
+          onClose={closeModal}
+          onConfirm={() => runCommand(deleteRejectedUsers())}
           confirmLabel={t('common.delete')}
           isDestructive
+          pending={isPending}
         >
-          <p className="text-slate-400">{t('manageUsers.deleteAllRejectedModal.description')}</p>
-          <p className="mt-2 text-slate-300">{t('manageUsers.deleteAllRejectedModal.count', { count: users.filter(u => u.status === 'rejected').length })}</p>
-          <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+          <p className="text-body text-ink-muted">{t('manageUsers.deleteAllRejectedModal.description')}</p>
+          <p className="mt-2 text-body text-ink tabular-nums">{t('manageUsers.deleteAllRejectedModal.count', { count: rejectedCount })}</p>
+          <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
         </Modal>
       )}
 
       {modalState.action === 'manageAccess' && modalState.user && (
         <Modal
           title={t('manageUsers.accessModal.title', { userName: modalState.user.name })}
-          onClose={() => setModalState({ action: null, user: null })}
-          onConfirm={() => {
-            if (modalState.user) {
-              updateUserAccess(modalState.user.id, accessForm.allowedClasses, accessForm.hasEventAccess);
-            }
-            setModalState({ action: null, user: null });
-          }}
+          onClose={closeModal}
+          onConfirm={() => modalState.user && runCommand(
+            updateUserAccess(modalState.user.id, accessForm.allowedClasses, accessForm.hasEventAccess)
+          )}
           confirmLabel={t('common.save')}
+          pending={isPending}
         >
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -336,14 +339,14 @@ const ManageUsers: React.FC = () => {
                 id="eventAccess"
                 checked={accessForm.hasEventAccess}
                 onChange={(e) => handleAccessChange('hasEventAccess', e.target.checked)}
-                className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500"
+                className={CHECKBOX_CLASS}
               />
-              <label htmlFor="eventAccess" className="text-slate-200">{t('manageUsers.accessModal.hasEventAccess')}</label>
+              <label htmlFor="eventAccess" className="text-body text-ink">{t('manageUsers.accessModal.hasEventAccess')}</label>
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold text-slate-400 mb-2">{t('manageUsers.accessModal.allowedClasses')}</h4>
-              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-900/50 rounded-md">
+              <h4 className="text-small font-medium text-ink-muted mb-2">{t('manageUsers.accessModal.allowedClasses')}</h4>
+              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-4 bg-base rounded-control">
                 {taxonomy.classLevels.map(({ name }) => (
                   <div key={name} className="flex items-center gap-2">
                     <input
@@ -351,13 +354,13 @@ const ManageUsers: React.FC = () => {
                       id={`class-${name}`}
                       checked={accessForm.allowedClasses.includes(name)}
                       onChange={() => handleClassToggle(name)}
-                      className="w-4 h-4 rounded border-slate-600 bg-slate-700 text-blue-500"
+                      className={CHECKBOX_CLASS}
                     />
-                    <label htmlFor={`class-${name}`} className="text-sm text-slate-300">{name}</label>
+                    <label htmlFor={`class-${name}`} className="text-small text-ink">{name}</label>
                   </div>
                 ))}
                 {taxonomy.classLevels.length === 0 && (
-                  <p className="text-xs text-slate-500 col-span-2">{t('manageUsers.accessModal.noClasses')}</p>
+                  <p className="text-small text-ink-muted col-span-2">{t('manageUsers.accessModal.noClasses')}</p>
                 )}
               </div>
             </div>
@@ -368,12 +371,12 @@ const ManageUsers: React.FC = () => {
   );
 };
 
-const FilterButton: React.FC<{ label: string, filter: StatusFilter, activeFilter: StatusFilter, onClick: (f: StatusFilter) => void }> = ({ label, filter, activeFilter, onClick }) => (
+const TabButton: React.FC<{ label: string, isActive: boolean, onClick: () => void }> = ({ label, isActive, onClick }) => (
   <button
-    onClick={() => onClick(filter)}
-    className={`px-4 py-2 text-sm font-semibold rounded-t-md transition-colors ${activeFilter === filter
-      ? 'bg-slate-800 text-blue-400 border-b-2 border-blue-500'
-      : 'text-slate-400 hover:text-white'
+    onClick={onClick}
+    className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive
+      ? 'border-signal text-signal'
+      : 'border-transparent text-ink-muted hover:text-ink'
       }`}
   >
     {label}

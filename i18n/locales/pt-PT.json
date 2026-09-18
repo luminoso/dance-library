@@ -10,7 +10,8 @@
     "undoneWarning": "Esta ação não pode ser desfeita.",
     "none": "Nenhum",
     "close": "Fechar",
-    "actionsMenu": "Menu de ações"
+    "actionsMenu": "Menu de ações",
+    "loading": "A carregar..."
   },
   "app": {
     "title": "Biblioteca de Dança",

@@ -8,6 +8,7 @@ import { useLibrary } from './LibraryContext';
 interface AdminContextType {
   users: User[];
   auditLog: AuditLogEntry[];
+  isLoading: boolean;
   approveUser: (userId: string) => Promise<void>;
   rejectUser: (userId: string) => Promise<void>;
   promoteUser: (userId: string) => Promise<void>;
@@ -30,6 +31,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const { refresh: refreshLibrary, reloadTaxonomy } = useLibrary();
   const [users, setUsers] = useState<User[]>([]);
   const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const reload = useCallback(async () => {
     try {
@@ -39,6 +41,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (error) {
       console.error('Failed to load the admin data:', error);
       showToast(t('toasts.admin.loadFailed'), 'error');
+    } finally {
+      setIsLoading(false);
     }
   }, [showToast, t]);
 
@@ -82,6 +86,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const value = useMemo<AdminContextType>(() => ({
     users,
     auditLog,
+    isLoading,
     approveUser: userId => run(() => backendService.approveUser(userId), 'toasts.user.updated', 'toasts.user.update_failed'),
     rejectUser: userId => run(() => backendService.rejectUser(userId), 'toasts.user.updated', 'toasts.user.update_failed'),
     promoteUser: userId => run(() => backendService.promoteUser(userId), 'toasts.user.role_updated', 'toasts.user.role_update_failed'),
@@ -101,7 +106,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       run(() => backendService.mergeCategory(categoryType, sourceName, targetName), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
     deleteCategory: (categoryType, name) =>
       run(() => backendService.deleteCategory(categoryType, name), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
-  }), [users, auditLog, run, deleteRejectedUsers]);
+  }), [users, auditLog, isLoading, run, deleteRejectedUsers]);
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 };

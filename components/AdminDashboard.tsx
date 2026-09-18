@@ -5,7 +5,8 @@ import ManageUsers from './admin/ManageUsers';
 import AuditLogView from './admin/AuditLogView';
 import ManageCategories from './admin/ManageCategories';
 import UploadIcon from './icons/UploadIcon';
-import SparklesIcon from './icons/SparklesIcon';
+import DanceIcon from './icons/DanceIcon';
+import MoveIcon from './icons/MoveIcon';
 import FolderIcon from './icons/FolderIcon';
 import LogIcon from './icons/LogIcon';
 import UserCheckIcon from './icons/UserCheckIcon';
@@ -33,8 +34,6 @@ const AdminDashboard: React.FC = () => {
 
   const renderActiveView = () => {
     switch (activeView) {
-      case 'upload':
-        return <VideoUploadForm onUploadComplete={handleUploadComplete} />;
       case 'manage-dances':
         return <ManageTags tagType='dance' />;
       case 'manage-moves':
@@ -51,10 +50,10 @@ const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <>
-      <div className="container mx-auto p-4 md:p-8 flex flex-col md:flex-row gap-8">
-        <aside className="md:w-1/4 lg:w-1/5">
-          <nav className="flex flex-col gap-2 bg-slate-800 p-4 rounded-lg">
+    <div className="wide py-8">
+      <div className="flex flex-col md:flex-row gap-8">
+        <aside className="md:w-64 shrink-0">
+          <nav className="flex flex-col gap-1 bg-surface border border-hairline rounded-control p-2">
             <NavItem
               to="/admin/upload"
               label={t('admin.nav.upload')}
@@ -64,13 +63,13 @@ const AdminDashboard: React.FC = () => {
             <NavItem
               to="/admin/manage-dances"
               label={t('admin.nav.manageDances')}
-              icon={<SparklesIcon className="h-6 w-6" />}
+              icon={<DanceIcon />}
               isActive={activeView === 'manage-dances'}
             />
             <NavItem
               to="/admin/manage-moves"
               label={t('admin.nav.manageMoves')}
-              icon={<SparklesIcon className="h-6 w-6" />}
+              icon={<MoveIcon />}
               isActive={activeView === 'manage-moves'}
             />
             <NavItem
@@ -95,29 +94,29 @@ const AdminDashboard: React.FC = () => {
           </nav>
         </aside>
 
-        <main className="grow">
+        <main className="grow min-w-0">
           {renderActiveView()}
         </main>
       </div>
-      <footer className="text-center text-xs text-slate-500 py-4 container mx-auto mt-4">
+      <p className="text-micro text-ink-muted tabular-nums mt-8">
         {t('admin.footer.version', { version: __APP_VERSION__ })}
-      </footer>
-    </>
+      </p>
+    </div>
   );
 };
 
 const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isActive: boolean, badgeCount?: number }> = ({ to, label, icon, isActive, badgeCount = 0 }) => (
   <Link
     to={to}
-    className={`w-full flex items-center gap-4 p-4 rounded-md text-left transition-colors relative ${isActive
-        ? 'bg-blue-600 text-white font-semibold'
-        : 'text-slate-300 hover:bg-slate-700'
+    className={`w-full flex items-center gap-4 px-4 py-3 rounded-control text-small text-left transition ${isActive
+      ? 'bg-signal text-base font-semibold'
+      : 'text-ink-muted hover:bg-raised hover:text-ink'
       }`}
   >
     {icon}
     <span className="grow">{label}</span>
     {badgeCount > 0 && (
-      <span className="bg-pink-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
+      <span className={`text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full ${isActive ? 'bg-base text-signal' : 'bg-signal text-base'}`}>
         {badgeCount}
       </span>
     )}

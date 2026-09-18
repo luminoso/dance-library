@@ -21,6 +21,16 @@ const ManageCategories: React.FC = () => {
 
   const [textFilter, setTextFilter] = useState('');
   const [activeTab, setActiveTab] = useState<CategoryType>('class');
+  const [isPending, setIsPending] = useState(false);
+
+  const closeModal = () => setModalState({ action: null, category: null });
+
+  const runCommand = async (command: Promise<void>) => {
+    setIsPending(true);
+    await command;
+    setIsPending(false);
+    closeModal();
+  };
 
   const categoriesWithCounts = useMemo(() => {
     return activeTab === 'class' ? taxonomy.classLevels : taxonomy.events;
@@ -29,33 +39,26 @@ const ManageCategories: React.FC = () => {
   const filteredCategories = categoriesWithCounts.filter(cat => cat.name.toLowerCase().includes(textFilter.toLowerCase()));
 
   const handleRename = (newName: string) => {
-    if (modalState.category && newName) {
-      renameCategory(activeTab, modalState.category, newName);
-    }
-    setModalState({ action: null, category: null });
+    if (modalState.category && newName) runCommand(renameCategory(activeTab, modalState.category, newName));
+    else closeModal();
   };
 
   const handleMerge = (targetName: string) => {
-    if (modalState.category && targetName && modalState.category !== targetName) {
-      mergeCategory(activeTab, modalState.category, targetName);
-    }
-    setModalState({ action: null, category: null });
+    if (modalState.category && targetName && modalState.category !== targetName) runCommand(mergeCategory(activeTab, modalState.category, targetName));
+    else closeModal();
   };
 
   const handleDelete = () => {
-    if (modalState.category) {
-      deleteCategory(activeTab, modalState.category);
-    }
-    setModalState({ action: null, category: null });
+    if (modalState.category) runCommand(deleteCategory(activeTab, modalState.category));
   };
 
   const categoryTypeName = activeTab === 'class' ? t('manageCategories.categoryType_class') : t('manageCategories.categoryType_event');
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-      <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('manageCategories.title')}</h2>
+    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
+      <h2 className="text-h1 mb-6">{t('manageCategories.title')}</h2>
 
-      <div className="flex items-center gap-2 mb-6 border-b border-slate-700">
+      <div className="flex items-center gap-2 mb-6 border-b border-hairline">
         <TabButton label={t('manageCategories.classLevelsTab')} isActive={activeTab === 'class'} onClick={() => setActiveTab('class')} />
         <TabButton label={t('manageCategories.eventsTab')} isActive={activeTab === 'event'} onClick={() => setActiveTab('event')} />
       </div>
@@ -65,15 +68,15 @@ const ManageCategories: React.FC = () => {
         placeholder={t('manageCategories.filterPlaceholder', { categoryType: categoryTypeName })}
         value={textFilter}
         onChange={(e) => setTextFilter(e.target.value)}
-        className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500 mb-6"
+        className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body mb-6"
       />
 
-      <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
+      <div className="max-h-[60vh] overflow-y-auto pr-2">
         {filteredCategories.length > 0 ? filteredCategories.map(category => (
-          <div key={category.name} className="flex items-center justify-between bg-slate-700/50 p-3 rounded-md">
-            <div className="flex items-center gap-4">
-              <span className="font-medium text-slate-200">{category.name}</span>
-              <span className="text-xs bg-slate-600 text-slate-300 font-semibold px-2 py-0.5 rounded-full">
+          <div key={category.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+            <div className="flex items-center gap-4 min-w-0">
+              <span className="text-body text-ink truncate">{category.name}</span>
+              <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
                 {category.count}
               </span>
             </div>
@@ -84,16 +87,17 @@ const ManageCategories: React.FC = () => {
             </div>
           </div>
         )) : (
-          <p className="text-slate-500 text-center py-4">{t('manageCategories.noCategories')}</p>
+          <p className="text-body text-ink-muted py-4">{t('manageCategories.noCategories')}</p>
         )}
       </div>
 
       {modalState.action === 'rename' && (
         <Modal
           title={t('manageCategories.renameModal.title', { category: modalState.category })}
-          onClose={() => setModalState({ action: null, category: null })}
+          onClose={closeModal}
           onConfirm={handleRename}
           confirmLabel={t('common.rename')}
+          pending={isPending}
           inputType="text"
           inputLabel={t('manageCategories.renameModal.inputLabel', { categoryType: categoryTypeName })}
         />
@@ -102,14 +106,15 @@ const ManageCategories: React.FC = () => {
       {modalState.action === 'merge' && (
         <Modal
           title={t('manageCategories.mergeModal.title', { category: modalState.category })}
-          onClose={() => setModalState({ action: null, category: null })}
+          onClose={closeModal}
           onConfirm={handleMerge}
           confirmLabel={t('common.merge')}
+          pending={isPending}
           inputType="select"
           inputLabel={t('manageCategories.mergeModal.inputLabel', { categoryType: categoryTypeName })}
           selectOptions={categoriesWithCounts.map(c => c.name).filter(c => c !== modalState.category)}
         >
-          <p className="text-sm text-slate-400 mb-4">
+          <p className="text-small text-ink-muted mb-4">
             {t('manageCategories.mergeModal.description', { category: modalState.category })}
           </p>
         </Modal>
@@ -118,15 +123,16 @@ const ManageCategories: React.FC = () => {
       {modalState.action === 'delete' && (
         <Modal
           title={t('manageCategories.deleteModal.title', { category: modalState.category })}
-          onClose={() => setModalState({ action: null, category: null })}
+          onClose={closeModal}
           onConfirm={handleDelete}
           confirmLabel={t('common.delete')}
           isDestructive
+          pending={isPending}
         >
-          <p className="text-slate-400">
+          <p className="text-body text-ink-muted">
             {t('manageCategories.deleteModal.description', { category: modalState.category })}
           </p>
-          <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+          <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
         </Modal>
       )}
     </div>
@@ -136,9 +142,9 @@ const ManageCategories: React.FC = () => {
 const TabButton: React.FC<{ label: string, isActive: boolean, onClick: () => void }> = ({ label, isActive, onClick }) => (
   <button
     onClick={onClick}
-    className={`px-4 py-2 text-sm font-semibold rounded-t-md transition-colors ${isActive
-        ? 'bg-slate-800 text-blue-400 border-b-2 border-blue-500'
-        : 'text-slate-400 hover:text-white'
+    className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive
+      ? 'border-signal text-signal'
+      : 'border-transparent text-ink-muted hover:text-ink'
       }`}
   >
     {label}
@@ -149,7 +155,7 @@ const ActionButton: React.FC<{ icon: React.ReactNode, title: string, onClick: ()
   <button
     onClick={onClick}
     title={title}
-    className={`p-2 rounded-full transition-colors ${isDestructive ? 'text-red-400 hover:bg-red-500/20' : 'text-slate-400 hover:bg-slate-600'}`}
+    className={`p-2 rounded-control transition ${isDestructive ? 'text-error hover:bg-error/15' : 'text-ink-muted hover:text-ink hover:bg-raised'}`}
   >
     {icon}
   </button>

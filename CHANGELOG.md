@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.3
+
+- The video page, the upload form and the whole admin area follow the new look, with the moves listed as a timestamp rail that marks the move playing now.
+- Manage Dances and Manage Moves have their own icons instead of sharing one.
+- Every admin button that saves, renames, merges or deletes shows that it is working until the change lands.
+- The user list, the audit log and the video page show placeholder lines while they load.
+- The privacy policy and the terms of service follow the reader's language.
+
 ## 0.2.2
 
 - The video grid and the filter bar follow the new look, with one amber mark on the filters in use.

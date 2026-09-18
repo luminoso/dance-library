@@ -1,51 +1,32 @@
 import React from 'react';
 import PageHeader from './common/PageHeader';
+import { useTranslation } from '../i18n';
+import { privacy } from '../i18n/legal';
 
 const PrivacyPolicy: React.FC = () => {
-    return (
-        <div className="min-h-screen">
-            <PageHeader />
+  const { language } = useTranslation();
+  const { title, sections } = privacy[language];
 
-            <main className="wide py-16">
-                <div className="max-w-narrow">
-                    <h1 className="text-display mb-8">Privacy Policy</h1>
+  return (
+    <div className="min-h-screen">
+      <PageHeader />
 
-                    <div className="space-y-8 text-ink-muted">
-                        <section>
-                            <h2 className="text-h2 mb-4 text-ink">Information Collection</h2>
-                            <p>
-                                We collect information that you provide when creating an account, including your name and email address.
-                                This information is used solely for authentication and user identification purposes.
-                            </p>
-                        </section>
+      <main className="wide py-16">
+        <div className="max-w-narrow">
+          <h1 className="text-display mb-8">{title}</h1>
 
-                        <section>
-                            <h2 className="text-h2 mb-4 text-ink">Data Usage</h2>
-                            <p>
-                                Your personal information is used to provide access to the platform and to maintain the functionality
-                                of your account. We do not share your information with third parties.
-                            </p>
-                        </section>
-
-                        <section>
-                            <h2 className="text-h2 mb-4 text-ink">Data Security</h2>
-                            <p>
-                                We implement appropriate security measures to protect your personal information from unauthorized
-                                access or disclosure.
-                            </p>
-                        </section>
-
-                        <section>
-                            <h2 className="text-h2 mb-4 text-ink">Contact</h2>
-                            <p>
-                                For any questions regarding this privacy policy, please contact the site administrator.
-                            </p>
-                        </section>
-                    </div>
-                </div>
-            </main>
+          <div className="space-y-8 text-ink-muted">
+            {sections.map(section => (
+              <section key={section.heading}>
+                <h2 className="text-h2 mb-4 text-ink">{section.heading}</h2>
+                <p className="text-body">{section.body}</p>
+              </section>
+            ))}
+          </div>
         </div>
-    );
+      </main>
+    </div>
+  );
 };
 
 export default PrivacyPolicy;

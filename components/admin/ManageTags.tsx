@@ -28,6 +28,16 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
 
   const [textFilter, setTextFilter] = useState('');
   const [danceFilter, setDanceFilter] = useState('');
+  const [isPending, setIsPending] = useState(false);
+
+  const closeModal = () => setModalState({ action: null, tag: null });
+
+  const runCommand = async (command: Promise<void>) => {
+    setIsPending(true);
+    await command;
+    setIsPending(false);
+    closeModal();
+  };
 
   const uniqueTags = useMemo((): TagItem[] => {
     if (tagType === 'dance') {
@@ -71,32 +81,25 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const filteredTags = uniqueTags.filter((tag: TagItem) => tag.name.toLowerCase().includes(textFilter.toLowerCase()));
 
   const handleRename = (newName: string) => {
-    if (modalState.tag && newName) {
-      renameTag(tagType, modalState.tag, newName);
-    }
-    setModalState({ action: null, tag: null });
+    if (modalState.tag && newName) runCommand(renameTag(tagType, modalState.tag, newName));
+    else closeModal();
   };
 
   const handleMerge = (targetName: string) => {
-    if (modalState.tag && targetName && modalState.tag !== targetName) {
-      mergeTags(tagType, modalState.tag, targetName);
-    }
-    setModalState({ action: null, tag: null });
+    if (modalState.tag && targetName && modalState.tag !== targetName) runCommand(mergeTags(tagType, modalState.tag, targetName));
+    else closeModal();
   };
 
   const handleDelete = () => {
-    if (modalState.tag) {
-      deleteTag(tagType, modalState.tag);
-    }
-    setModalState({ action: null, tag: null });
+    if (modalState.tag) runCommand(deleteTag(tagType, modalState.tag));
   };
 
   const title = tagType === 'dance' ? t('manageTags.title_dance') : t('manageTags.title_move');
   const tagTypeName = tagType === 'dance' ? t('manageTags.tagType_dance') : t('manageTags.tagType_move');
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-      <h2 className="text-3xl font-bold mb-6 text-blue-400">{title}</h2>
+    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
+      <h2 className="text-h1 mb-6">{title}</h2>
 
       <div className={`grid grid-cols-1 ${tagType === 'move' ? 'md:grid-cols-2' : ''} gap-4 mb-6`}>
         <input
@@ -104,13 +107,13 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           placeholder={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
           value={textFilter}
           onChange={(e) => setTextFilter(e.target.value)}
-          className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
+          className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
         />
         {tagType === 'move' && (
           <select
             value={danceFilter}
             onChange={(e) => setDanceFilter(e.target.value)}
-            className="w-full bg-slate-700 border border-slate-600 rounded-md py-2 px-4 focus:border-blue-500"
+            className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
           >
             <option value="">{t('manageTags.filterByDance')}</option>
             {uniqueDanceNamesForFilter.map(dance => <option key={dance} value={dance}>{dance}</option>)}
@@ -118,12 +121,12 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
         )}
       </div>
 
-      <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
+      <div className="max-h-[60vh] overflow-y-auto pr-2">
         {filteredTags.length > 0 ? filteredTags.map(tag => (
-          <div key={tag.name} className="flex items-center justify-between bg-slate-700/50 p-3 rounded-md">
-            <div className="flex items-center gap-4">
-              <span className="font-medium text-slate-200">{tag.name}</span>
-              <span className="text-xs bg-slate-600 text-slate-300 font-semibold px-2 py-0.5 rounded-full">
+          <div key={tag.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+            <div className="flex items-center gap-4 min-w-0">
+              <span className="text-body text-ink truncate">{tag.name}</span>
+              <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
                 {tag.count}
               </span>
             </div>
@@ -134,16 +137,17 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
             </div>
           </div>
         )) : (
-          <p className="text-slate-500 text-center py-4">{t('manageTags.noTags')}</p>
+          <p className="text-body text-ink-muted py-4">{t('manageTags.noTags')}</p>
         )}
       </div>
 
       {modalState.action === 'rename' && (
         <Modal
           title={t('manageTags.renameModal.title', { tag: modalState.tag })}
-          onClose={() => setModalState({ action: null, tag: null })}
+          onClose={closeModal}
           onConfirm={handleRename}
           confirmLabel={t('common.rename')}
+          pending={isPending}
           inputType="text"
           inputLabel={t('manageTags.renameModal.inputLabel', { tagType: tagTypeName })}
         />
@@ -152,14 +156,15 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
       {modalState.action === 'merge' && (
         <Modal
           title={t('manageTags.mergeModal.title', { tag: modalState.tag })}
-          onClose={() => setModalState({ action: null, tag: null })}
+          onClose={closeModal}
           onConfirm={handleMerge}
           confirmLabel={t('common.merge')}
+          pending={isPending}
           inputType="select"
           inputLabel={t('manageTags.mergeModal.inputLabel', { tagType: tagTypeName })}
           selectOptions={allTagNamesForMerge.filter(t => t !== modalState.tag)}
         >
-          <p className="text-sm text-slate-400 mb-4">
+          <p className="text-small text-ink-muted mb-4">
             {t('manageTags.mergeModal.description', { tag: modalState.tag })}
           </p>
         </Modal>
@@ -168,18 +173,19 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
       {modalState.action === 'delete' && (
         <Modal
           title={t('manageTags.deleteModal.title', { tag: modalState.tag })}
-          onClose={() => setModalState({ action: null, tag: null })}
+          onClose={closeModal}
           onConfirm={handleDelete}
           confirmLabel={t('common.delete')}
           isDestructive
+          pending={isPending}
         >
-          <p className="text-slate-400">
+          <p className="text-body text-ink-muted">
             {tagType === 'dance'
               ? t('manageTags.deleteModal.description_dance', { tag: modalState.tag })
               : t('manageTags.deleteModal.description_move', { tag: modalState.tag })
             }
           </p>
-          <p className="mt-2 font-semibold text-red-400">{t('common.undoneWarning')}</p>
+          <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
         </Modal>
       )}
     </div>
@@ -190,7 +196,7 @@ const ActionButton: React.FC<{ icon: React.ReactNode, title: string, onClick: ()
   <button
     onClick={onClick}
     title={title}
-    className={`p-2 rounded-full transition-colors ${isDestructive ? 'text-red-400 hover:bg-red-500/20' : 'text-slate-400 hover:bg-slate-600'}`}
+    className={`p-2 rounded-control transition ${isDestructive ? 'text-error hover:bg-error/15' : 'text-ink-muted hover:text-ink hover:bg-raised'}`}
   >
     {icon}
   </button>

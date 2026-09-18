@@ -32,14 +32,15 @@ const Button: React.FC<ButtonProps> = ({
   icon,
   disabled,
   type = 'button',
+  className = '',
   children,
   ...rest
 }) => (
   <button
+    {...rest}
     type={type}
     disabled={disabled || pending}
-    className={`inline-flex items-center justify-center gap-2 rounded-control font-semibold tabular-nums transition disabled:bg-raised disabled:text-ink-disabled disabled:border-hairline ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]}`}
-    {...rest}
+    className={`inline-flex items-center justify-center gap-2 rounded-control font-semibold tabular-nums transition disabled:bg-raised disabled:text-ink-disabled disabled:border-hairline ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
   >
     {pending ? <Spinner /> : icon}
     {children}

@@ -5,25 +5,37 @@ import { renderAuditEvent } from '../../i18n/renderAuditEvent';
 
 const AuditLogView: React.FC = () => {
   const { t, language } = useTranslation();
-  const { auditLog: logs } = useAdmin();
+  const { auditLog: logs, isLoading } = useAdmin();
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-lg shadow-2xl">
-      <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('admin.nav.auditLog')}</h2>
+    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
+      <h2 className="text-h1 mb-6">{t('admin.nav.auditLog')}</h2>
 
-      <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
-        {logs.length > 0 ? (
+      <div className="max-h-[70vh] overflow-y-auto pr-2">
+        {isLoading ? (
+          <div role="status" aria-label={t('common.loading')}>
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="border-t border-hairline first:border-t-0 py-4">
+                <div className="h-4 w-3/4 bg-skeleton rounded-control"></div>
+                <div className="flex justify-between gap-4 mt-2">
+                  <div className="h-3 w-32 bg-skeleton rounded-control"></div>
+                  <div className="h-3 w-40 bg-skeleton rounded-control"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : logs.length > 0 ? (
           logs.map(log => (
-            <div key={log.id} className="bg-slate-700/50 p-4 rounded-md">
-              <p className="font-medium text-slate-200">{renderAuditEvent(log, t)}</p>
-              <div className="flex justify-between items-center mt-1 text-xs text-slate-400">
+            <div key={log.id} className="border-t border-hairline first:border-t-0 py-4">
+              <p className="text-body text-ink">{renderAuditEvent(log, t)}</p>
+              <div className="flex justify-between items-center gap-4 mt-1 text-micro text-ink-muted">
                 <span>{t('auditLog.byUser', { user: log.userName })}</span>
-                <span>{new Date(log.timestamp).toLocaleString(language)}</span>
+                <span className="tabular-nums">{new Date(log.timestamp).toLocaleString(language)}</span>
               </div>
             </div>
           ))
         ) : (
-          <p className="text-center text-slate-500 py-10">{t('auditLog.noEntries')}</p>
+          <p className="text-body text-ink-muted py-4">{t('auditLog.noEntries')}</p>
         )}
       </div>
     </div>

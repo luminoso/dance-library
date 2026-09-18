@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import UploadIcon from './icons/UploadIcon';
+import ApproveIcon from './icons/ApproveIcon';
+import Button from './common/Button';
 import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
 import { emptyDraft, formatTimestamp, getYoutubeVideoId, videoFromDraft } from '../services/videoDraft';
@@ -106,25 +108,25 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   };
 
   return (
-    <div className="relative max-w-4xl mx-auto p-4 md:p-8 bg-slate-800 rounded-md shadow-2xl">
-      <h2 className="text-3xl font-bold mb-6 text-blue-400">{t('uploadForm.title')}</h2>
+    <div className="max-w-narrow bg-surface border border-hairline rounded-control p-4 md:p-8">
+      <h2 className="text-h1 mb-6">{t('uploadForm.title')}</h2>
       <form onSubmit={handleSubmit} className="space-y-6">
-        <fieldset disabled={isSubmitting}>
+        <fieldset disabled={isSubmitting} className="space-y-6">
           <div>
-            <label htmlFor="youtubeUrl" className="block text-sm font-medium text-slate-300">{t('uploadForm.youtubeUrlLabel')}</label>
+            <label htmlFor="youtubeUrl" className="block text-small font-medium text-ink-muted">{t('uploadForm.youtubeUrlLabel')}</label>
             <input
               type="url"
               id="youtubeUrl"
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              className="mt-1 block w-full bg-slate-700 border border-slate-600 rounded-md shadow-xs py-2 px-4 focus:border-blue-500 sm:text-sm"
+              className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
               placeholder={t('uploadForm.youtubeUrlPlaceholder')}
               required
             />
           </div>
 
           {youtubeVideoId && (
-            <div className="aspect-video bg-black rounded-md overflow-hidden">
+            <div className="aspect-video bg-base rounded-control overflow-hidden">
               <iframe
                 key={youtubeVideoId}
                 className="w-full h-full"
@@ -151,13 +153,13 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             afterDate={
               <>
                 {isLoadingDuration && (
-                  <p className="mt-1 text-sm text-blue-400 animate-pulse">
+                  <p className="mt-2 text-small text-ink-muted">
                     {t('uploadForm.loadingDuration')}
                   </p>
                 )}
                 {!isLoadingDuration && videoDuration > 0 && (
-                  <p className="mt-1 text-sm text-green-400">
-                    ✓ {t('uploadForm.durationLabel')}: {formatTimestamp(videoDuration)}
+                  <p className="mt-2 flex items-center gap-2 text-small text-ok tabular-nums">
+                    <ApproveIcon /> {t('uploadForm.durationLabel')}: {formatTimestamp(videoDuration)}
                   </p>
                 )}
               </>
@@ -165,25 +167,18 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           />
         </fieldset>
 
-        {error && <p className="text-red-400 text-sm">{error}</p>}
+        {error && <p className="text-small text-error">{error}</p>}
 
         <div className="flex justify-end gap-4 pt-4">
-          <button type="button" onClick={handleCancel} className="px-6 py-2 border border-slate-600 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700" disabled={isSubmitting}>{t('common.cancel')}</button>
-          <button
+          <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting}>{t('common.cancel')}</Button>
+          <Button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed"
+            icon={<UploadIcon />}
+            pending={isSubmitting}
             disabled={isSubmitting || !youtubeVideoId || isLoadingDuration || videoDuration === 0}
           >
-            {isSubmitting ? (
-              <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            ) : (
-              <UploadIcon />
-            )}
             {isSubmitting ? t('uploadForm.submitting') : t('uploadForm.submitButton')}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
