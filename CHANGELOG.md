@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- The video grid and the filter bar follow the new look, with one amber mark on the filters in use.
+- A video card can now be opened with the keyboard.
+- The grid shows placeholder cards while the library loads instead of a line of text.
+- Each card shows the recording's length.
+
 ## 0.2.1
 
 - Dialogs, menus, toasts, pagination and the video form fields follow the new look.

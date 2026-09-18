@@ -2,8 +2,13 @@ import React, { useMemo } from 'react';
 import SearchIcon from './icons/SearchIcon';
 import ClearIcon from './icons/ClearIcon';
 import { useTranslation } from '../i18n';
+import Button from './common/Button';
 import { INITIAL_FILTERS } from '../services/constants';
 import { useLibrary } from '../context/LibraryContext';
+
+const LABEL_CLASS = 'block text-micro text-ink-muted mb-1';
+const FIELD_CLASS = 'w-full py-2 px-4 bg-raised text-ink text-body rounded-control border tabular-nums transition';
+const fieldBorder = (isActive: boolean) => (isActive ? 'border-signal' : 'border-hairline');
 
 const FilterBar: React.FC = () => {
   const { t } = useTranslation();
@@ -23,37 +28,37 @@ const FilterBar: React.FC = () => {
   const totalAllCategories = useMemo(() => filterOptions.classLevels.reduce((s, i) => s + i.count, 0) + filterOptions.events.reduce((s, i) => s + i.count, 0), [filterOptions.classLevels, filterOptions.events]);
 
   return (
-    <div className="bg-slate-900/70 backdrop-blur-md p-4 border-b border-slate-800">
-      <div className="container mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+    <div className="bg-surface border-b border-hairline py-4">
+      <div className="wide">
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 items-end">
           {/* General Search */}
-          <div className="relative lg:col-span-2">
-            <label htmlFor="generalSearch" className="block text-xs font-medium text-slate-400 mb-1">{t('filter.searchLabel')}</label>
-            <input
-              type="text"
-              id="generalSearch"
-              name="generalSearch"
-              placeholder={t('filter.searchPlaceholder')}
-              value={filters.generalSearch}
-              onChange={handleInputChange}
-              className={`w-full pl-10 pr-4 py-2 bg-slate-800 border rounded-lg transition-colors ${filters.generalSearch ? 'border-red-500' : 'border-slate-700'
-                }`}
-            />
-            <div className="absolute left-3 bottom-2.5 text-slate-400">
-              <SearchIcon />
+          <div className="col-span-2">
+            <label htmlFor="generalSearch" className={LABEL_CLASS}>{t('filter.searchLabel')}</label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none">
+                <SearchIcon />
+              </span>
+              <input
+                type="text"
+                id="generalSearch"
+                name="generalSearch"
+                placeholder={t('filter.searchPlaceholder')}
+                value={filters.generalSearch}
+                onChange={handleInputChange}
+                className={`${FIELD_CLASS} pl-12 ${fieldBorder(Boolean(filters.generalSearch))}`}
+              />
             </div>
           </div>
 
           {/* Category Filter */}
           <div>
-            <label htmlFor="context" className="block text-xs font-medium text-slate-400 mb-1">{t('filter.categoryLabel')}</label>
+            <label htmlFor="context" className={LABEL_CLASS}>{t('filter.categoryLabel')}</label>
             <select
               id="context"
               name="context"
               value={filters.context}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg transition-colors ${filters.context ? 'border-red-500' : 'border-slate-700'
-                }`}
+              className={`${FIELD_CLASS} ${fieldBorder(Boolean(filters.context))}`}
             >
               <option value="">{t('filter.allCategories')} ({totalAllCategories})</option>
               {filterOptions.classLevels.length > 0 && (
@@ -71,14 +76,13 @@ const FilterBar: React.FC = () => {
 
           {/* Dance Type Filter */}
           <div>
-            <label htmlFor="danceType" className="block text-xs font-medium text-slate-400 mb-1">{t('filter.danceTypeLabel')}</label>
+            <label htmlFor="danceType" className={LABEL_CLASS}>{t('filter.danceTypeLabel')}</label>
             <select
               id="danceType"
               name="danceType"
               value={filters.danceType}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg transition-colors ${filters.danceType ? 'border-red-500' : 'border-slate-700'
-                }`}
+              className={`${FIELD_CLASS} ${fieldBorder(Boolean(filters.danceType))}`}
             >
               <option value="">{t('filter.all')} ({totalAllDances})</option>
               {filterOptions.dances.map(type => <option key={type.name} value={type.name}>{type.name} ({type.count})</option>)}
@@ -87,14 +91,13 @@ const FilterBar: React.FC = () => {
 
           {/* Move Filter */}
           <div>
-            <label htmlFor="move" className="block text-xs font-medium text-slate-400 mb-1">{t('filter.moveNameLabel')}</label>
+            <label htmlFor="move" className={LABEL_CLASS}>{t('filter.moveNameLabel')}</label>
             <select
               id="move"
               name="move"
               value={filters.move}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg transition-colors ${filters.move ? 'border-red-500' : 'border-slate-700'
-                }`}
+              className={`${FIELD_CLASS} ${fieldBorder(Boolean(filters.move))}`}
             >
               <option value="">{t('filter.allMoves')} ({totalAllMoves})</option>
               {filterOptions.moves.map(move => (
@@ -107,14 +110,13 @@ const FilterBar: React.FC = () => {
 
           {/* Sort By */}
           <div>
-            <label htmlFor="sortBy" className="block text-xs font-medium text-slate-400 mb-1">{t('filter.sortByLabel')}</label>
+            <label htmlFor="sortBy" className={LABEL_CLASS}>{t('filter.sortByLabel')}</label>
             <select
               id="sortBy"
               name="sortBy"
               value={filters.sortBy}
               onChange={handleInputChange}
-              className={`w-full py-2 px-4 bg-slate-800 border rounded-lg transition-colors ${filters.sortBy ? 'border-red-500' : 'border-slate-700'
-                }`}
+              className={`${FIELD_CLASS} ${fieldBorder(filters.sortBy !== INITIAL_FILTERS.sortBy)}`}
             >
               <option value="date_desc">{t('filter.sortOptions.date_desc')}</option>
               <option value="date_asc">{t('filter.sortOptions.date_asc')}</option>
@@ -125,15 +127,15 @@ const FilterBar: React.FC = () => {
             </select>
           </div>
         </div>
-        <div className="flex items-center justify-end mt-4 gap-4">
-          <button
+        <div className="flex justify-end mt-4">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<ClearIcon />}
             onClick={handleResetFilters}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-700 text-slate-300 text-sm rounded-lg hover:bg-slate-600 transition-colors"
-            title={t('filter.reset')}
           >
-            <ClearIcon />
             {t('filter.reset')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
