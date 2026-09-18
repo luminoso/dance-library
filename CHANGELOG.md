@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- The privacy policy and the terms of service head their pages and sections in sentence case, like the rest of the site.
+
 ## 0.2.4
 
 - Sign out and the language switch are reachable on a phone, and a long library name no longer pushes them off the masthead.

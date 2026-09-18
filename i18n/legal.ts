@@ -9,7 +9,7 @@ export const DELETION_REQUEST_EMAIL = 'contact@example.com';
 
 export const privacy: Record<SupportedLanguage, LegalPage> = {
   'en-US': {
-    title: 'Privacy Policy',
+    title: 'Privacy policy',
     sections: [
       {
         heading: 'Information collection',
@@ -54,7 +54,7 @@ export const privacy: Record<SupportedLanguage, LegalPage> = {
 
 export const terms: Record<SupportedLanguage, LegalPage> = {
   'en-US': {
-    title: 'Terms of Service',
+    title: 'Terms of service',
     sections: [
       {
         heading: 'Service description',
