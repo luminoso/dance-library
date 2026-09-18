@@ -10,7 +10,7 @@ const ToastContainer: React.FC = () => {
 
   return createPortal(
     <div
-      aria-live="assertive"
+      aria-live="polite"
       className="fixed inset-0 flex flex-col items-end justify-end p-4 sm:p-6 pointer-events-none z-[100]"
     >
       <div className="w-full max-w-sm space-y-4">

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import { DEFAULT_LANGUAGE } from '../services/constants';
 import enUS from './locales/en-US.json';
 import ptPT from './locales/pt-PT.json';
@@ -33,6 +33,10 @@ export const LanguageContext = createContext<LanguageContextType | undefined>(un
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguage] = useState<SupportedLanguage>(getInitialLanguage());
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const t = useMemo(() => (key: string, options?: Record<string, string | number>): string => {
     let translation = getNestedTranslation(translations[language], key);

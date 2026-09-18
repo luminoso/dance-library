@@ -208,7 +208,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                 pattern="(\d+:)?\d{1,2}:\d{1,2}|\d+"
                 className="w-24 bg-base border border-hairline rounded-control py-2 px-2 text-small tabular-nums"
               />
-              <button type="button" onClick={() => removeMove(index)} className="p-2 text-error hover:bg-error/15 rounded-control transition" title={t('videoPlayer.removeMove')}>
+              <button type="button" onClick={() => removeMove(index)} className="p-2 text-error hover:bg-error/10 rounded-control transition" title={t('videoPlayer.removeMove')} aria-label={t('videoPlayer.removeMove')}>
                 <DeleteIcon />
               </button>
             </div>

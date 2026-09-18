@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { useTranslation } from '../../i18n';
+import { useDialog } from '../../hooks/useDialog';
 import InfoIcon from '../icons/InfoIcon';
 import Button from './Button';
 
@@ -11,6 +12,8 @@ const GeminiInfoModal: React.FC = () => {
     const { geminiInfo, closeGeminiInfo } = useAppContext();
     const { t } = useTranslation();
     const { title, content, isLoading } = geminiInfo;
+    const panelRef = useDialog(closeGeminiInfo);
+    const titleId = useId();
 
     const formattedContent = useMemo(() => {
         if (!content) return null;
@@ -55,11 +58,16 @@ const GeminiInfoModal: React.FC = () => {
             onClick={closeGeminiInfo}
         >
             <div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
                 className="bg-raised w-full max-w-2xl rounded-control shadow-overlay border border-hairline flex flex-col"
                 onClick={e => e.stopPropagation()}
             >
                 <div className="p-6 border-b border-hairline">
-                    <h2 className="text-h2 flex items-center gap-2">
+                    <h2 id={titleId} className="text-h2 flex items-center gap-2">
                         <InfoIcon />
                         {title}
                     </h2>

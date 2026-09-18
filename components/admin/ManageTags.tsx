@@ -19,7 +19,7 @@ interface TagItem {
 
 const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const { t } = useTranslation();
-  const { taxonomy } = useLibrary();
+  const { taxonomy, isTaxonomyLoading } = useLibrary();
   const { renameTag, mergeTags, deleteTag } = useAdmin();
 
   const [modalState, setModalState] = useState<{
@@ -106,6 +106,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
         <input
           type="text"
           placeholder={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
+          aria-label={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
           value={textFilter}
           onChange={(e) => setTextFilter(e.target.value)}
           className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
@@ -113,6 +114,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
         {tagType === 'move' && (
           <select
             value={danceFilter}
+            aria-label={t('manageTags.filterByDance')}
             onChange={(e) => setDanceFilter(e.target.value)}
             className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
           >
@@ -123,7 +125,17 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
       </div>
 
       <div className="max-h-[60vh] overflow-y-auto pr-2">
-        {filteredTags.length > 0 ? (
+        {isTaxonomyLoading ? (
+          <div role="status">
+            <span className="sr-only">{t('common.loading')}</span>
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+                <div className="h-6 w-40 bg-skeleton rounded-control"></div>
+                <div className="h-6 w-24 bg-skeleton rounded-control"></div>
+              </div>
+            ))}
+          </div>
+        ) : filteredTags.length > 0 ? (
           <div className="transition duration-entrance starting:opacity-0">
             {filteredTags.map(tag => (
               <div key={tag.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">

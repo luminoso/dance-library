@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.4
+
+- Sign out and the language switch are reachable on a phone, and a long library name no longer pushes them off the masthead.
+- Dialogs can be used from the keyboard: focus moves into them, stays inside while they are open, returns to where it came from, and Escape closes them.
+- The library goes by one name, Dance Move Library, on every screen and in both languages.
+- Labels and messages read the same way throughout, in sentence case and with the words the school uses for a dance and a move.
+- Every icon-only button, filter field and video card now says what it is to a screen reader.
+- Amber marks only what is active, selected, playing or primary, and delete buttons are outlined instead of filled.
+- Video cards show the dance, the date and the length under the thumbnail instead of on top of it.
+- The dance and category lists show placeholder rows while they load.
+
 ## 0.2.3
 
 - The video page, the upload form and the whole admin area follow the new look, with the moves listed as a timestamp rail that marks the move playing now.

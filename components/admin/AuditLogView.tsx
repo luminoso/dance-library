@@ -13,7 +13,8 @@ const AuditLogView: React.FC = () => {
 
       <div className="max-h-[70vh] overflow-y-auto pr-2">
         {isLoading ? (
-          <div role="status" aria-label={t('common.loading')}>
+          <div role="status">
+            <span className="sr-only">{t('common.loading')}</span>
             {Array.from({ length: 3 }, (_, index) => (
               <div key={index} className="border-t border-hairline first:border-t-0 py-4">
                 <div className="h-4 w-3/4 bg-skeleton rounded-control"></div>

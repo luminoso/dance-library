@@ -59,7 +59,7 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
   return (
     <div
       className={`relative w-full max-w-sm p-4 bg-raised border border-hairline rounded-control shadow-overlay transition duration-entrance pointer-events-auto ${isExiting ? 'opacity-0 translate-x-full' : 'opacity-100 translate-x-0'}`}
-      role="alert"
+      role={toast.type === 'error' ? 'alert' : 'status'}
     >
       <div className="flex items-center">
         <div className={`shrink-0 ${iconClasses[toast.type]}`}>{icon[toast.type]}</div>

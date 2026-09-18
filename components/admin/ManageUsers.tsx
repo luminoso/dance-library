@@ -213,6 +213,8 @@ const ManageUsers: React.FC = () => {
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
             <input
               type="text"
+              id="userEmailSearch"
+              aria-label={t('manageUsers.filters.searchEmail')}
               placeholder={t('manageUsers.filters.searchEmail')}
               value={emailSearch}
               onChange={(e) => setEmailSearch(e.target.value)}
@@ -221,6 +223,7 @@ const ManageUsers: React.FC = () => {
           </div>
           <select
             value={permissionFilter}
+            aria-label={t('manageUsers.filters.allPermissions')}
             onChange={(e) => setPermissionFilter(e.target.value)}
             className={`${FIELD_CLASS} sm:w-56 shrink-0`}
           >
@@ -234,7 +237,7 @@ const ManageUsers: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-4 mb-6 border-b border-hairline">
-          <div className="flex items-center gap-2 overflow-x-auto">
+          <div role="tablist" className="flex items-center gap-2 overflow-x-auto">
             <TabButton label={t('manageUsers.filters.pending')} isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
             <TabButton label={t('manageUsers.filters.approved')} isActive={statusFilter === 'approved'} onClick={() => setStatusFilter('approved')} />
             <TabButton label={t('manageUsers.filters.rejected')} isActive={statusFilter === 'rejected'} onClick={() => setStatusFilter('rejected')} />
@@ -255,7 +258,8 @@ const ManageUsers: React.FC = () => {
 
         <div className="max-h-[60vh] overflow-y-auto pr-2">
           {isLoading ? (
-            <div role="status" aria-label={t('common.loading')}>
+            <div role="status">
+              <span className="sr-only">{t('common.loading')}</span>
               {Array.from({ length: 3 }, (_, index) => (
                 <div key={index} className="border-t border-hairline first:border-t-0 py-4">
                   <div className="h-4 w-40 bg-skeleton rounded-control"></div>

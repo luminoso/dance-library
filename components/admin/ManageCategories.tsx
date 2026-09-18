@@ -13,7 +13,7 @@ type CategoryType = 'class' | 'event';
 
 const ManageCategories: React.FC = () => {
   const { t } = useTranslation();
-  const { taxonomy } = useLibrary();
+  const { taxonomy, isTaxonomyLoading } = useLibrary();
   const { renameCategory, mergeCategory, deleteCategory } = useAdmin();
 
   const [modalState, setModalState] = useState<{
@@ -60,7 +60,7 @@ const ManageCategories: React.FC = () => {
     <div className="bg-surface border border-hairline rounded-control p-6">
       <h1 className="text-display mb-6">{t('manageCategories.title')}</h1>
 
-      <div className="flex items-center gap-2 mb-6 border-b border-hairline overflow-x-auto">
+      <div role="tablist" className="flex items-center gap-2 mb-6 border-b border-hairline overflow-x-auto">
         <TabButton label={t('manageCategories.classLevelsTab')} isActive={activeTab === 'class'} onClick={() => setActiveTab('class')} />
         <TabButton label={t('manageCategories.eventsTab')} isActive={activeTab === 'event'} onClick={() => setActiveTab('event')} />
       </div>
@@ -68,13 +68,24 @@ const ManageCategories: React.FC = () => {
       <input
         type="text"
         placeholder={t('manageCategories.filterPlaceholder', { categoryType: categoryTypeName })}
+        aria-label={t('manageCategories.filterPlaceholder', { categoryType: categoryTypeName })}
         value={textFilter}
         onChange={(e) => setTextFilter(e.target.value)}
         className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body mb-6"
       />
 
       <div className="max-h-[60vh] overflow-y-auto pr-2">
-        {filteredCategories.length > 0 ? (
+        {isTaxonomyLoading ? (
+          <div role="status">
+            <span className="sr-only">{t('common.loading')}</span>
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+                <div className="h-6 w-40 bg-skeleton rounded-control"></div>
+                <div className="h-6 w-24 bg-skeleton rounded-control"></div>
+              </div>
+            ))}
+          </div>
+        ) : filteredCategories.length > 0 ? (
           <div className="transition duration-entrance starting:opacity-0">
             {filteredCategories.map(category => (
               <div key={category.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">

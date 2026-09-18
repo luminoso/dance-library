@@ -7,7 +7,6 @@ export interface DropdownMenuItem {
     icon?: React.ReactNode;
     onClick: () => void;
     isDestructive?: boolean;
-    isPromote?: boolean;
 }
 
 interface DropdownMenuProps {
@@ -20,6 +19,11 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
+
+    const close = () => {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+    };
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -45,7 +49,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
     useEffect(() => {
         const handleEscape = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                setIsOpen(false);
+                close();
             }
         };
 
@@ -60,7 +64,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
 
     const handleItemClick = (item: DropdownMenuItem) => {
         item.onClick();
-        setIsOpen(false);
+        close();
     };
 
     if (items.length === 0) {
@@ -84,19 +88,15 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
                 <div
                     ref={menuRef}
                     className="absolute right-0 top-full mt-1 z-50 min-w-40 bg-raised border border-hairline rounded-control shadow-overlay py-1 transition duration-entrance starting:opacity-0"
-                    role="menu"
                 >
                     {items.map((item, index) => (
                         <button
                             key={index}
                             onClick={() => handleItemClick(item)}
                             className={`w-full flex items-center gap-2 px-3 py-2 text-small text-left transition ${item.isDestructive
-                                    ? 'text-error hover:bg-error/15'
-                                    : item.isPromote
-                                        ? 'text-signal hover:bg-signal/15'
-                                        : 'text-ink hover:bg-surface'
+                                ? 'text-error hover:bg-error/10'
+                                : 'text-ink hover:bg-surface'
                                 }`}
-                            role="menuitem"
                         >
                             {item.icon && <span className="w-5 h-5 shrink-0">{item.icon}</span>}
                             <span>{item.label}</span>

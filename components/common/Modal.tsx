@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useTranslation } from '../../i18n';
+import { useDialog } from '../../hooks/useDialog';
 import Button from './Button';
 
 interface ModalProps {
@@ -32,6 +33,8 @@ const Modal: React.FC<ModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [inputValue, setInputValue] = useState(inputType === 'select' ? selectOptions[0] || '' : '');
+  const panelRef = useDialog(onClose);
+  const titleId = useId();
 
   const handleConfirm = () => {
     onConfirm(inputValue);
@@ -45,10 +48,15 @@ const Modal: React.FC<ModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="bg-raised w-full max-w-md rounded-control shadow-overlay p-6 border border-hairline"
         onClick={e => e.stopPropagation()}
       >
-        <h2 className="text-h2 mb-4">{title}</h2>
+        <h2 id={titleId} className="text-h2 mb-4">{title}</h2>
 
         {children}
 
@@ -82,7 +90,7 @@ const Modal: React.FC<ModalProps> = ({
         )}
 
         <div className="flex justify-end gap-4 pt-6">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} disabled={pending}>
             {t('common.cancel')}
           </Button>
           <Button variant={isDestructive ? 'danger' : 'primary'} onClick={handleConfirm} pending={pending}>

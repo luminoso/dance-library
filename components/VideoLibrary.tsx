@@ -26,6 +26,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
     <button
       type="button"
       onClick={onSelect}
+      aria-label={date ? t('library.cardLabel', { danceName: video.danceName, date }) : video.danceName}
       className="flex w-full flex-col text-left bg-surface border border-hairline rounded-control overflow-hidden transition hover:border-signal"
     >
       <div className="relative w-full aspect-video bg-base">
@@ -124,7 +125,8 @@ const VideoLibrary: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="wide py-8" role="status" aria-label={t('app.loading')}>
+      <div className="wide py-8" role="status">
+        <span className="sr-only">{t('common.loading')}</span>
         <div className={GRID_CLASS}>
           {Array.from({ length: 8 }, (_, index) => <CardSkeleton key={index} />)}
         </div>

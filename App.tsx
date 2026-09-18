@@ -142,7 +142,7 @@ const App: React.FC = () => {
                 </div>
               )}
               <LanguageSwitcher />
-              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')}>
+              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')} aria-label={t('app.logout')}>
                 <LogoutIcon />
               </button>
             </div>
@@ -159,7 +159,7 @@ const App: React.FC = () => {
             )}
             <div className="flex items-center justify-end gap-2">
               <LanguageSwitcher />
-              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')}>
+              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')} aria-label={t('app.logout')}>
                 <LogoutIcon />
               </button>
             </div>

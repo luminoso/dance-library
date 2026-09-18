@@ -26,7 +26,8 @@ const READ_ONLY_FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline 
 const EDIT_LABEL_CLASS = 'block text-small font-medium text-ink-muted';
 
 const PlayerSkeleton: React.FC<{ label: string }> = ({ label }) => (
-  <div className="max-w-reading mx-auto px-4 py-8" role="status" aria-label={label}>
+  <div className="max-w-reading mx-auto px-4 py-8" role="status">
+    <span className="sr-only">{label}</span>
     <div className="flex flex-col lg:flex-row gap-8">
       <div className="grow lg:w-2/3">
         <div className="aspect-video bg-skeleton rounded-control"></div>
@@ -220,6 +221,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   onClick={() => fetchAndShowDanceInfo(video.danceName)}
                   className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                   title={t('videoPlayer.getDanceInfo')}
+                  aria-label={t('videoPlayer.getDanceInfo')}
                 >
                   <InfoIcon />
                 </button>
@@ -262,10 +264,10 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                 <h2 className="text-h3 text-ink">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h2>
                 {user?.role === 'admin' && !isEditing && (
                   <div className="flex items-center gap-2">
-                    <Button variant="secondary" size="sm" icon={<EditIcon />} onClick={handleToggleEdit} title={t('videoPlayer.editVideo')}>
+                    <Button variant="secondary" size="sm" icon={<EditIcon />} onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} aria-label={t('videoPlayer.editVideo')}>
                       <span className="hidden sm:inline">{t('common.edit')}</span>
                     </Button>
-                    <Button variant="danger" size="sm" icon={<DeleteIcon />} onClick={() => setShowDeleteModal(true)} title={t('videoPlayer.deleteVideo')}>
+                    <Button variant="danger" size="sm" icon={<DeleteIcon />} onClick={() => setShowDeleteModal(true)} title={t('videoPlayer.deleteVideo')} aria-label={t('videoPlayer.deleteVideo')}>
                       <span className="hidden sm:inline">{t('common.delete')}</span>
                     </Button>
                   </div>

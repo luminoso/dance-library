@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo, useState } from 'react';
 import type { DanceVideo, FilterOptions, Filters } from '../types';
 import { VIDEOS_PER_PAGE } from '../services/constants';
 import { apiBackendService as backendService } from '../services/apiBackend';
@@ -17,6 +17,7 @@ interface LibraryContextType {
   filters: Filters;
   filterOptions: FilterOptions;
   taxonomy: FilterOptions;
+  isTaxonomyLoading: boolean;
   setFilters: (filters: Filters) => void;
   setPage: (page: number) => void;
   refresh: () => Promise<void>;
@@ -33,6 +34,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { t } = useTranslation();
   const { showToast } = useAppContext();
   const [state, dispatch] = useReducer(libraryReducer, initialLibraryState);
+  const [isTaxonomyLoading, setIsTaxonomyLoading] = useState(true);
   const { filters, page } = state;
 
   const refresh = useCallback(async () => {
@@ -60,6 +62,8 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       dispatch({ type: 'SET_TAXONOMY', payload: await backendService.getTaxonomyData() });
     } catch (error) {
       console.error('Failed to load the taxonomy:', error);
+    } finally {
+      setIsTaxonomyLoading(false);
     }
   }, []);
 
@@ -101,6 +105,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const value = useMemo<LibraryContextType>(() => ({
     ...state,
+    isTaxonomyLoading,
     setFilters,
     setPage,
     refresh,
@@ -108,7 +113,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     addVideo,
     updateVideo,
     deleteVideo,
-  }), [state, setFilters, setPage, refresh, reloadTaxonomy, addVideo, updateVideo, deleteVideo]);
+  }), [state, isTaxonomyLoading, setFilters, setPage, refresh, reloadTaxonomy, addVideo, updateVideo, deleteVideo]);
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 };
