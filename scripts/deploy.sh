@@ -32,7 +32,8 @@ gcloud config set project "$PROJECT" --quiet >/dev/null
 if [ "$TARGET" != "server" ]; then
   echo "Checking the Firebase login"
   if ! npx --yes firebase-tools projects:list --project "$PROJECT" >/dev/null 2>&1; then
-    npx --yes firebase-tools login
+    # A stale cached session makes plain login a no-op, so force a re-auth.
+    npx --yes firebase-tools login --reauth
   fi
 fi
 

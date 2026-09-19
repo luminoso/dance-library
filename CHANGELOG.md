@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+
+- The deploy script re-authenticates with Firebase when the cached login has expired.
+
 ## 0.2.6
 
 - One command deploys the server to Cloud Run and the site to Firebase Hosting.
