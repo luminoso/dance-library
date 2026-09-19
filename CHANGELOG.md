@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- One command deploys the server to Cloud Run and the site to Firebase Hosting.
+
 ## 0.2.5
 
 - The privacy policy and the terms of service head their pages and sections in sentence case, like the rest of the site.

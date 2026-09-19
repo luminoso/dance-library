@@ -18,3 +18,7 @@ View your app in AI Studio: https://ai.studio/apps/drive/your-app-id
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Deploy
+
+`scripts/deploy.sh [server|web|all]` deploys the project, `all` by default. It type-checks, builds and tests both the site and the server first, then pushes the server to Cloud Run in europe-west1 and the site to Firebase Hosting. It expects the Google account you@example.com and prompts for a gcloud or Firebase login when one is missing.
