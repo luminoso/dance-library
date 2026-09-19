@@ -22,3 +22,5 @@ View your app in AI Studio: https://ai.studio/apps/drive/your-app-id
 ## Deploy
 
 `scripts/deploy.sh [server|web|all]` deploys the project, `all` by default. It type-checks, builds and tests both the site and the server first, then pushes the server to Cloud Run in europe-west1 and the site to Firebase Hosting. It expects the Google account you@example.com and prompts for a gcloud or Firebase login when one is missing.
+
+A kill switch guards the bill. When the month's spend passes the 5 EUR budget, the budget alert reaches a Cloud Function that detaches the billing account from the project, which takes the site offline until billing is attached again. To bring it back, open Billing in the Google Cloud console, go to Account management and link the project to the billing account. `scripts/billing-kill-switch/setup.sh` installs or updates the switch and is safe to run again.

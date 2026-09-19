@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.8
+
+- Spending above the monthly budget detaches billing from the project automatically.
+
 ## 0.2.7
 
 - The deploy script re-authenticates with Firebase when the cached login has expired.
