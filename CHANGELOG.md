@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9
+
+- The billing kill switch runs on a supported Node.js release.
+
 ## 0.2.8
 
 - Spending above the monthly budget detaches billing from the project automatically.

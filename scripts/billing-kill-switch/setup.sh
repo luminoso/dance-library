@@ -63,7 +63,7 @@ gcloud functions deploy "$FUNCTION" \
   --gen2 \
   --project "$PROJECT" \
   --region "$REGION" \
-  --runtime nodejs20 \
+  --runtime nodejs22 \
   --source scripts/billing-kill-switch \
   --entry-point stopBilling \
   --trigger-topic "$TOPIC" \
