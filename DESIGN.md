@@ -212,12 +212,12 @@ A warm brown-black ramp lit by a single amber, with green and red held back for 
 
 ### Hierarchy
 - **Display** (700, 2rem, 1.1): The one page title: the video title on the player page (H1 below 1024px), the admin view titles, the login heading and the legal page titles.
-- **H1** (700, 1.5rem, 1.2): The product name in the header.
+- **H1** (700, 1.5rem, 1.2): The product name in the header, which takes the H2 size below 768px so it fits beside the header buttons, and the video title on a phone.
 - **H2** (600, 1.25rem, 1.3): Card titles (clamped to two lines), modal titles and empty-state headings.
 - **H3** (600, 1rem, 1.4): Panel headings such as the Moves list heading and form section titles.
 - **Body** (400, 0.9375rem, 1.5): Default text for descriptions and field values. Move names and buttons use it too; buttons use this size at 600.
 - **Small** (400, 0.8125rem, 1.4): Metadata lines and labels. Tabs, nav items and menu items use it, as do toasts and small buttons. Tabs and nav labels use it at 600, form labels at 500.
-- **Micro** (500, 0.75rem, 1.3): Filter labels, badges, table headers, the user's email, the footer and the version line.
+- **Micro** (500, 0.75rem, 1.3): Filter labels, badges, table headers, the user's email in the phone account menu, the footer and the version line.
 - **Timestamp** (400, 0.8125rem, 1.4, tabular figures): Move timestamps; 600 when the Move is playing.
 
 ### Named Rules
@@ -233,7 +233,7 @@ Spacing follows Tailwind's 4px step, and the steps in use are 4, 8, 12, 16, 24, 
 
 There are four container roles. The wide container (max 1536px, centred, 16px side gutters growing to 24px from 768px) holds the header, filter bar, library grid, admin dashboard and footer. The reading container (960px) holds the video player page and the admin forms; the users and audit tables drop it and use the full admin column. The narrow container (720px) holds the privacy policy and terms, and the dance info modal. The dialog container (`--container-dialog`, 28rem or 448px) holds the confirm modals and the toast column.
 
-The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header keeps only the product name and the upload button, and a second bar under it carries the public and admin tabs at half width each, the language switcher and log out.
+The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. Below 1024px only search and Dance show; a secondary "More filters" button, with the number of hidden filters in use, opens Category, Move and Sort in the 2-column grid, and Clear filters stays beside it. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header is one row: the product name, the upload button and an account menu (a person icon) that holds the user's name and email, the language switcher and log out. Admins get a second row with the public and admin tabs at half width each. From 768px the header shows the user's name (the email is its tooltip), the tabs, the language switcher and log out.
 
 ## Elevation & Depth
 
@@ -248,7 +248,7 @@ The system is flat. Depth comes from tone, not shadow: Lights-Off Umber is the f
 
 ## Shapes
 
-One gently squared corner (6px) is used on every control and container: buttons, fields, cards, panels, modals, menus, toasts and skeleton bars, with checkboxes and video frames too. Fully round shapes are kept for badges: move chips, class level and event chips, user status, usage counts and the pending-users count in the sidebar. Borders are 1px hairlines everywhere, with two exceptions: the 2px amber rule that marks a selected tab or nav item (on the bottom edge for tabs, the left edge for the sidebar), and the 2px amber focus outline offset by 2px. Thumbnails and the player are cropped to 16:9 inside their container's radius.
+One gently squared corner (6px) is used on every control and container: buttons, fields, cards, panels, modals, menus, toasts and skeleton bars, with checkboxes and video frames too. Fully round shapes are kept for badges: move chips, class level and event chips, user status, usage counts and the pending-users count in the sidebar and on the header's admin tab. Borders are 1px hairlines everywhere, with two exceptions: the 2px amber rule that marks a selected tab or nav item (on the bottom edge for tabs, the left edge for the sidebar), and the 2px amber focus outline offset by 2px. Thumbnails and the player are cropped to 16:9 inside their container's radius.
 
 ### Named Rules
 **The One Radius Rule.** A control or container uses the 6px radius and nothing else. A fully round shape is allowed only on a badge or a count. A mismatched radius is the first sign of off-system work.
@@ -277,12 +277,12 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Corner Style:** 6px.
 - **Background:** Sprung Floor; the thumbnail well is Lights-Off Umber, and a missing thumbnail shows Barre Walnut with a warning icon.
 - **Shadow Strategy:** None (see Elevation & Depth).
-- **Border:** 1px Spike-Tape Line. The whole video card is one button, and its border lifts to Worn Canvas on hover.
-- **Internal Padding:** 16px on video cards with 8px between the title, the tabular metadata line, the description and the move chips; 24px on panels such as the player info, the moves panel and the admin forms.
+- **Border:** 1px Spike-Tape Line. The card is an article whose title link stretches over the whole card, so the card opens the video while the heading, metadata and chips are read as text; its border lifts to Worn Canvas on hover, and the card takes the amber focus ring when the link has focus.
+- **Internal Padding:** 16px on video cards with 8px between the title, the tabular metadata line, the description and the move chips (at most four, then a Worn Canvas "+N more" chip); 24px on panels such as the player info, the moves panel and the admin forms.
 - **Loading:** Skeletons copy the card's exact layout in Rosin Haze bars with the 6px radius.
 
 ### Inputs / Fields
-- **Style:** Form fields are Lights-Off Umber with a hairline border, 6px radius, 8px by 16px padding and body text, with a small 500-weight Worn Canvas label above. Filter bar fields are Barre Walnut, 40px tall, with micro labels; the search field carries a Worn Canvas magnifier inset 12px from the left. Read-only fields are Lights-Off Umber with Worn Canvas small text.
+- **Style:** Form fields are Lights-Off Umber with a hairline border, 6px radius, 8px by 16px padding and body text, with a small 500-weight Worn Canvas label above. Filter bar fields are Barre Walnut, 40px tall (44px below 1024px), with micro labels; the search field carries a Worn Canvas magnifier inset 12px from the left. Read-only fields are Lights-Off Umber with Worn Canvas small text.
 - **Focus:** The global 2px amber outline at 2px offset; the border does not change.
 - **Applied filter:** While a filter differs from its default, its border turns Stage-Light Amber. This is the applied-filter role of the One Lamp Rule.
 - **Error / Disabled:** Errors appear as small Exit-Sign Red text below the form, not as a red field border. Radios and checkboxes use the native control tinted amber.
@@ -290,9 +290,9 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 
 ### Navigation
 - **Header:** Sprung Floor bar with a hairline bottom, the product name in H1 on the left; the name dims to Worn Canvas on hover.
-- **Tabs:** Small 600-weight labels with 8px by 16px padding over a 2px bottom rule. Inactive tabs are Worn Canvas with a transparent rule and brighten to Warm Chalk on hover; the active tab turns both rule and label amber. The same treatment serves the public and admin switch in the header, the admin view tabs and the playback speed row.
+- **Tabs:** Small 600-weight labels with 8px by 16px padding over a 2px bottom rule, 44px tall on a phone. Inactive tabs are Worn Canvas with a transparent rule and brighten to Warm Chalk on hover; the active tab turns both rule and label amber. The same treatment serves the public and admin switch in the header, the admin view tabs and the playback speed row.
 - **Admin sidebar:** A Sprung Floor panel with a hairline border and 8px padding holding full-width items: icon, small label and an optional round pending count. Items carry a 2px left rule. Inactive items are Worn Canvas and take a Barre Walnut fill on hover; the active item has an amber rule, amber label and 600 weight. From 768px it is a 256px column; below it, it stacks above the content.
-- **Language switcher:** Two small labels, EN and PT, in a Barre Walnut capsule with a hairline divider. The current locale is Warm Chalk at 600; the other is Worn Canvas.
+- **Language switcher:** Two small labels, PT then EN, in a Barre Walnut capsule with a hairline divider. Each is a toggle button marked pressed and tagged with its language. The current locale is Warm Chalk at 600; the other is Worn Canvas.
 - **Pagination:** Small secondary buttons for previous and next with one per page number between them, in tabular figures. The current page is not a button: it takes the active tab treatment, an amber label over a 2px amber rule, marked `aria-current="page"`.
 
 ### Modals and Menus

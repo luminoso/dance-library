@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DanceVideo, FilterOptions, Filters } from '../types';
 import { VIDEOS_PER_PAGE } from '../services/constants';
 import { apiBackendService as backendService } from '../services/apiBackend';
@@ -8,6 +8,8 @@ import { initialLibraryState, libraryReducer } from './libraryReducer';
 
 type NewVideo = Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>;
 type WriteOutcome = { success: boolean; error?: string };
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface LibraryContextType {
   videos: DanceVideo[];
@@ -36,13 +38,26 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [state, dispatch] = useReducer(libraryReducer, initialLibraryState);
   const [isTaxonomyLoading, setIsTaxonomyLoading] = useState(true);
   const { filters, page } = state;
+  const lastRequest = useRef(0);
+
+  // Typing in the search waits for a pause before it queries; clearing it applies at once.
+  const [search, setSearch] = useState(filters.generalSearch);
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(filters.generalSearch), filters.generalSearch ? SEARCH_DEBOUNCE_MS : 0);
+    return () => clearTimeout(timer);
+  }, [filters.generalSearch]);
+  const { danceType, move, context, sortBy } = filters;
+  const query = useMemo(() => ({ generalSearch: search, danceType, move, context, sortBy }), [search, danceType, move, context, sortBy]);
 
   const refresh = useCallback(async () => {
+    const request = ++lastRequest.current;
+    dispatch({ type: 'REQUEST', payload: request });
     try {
-      const filtered = await backendService.getFilteredData(filters, page, VIDEOS_PER_PAGE);
+      const filtered = await backendService.getFilteredData(query, page, VIDEOS_PER_PAGE);
       dispatch({
         type: 'SET_VIDEOS',
         payload: {
+          request,
           videos: filtered.paginatedVideos.data,
           total: filtered.paginatedVideos.total,
           filterOptions: filtered.filterOptions,
@@ -52,9 +67,9 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       console.error('Failed to load the library:', error);
       showToast(t('toasts.library.loadFailed'), 'error', 10000);
     } finally {
-      dispatch({ type: 'FINISH_LOADING' });
+      dispatch({ type: 'FINISH_LOADING', payload: request });
     }
-  }, [filters, page, showToast, t]);
+  }, [query, page, showToast, t]);
 
   // The Taxonomy covers the whole Library, so only a write can change it.
   const reloadTaxonomy = useCallback(async () => {

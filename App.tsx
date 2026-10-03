@@ -14,10 +14,11 @@ import { useTranslation } from './i18n';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useAppContext } from './context/AppContext';
 import { LibraryProvider } from './context/LibraryContext';
-import { AdminProvider } from './context/AdminContext';
+import { AdminProvider, useAdmin } from './context/AdminContext';
 import ToastContainer from './components/common/ToastContainer';
 import PageHeader from './components/common/PageHeader';
 import Button from './components/common/Button';
+import DropdownMenu from './components/common/DropdownMenu';
 import GeminiInfoModal from './components/common/GeminiInfoModal';
 import { useRouteMatch } from './hooks/useRouteMatch';
 import Link from './components/routing/Link';
@@ -27,7 +28,16 @@ import { useNavigate, useRouter } from './hooks/useRouter';
 const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';
 
 const navPill = (isActive: boolean) =>
-  `px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`;
+  `inline-flex items-center justify-center gap-2 px-4 py-2 -mb-px border-b-2 text-small font-semibold transition ${isActive ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`;
+
+// Neutral like the sidebar's count, so the header keeps amber for the current tab.
+const PendingUsersCount: React.FC = () => {
+  const { users } = useAdmin();
+  const count = users.filter(u => u.status === 'pending').length;
+  return count > 0 ? (
+    <span className="text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">{count}</span>
+  ) : null;
+};
 
 const LibraryPage = () => {
   const { t } = useTranslation();
@@ -69,7 +79,7 @@ const App: React.FC = () => {
       return <VideoPlayer videoId={videoMatch.params.videoId} />;
     }
     if (isAdminRoute && user?.role === 'admin') {
-      return <AdminProvider><AdminDashboard /></AdminProvider>;
+      return <AdminDashboard />;
     }
     return <LibraryPage />;
   };
@@ -110,69 +120,78 @@ const App: React.FC = () => {
   }
 
   const isLibraryView = !isAdminRoute;
+  const isAdmin = user.role === 'admin';
 
+  const page = (
+    <main className="min-h-screen">
+      <PageHeader>
+        <div className="flex items-center gap-2 md:gap-4">
+          {isAdmin && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-11 md:min-h-0"
+              icon={<UploadIcon />}
+              onClick={handleShowUploadForm}
+              title={t('app.uploadVideo')}
+              aria-label={t('app.uploadVideo')}
+            >
+              <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
+            </Button>
+          )}
+
+          <DropdownMenu
+            className="md:hidden"
+            label={t('app.accountMenu')}
+            icon={<UserIcon />}
+            items={[{ label: t('app.logout'), icon: <LogoutIcon />, onClick: logout }]}
+          >
+            <div className="flex flex-col gap-2 px-3 pt-2 pb-3 mb-1 border-b border-hairline whitespace-nowrap">
+              <p className="text-small font-semibold text-ink">{user.name}</p>
+              <p className="text-micro text-ink-muted">{user.email}</p>
+              <LanguageSwitcher />
+            </div>
+          </DropdownMenu>
+
+          <div className="hidden md:flex items-center gap-4">
+            <div className="flex items-center gap-2 text-ink-muted" title={user.email}>
+              <UserIcon />
+              <span className="text-ink font-semibold">{user.name}</span>
+            </div>
+            {isAdmin && (
+              <div className="flex items-center gap-2 border-b border-hairline">
+                <Link to="/" className={navPill(isLibraryView)}>{t('app.public')}</Link>
+                <Link to="/admin" className={navPill(!isLibraryView)}>{t('app.admin')}<PendingUsersCount /></Link>
+              </div>
+            )}
+            <LanguageSwitcher />
+            <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')} aria-label={t('app.logout')}>
+              <LogoutIcon />
+            </button>
+          </div>
+        </div>
+      </PageHeader>
+
+      {isAdmin && (
+        <nav className="md:hidden bg-surface border-b border-hairline">
+          <div className="wide flex">
+            <Link to="/" className={`w-1/2 min-h-11 ${navPill(isLibraryView)}`}>{t('app.publicView')}</Link>
+            <Link to="/admin" className={`w-1/2 min-h-11 ${navPill(!isLibraryView)}`}>{t('app.adminDashboard')}<PendingUsersCount /></Link>
+          </div>
+        </nav>
+      )}
+
+      {renderPage()}
+      <Footer />
+    </main>
+  );
+
+  // The admin tree loads the users once per session, which the header's pending count needs too.
   return (
     <LibraryProvider>
       <ToastContainer />
       {geminiInfo.isOpen && <GeminiInfoModal />}
-      <main className="min-h-screen">
-        <PageHeader>
-          <div className="flex items-center gap-2 md:gap-4">
-            {user.role === 'admin' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<UploadIcon />}
-                onClick={handleShowUploadForm}
-                title={t('app.uploadVideo')}
-                aria-label={t('app.uploadVideo')}
-              >
-                <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
-              </Button>
-            )}
-
-            <div className="hidden md:flex items-center gap-4">
-              <div className="flex items-center gap-2 text-ink-muted">
-                <UserIcon />
-                <div className="flex flex-col">
-                  <span className="text-ink font-semibold">{user.name}</span>
-                  <span className="text-micro">{user.email}</span>
-                </div>
-              </div>
-              {user.role === 'admin' && (
-                <div className="flex items-center gap-2 border-b border-hairline">
-                  <Link to="/" className={navPill(isLibraryView)}>{t('app.public')}</Link>
-                  <Link to="/admin" className={navPill(!isLibraryView)}>{t('app.admin')}</Link>
-                </div>
-              )}
-              <LanguageSwitcher />
-              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')} aria-label={t('app.logout')}>
-                <LogoutIcon />
-              </button>
-            </div>
-          </div>
-        </PageHeader>
-
-        <div className="md:hidden bg-surface border-b border-hairline">
-          <div className="wide py-4 flex flex-col gap-4">
-            {user.role === 'admin' && (
-              <div className="flex items-center border-b border-hairline">
-                <Link to="/" className={`w-1/2 text-center ${navPill(isLibraryView)}`}>{t('app.publicView')}</Link>
-                <Link to="/admin" className={`w-1/2 text-center ${navPill(!isLibraryView)}`}>{t('app.adminDashboard')}</Link>
-              </div>
-            )}
-            <div className="flex items-center justify-end gap-2">
-              <LanguageSwitcher />
-              <button onClick={logout} className="p-2 text-ink-muted hover:text-ink hover:bg-raised rounded-control transition" title={t('app.logout')} aria-label={t('app.logout')}>
-                <LogoutIcon />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {renderPage()}
-        <Footer />
-      </main>
+      {isAdmin ? <AdminProvider>{page}</AdminProvider> : page}
     </LibraryProvider>
   );
 };

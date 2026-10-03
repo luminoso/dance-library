@@ -5,6 +5,13 @@
 - On a phone, a video's moves sit right under the player and its title is smaller. Tapping anywhere on a move's row plays the video from that move, and the magnifier at the end of the row lists the other videos with that move.
 - Playback speed offers 0.5x.
 - Opening a video or another page starts at the top of the page.
+- On a phone, the library opens with the search and the Dance filter. Category, Move and Sort sit behind More filters, which shows how many of them are in use.
+- On a phone, the header fits on one row: your name, the language and sign out are in the account menu. On a computer the header shows your name, with your email when you point at it. The language switcher lists PT first.
+- The library searches once you stop typing, and the results always match what is in the search box.
+- The Move filter lists moves under their dance.
+- Video cards show up to four moves and how many more there are, and their thumbnails are sharper. Screen readers read each card's title, details and moves.
+- When no video matches the filters, the library offers to clear them. A student with no videos yet reads that teachers add the recordings after each class.
+- Admins see the number of users waiting for approval on the Admin tab in the header.
 
 ## 0.3.1
 

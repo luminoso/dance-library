@@ -40,9 +40,26 @@ test('setting videos replaces the page instead of appending to it', () => {
   };
   const next = libraryReducer(state, {
     type: 'SET_VIDEOS',
-    payload: { videos: [video('new')], total: 12, filterOptions: filterOptions('Salsa') },
+    payload: { request: 0, videos: [video('new')], total: 12, filterOptions: filterOptions('Salsa') },
   });
   assert.deepEqual(next.videos.map(v => v.id), ['new']);
   assert.equal(next.total, 12);
   assert.deepEqual(next.filterOptions.dances, [{ name: 'Salsa', count: 1 }]);
+});
+
+test('a response to an older request is dropped once a newer one is out', () => {
+  let state = libraryReducer(initialLibraryState, { type: 'REQUEST', payload: 1 });
+  state = libraryReducer(state, { type: 'REQUEST', payload: 2 });
+  const stale = libraryReducer(state, {
+    type: 'SET_VIDEOS',
+    payload: { request: 1, videos: [video('stale')], total: 1, filterOptions: filterOptions('Salsa') },
+  });
+  assert.equal(stale, state);
+  assert.equal(libraryReducer(state, { type: 'FINISH_LOADING', payload: 1 }).isLoading, true);
+
+  const fresh = libraryReducer(state, {
+    type: 'SET_VIDEOS',
+    payload: { request: 2, videos: [video('fresh')], total: 1, filterOptions: filterOptions('Salsa') },
+  });
+  assert.deepEqual(fresh.videos.map(v => v.id), ['fresh']);
 });

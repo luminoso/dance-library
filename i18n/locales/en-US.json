@@ -19,6 +19,7 @@
     "public": "Library",
     "admin": "Admin",
     "logout": "Logout",
+    "accountMenu": "Your account",
     "publicView": "Library",
     "adminDashboard": "Admin dashboard",
     "loading": "Loading library..."
@@ -31,6 +32,7 @@
     "moveNameLabel": "Move",
     "allMoves": "All moves",
     "reset": "Clear filters",
+    "moreFilters": "More filters",
     "categoryLabel": "Category",
     "allCategories": "All categories",
     "classes": "Classes",
@@ -48,17 +50,18 @@
   "library": {
     "noVideosFound": "No videos found",
     "emptyAdmin": "Your library is empty. Click below to add a video.",
-    "emptyPublic": "The library is empty. Please check back later.",
-    "adjustFilters": "Try adjusting your filters.",
+    "emptyPublic": "There are no videos for your classes yet. Teachers add the recordings after each class.",
+    "adjustFilters": "Clear the filters or search for another dance or move.",
     "addFirstVideo": "Add first video",
     "moves": "Moves",
     "noMovesRecorded": "No moves recorded",
+    "moreMoves": "+{{count}} more",
     "thumbnailAlt": "Thumbnail for {{videoName}}",
     "missingVideoId": "Missing video ID",
+    "videoUnavailable": "Video unavailable",
     "clickToFix": "Click to edit and fix",
     "needsFix": "Needs fix",
-    "heading": "Video library",
-    "cardLabel": "Open {{videoName}}, {{details}}"
+    "heading": "Video library"
   },
   "pagination": {
     "previous": "Previous",

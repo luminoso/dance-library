@@ -19,6 +19,7 @@
     "public": "Biblioteca",
     "admin": "Admin",
     "logout": "Sair",
+    "accountMenu": "A sua conta",
     "publicView": "Biblioteca",
     "adminDashboard": "Painel de admin",
     "loading": "A carregar a biblioteca..."
@@ -31,6 +32,7 @@
     "moveNameLabel": "Movimento",
     "allMoves": "Todos os movimentos",
     "reset": "Limpar filtros",
+    "moreFilters": "Mais filtros",
     "categoryLabel": "Categoria",
     "allCategories": "Todas as categorias",
     "classes": "Aulas",
@@ -48,17 +50,18 @@
   "library": {
     "noVideosFound": "Nenhum vídeo encontrado",
     "emptyAdmin": "A sua biblioteca está vazia. Clique abaixo para adicionar um vídeo.",
-    "emptyPublic": "A biblioteca está vazia. Por favor, volte mais tarde.",
-    "adjustFilters": "Tente ajustar os seus filtros.",
+    "emptyPublic": "Ainda não há vídeos das suas aulas. Os professores adicionam as gravações depois de cada aula.",
+    "adjustFilters": "Limpe os filtros ou pesquise outra dança ou movimento.",
     "addFirstVideo": "Adicionar o primeiro vídeo",
     "moves": "Movimentos",
     "noMovesRecorded": "Nenhum movimento registado",
+    "moreMoves": "+{{count}} mais",
     "thumbnailAlt": "Miniatura de {{videoName}}",
     "missingVideoId": "ID de vídeo em falta",
+    "videoUnavailable": "Vídeo indisponível",
     "clickToFix": "Clique para editar e corrigir",
     "needsFix": "Precisa de correção",
-    "heading": "Biblioteca de vídeos",
-    "cardLabel": "Abrir {{videoName}}, {{details}}"
+    "heading": "Biblioteca de vídeos"
   },
   "pagination": {
     "previous": "Anterior",

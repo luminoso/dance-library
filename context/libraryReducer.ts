@@ -9,14 +9,17 @@ export interface LibraryState {
   filterOptions: FilterOptions;
   taxonomy: FilterOptions;
   isLoading: boolean;
+  // Only the response to the newest request may land; an older one answered a Filter the Viewer has left.
+  latestRequest: number;
 }
 
 export type LibraryAction =
   | { type: 'SET_FILTERS'; payload: Filters }
   | { type: 'SET_PAGE'; payload: number }
-  | { type: 'SET_VIDEOS'; payload: { videos: DanceVideo[]; total: number; filterOptions: FilterOptions } }
+  | { type: 'REQUEST'; payload: number }
+  | { type: 'SET_VIDEOS'; payload: { request: number; videos: DanceVideo[]; total: number; filterOptions: FilterOptions } }
   | { type: 'SET_TAXONOMY'; payload: FilterOptions }
-  | { type: 'FINISH_LOADING' };
+  | { type: 'FINISH_LOADING'; payload: number };
 
 export const initialLibraryState: LibraryState = {
   videos: [],
@@ -26,6 +29,7 @@ export const initialLibraryState: LibraryState = {
   filterOptions: { dances: [], moves: [], classLevels: [], events: [] },
   taxonomy: { dances: [], moves: [], classLevels: [], events: [] },
   isLoading: true,
+  latestRequest: 0,
 };
 
 export const libraryReducer = (state: LibraryState, action: LibraryAction): LibraryState => {
@@ -34,7 +38,10 @@ export const libraryReducer = (state: LibraryState, action: LibraryAction): Libr
       return { ...state, filters: action.payload, page: 1 };
     case 'SET_PAGE':
       return { ...state, page: action.payload };
+    case 'REQUEST':
+      return { ...state, latestRequest: action.payload };
     case 'SET_VIDEOS':
+      if (action.payload.request !== state.latestRequest) return state;
       return {
         ...state,
         videos: action.payload.videos,
@@ -44,6 +51,7 @@ export const libraryReducer = (state: LibraryState, action: LibraryAction): Libr
     case 'SET_TAXONOMY':
       return { ...state, taxonomy: action.payload };
     case 'FINISH_LOADING':
+      if (action.payload !== state.latestRequest) return state;
       return { ...state, isLoading: false };
   }
 };

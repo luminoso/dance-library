@@ -12,9 +12,13 @@ export interface DropdownMenuItem {
 interface DropdownMenuProps {
     items: DropdownMenuItem[];
     className?: string;
+    label?: string;
+    icon?: React.ReactNode;
+    // Shown above the items, such as the account details in the phone header.
+    children?: React.ReactNode;
 }
 
-const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) => {
+const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', label, icon, children }) => {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -76,12 +80,13 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
             <button
                 ref={buttonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
-                aria-label={t('common.actionsMenu')}
+                className="p-2.5 md:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
+                aria-label={label ?? t('common.actionsMenu')}
+                title={label}
                 aria-expanded={isOpen}
                 aria-haspopup="true"
             >
-                <MoreVerticalIcon />
+                {icon ?? <MoreVerticalIcon />}
             </button>
 
             {isOpen && (
@@ -89,11 +94,12 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '' }) =>
                     ref={menuRef}
                     className="absolute right-0 top-full mt-1 z-50 min-w-40 bg-raised border border-hairline rounded-control shadow-overlay py-1 transition duration-entrance starting:opacity-0"
                 >
+                    {children}
                     {items.map((item, index) => (
                         <button
                             key={index}
                             onClick={() => handleItemClick(item)}
-                            className={`w-full flex items-center gap-2 px-3 py-2 text-small text-left transition ${item.isDestructive
+                            className={`w-full min-h-11 md:min-h-0 flex items-center gap-2 px-3 py-2 text-small text-left transition ${item.isDestructive
                                 ? 'text-error hover:bg-error/10'
                                 : 'text-ink hover:bg-surface'
                                 }`}
