@@ -1,4 +1,5 @@
 import { db, collections, generateId, serverTimestamp, getBatch } from '../db/firestore';
+import { cached } from '../utils/ttlCache';
 
 // Type definitions
 export interface DanceMove {
@@ -51,103 +52,120 @@ export class VideoService {
      * Create a new video with moves
      */
     async create(videoData: Omit<DanceVideo, 'id' | 'number_of_moves' | 'created_at' | 'updated_at'>, moves: Omit<DanceMove, 'id'>[]): Promise<DanceVideo> {
-        const id = generateId();
-        const now = serverTimestamp();
+        try {
+            const id = generateId();
+            const now = serverTimestamp();
 
-        const video = {
-            id,
-            ...videoData,
-            number_of_moves: moves.length,
-            created_at: now,
-            updated_at: now,
-        };
+            const video = {
+                id,
+                ...videoData,
+                number_of_moves: moves.length,
+                created_at: now,
+                updated_at: now,
+            };
 
-        const batch = getBatch();
+            const batch = getBatch();
 
-        // Create video document
-        batch.set(this.collection.doc(id), video);
+            // Create video document
+            batch.set(this.collection.doc(id), video);
 
-        // Create moves in subcollection
-        moves.forEach(move => {
-            const moveId = generateId();
-            const moveRef = this.collection.doc(id).collection('moves').doc(moveId);
-            batch.set(moveRef, {
-                id: moveId,
-                name: move.name,
-                timestamp: move.timestamp,
-            });
-        });
-
-        await batch.commit();
-
-        return { ...video, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), moves: moves.map((m, i) => ({ id: `move-${i}`, ...m })) };
-    }
-
-    /**
-     * Update video and optionally its moves
-     */
-    async update(videoId: string, updates: Partial<DanceVideo>, newMoves?: Omit<DanceMove, 'id'>[]): Promise<DanceVideo> {
-        const batch = getBatch();
-        const videoRef = this.collection.doc(videoId);
-
-        // Update video document
-        const videoUpdates: any = {
-            ...updates,
-            updated_at: serverTimestamp(),
-        };
-
-        if (newMoves) {
-            videoUpdates.number_of_moves = newMoves.length;
-
-            // Delete old moves
-            const oldMovesSnapshot = await videoRef.collection('moves').get();
-            oldMovesSnapshot.docs.forEach(doc => {
-                batch.delete(doc.ref);
-            });
-
-            // Add new moves
-            newMoves.forEach(move => {
+            // Create moves in subcollection
+            moves.forEach(move => {
                 const moveId = generateId();
-                const moveRef = videoRef.collection('moves').doc(moveId);
+                const moveRef = this.collection.doc(id).collection('moves').doc(moveId);
                 batch.set(moveRef, {
                     id: moveId,
                     name: move.name,
                     timestamp: move.timestamp,
                 });
             });
+
+            await batch.commit();
+
+            return { ...video, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), moves: moves.map((m, i) => ({ id: `move-${i}`, ...m })) };
+        } finally {
+            this.cache.clear();
         }
+    }
 
-        batch.update(videoRef, videoUpdates);
-        await batch.commit();
+    /**
+     * Update video and optionally its moves
+     */
+    async update(videoId: string, updates: Partial<DanceVideo>, newMoves?: Omit<DanceMove, 'id'>[]): Promise<DanceVideo> {
+        try {
+            const batch = getBatch();
+            const videoRef = this.collection.doc(videoId);
 
-        return this.getById(videoId) as Promise<DanceVideo>;
+            // Update video document
+            const videoUpdates: any = {
+                ...updates,
+                updated_at: serverTimestamp(),
+            };
+
+            if (newMoves) {
+                videoUpdates.number_of_moves = newMoves.length;
+
+                // Delete old moves
+                const oldMovesSnapshot = await videoRef.collection('moves').get();
+                oldMovesSnapshot.docs.forEach(doc => {
+                    batch.delete(doc.ref);
+                });
+
+                // Add new moves
+                newMoves.forEach(move => {
+                    const moveId = generateId();
+                    const moveRef = videoRef.collection('moves').doc(moveId);
+                    batch.set(moveRef, {
+                        id: moveId,
+                        name: move.name,
+                        timestamp: move.timestamp,
+                    });
+                });
+            }
+
+            batch.update(videoRef, videoUpdates);
+            await batch.commit();
+
+            return this.getById(videoId) as Promise<DanceVideo>;
+        } finally {
+            this.cache.clear();
+        }
     }
 
     /**
      * Delete video and all its moves
      */
     async delete(videoId: string): Promise<void> {
-        const batch = getBatch();
-        const videoRef = this.collection.doc(videoId);
+        try {
+            const batch = getBatch();
+            const videoRef = this.collection.doc(videoId);
 
-        // Delete all moves in subcollection
-        const movesSnapshot = await videoRef.collection('moves').get();
-        movesSnapshot.docs.forEach(doc => {
-            batch.delete(doc.ref);
-        });
+            // Delete all moves in subcollection
+            const movesSnapshot = await videoRef.collection('moves').get();
+            movesSnapshot.docs.forEach(doc => {
+                batch.delete(doc.ref);
+            });
 
-        // Delete video document
-        batch.delete(videoRef);
+            // Delete video document
+            batch.delete(videoRef);
 
-        await batch.commit();
+            await batch.commit();
+        } finally {
+            this.cache.clear();
+        }
     }
 
     /**
      * Get every video with its moves loaded
      */
-    // ponytail: whole collection per request (ADR-0002); cache the fetched set if it grows past a few thousand.
-    // ponytail: one moves fetch per video; collapse with a collectionGroup('moves') query if the round trips hurt.
-    async getAll(): Promise<DanceVideo[]> {
+    // Callers share the cached array and videos, so they must not mutate them.
+    // ponytail: one load reads every video and move (ADR-0002); storing moves as an array on the video document cuts it to one read per video.
+    getAll(): Promise<DanceVideo[]> {
+        return this.cache.get();
+    }
+
+    // Writers clear it; the TTL only bounds how long the backfill script's writes take to show.
+    private cache = cached(async () => {
         const snapshot = await this.collection.get();
 
         return Promise.all(
@@ -158,123 +176,139 @@ export class VideoService {
                 return video;
             })
         );
-    }
+    }, 15 * 60 * 1000);
 
     /**
      * Rename a tag (dance name or move name) across all videos
      */
     async renameTag(tagType: 'dance' | 'move', oldName: string, newName: string): Promise<number> {
-        let count = 0;
+        try {
+            let count = 0;
 
-        if (tagType === 'dance') {
-            const snapshot = await this.collection.where('dance_name', '==', oldName).get();
-            const batch = getBatch();
+            if (tagType === 'dance') {
+                const snapshot = await this.collection.where('dance_name', '==', oldName).get();
+                const batch = getBatch();
 
-            snapshot.docs.forEach(doc => {
-                batch.update(doc.ref, { dance_name: newName, updated_at: serverTimestamp() });
-                count++;
-            });
+                snapshot.docs.forEach(doc => {
+                    batch.update(doc.ref, { dance_name: newName, updated_at: serverTimestamp() });
+                    count++;
+                });
 
-            if (count > 0) await batch.commit();
-        } else {
-            // For moves, we need to iterate through all videos
-            const snapshot = await this.collection.get();
+                if (count > 0) await batch.commit();
+            } else {
+                // For moves, we need to iterate through all videos
+                const snapshot = await this.collection.get();
 
-            for (const doc of snapshot.docs) {
-                const movesSnapshot = await doc.ref.collection('moves').where('name', '==', oldName).get();
+                for (const doc of snapshot.docs) {
+                    const movesSnapshot = await doc.ref.collection('moves').where('name', '==', oldName).get();
 
-                if (!movesSnapshot.empty) {
-                    const batch = getBatch();
-                    movesSnapshot.docs.forEach(moveDoc => {
-                        batch.update(moveDoc.ref, { name: newName });
-                        count++;
-                    });
-                    batch.update(doc.ref, { updated_at: serverTimestamp() });
-                    await batch.commit();
+                    if (!movesSnapshot.empty) {
+                        const batch = getBatch();
+                        movesSnapshot.docs.forEach(moveDoc => {
+                            batch.update(moveDoc.ref, { name: newName });
+                            count++;
+                        });
+                        batch.update(doc.ref, { updated_at: serverTimestamp() });
+                        await batch.commit();
+                    }
                 }
             }
-        }
 
-        return count;
+            return count;
+        } finally {
+            this.cache.clear();
+        }
     }
 
     /**
      * Delete a tag
      */
     async deleteTag(tagType: 'dance' | 'move', name: string): Promise<number> {
-        let count = 0;
+        try {
+            let count = 0;
 
-        if (tagType === 'dance') {
-            // Delete all videos with this dance name
-            const snapshot = await this.collection.where('dance_name', '==', name).get();
+            if (tagType === 'dance') {
+                // Delete all videos with this dance name
+                const snapshot = await this.collection.where('dance_name', '==', name).get();
 
-            for (const doc of snapshot.docs) {
-                await this.delete(doc.id);
-                count++;
-            }
-        } else {
-            // Remove move from all videos
-            const snapshot = await this.collection.get();
+                for (const doc of snapshot.docs) {
+                    await this.delete(doc.id);
+                    count++;
+                }
+            } else {
+                // Remove move from all videos
+                const snapshot = await this.collection.get();
 
-            for (const doc of snapshot.docs) {
-                const movesSnapshot = await doc.ref.collection('moves').where('name', '==', name).get();
+                for (const doc of snapshot.docs) {
+                    const movesSnapshot = await doc.ref.collection('moves').where('name', '==', name).get();
 
-                if (!movesSnapshot.empty) {
-                    const batch = getBatch();
-                    movesSnapshot.docs.forEach(moveDoc => {
-                        batch.delete(moveDoc.ref);
-                        count++;
-                    });
+                    if (!movesSnapshot.empty) {
+                        const batch = getBatch();
+                        movesSnapshot.docs.forEach(moveDoc => {
+                            batch.delete(moveDoc.ref);
+                            count++;
+                        });
 
-                    // Update video's move count
-                    const remainingCount = (await doc.ref.collection('moves').get()).size - movesSnapshot.size;
-                    batch.update(doc.ref, {
-                        number_of_moves: remainingCount,
-                        updated_at: serverTimestamp()
-                    });
+                        // Update video's move count
+                        const remainingCount = (await doc.ref.collection('moves').get()).size - movesSnapshot.size;
+                        batch.update(doc.ref, {
+                            number_of_moves: remainingCount,
+                            updated_at: serverTimestamp()
+                        });
 
-                    await batch.commit();
+                        await batch.commit();
+                    }
                 }
             }
-        }
 
-        return count;
+            return count;
+        } finally {
+            this.cache.clear();
+        }
     }
 
     /**
      * Rename a category
      */
     async renameCategory(categoryType: 'class' | 'event', oldName: string, newName: string): Promise<number> {
-        const field = categoryType === 'class' ? 'class_level' : 'event';
-        const snapshot = await this.collection.where(field, '==', oldName).get();
+        try {
+            const field = categoryType === 'class' ? 'class_level' : 'event';
+            const snapshot = await this.collection.where(field, '==', oldName).get();
 
-        if (snapshot.empty) return 0;
+            if (snapshot.empty) return 0;
 
-        const batch = getBatch();
-        snapshot.docs.forEach(doc => {
-            batch.update(doc.ref, { [field]: newName, updated_at: serverTimestamp() });
-        });
+            const batch = getBatch();
+            snapshot.docs.forEach(doc => {
+                batch.update(doc.ref, { [field]: newName, updated_at: serverTimestamp() });
+            });
 
-        await batch.commit();
-        return snapshot.size;
+            await batch.commit();
+            return snapshot.size;
+        } finally {
+            this.cache.clear();
+        }
     }
 
     /**
      * Delete a category
      */
     async deleteCategory(categoryType: 'class' | 'event', name: string): Promise<number> {
-        const field = categoryType === 'class' ? 'class_level' : 'event';
-        const snapshot = await this.collection.where(field, '==', name).get();
+        try {
+            const field = categoryType === 'class' ? 'class_level' : 'event';
+            const snapshot = await this.collection.where(field, '==', name).get();
 
-        if (snapshot.empty) return 0;
+            if (snapshot.empty) return 0;
 
-        const batch = getBatch();
-        snapshot.docs.forEach(doc => {
-            batch.update(doc.ref, { [field]: '', updated_at: serverTimestamp() });
-        });
+            const batch = getBatch();
+            snapshot.docs.forEach(doc => {
+                batch.update(doc.ref, { [field]: '', updated_at: serverTimestamp() });
+            });
 
-        await batch.commit();
-        return snapshot.size;
+            await batch.commit();
+            return snapshot.size;
+        } finally {
+            this.cache.clear();
+        }
     }
 }
 

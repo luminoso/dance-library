@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- The library reads the database far less often, so it stays within Firestore's free daily reads. Deployers: `scripts/deploy.sh` now runs the server on one Cloud Run instance, applied on the next server deploy.
+
 ## 0.5.2
 
 - Sign-in is with Google only. The Facebook and Microsoft buttons are gone from the sign-in page.

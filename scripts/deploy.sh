@@ -62,6 +62,7 @@ if [ "$TARGET" != "web" ]; then
     --source server \
     --region "$REGION" \
     --project "$PROJECT" \
+    --max-instances 1 \
     --update-env-vars "NODE_ENV=production,CLIENT_URL=$CLIENT_URL"
 fi
 

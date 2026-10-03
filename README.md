@@ -76,7 +76,7 @@ Copy `scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill
 
 `firebase.json` names the Cloud Run service and its region in the rewrites for `/api/**` and `/video/**`. Change them there to match `RUN_SERVICE` and `GCP_REGION`.
 
-`scripts/deploy.sh [server|web|all]` deploys `all` by default. It warns about uncommitted changes, checks the `gcloud` and Firebase logins, then type-checks, builds and tests the client and the server. After that it deploys the server to Cloud Run with `NODE_ENV=production` and `CLIENT_URL`, and the client to Firebase Hosting.
+`scripts/deploy.sh [server|web|all]` deploys `all` by default. It warns about uncommitted changes, checks the `gcloud` and Firebase logins, then type-checks, builds and tests the client and the server. After that it deploys the server to Cloud Run with `NODE_ENV=production` and `CLIENT_URL`, capped at one instance because each instance keeps its own copy of the video list, and the client to Firebase Hosting.
 
 The script does not set the server's Firebase credentials. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` on the Cloud Run service once, for example in the Cloud Run console. Later deploys keep them. On a new project the first server deploy creates the service, but it cannot start until those three are set.
 
