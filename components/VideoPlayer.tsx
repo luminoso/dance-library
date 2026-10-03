@@ -3,7 +3,6 @@ import type { DanceVideo } from '../types';
 import BackIcon from './icons/BackIcon';
 import EditIcon from './icons/EditIcon';
 import DeleteIcon from './icons/DeleteIcon';
-import InfoIcon from './icons/InfoIcon';
 import SearchIcon from './icons/SearchIcon';
 import Button from './common/Button';
 import Modal from './common/Modal';
@@ -53,7 +52,7 @@ const SkeletonPanels: React.FC = () => (
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const { t, language } = useTranslation();
-  const { user, fetchAndShowDanceInfo } = useAppContext();
+  const { user } = useAppContext();
   const { taxonomy, updateVideo, deleteVideo, setFilters } = useLibrary();
   const navigate = useNavigate();
   const isApiReady = useYouTubeApi();
@@ -362,17 +361,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
           </div>
 
           <div className={`lg:self-start ${PANEL_CLASS}`}>
-            <div className="flex items-start gap-4">
-              <p aria-hidden="true" className="min-w-0 break-words text-h1 lg:text-display text-ink">{name}</p>
-              <button
-                onClick={() => fetchAndShowDanceInfo(video.danceName)}
-                className="shrink-0 p-2.5 lg:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
-                title={t('videoPlayer.getDanceInfo')}
-                aria-label={t('videoPlayer.getDanceInfo')}
-              >
-                <InfoIcon />
-              </button>
-            </div>
+            <p aria-hidden="true" className="break-words text-h1 lg:text-display text-ink">{name}</p>
             {context && <p className="text-small text-ink-muted mt-1">{context}</p>}
             {video.date && (
               <p className="text-small text-ink-muted tabular-nums mt-1">

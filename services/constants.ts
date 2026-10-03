@@ -6,9 +6,6 @@ export const ADD_NEW_TAG_VALUE = '__ADD_NEW__';
 // Pagination constants
 export const VIDEOS_PER_PAGE = 24;
 
-// Gemini AI Configuration
-export const GEMINI_MODEL_NAME = 'gemini-2.5-flash';
-
 // Component-specific constants
 export const DEFAULT_PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25];
 export const INITIAL_FILTERS = {

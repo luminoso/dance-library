@@ -84,7 +84,6 @@
     "noMoves": "No moves were timestamped for this video.",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Add notes about this video...",
-    "getDanceInfo": "Get information about this dance",
     "classLevel": "Class level",
     "event": "Event",
     "loading": "Loading video...",
@@ -416,9 +415,6 @@
       "updated": "Categories updated successfully!",
       "update_failed": "Failed to update categories. Please refresh and try again."
     },
-    "gemini": {
-      "error": "Could not retrieve information about this dance."
-    },
     "auth": {
       "permissionDenied": "Permission denied: you do not have the required permissions for this action."
     },
@@ -429,9 +425,5 @@
       "loadFailed": "Could not load the users.",
       "auditLoadFailed": "Could not load the audit log."
     }
-  },
-  "geminiModal": {
-    "title": "About {{danceName}}",
-    "loading": "Getting information about this dance"
   }
 }

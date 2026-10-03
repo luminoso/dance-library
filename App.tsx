@@ -19,7 +19,6 @@ import ToastContainer from './components/common/ToastContainer';
 import PageHeader from './components/common/PageHeader';
 import Button from './components/common/Button';
 import DropdownMenu from './components/common/DropdownMenu';
-import GeminiInfoModal from './components/common/GeminiInfoModal';
 import { useRouteMatch } from './hooks/useRouteMatch';
 import Link from './components/routing/Link';
 import { useNavigate, useRouter } from './hooks/useRouter';
@@ -55,7 +54,7 @@ const LibraryPage = () => {
 
 const App: React.FC = () => {
   const { t } = useTranslation();
-  const { user, logout, geminiInfo } = useAppContext();
+  const { user, logout } = useAppContext();
   const { path } = useRouter();
   const navigate = useNavigate();
 
@@ -193,7 +192,6 @@ const App: React.FC = () => {
   return (
     <LibraryProvider>
       <ToastContainer />
-      {geminiInfo.isOpen && <GeminiInfoModal />}
       {isAdmin ? <AdminProvider>{page}</AdminProvider> : page}
     </LibraryProvider>
   );

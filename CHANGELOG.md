@@ -3,6 +3,7 @@
 ## 0.6.0
 
 - The library reads the database far less often, so it stays within Firestore's free daily reads. Deployers: `scripts/deploy.sh` now runs the server on one Cloud Run instance, applied on the next server deploy.
+- The dance information button and its window are gone from the video page. They never worked without a Gemini key, and a key would have been readable in the site's public code.
 
 ## 0.5.2
 

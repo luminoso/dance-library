@@ -84,7 +84,6 @@
     "noMoves": "Nenhum movimento foi marcado neste vídeo.",
     "descriptionLabel": "Descrição",
     "descriptionPlaceholder": "Adicione notas sobre este vídeo...",
-    "getDanceInfo": "Obter informação sobre esta dança",
     "classLevel": "Nível da aula",
     "event": "Evento",
     "loading": "A carregar o vídeo...",
@@ -416,9 +415,6 @@
       "updated": "Categorias atualizadas com sucesso!",
       "update_failed": "Falha ao atualizar as categorias. Por favor, atualize a página e tente novamente."
     },
-    "gemini": {
-      "error": "Não foi possível obter informação sobre esta dança."
-    },
     "auth": {
       "permissionDenied": "Acesso negado: não tem as permissões necessárias para esta ação."
     },
@@ -429,9 +425,5 @@
       "loadFailed": "Não foi possível carregar os utilizadores.",
       "auditLoadFailed": "Não foi possível carregar o registo de auditoria."
     }
-  },
-  "geminiModal": {
-    "title": "Sobre {{danceName}}",
-    "loading": "A obter informação sobre esta dança"
   }
 }

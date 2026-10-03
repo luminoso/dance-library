@@ -1,18 +1,8 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { Toast, User } from '../types';
 import { apiBackendService as backendService } from '../services/apiBackend';
-import { getDanceStyleInfo } from '../services/geminiService';
 import { useTranslation } from '../i18n';
 import { loginBackendService } from '../services/login_backend';
-
-interface GeminiInfo {
-  isOpen: boolean;
-  title: string;
-  content: string;
-  isLoading: boolean;
-}
-
-const CLOSED_GEMINI_INFO: GeminiInfo = { isOpen: false, title: '', content: '', isLoading: false };
 
 export type SignInOutcome = 'pending' | 'rejected';
 
@@ -25,9 +15,6 @@ interface AppContextType {
   toasts: Toast[];
   showToast: (message: string, type?: Toast['type']) => void;
   removeToast: (id: string) => void;
-  geminiInfo: GeminiInfo;
-  fetchAndShowDanceInfo: (danceName: string) => Promise<void>;
-  closeGeminiInfo: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -37,7 +24,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [user, setUser] = useState<User | null>(null);
   const [signInOutcome, setSignInOutcome] = useState<SignInOutcome | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [geminiInfo, setGeminiInfo] = useState<GeminiInfo>(CLOSED_GEMINI_INFO);
 
   const removeToast = useCallback((id: string) => {
     setToasts(current => current.filter(toast => toast.id !== id));
@@ -129,22 +115,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSignInOutcome(null);
   }, [user]);
 
-  const fetchAndShowDanceInfo = useCallback(async (danceName: string) => {
-    setGeminiInfo({ isOpen: true, title: t('geminiModal.title', { danceName }), content: '', isLoading: true });
-    let content: string;
-    try {
-      content = await getDanceStyleInfo(danceName);
-    } catch (error) {
-      console.error('Gemini fetch failed:', error);
-      content = t('toasts.gemini.error');
-    }
-    setGeminiInfo(current => ({ ...current, content, isLoading: false }));
-  }, [t]);
-
-  const closeGeminiInfo = useCallback(() => setGeminiInfo(CLOSED_GEMINI_INFO), []);
-
   return (
-    <AppContext.Provider value={{ user, signInOutcome, login, checkAgain, logout, toasts, showToast, removeToast, geminiInfo, fetchAndShowDanceInfo, closeGeminiInfo }}>
+    <AppContext.Provider value={{ user, signInOutcome, login, checkAgain, logout, toasts, showToast, removeToast }}>
       {children}
     </AppContext.Provider>
   );

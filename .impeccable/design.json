@@ -305,7 +305,7 @@
       {
         "name": "narrow",
         "value": "720px",
-        "purpose": "The privacy policy, the terms and the dance info modal."
+        "purpose": "The privacy policy and the terms."
       },
       {
         "name": "dialog",
