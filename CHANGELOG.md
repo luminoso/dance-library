@@ -2,17 +2,21 @@
 
 ## 0.4.0
 
-- On a phone, a video's moves sit right under the player and its title is smaller. Tapping anywhere on a move's row plays the video from that move, and the magnifier at the end of the row lists the other videos with that move.
+- On a phone, a video's moves sit right under the player and scroll with the page, and its title is smaller. Tapping anywhere on a move's row plays the video from that move, and the magnifier at the end of the row lists the other videos with that move. Screen readers reach the video's title as the page heading before the moves.
 - Playback speed offers 0.5x.
 - Opening a video or another page starts at the top of the page.
-- On a phone, the library opens with the search and the Dance filter. Category, Move and Sort sit behind More filters, which shows how many of them are in use.
-- On a phone, the header fits on one row: your name, the language and sign out are in the account menu. On a computer the header shows your name, with your email when you point at it. The language switcher lists PT first.
+- On a phone, the library opens with the search and the Dance filter. Category, Move and Sort sit behind More filters, which shows how many of them are in use, and Clear filters appears once a filter or the sort is changed.
+- On a phone, the header fits on one row, with your name, email, language and Sign out in the account menu; admins keep the Library and Admin tabs in a row under it. On a computer the header shows your name, with your email when you point at it.
+- The language switcher lists PT first.
+- In English, Logout is now called Sign out.
 - The library searches once you stop typing, and the results always match what is in the search box.
 - The Move filter lists moves under their dance.
-- Video cards show up to four moves and how many more there are, and their thumbnails are sharper. Screen readers read each card's title, details and moves.
+- Video cards show up to four moves and how many more there are, and their thumbnails are sharper. Screen readers read each card's title, details and moves, without repeating the title for the thumbnail.
 - When no video matches the filters, the library offers to clear them. A student with no videos yet reads that teachers add the recordings after each class.
-- Admins see the number of users waiting for approval on the Admin tab in the header.
-- An account waiting for approval now sees a page that says a teacher approves new accounts, with buttons to check again and to use another account. A refused account is told to ask a teacher. The sign-in page speaks to students and teachers.
+- Admins see the number of users waiting for approval on the Admin tab in the header, and screen readers read the count as users waiting for approval there and in the admin menu.
+- An account waiting for approval now sees a page that says a teacher approves new accounts, with buttons to check again and to use another account; if the check fails, an error says so. A refused account is told to ask a teacher. Screen readers move to the message when it appears.
+- The sign-in page speaks to students and teachers.
+- The audit log no longer records a sign-out when an account that is waiting or refused chooses Use another account.
 - Choosing Google or Microsoft at sign-in shows the account chooser, so another account can be picked.
 - Error messages stay on screen for 10 seconds, and screen readers announce each message once.
 - Date pickers, dropdown lists and scrollbars use their dark form throughout the site.
@@ -22,14 +26,16 @@
 - Teachers can take a move's time from the video while it plays: Now beside a move's time fills in the current time, and Add move at current time starts a new move there. This works when adding a video and when editing one.
 - The add video form shows one player, which also reads the video's length, and the move list grows with the moves instead of scrolling inside a small box. Editing a video uses the player already on the page instead of a second copy.
 - Once a video is added, its page opens.
-- Adding a video goes by one name, Add video, in the header, the admin menu and the form. The options to add a new dance, class level, event or move no longer carry dashes.
+- Adding a video goes by one name, Add video, in the header, the admin menu and the form.
+- The options to add a new dance, class level, event or move no longer carry dashes.
 - Deleting a dance that still has videos asks for the dance's name to be typed first, and offers to merge it into another dance instead, which keeps the videos.
 - Rejecting a waiting user and revoking an approved user's access both ask for confirmation.
 - Cancelling the add video form after typing anything asks before throwing the draft away.
-- In Manage dances, Manage moves and Manage categories, Delete sits apart from Rename and Merge, and all three buttons are easier to tap on a phone.
+- In Manage dances, Manage moves and Manage categories, Delete sits apart from Rename and Merge.
 - On a phone, the admin pages are a row of tabs above the page instead of a six-row menu, and the current one is scrolled into view.
-- On a phone, the users table scrolls sideways under a pinned actions column, so approving or rejecting someone no longer means scrolling to the far right, and emails stay on one line.
-- On a phone, the fields, category choices, column headers and menu buttons on the admin pages are large enough to tap.
+- On a phone, the users table scrolls sideways under a pinned actions column, so approving or rejecting someone no longer means scrolling to the far right, and emails stay on one line. The actions menu of the last rows opens in full instead of being cut off by the table.
+- On a phone, the fields, category choices, column headers, row buttons and menu buttons on the admin pages are large enough to tap, and so are the page numbers under the library, the magnifier beside each move and the buttons in confirmation windows.
+- Ctrl-click, Cmd-click or middle-click on a link opens it in a new tab.
 
 ## 0.3.1
 

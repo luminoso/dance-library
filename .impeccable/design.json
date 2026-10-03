@@ -207,7 +207,7 @@
       },
       "h1": {
         "displayName": "H1",
-        "purpose": "The product name in the header."
+        "purpose": "The product name in the header (H2 size below 768px) and the video title below 1024px."
       },
       "h2": {
         "displayName": "H2",
@@ -243,7 +243,7 @@
       {
         "name": "tab-row-rule",
         "value": "inset 0 -1px 0 var(--color-hairline)",
-        "purpose": "Hairline baseline painted inside a scrolling tab row; not depth."
+        "purpose": "Hairline baseline painted inside a scrolling tab row; not depth. Turned to the left edge, it rules off the users table's pinned actions column."
       }
     ],
     "motion": [
@@ -340,7 +340,7 @@
       "refersTo": "field-filter",
       "description": "Filter bar search and selects; the border turns amber while a filter is applied.",
       "html": "<div class=\"ds-filter\"><label class=\"ds-filter-label\" for=\"ds-q\">Search</label><div class=\"ds-filter-wrap\"><span class=\"ds-filter-icon\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></span><input id=\"ds-q\" class=\"ds-field-filter ds-field-search\" placeholder=\"Title, dance or move\"></div></div><div class=\"ds-filter\"><label class=\"ds-filter-label\" for=\"ds-d\">Dance</label><select id=\"ds-d\" class=\"ds-field-filter is-applied\"><option>Kizomba (12)</option></select></div>",
-      "css": ".ds-filter { display: block; margin-bottom: 16px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-filter-label { display: block; font-size: 0.75rem; line-height: 1.3; font-weight: 500; color: var(--color-ink-muted); margin-bottom: 4px; } .ds-filter-wrap { position: relative; } .ds-filter-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); pointer-events: none; display: flex; } .ds-field-filter { width: 100%; height: 40px; padding: 8px 16px; background: var(--color-raised); color: var(--color-ink); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-variant-numeric: tabular-nums; border: 1px solid var(--color-hairline); border-radius: var(--radius-control); transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-field-search { padding-left: 48px; } .ds-field-filter::placeholder { color: var(--color-ink-muted); } .ds-field-filter.is-applied { border-color: var(--color-signal); } .ds-field-filter:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
+      "css": ".ds-filter { display: block; margin-bottom: 16px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-filter-label { display: block; font-size: 0.75rem; line-height: 1.3; font-weight: 500; color: var(--color-ink-muted); margin-bottom: 4px; } .ds-filter-wrap { position: relative; } .ds-filter-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); pointer-events: none; display: flex; } .ds-field-filter { width: 100%; height: 40px; padding: 8px 16px; background: var(--color-raised); color: var(--color-ink); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-variant-numeric: tabular-nums; border: 1px solid var(--color-hairline); border-radius: var(--radius-control); transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-field-search { padding-left: 48px; } .ds-field-filter::placeholder { color: var(--color-ink-muted); } .ds-field-filter.is-applied { border-color: var(--color-signal); } .ds-field-filter:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } @media (width < 1024px) { .ds-field-filter { height: 44px; } }"
     },
     {
       "name": "Tab Row",
