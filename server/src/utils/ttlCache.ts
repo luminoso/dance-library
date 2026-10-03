@@ -1,6 +1,4 @@
-/**
- * Keeps one loaded value for ttlMs, with concurrent gets sharing a single load.
- */
+/** Keeps one loaded value for ttlMs; concurrent gets share a single load. */
 export function cached<T>(load: () => Promise<T>, ttlMs: number, now = Date.now) {
     let value: { data: T; expires: number } | null = null;
     let inflight: Promise<T> | null = null;

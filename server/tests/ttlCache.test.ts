@@ -57,10 +57,22 @@ test('a load in flight during clear is not stored', async () => {
     cache.clear();
     const after = cache.get();
     assert.equal(pending.length, 2);
-    pending[0]('old');
     pending[1]('new');
-    assert.equal(await before, 'old');
     assert.equal(await after, 'new');
+    pending[0]('old');
+    assert.equal(await before, 'old');
     assert.equal(await cache.get(), 'new');
     assert.equal(pending.length, 2);
+});
+
+test('a load that fails after clear does not drop the newer load', async () => {
+    const rejects: ((error: Error) => void)[] = [];
+    const cache = cached(() => new Promise<string>((_, reject) => rejects.push(reject)), 1000, () => 0);
+    const before = cache.get();
+    cache.clear();
+    cache.get();
+    rejects[0](new Error('old'));
+    await assert.rejects(before, /old/);
+    cache.get();
+    assert.equal(rejects.length, 2);
 });
