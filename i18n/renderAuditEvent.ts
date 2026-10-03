@@ -1,4 +1,5 @@
 import { AuditLogEntry } from '../types';
+import { fold } from '../services/fold';
 
 type Translate = (key: string, options?: Record<string, string | number>) => string;
 
@@ -15,6 +16,29 @@ export const AUDIT_GROUPS: Record<AuditGroup, string[]> = {
 export function auditGroup(entry: AuditLogEntry): AuditGroup | 'other' {
     const groups = Object.keys(AUDIT_GROUPS) as AuditGroup[];
     return groups.find(group => entry.kind && AUDIT_GROUPS[group].includes(entry.kind)) ?? 'other';
+}
+
+export const EMPTY_AUDIT_FILTERS = { search: '', who: '', type: '', from: '', to: '' };
+export type AuditFilters = typeof EMPTY_AUDIT_FILTERS;
+
+const localDay = (day: string, offset = 0): number => {
+    const date = new Date(`${day}T00:00`);
+    date.setDate(date.getDate() + offset);
+    return date.getTime();
+};
+
+/** From and To are inclusive local days; the search covers the rendered text and the user name. */
+export function auditMatcher(filters: AuditFilters): (entry: AuditLogEntry, text: string) => boolean {
+    const search = fold(filters.search.trim());
+    const from = filters.from ? localDay(filters.from) : -Infinity;
+    const toExclusive = filters.to ? localDay(filters.to, 1) : Infinity;
+    return (entry, text) => {
+        const time = new Date(entry.timestamp).getTime();
+        return (!search || fold(text).includes(search) || fold(entry.userName).includes(search)) &&
+            (!filters.who || entry.userName === filters.who) &&
+            (!filters.type || auditGroup(entry) === filters.type) &&
+            time >= from && time < toExclusive;
+    };
 }
 
 export function renderAuditChanges(entry: AuditLogEntry, t: Translate): string[] {

@@ -11,7 +11,7 @@ A YouTube recording of one dance class or event, tagged with one Dance and any n
 _Avoid_: movie, clip, item
 
 **Title**:
-The YouTube title of a Video, read from YouTube when the Video is saved. Shown before the Dance wherever a Video is named.
+The YouTube title of a Video, read from YouTube when the Video is saved. Shown before the Dance on library cards, the video page and link previews.
 _Avoid_: name, heading
 
 **Dance**:

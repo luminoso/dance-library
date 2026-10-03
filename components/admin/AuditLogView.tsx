@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { AuditLogEntry } from '../../types';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
 import { apiBackendService as backendService } from '../../services/apiBackend';
-import { AUDIT_GROUPS, auditGroup, renderAuditChanges, renderAuditEvent } from '../../i18n/renderAuditEvent';
+import { AUDIT_GROUPS, EMPTY_AUDIT_FILTERS, auditGroup, auditMatcher, renderAuditChanges, renderAuditEvent } from '../../i18n/renderAuditEvent';
 import Button from '../common/Button';
 import Pagination from '../common/Pagination';
 import { CELL_CLASS, ROW_CLASS, SORT_BUTTON_CLASS, TH_CLASS } from '../common/table';
@@ -12,13 +12,6 @@ const PER_PAGE = 50;
 const FIELD_CLASS = 'max-w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const LABEL_CLASS = 'block text-micro text-ink-muted mb-1';
 const HEAD_CLASS = `${TH_CLASS} sticky top-0 bg-surface`;
-const EMPTY_FILTERS = { search: '', who: '', type: '', from: '', to: '' };
-
-const dayStart = (day: string, offset = 0): number => {
-  const date = new Date(`${day}T00:00`);
-  date.setDate(date.getDate() + offset);
-  return date.getTime();
-};
 
 const AuditLogView: React.FC = () => {
   const { t, language } = useTranslation();
@@ -27,24 +20,34 @@ const AuditLogView: React.FC = () => {
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(EMPTY_AUDIT_FILTERS);
   const [oldestFirst, setOldestFirst] = useState(false);
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const scrollBox = useRef<HTMLDivElement>(null);
 
+  // Once per mount on purpose: opening the Audit tab refetches, a language change does not.
   useEffect(() => {
+    let active = true;
     backendService.getAuditLog()
       .then(log => {
+        if (!active) return;
         setEntries(log.data);
         setTotal(log.total);
       })
       .catch(error => {
         console.error('Failed to load the audit log:', error);
+        if (!active) return;
         setFailed(true);
-        showToast(t('toasts.admin.loadFailed'), 'error');
+        showToast(t('toasts.admin.auditLoadFailed'), 'error');
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => active && setIsLoading(false));
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    scrollBox.current?.scrollTo({ top: 0 });
+  }, [page, filters, oldestFirst]);
 
   const rows = useMemo(() => entries.map(entry => ({
     entry,
@@ -58,19 +61,13 @@ const AuditLogView: React.FC = () => {
   const groups = useMemo(() => [...Object.keys(AUDIT_GROUPS), 'other'].filter(group => rows.some(row => row.group === group)), [rows]);
 
   const filtered = useMemo(() => {
-    const search = filters.search.trim().toLowerCase();
-    const from = filters.from ? dayStart(filters.from) : -Infinity;
-    const toExclusive = filters.to ? dayStart(filters.to, 1) : Infinity;
+    const matches = auditMatcher(filters);
     return rows
-      .filter(row =>
-        (!search || row.text.toLowerCase().includes(search) || row.entry.userName.toLowerCase().includes(search)) &&
-        (!filters.who || row.entry.userName === filters.who) &&
-        (!filters.type || row.group === filters.type) &&
-        row.time >= from && row.time < toExclusive)
+      .filter(row => matches(row.entry, row.text))
       .sort((a, b) => (oldestFirst ? a.time - b.time : b.time - a.time));
   }, [rows, filters, oldestFirst]);
 
-  const setFilter = (patch: Partial<typeof EMPTY_FILTERS>) => {
+  const setFilter = (patch: Partial<typeof EMPTY_AUDIT_FILTERS>) => {
     setFilters(current => ({ ...current, ...patch }));
     setPage(1);
   };
@@ -113,27 +110,30 @@ const AuditLogView: React.FC = () => {
         </select>
         <div>
           <label htmlFor="audit-from" className={LABEL_CLASS}>{t('auditLog.filters.from')}</label>
-          <input id="audit-from" type="date" value={filters.from} onChange={e => setFilter({ from: e.target.value })} className={`${FIELD_CLASS} scheme-dark`} />
+          <input id="audit-from" type="date" value={filters.from} max={filters.to} onChange={e => setFilter({ from: e.target.value })} className={`${FIELD_CLASS} scheme-dark`} />
         </div>
         <div>
           <label htmlFor="audit-to" className={LABEL_CLASS}>{t('auditLog.filters.to')}</label>
-          <input id="audit-to" type="date" value={filters.to} onChange={e => setFilter({ to: e.target.value })} className={`${FIELD_CLASS} scheme-dark`} />
+          <input id="audit-to" type="date" value={filters.to} min={filters.from} onChange={e => setFilter({ to: e.target.value })} className={`${FIELD_CLASS} scheme-dark`} />
         </div>
         {hasFilter && (
-          <Button variant="secondary" onClick={() => setFilter(EMPTY_FILTERS)}>{t('filter.reset')}</Button>
+          <Button variant="secondary" onClick={() => setFilter(EMPTY_AUDIT_FILTERS)}>{t('filter.reset')}</Button>
         )}
       </div>
 
-      {isLoading ? (
-        <p role="status" className="sr-only">{t('common.loading')}</p>
-      ) : !failed && (
-        <p aria-live="polite" className="text-small text-ink-muted tabular-nums mb-2">
-          {filtered.length === 1 ? t('auditLog.countOne') : t('auditLog.count', { count: filtered.length })}
-        </p>
-      )}
+      <p
+        role="status"
+        className={isLoading ? 'sr-only' : filtered.length > 0 ? 'text-small text-ink-muted tabular-nums mb-2' : 'text-body text-ink-muted py-4'}
+      >
+        {isLoading ? t('common.loading')
+          : failed ? t('toasts.admin.auditLoadFailed')
+          : filtered.length === 1 ? t('auditLog.countOne')
+          : filtered.length > 1 ? t('auditLog.count', { count: filtered.length })
+          : t(entries.length > 0 ? 'auditLog.noMatches' : 'auditLog.noEntries')}
+      </p>
 
-      {isLoading || filtered.length > 0 ? (
-        <div className="max-h-[70vh] overflow-auto">
+      {(isLoading || filtered.length > 0) && (
+        <div ref={scrollBox} className="max-h-[70vh] overflow-auto">
           <table className="w-full">
             <thead>
               <tr>
@@ -161,7 +161,7 @@ const AuditLogView: React.FC = () => {
                 ))}
               </tbody>
             ) : (
-              <tbody className="transition duration-entrance starting:opacity-0">
+              <tbody key="rows" className="transition duration-entrance starting:opacity-0">
                 {pageRows.map(({ entry, text, changes, group }) => {
                   const isOpen = expanded.has(entry.id);
                   return (
@@ -204,10 +204,6 @@ const AuditLogView: React.FC = () => {
             )}
           </table>
         </div>
-      ) : (
-        <p className="text-body text-ink-muted py-4">
-          {failed ? t('toasts.admin.loadFailed') : t(entries.length > 0 ? 'auditLog.noMatches' : 'auditLog.noEntries')}
-        </p>
       )}
 
       {total > entries.length && (

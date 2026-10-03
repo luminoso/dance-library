@@ -50,7 +50,7 @@ const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <div className="max-w-reading mx-auto px-4 py-8">
+    <div className="wide py-8">
       <div className="flex flex-col md:flex-row gap-8">
         <aside className="md:w-64 shrink-0">
           <nav className="flex flex-col gap-1 bg-surface border border-hairline rounded-control p-2">
@@ -94,7 +94,7 @@ const AdminDashboard: React.FC = () => {
           </nav>
         </aside>
 
-        <main className="grow min-w-0">
+        <main className={`grow min-w-0 ${activeView === 'manage-users' || activeView === 'audit-log' ? '' : 'max-w-reading'}`}>
           {renderActiveView()}
         </main>
       </div>

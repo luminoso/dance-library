@@ -16,6 +16,7 @@ import { useAppContext } from '../../context/AppContext';
 import { useLibrary } from '../../context/LibraryContext';
 import { useAdmin } from '../../context/AdminContext';
 import { CELL_CLASS, ROW_CLASS, SORT_BUTTON_CLASS, TH_CLASS } from '../common/table';
+import { fold } from '../../services/fold';
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PermissionFilter = 'all' | 'admin' | 'events' | string;
@@ -23,16 +24,52 @@ type SortKey = 'name' | 'email' | 'status' | 'joined';
 
 const STATUS_ORDER: User['status'][] = ['pending', 'approved', 'rejected'];
 
-const compareUsers = (a: User, b: User, key: SortKey): number => {
+const compareUsers = (a: User, b: User, key: SortKey, language: string): number => {
   if (key === 'status') return STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
   if (key === 'joined') return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0;
-  return a[key].localeCompare(b[key]);
+  return a[key].localeCompare(b[key], language);
 };
 
 const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const BADGE_CLASS = 'px-3 py-1 text-micro rounded-full';
 const NEUTRAL_BADGE_CLASS = `bg-raised text-ink-muted ${BADGE_CLASS}`;
 const CHECKBOX_CLASS = 'w-4 h-4 rounded-control border border-hairline bg-base accent-signal';
+
+const STATUS_BADGE_CLASS: Record<User['status'], string> = {
+  pending: NEUTRAL_BADGE_CLASS,
+  approved: `bg-ok/15 text-ok ${BADGE_CLASS}`,
+  rejected: `bg-error/15 text-error ${BADGE_CLASS}`,
+};
+
+// The status keys stay lower case because the audit log uses them mid-sentence.
+const StatusBadge: React.FC<{ status: User['status'] }> = ({ status }) => {
+  const { t } = useTranslation();
+  return <span className={`${STATUS_BADGE_CLASS[status]} capitalize`}>{t(`manageUsers.status.${status}`)}</span>;
+};
+
+const MAX_VISIBLE_CLASSES = 2;
+
+const AccessTags: React.FC<{ user: User }> = ({ user }) => {
+  const { t } = useTranslation();
+  const classes = user.allowedClasses || [];
+  const remainingCount = classes.length - MAX_VISIBLE_CLASSES;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {user.hasEventAccess && (
+        <span className={NEUTRAL_BADGE_CLASS}>{t('manageUsers.tags.events')}</span>
+      )}
+      {classes.slice(0, MAX_VISIBLE_CLASSES).map(cls => (
+        <span key={cls} className={`${NEUTRAL_BADGE_CLASS} whitespace-nowrap`}>{cls}</span>
+      ))}
+      {remainingCount > 0 && (
+        <span className={`${NEUTRAL_BADGE_CLASS} tabular-nums`}>
+          {t('manageUsers.tags.moreClasses', { count: remainingCount })}
+        </span>
+      )}
+    </div>
+  );
+};
 
 const ManageUsers: React.FC = () => {
   const { t, language } = useTranslation();
@@ -92,16 +129,17 @@ const ManageUsers: React.FC = () => {
   const rejectedCount = statusCounts.rejected;
 
   const filteredUsers = useMemo(() => {
-    let result = [...users].sort((a, b) => (sort.ascending ? 1 : -1) * compareUsers(a, b, sort.key));
+    let result = [...users].sort((a, b) =>
+      (sort.ascending ? 1 : -1) * compareUsers(a, b, sort.key, language) || compareUsers(a, b, 'name', language));
 
     // Filter by status
     if (statusFilter !== 'all') {
       result = result.filter(user => user.status === statusFilter);
     }
 
-    if (search.trim()) {
-      const searchLower = search.toLowerCase().trim();
-      result = result.filter(user => user.name.toLowerCase().includes(searchLower) || user.email.toLowerCase().includes(searchLower));
+    const folded = fold(search.trim());
+    if (folded) {
+      result = result.filter(user => fold(user.name).includes(folded) || fold(user.email).includes(folded));
     }
 
     // Filter by permission
@@ -117,7 +155,7 @@ const ManageUsers: React.FC = () => {
     }
 
     return result;
-  }, [users, statusFilter, search, permissionFilter, sort]);
+  }, [users, statusFilter, search, permissionFilter, sort, language]);
 
   const getActionsForUser = (user: User): DropdownMenuItem[] => {
     const actions: DropdownMenuItem[] = [];
@@ -177,42 +215,6 @@ const ManageUsers: React.FC = () => {
     }
 
     return actions;
-  };
-
-  const StatusBadge: React.FC<{ status: User['status'] }> = ({ status }) => {
-    const statusMap = {
-      pending: NEUTRAL_BADGE_CLASS,
-      approved: `bg-ok/15 text-ok ${BADGE_CLASS}`,
-      rejected: `bg-error/15 text-error ${BADGE_CLASS}`,
-    };
-    return (
-      <span className={statusMap[status]}>
-        {t(`manageUsers.status.${status}`)}
-      </span>
-    );
-  };
-
-  const AccessTags: React.FC<{ user: User }> = ({ user }) => {
-    const classes = user.allowedClasses || [];
-    const maxVisibleClasses = 2;
-    const visibleClasses = classes.slice(0, maxVisibleClasses);
-    const remainingCount = classes.length - maxVisibleClasses;
-
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        {user.hasEventAccess && (
-          <span className={NEUTRAL_BADGE_CLASS}>{t('manageUsers.tags.events')}</span>
-        )}
-        {visibleClasses.map(cls => (
-          <span key={cls} className={`${NEUTRAL_BADGE_CLASS} whitespace-nowrap`}>{cls}</span>
-        ))}
-        {remainingCount > 0 && (
-          <span className={`${NEUTRAL_BADGE_CLASS} tabular-nums`}>
-            {t('manageUsers.tags.moreClasses', { count: remainingCount })}
-          </span>
-        )}
-      </div>
-    );
   };
 
   const sortHeader = (key: SortKey, label: string) => {
@@ -288,9 +290,9 @@ const ManageUsers: React.FC = () => {
           )}
         </div>
 
-        {/* Visible from lg so the last row menus are not clipped; below lg the admin column is narrower than the table. relative keeps the sr-only header inside the scroll box. */}
+        {/* Visible from lg so the last row menus are not clipped; below lg the table is wider than the admin column. relative keeps the sr-only header inside the scroll box. */}
         <div className="relative overflow-x-auto lg:overflow-visible">
-          {isLoading || filteredUsers.length > 0 ? (
+          {(isLoading || filteredUsers.length > 0) && (
             <table className="w-full">
               <thead>
                 <tr>
@@ -316,13 +318,13 @@ const ManageUsers: React.FC = () => {
                   ))}
                 </tbody>
               ) : (
-                <tbody className="transition duration-entrance starting:opacity-0">
+                <tbody key="rows" className="transition duration-entrance starting:opacity-0">
                   {filteredUsers.map(user => (
                     <tr key={user.id} className={ROW_CLASS}>
                       <td className={`${CELL_CLASS} text-small text-ink`}>{user.name}</td>
-                      <td className={`${CELL_CLASS} text-small text-ink-muted break-all`}>{user.email}</td>
+                      <td className={`${CELL_CLASS} text-small text-ink-muted wrap-anywhere`}>{user.email}</td>
                       <td className={CELL_CLASS}><StatusBadge status={user.status} /></td>
-                      <td className={`${CELL_CLASS} text-small text-ink-muted`}>{t(`manageUsers.role.${user.role}`)}</td>
+                      <td className={`${CELL_CLASS} text-small text-ink-muted`}>{user.status === 'approved' && t(`manageUsers.role.${user.role}`)}</td>
                       <td className={CELL_CLASS}><AccessTags user={user} /></td>
                       <td className={`${CELL_CLASS} text-small text-ink-muted tabular-nums whitespace-nowrap`}>
                         {user.createdAt ? new Date(user.createdAt).toLocaleDateString(language) : ''}
@@ -333,11 +335,11 @@ const ManageUsers: React.FC = () => {
                 </tbody>
               )}
             </table>
-          ) : (
-            <p className="text-body text-ink-muted py-4">{t('manageUsers.noUsers')}</p>
           )}
-          {isLoading && <p role="status" className="sr-only">{t('common.loading')}</p>}
         </div>
+        <p role="status" className={isLoading ? 'sr-only' : filteredUsers.length === 0 ? 'text-body text-ink-muted py-4' : undefined}>
+          {isLoading ? t('common.loading') : filteredUsers.length === 0 ? t('manageUsers.noUsers') : ''}
+        </p>
       </div>
 
       {modalState.action === 'promote' && modalState.user && (

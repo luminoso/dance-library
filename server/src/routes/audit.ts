@@ -13,10 +13,10 @@ router.use(requireAdmin);
  */
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { page = '1', perPage = '50' } = req.query;
-
-        const pageNum = parseInt(page as string);
-        const perPageNum = parseInt(perPage as string);
+        const page = parseInt(req.query.page as string);
+        const perPage = parseInt(req.query.perPage as string);
+        const pageNum = Number.isNaN(page) ? 1 : Math.max(1, page);
+        const perPageNum = Number.isNaN(perPage) ? 50 : Math.min(1000, Math.max(1, perPage));
 
         // Get paginated audit logs
         const result = await auditService.getPaginated(pageNum, perPageNum);

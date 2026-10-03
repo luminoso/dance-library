@@ -35,12 +35,16 @@ async function backfill(): Promise<number> {
     return failed;
 }
 
-backfill()
-    .catch(error => {
+async function main(): Promise<void> {
+    let failed = 1;
+    try {
+        failed = await backfill();
+    } catch (error) {
         console.error(error);
-        return 1;
-    })
-    .then(async failed => {
+    } finally {
         await db.terminate();
-        process.exit(failed ? 1 : 0);
-    });
+    }
+    process.exit(failed ? 1 : 0);
+}
+
+main();

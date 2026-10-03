@@ -53,12 +53,12 @@
     "addFirstVideo": "Add first video",
     "moves": "Moves",
     "noMovesRecorded": "No moves recorded",
-    "thumbnailAlt": "Thumbnail for {{name}}",
+    "thumbnailAlt": "Thumbnail for {{videoName}}",
     "missingVideoId": "Missing video ID",
     "clickToFix": "Click to edit and fix",
     "needsFix": "Needs fix",
     "heading": "Video library",
-    "cardLabel": "Open {{name}}, {{date}}"
+    "cardLabel": "Open {{videoName}}, {{details}}"
   },
   "pagination": {
     "previous": "Previous",
@@ -146,16 +146,16 @@
       "uploadFailed": "Failed to add video. Please try again."
     },
     "loadingDuration": "Reading the length from YouTube.",
-    "durationNotReported": "YouTube did not report the length, so type it in.",
+    "durationNotReported": "YouTube did not report the length. Type it in here.",
     "missing": {
       "label": "Still needed:",
-      "youtubeLink": "YouTube link",
+      "youtubeLink": "YouTube video URL",
       "durationLoading": "Video length, reading from YouTube",
       "duration": "Video length",
       "dance": "Dance",
-      "date": "Date",
+      "date": "Class date",
       "classLevel": "Class level",
-      "event": "Event name",
+      "event": "Event",
       "moveName": "Name for each new move",
       "moveTime": "Move times like 1:23"
     }
@@ -239,7 +239,7 @@
     },
     "role": {
       "admin": "Admin",
-      "user": "Member"
+      "user": "User"
     },
     "approve": "Approve",
     "reject": "Reject",
@@ -268,7 +268,7 @@
     }
   },
   "auditLog": {
-    "noEntries": "No log entries yet.",
+    "noEntries": "No events yet.",
     "groups": {
       "videos": "Videos",
       "tags": "Dances and moves",
@@ -394,7 +394,8 @@
       "loadFailed": "Could not load the library. Please refresh the page."
     },
     "admin": {
-      "loadFailed": "Could not load the users and the audit log."
+      "loadFailed": "Could not load the users.",
+      "auditLoadFailed": "Could not load the audit log."
     }
   },
   "geminiModal": {

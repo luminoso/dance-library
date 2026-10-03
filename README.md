@@ -25,4 +25,4 @@ View your app in AI Studio: https://ai.studio/apps/drive/your-app-id
 
 A kill switch guards the bill. When the month's spend passes the 5 EUR budget, the budget alert reaches a Cloud Function that detaches the billing account from the project, which takes the site offline until billing is attached again. To bring it back, open Billing in the Google Cloud console, go to Account management and link the project to the billing account. `scripts/billing-kill-switch/setup.sh` installs or updates the switch and is safe to run again.
 
-After the first server deploy that reads video titles from YouTube, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once. It stores the YouTube title on every video saved before then and prints one line per video. Private videos have no public title and keep showing the dance name.
+After the first server deploy that reads video titles from YouTube, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once. It reads the Firebase credentials from `server/.env`, stores the YouTube title on every video saved before then and prints one line per video. Private videos have no public title and keep showing the dance name.

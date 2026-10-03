@@ -221,7 +221,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               <div ref={playerRef} className="w-full h-full" />
             </div>
             <div className={`mt-4 ${PANEL_CLASS}`}>
-              <div className="flex items-center gap-4 min-w-0">
+              <div className="flex items-start gap-4">
                 <h1 className="min-w-0 break-words text-display text-ink">{name}</h1>
                 <button
                   onClick={() => fetchAndShowDanceInfo(video.danceName)}

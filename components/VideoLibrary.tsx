@@ -21,7 +21,8 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
     ? `https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`
     : '';
   const date = video.date ? new Date(video.date).toLocaleDateString(language) : '';
-  const name = video.title || video.danceName;
+  const videoName = video.title || video.danceName;
+  const details = [video.title ? video.danceName : '', date].filter(Boolean).join(', ');
   const meta = [
     video.title ? video.danceName : '',
     date,
@@ -32,14 +33,14 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
     <button
       type="button"
       onClick={onSelect}
-      aria-label={date ? t('library.cardLabel', { name, date }) : name}
+      aria-label={details ? t('library.cardLabel', { videoName, details }) : videoName}
       className="flex w-full flex-col text-left bg-surface border border-hairline rounded-control overflow-hidden transition hover:border-signal"
     >
       <div className="relative w-full aspect-video bg-base">
         {hasValidVideoId ? (
           <img
             src={thumbnailUrl}
-            alt={t('library.thumbnailAlt', { name })}
+            alt={t('library.thumbnailAlt', { videoName })}
             className="w-full h-full object-cover"
             loading="lazy"
           />
@@ -69,7 +70,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
         )}
       </div>
       <div className="p-4 flex flex-col gap-2">
-        <h2 className="text-h2 text-ink line-clamp-2">{name}</h2>
+        <h2 className="text-h2 text-ink line-clamp-2">{videoName}</h2>
         {meta && <p className="text-small text-ink-muted tabular-nums">{meta}</p>}
         {video.description && (
           <p className="text-small text-ink-muted line-clamp-2">
@@ -98,8 +99,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
 const CardSkeleton: React.FC = () => (
   <div className="bg-surface border border-hairline rounded-control overflow-hidden">
     <div className="w-full aspect-video bg-skeleton"></div>
-    {/* One block per block of the card body, at the same heights, so the grid
-        does not jump when the videos arrive. */}
+    {/* Two title bars because a YouTube title can wrap to two lines; the rest match the card body. */}
     <div className="p-4 flex flex-col gap-2">
       <div className="h-6 w-full bg-skeleton rounded-control"></div>
       <div className="h-6 w-2/3 bg-skeleton rounded-control"></div>

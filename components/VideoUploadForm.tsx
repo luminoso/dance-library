@@ -5,13 +5,16 @@ import Button from './common/Button';
 import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
 import {
-  TIMESTAMP_PATTERN, emptyDraft, formatTimestamp, getYoutubeVideoId, isTimestamp, missingForUpload, moveProblem,
-  parseTimestamp, videoFromDraft, type MissingField,
+  TIMESTAMP_PATTERN, emptyDraft, formatTimestamp, getYoutubeVideoId, missingForUpload, moveProblem, uploadLength,
+  videoFromDraft, type MissingField,
 } from '../services/videoDraft';
 import { useLibrary } from '../context/LibraryContext';
 import { useVideoDraft } from '../hooks/useVideoDraft';
 import { useYouTubeApi } from '../hooks/useYouTubeApi';
 import { useNavigate } from '../hooks/useRouter';
+
+const UPLOAD_ID_PREFIX = 'upload';
+const DURATION_TIMEOUT_MS = 8000;
 
 interface VideoUploadFormProps {
   onUploadComplete: () => void;
@@ -24,9 +27,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   const isApiReady = useYouTubeApi();
 
   const [youtubeUrl, setYoutubeUrl] = useState('');
-  const [youtubeVideoId, setYoutubeVideoId] = useState<string | null>(null);
-  const [videoDuration, setVideoDuration] = useState<number>(0);
-  const [isLoadingDuration, setIsLoadingDuration] = useState(false);
+  // Keyed by video id so a new link never shows the previous video's length, not even for one render.
+  const [reported, setReported] = useState<{ id: string; seconds: number } | null>(null);
   const [manualLength, setManualLength] = useState('');
   const draftControls = useVideoDraft(emptyDraft());
   const { draft } = draftControls;
@@ -34,29 +36,24 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const videoId = getYoutubeVideoId(youtubeUrl);
-    setYoutubeVideoId(videoId);
-    if (youtubeUrl && !videoId) {
-      setError(t('uploadForm.errors.invalidUrl'));
-    } else {
-      setError(null);
-    }
-  }, [youtubeUrl, t]);
+  const youtubeVideoId = getYoutubeVideoId(youtubeUrl);
+  const urlError = youtubeUrl && !youtubeVideoId ? t('uploadForm.errors.invalidUrl') : null;
+  const isLoadingDuration = !!youtubeVideoId && reported?.id !== youtubeVideoId;
+  const videoDuration = reported?.id === youtubeVideoId ? reported.seconds : 0;
 
-  useEffect(() => {
-    setVideoDuration(0);
-    setManualLength('');
-  }, [youtubeVideoId]);
+  const handleUrlChange = (url: string) => {
+    if (getYoutubeVideoId(url) !== youtubeVideoId) setManualLength('');
+    setYoutubeUrl(url);
+    setError(null);
+  };
 
   // The hidden player exists only to read the duration YouTube does not expose any other way.
   useEffect(() => {
-    if (!youtubeVideoId) {
-      setIsLoadingDuration(false);
-      return;
-    }
-    setIsLoadingDuration(true);
-    if (!isApiReady) return;
+    if (!youtubeVideoId) return;
+    // Gives up after the timeout, also when the IFrame API never loads, so the hint asks for a typed length.
+    const settle = (seconds: number) => setReported({ id: youtubeVideoId, seconds });
+    const timer = setTimeout(() => settle(0), DURATION_TIMEOUT_MS);
+    if (!isApiReady) return () => clearTimeout(timer);
 
     const host = document.createElement('div');
     document.body.appendChild(host);
@@ -66,38 +63,40 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
       videoId: youtubeVideoId,
       events: {
         onReady: (event: any) => {
-          setVideoDuration(Math.floor(event.target.getDuration()));
-          setIsLoadingDuration(false);
+          clearTimeout(timer);
+          settle(Math.floor(event.target.getDuration()));
         },
         onError: (event: any) => {
           console.error('YouTube player error:', event);
-          setIsLoadingDuration(false);
+          clearTimeout(timer);
+          settle(0);
         },
       },
     });
 
     return () => {
+      clearTimeout(timer);
       player.destroy();
       host.remove();
     };
   }, [youtubeVideoId, isApiReady]);
 
-  const videoLength = videoDuration > 0 ? videoDuration : isTimestamp(manualLength) ? parseTimestamp(manualLength) : 0;
+  const videoLength = uploadLength(videoDuration, manualLength);
   const missing = missingForUpload({ draft, youtubeVideoId, durationLoading: isLoadingDuration, videoLength });
 
   const fieldId = (field: MissingField): string => {
     switch (field) {
       case 'youtubeLink': return 'youtubeUrl';
       case 'durationLoading':
-      case 'duration': return 'upload-duration';
-      case 'dance': return draftControls.isAddingNewDance ? 'upload-dance-new' : 'upload-dance';
-      case 'date': return 'upload-date';
-      case 'classLevel': return draftControls.isAddingNewClassLevel ? 'upload-class-new' : 'upload-class';
-      case 'event': return draftControls.isAddingNewEvent ? 'upload-event-new' : 'upload-event';
+      case 'duration': return `${UPLOAD_ID_PREFIX}-duration`;
+      case 'dance': return `${UPLOAD_ID_PREFIX}-dance${draftControls.isAddingNewDance ? '-new' : ''}`;
+      case 'date': return `${UPLOAD_ID_PREFIX}-date`;
+      case 'classLevel': return `${UPLOAD_ID_PREFIX}-class${draftControls.isAddingNewClassLevel ? '-new' : ''}`;
+      case 'event': return `${UPLOAD_ID_PREFIX}-event${draftControls.isAddingNewEvent ? '-new' : ''}`;
       case 'moveName':
       case 'moveTime': {
         const index = draft.moves.findIndex(move => moveProblem(move) === field);
-        return `upload-move-${index}-${field === 'moveName' ? 'new' : 'time'}`;
+        return `${UPLOAD_ID_PREFIX}-move-${index}-${field === 'moveName' ? 'new' : 'time'}`;
       }
     }
   };
@@ -131,7 +130,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   return (
     <div className="bg-surface border border-hairline rounded-control p-6">
       <h1 className="text-display mb-6">{t('uploadForm.title')}</h1>
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
         <fieldset disabled={isSubmitting} className="space-y-6">
           <div>
             <label htmlFor="youtubeUrl" className="block text-small font-medium text-ink-muted">{t('uploadForm.youtubeUrlLabel')}</label>
@@ -139,7 +138,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               type="url"
               id="youtubeUrl"
               value={youtubeUrl}
-              onChange={(e) => setYoutubeUrl(e.target.value)}
+              onChange={(e) => handleUrlChange(e.target.value)}
               className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
               placeholder={t('uploadForm.youtubeUrlPlaceholder')}
               required
@@ -161,7 +160,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           )}
 
           <VideoDraftFields
-            idPrefix="upload"
+            idPrefix={UPLOAD_ID_PREFIX}
             controls={draftControls}
             taxonomy={taxonomy}
             descriptionLabel={t('uploadForm.descriptionLabel')}
@@ -175,23 +174,23 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               <>
                 {youtubeVideoId && videoDuration === 0 && (
                   <>
-                    <label htmlFor="upload-duration" className="mt-4 block text-small font-medium text-ink-muted">{t('uploadForm.durationLabel')}</label>
+                    <label htmlFor={`${UPLOAD_ID_PREFIX}-duration`} className="mt-4 block text-small font-medium text-ink-muted">{t('uploadForm.durationLabel')}</label>
                     <input
                       type="text"
-                      id="upload-duration"
+                      id={`${UPLOAD_ID_PREFIX}-duration`}
                       value={manualLength}
                       onChange={(e) => setManualLength(e.target.value)}
                       placeholder="MM:SS"
                       pattern={TIMESTAMP_PATTERN}
-                      aria-describedby="upload-duration-hint"
+                      aria-describedby={`${UPLOAD_ID_PREFIX}-duration-hint`}
                       className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body tabular-nums"
                     />
-                    <p id="upload-duration-hint" className="mt-2 text-small text-ink-muted">
+                    <p id={`${UPLOAD_ID_PREFIX}-duration-hint`} className="mt-2 text-small text-ink-muted">
                       {isLoadingDuration ? t('uploadForm.loadingDuration') : t('uploadForm.durationNotReported')}
                     </p>
                   </>
                 )}
-                {!isLoadingDuration && videoDuration > 0 && (
+                {videoDuration > 0 && (
                   <p className="mt-2 flex items-center gap-2 text-small text-ok tabular-nums">
                     <ApproveIcon /> {t('uploadForm.durationLabel')}: {formatTimestamp(videoDuration)}
                   </p>
@@ -201,7 +200,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           />
         </fieldset>
 
-        {error && <p className="text-small text-error">{error}</p>}
+        {(urlError || error) && <p className="text-small text-error">{urlError || error}</p>}
 
         <div>
           <div aria-live="polite">

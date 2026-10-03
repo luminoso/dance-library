@@ -53,12 +53,12 @@
     "addFirstVideo": "Adicionar o primeiro vídeo",
     "moves": "Movimentos",
     "noMovesRecorded": "Nenhum movimento registado",
-    "thumbnailAlt": "Miniatura de {{name}}",
+    "thumbnailAlt": "Miniatura de {{videoName}}",
     "missingVideoId": "ID de vídeo em falta",
     "clickToFix": "Clique para editar e corrigir",
     "needsFix": "Precisa de correção",
     "heading": "Biblioteca de vídeos",
-    "cardLabel": "Abrir {{name}}, {{date}}"
+    "cardLabel": "Abrir {{videoName}}, {{details}}"
   },
   "pagination": {
     "previous": "Anterior",
@@ -146,18 +146,18 @@
       "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente."
     },
     "loadingDuration": "A obter a duração do YouTube.",
-    "durationNotReported": "O YouTube não indicou a duração, por isso introduza-a.",
+    "durationNotReported": "O YouTube não indicou a duração. Introduza-a aqui.",
     "missing": {
       "label": "Ainda em falta:",
-      "youtubeLink": "Ligação do YouTube",
+      "youtubeLink": "URL do vídeo do YouTube",
       "durationLoading": "Duração do vídeo, a obter do YouTube",
       "duration": "Duração do vídeo",
       "dance": "Dança",
-      "date": "Data",
+      "date": "Data da aula",
       "classLevel": "Nível da aula",
-      "event": "Nome do evento",
+      "event": "Evento",
       "moveName": "Nome de cada movimento novo",
-      "moveTime": "Tempos dos movimentos como 1:23"
+      "moveTime": "Tempos dos movimentos no formato 1:23"
     }
   },
   "manageTags": {
@@ -233,7 +233,7 @@
     },
     "role": {
       "admin": "Admin",
-      "user": "Membro"
+      "user": "Utilizador"
     },
     "approve": "Aprovar",
     "reject": "Rejeitar",
@@ -268,7 +268,7 @@
     }
   },
   "auditLog": {
-    "noEntries": "Ainda não existem entradas no registo.",
+    "noEntries": "Ainda não existem eventos.",
     "groups": {
       "videos": "Vídeos",
       "tags": "Danças e movimentos",
@@ -292,7 +292,7 @@
     },
     "countOne": "1 evento",
     "count": "{{count}} eventos",
-    "truncated": "A mostrar os {{shown}} eventos mais recentes de {{total}}",
+    "truncated": "A mostrar os {{shown}} eventos mais recentes de um total de {{total}}",
     "noMatches": "Nenhum evento corresponde a estes filtros.",
     "showChanges": "Mostrar alterações",
     "hideChanges": "Ocultar alterações",
@@ -394,7 +394,8 @@
       "loadFailed": "Não foi possível carregar a biblioteca. Atualize a página."
     },
     "admin": {
-      "loadFailed": "Não foi possível carregar os utilizadores e o registo de auditoria."
+      "loadFailed": "Não foi possível carregar os utilizadores.",
+      "auditLoadFailed": "Não foi possível carregar o registo de auditoria."
     }
   },
   "geminiModal": {

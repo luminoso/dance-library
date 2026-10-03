@@ -5,7 +5,7 @@ import { queryVideos, Filter } from '../services/videoQuery';
 import { readVideo } from '../services/videoRead';
 import { auditService } from '../services/auditService';
 import { diffVideo } from '../services/videoDiff';
-import { fetchYoutubeTitle } from '../services/youtubeTitle';
+import { fetchYoutubeTitle, needsTitle } from '../services/youtubeTitle';
 import { transformVideo } from '../utils/transformers';
 
 const router = Router();
@@ -119,7 +119,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
         }
         if (videoLength === undefined || videoLength === null || videoLength === 0) {
             console.error('[POST /api/videos] Invalid or missing Video Length:', videoLength);
-            return res.status(400).json({ message: 'Missing or invalid Video Length. Please wait for the video duration to load from YouTube.' });
+            return res.status(400).json({ message: 'Missing or invalid Video Length.' });
         }
 
         try {
@@ -245,7 +245,6 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
         }
 
         try {
-            const refetchTitle = youtubeVideoId !== existingVideo.youtube_video_id || !existingVideo.youtube_title;
 
             // Prepare update data (using snake_case for videoService)
             const updates = {
@@ -257,7 +256,7 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
                 class_level: classLevel || '',
                 event: event || '',
                 description: description || '',
-                ...(refetchTitle && { youtube_title: await fetchYoutubeTitle(youtubeVideoId) })
+                ...(needsTitle(existingVideo, youtubeVideoId) && { youtube_title: await fetchYoutubeTitle(youtubeVideoId) })
             };
 
             // Update video with new moves

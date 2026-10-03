@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test, { TestContext } from 'node:test';
-import { fetchYoutubeTitle } from '../src/services/youtubeTitle';
+import { fetchYoutubeTitle, needsTitle } from '../src/services/youtubeTitle';
 
 const stubFetch = (t: TestContext, respond: () => Promise<Response>) => {
     t.mock.method(console, 'debug', () => {});
@@ -31,3 +31,9 @@ for (const [name, respond] of failures) {
         assert.equal(await fetchYoutubeTitle('abcdefghijk'), '');
     });
 }
+
+test('an edit refetches the title for a new video or a missing title only', () => {
+    assert.equal(needsTitle({ youtube_video_id: 'abcdefghijk', youtube_title: 'Samba' }, 'bcdefghijkl'), true);
+    assert.equal(needsTitle({ youtube_video_id: 'abcdefghijk', youtube_title: 'Samba' }, 'abcdefghijk'), false);
+    assert.equal(needsTitle({ youtube_video_id: 'abcdefghijk' }, 'abcdefghijk'), true);
+});

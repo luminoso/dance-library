@@ -8,6 +8,7 @@ import {
   missingForUpload,
   moveProblem,
   parseTimestamp,
+  uploadLength,
   videoFromDraft,
   type DraftMove,
   type VideoDraft,
@@ -195,10 +196,10 @@ test('a row with no move selected is ignored whatever its time says', () => {
   assert.equal(moveProblem(move({ selectedMove: '', timestamp: 'garbage' })), null);
 });
 
-test('a length typed in while YouTube is still loading is enough', () => {
-  assert.deepEqual(missing({ durationLoading: true, videoLength: parseTimestamp('1:30') }), []);
-});
-
-test('a typed length of zero still counts as missing', () => {
-  assert.deepEqual(missing({ videoLength: parseTimestamp('0:00') }), ['duration']);
+test('the upload length prefers the reported one and accepts only a valid typed timestamp', () => {
+  assert.equal(uploadLength(0, '1:30'), 90);
+  assert.equal(uploadLength(0, '0:00'), 0);
+  assert.equal(uploadLength(0, '1.5'), 0);
+  assert.equal(uploadLength(0, ' 90'), 0);
+  assert.equal(uploadLength(600, '1:30'), 600);
 });

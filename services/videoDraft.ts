@@ -34,6 +34,10 @@ export const parseTimestamp = (timestamp: string): number => {
   return parts.reduce((total, part) => total * 60 + part, 0);
 };
 
+/** The length YouTube reported, else the typed one when it is a valid timestamp, else 0. */
+export const uploadLength = (reported: number, manual: string): number =>
+  reported > 0 ? reported : isTimestamp(manual) ? parseTimestamp(manual) : 0;
+
 export const formatTimestamp = (seconds: number): string => {
   const parts = [Math.floor(seconds / 60) % 60, Math.floor(seconds % 60)];
   if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));

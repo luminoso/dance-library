@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { auditGroup, renderAuditChanges, renderAuditEvent } from '../i18n/renderAuditEvent';
+import { EMPTY_AUDIT_FILTERS, auditGroup, auditMatcher, renderAuditChanges, renderAuditEvent } from '../i18n/renderAuditEvent';
 import type { AuditLogEntry } from '../types';
 
 const known = new Set(['auditLog.deletedTag', 'auditLog.renamedCategory', 'auditLog.updatedVideo', 'auditLog.updatedUserAccess', 'auditLog.approvedUser']);
@@ -108,4 +108,30 @@ test('renderAuditChanges gives one line per change and none without changes', ()
         'auditLog.fields.classLevel: auditLog.none -> Beginner'
     ]);
     assert.deepEqual(renderAuditChanges(entry({ kind: 'deletedVideo', operands: { danceName: 'Salsa' } }), change), []);
+});
+
+const local = (time: string) => new Date(time).toISOString();
+const matches = (filters: Partial<typeof EMPTY_AUDIT_FILTERS>, overrides: Partial<AuditLogEntry>, text = 'Renamed Copa'): boolean =>
+    auditMatcher({ ...EMPTY_AUDIT_FILTERS, ...filters })(entry(overrides), text);
+
+test('the audit search covers the rendered text and the user name, ignoring accents', () => {
+    assert.equal(matches({ search: 'copa' }, {}), true);
+    assert.equal(matches({ search: 'joão' }, { userName: 'Joao' }), true);
+    assert.equal(matches({ search: 'Conceicao' }, {}, 'Renamed Conceição'), true);
+    assert.equal(matches({ search: 'salsa' }, {}), false);
+});
+
+test('the audit filters narrow by person and by type', () => {
+    assert.equal(matches({ who: 'Ana' }, {}), true);
+    assert.equal(matches({ who: 'Rui' }, {}), false);
+    assert.equal(matches({ type: 'tags' }, { kind: 'renamedTag' }), true);
+    assert.equal(matches({ type: 'videos' }, { kind: 'renamedTag' }), false);
+});
+
+test('the audit date range takes whole local days at both ends', () => {
+    const range = { from: '2026-03-04', to: '2026-03-04' };
+    assert.equal(matches(range, { timestamp: local('2026-03-04T00:00') }), true);
+    assert.equal(matches(range, { timestamp: local('2026-03-04T23:30') }), true);
+    assert.equal(matches(range, { timestamp: local('2026-03-05T00:00') }), false);
+    assert.equal(matches(range, { timestamp: local('2026-03-03T23:59') }), false);
 });
