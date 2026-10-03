@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { DanceVideo } from '../types';
 import PlusIcon from './icons/PlusIcon';
 import ClearIcon from './icons/ClearIcon';
@@ -20,6 +20,7 @@ const VideoCard: React.FC<{ video: DanceVideo }> = ({ video }) => {
   const { language, t } = useTranslation();
   const { user } = useAppContext();
   const isAdmin = user?.role === 'admin';
+  const imgRef = useRef<HTMLImageElement>(null);
   const hasValidVideoId = video.youtubeVideoId && video.youtubeVideoId.length === 11;
   const thumbnailUrl = hasValidVideoId
     ? `https://img.youtube.com/vi/${video.youtubeVideoId}/hqdefault.jpg`
@@ -39,6 +40,7 @@ const VideoCard: React.FC<{ video: DanceVideo }> = ({ video }) => {
       <div className="relative w-full aspect-video bg-base">
         {hasValidVideoId ? (
           <img
+            ref={imgRef}
             src={thumbnailUrl}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
@@ -71,7 +73,15 @@ const VideoCard: React.FC<{ video: DanceVideo }> = ({ video }) => {
       </div>
       <div className="p-4 flex flex-col gap-2">
         <h2 className="text-h2 text-ink line-clamp-2">
-          <Link to={`/video/${video.id}`} className="after:absolute after:inset-0 focus-visible:outline-hidden">{videoName}</Link>
+          <Link
+            to={`/video/${video.id}`}
+            transition
+            // Named on click only: the player frame takes the same name, and a name must be unique on the page.
+            onClick={() => imgRef.current?.style.setProperty('view-transition-name', 'player')}
+            className="after:absolute after:inset-0 focus-visible:outline-hidden"
+          >
+            {videoName}
+          </Link>
         </h2>
         {meta && <p className="text-small text-ink-muted tabular-nums">{meta}</p>}
         {video.description && (

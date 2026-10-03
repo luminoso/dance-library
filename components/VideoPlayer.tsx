@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import type { DanceVideo } from '../types';
 import BackIcon from './icons/BackIcon';
 import EditIcon from './icons/EditIcon';
@@ -28,29 +28,27 @@ const EDIT_LABEL_CLASS = 'block text-small font-medium text-ink-muted';
 // Below lg the moves panel follows the player; from lg it spans both rows of the right column,
 // and the 1fr row takes its extra height so the info panel stays under the player.
 const LAYOUT_CLASS = 'grid gap-4 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-8';
+// A library card's thumbnail morphs into this frame (view-transition-name: player).
+const FRAME_CLASS = 'aspect-video rounded-control overflow-hidden transition duration-entrance [view-transition-name:player] lg:col-start-1';
 
-const PlayerSkeleton: React.FC<{ label: string }> = ({ label }) => (
-  <div className="max-w-reading mx-auto px-4 py-8" role="status">
-    <span className="sr-only">{label}</span>
-    <div className={LAYOUT_CLASS}>
-      <div className="aspect-video bg-skeleton rounded-control lg:col-start-1"></div>
-      <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${PANEL_CLASS}`}>
-        <div className="h-5 w-2/3 bg-skeleton rounded-control mb-4"></div>
-        <div className="flex flex-col gap-3">
-          {Array.from({ length: 5 }, (_, index) => (
-            <div key={index} className="flex items-center gap-4">
-              <div className="h-4 w-12 bg-skeleton rounded-control shrink-0"></div>
-              <div className="h-4 grow bg-skeleton rounded-control"></div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className={`flex flex-col gap-2 lg:self-start ${PANEL_CLASS}`}>
-        <div className="h-6 w-1/2 bg-skeleton rounded-control"></div>
-        <div className="h-4 w-1/3 bg-skeleton rounded-control"></div>
+const SkeletonPanels: React.FC = () => (
+  <>
+    <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${PANEL_CLASS}`}>
+      <div className="h-5 w-2/3 bg-skeleton rounded-control mb-4"></div>
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="flex items-center gap-4">
+            <div className="h-4 w-12 bg-skeleton rounded-control shrink-0"></div>
+            <div className="h-4 grow bg-skeleton rounded-control"></div>
+          </div>
+        ))}
       </div>
     </div>
-  </div>
+    <div className={`flex flex-col gap-2 lg:self-start ${PANEL_CLASS}`}>
+      <div className="h-6 w-1/2 bg-skeleton rounded-control"></div>
+      <div className="h-4 w-1/3 bg-skeleton rounded-control"></div>
+    </div>
+  </>
 );
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
@@ -67,6 +65,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const [player, setPlayer] = useState<any>(null);
   const [currentSpeed, setCurrentSpeed] = useState<number>(1);
   const [playbackTime, setPlaybackTime] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [marker, setMarker] = useState<{ top: number; height: number } | null>(null);
   const playbackRates = DEFAULT_PLAYBACK_RATES;
 
   const draftControls = useVideoDraft(emptyDraft());
@@ -128,8 +128,50 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     setShowDeleteModal(false);
   }, [video]);
 
+  // Row heights change at lg and when the font loads, so the observer measures again, but never scrolls.
+  // Only the rail's own scroll box from lg moves to the playing row; the page never does.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list || playingMoveId === null) {
+      setMarker(null);
+      return;
+    }
+    const playingRow = () => list.querySelector('[aria-current="true"]')?.closest('li');
+    const measure = () => {
+      const row = playingRow();
+      setMarker(row ? { top: row.offsetTop, height: row.offsetHeight } : null);
+    };
+    measure();
+    const row = playingRow();
+    if (row && list.scrollHeight > list.clientHeight) {
+      if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+      else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [playingMoveId, sortedMoves, isEditing]);
+
+  const backButton = (
+    <button onClick={() => navigate('/', { transition: true })} className="flex min-h-11 lg:min-h-0 items-center gap-2 mb-6 text-small text-ink-muted hover:text-ink transition">
+      <BackIcon />
+      {t('videoPlayer.backToLibrary')}
+    </button>
+  );
+
+  // The same shape as the loaded page down to the frame, so React keeps the frame element when the
+  // video arrives: a view transition is skipped if its named element leaves the page mid-morph.
   if (isLoading) {
-    return <PlayerSkeleton label={t('videoPlayer.loading')} />;
+    return (
+      <div className="max-w-reading mx-auto px-4 py-8">
+        {backButton}
+        <p role="status" className="sr-only">{t('videoPlayer.loading')}</p>
+        <div className={LAYOUT_CLASS}>
+          <div className={`${FRAME_CLASS} bg-skeleton`}></div>
+          <SkeletonPanels />
+        </div>
+      </div>
+    );
   }
 
   if (!video) {
@@ -149,10 +191,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       player.setPlaybackRate(rate);
       setCurrentSpeed(rate);
     }
-  };
-
-  const handleBackToLibrary = () => {
-    navigate('/');
   };
 
   const handleSearchByMove = (moveName: string) => {
@@ -211,15 +249,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   return (
     <>
       <div className="max-w-reading mx-auto px-4 py-8">
-        <button onClick={handleBackToLibrary} className="flex min-h-11 lg:min-h-0 items-center gap-2 mb-6 text-small text-ink-muted hover:text-ink transition">
-          <BackIcon />
-          {t('videoPlayer.backToLibrary')}
-        </button>
+        {backButton}
         {/* On a phone the moves panel precedes the title, so the heading sits here and the visible title is hidden from screen readers. */}
         <h1 className="sr-only">{name}</h1>
 
         <div className={LAYOUT_CLASS}>
-          <div className="aspect-video bg-black rounded-control overflow-hidden transition duration-entrance starting:opacity-0 lg:col-start-1">
+          <div className={`${FRAME_CLASS} bg-black`}>
             <div ref={playerRef} className="w-full h-full" />
           </div>
           <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${PANEL_CLASS}`}>
@@ -275,7 +310,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
             ) : (
               <>
                 {sortedMoves.length > 0 ? (
-                  <ul className="lg:max-h-[60vh] lg:overflow-y-auto lg:pr-2 transition duration-entrance starting:opacity-0">
+                  <ul ref={listRef} className="relative lg:max-h-[60vh] lg:overflow-y-auto lg:pr-2 motion-safe:scroll-smooth transition duration-entrance starting:opacity-0">
                     {sortedMoves.map(move => {
                       const isPlaying = move.id === playingMoveId;
                       const time = formatTimestamp(move.timestamp);
@@ -291,7 +326,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                             <span className={`w-12 shrink-0 text-right text-small tabular-nums transition ${isPlaying ? '' : 'text-ink-muted group-hover:text-ink'}`}>
                               {time}
                             </span>
-                            <span className={`text-body truncate ${isPlaying ? '' : 'text-ink'}`}>{move.name}</span>
+                            <span className={`text-body truncate transition ${isPlaying ? '' : 'text-ink'}`}>{move.name}</span>
                           </button>
                           <button
                             onClick={() => handleSearchByMove(move.name)}
@@ -304,6 +339,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                         </li>
                       );
                     })}
+                    {marker && (
+                      <li
+                        aria-hidden="true"
+                        className="absolute left-0 top-0 w-0.5 bg-signal transition-opacity duration-layout motion-safe:[transition-property:opacity,transform] starting:opacity-0"
+                        style={{ height: marker.height, transform: `translateY(${marker.top}px)` }}
+                      />
+                    )}
                   </ul>
                 ) : (
                   <p className="text-body text-ink-muted">{t('videoPlayer.noMoves')}</p>
