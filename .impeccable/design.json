@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-03T17:16:32Z",
+  "title": "Design System: Dance Move Library",
+  "extensions": {
+    "colorMeta": {
+      "signal": {
+        "role": "primary",
+        "displayName": "Stage-Light Amber",
+        "canonical": "#FFB020",
+        "tonalRamp": [
+          "oklch(15% 0.165 75.0)",
+          "oklch(26% 0.165 75.0)",
+          "oklch(37% 0.165 75.0)",
+          "oklch(48% 0.165 75.0)",
+          "oklch(60% 0.165 75.0)",
+          "oklch(71% 0.165 75.0)",
+          "oklch(83% 0.165 75.0)",
+          "oklch(95% 0.165 75.0)"
+        ]
+      },
+      "signal-pressed": {
+        "role": "primary",
+        "displayName": "Gel-Dimmed Amber",
+        "canonical": "#E09200",
+        "tonalRamp": [
+          "oklch(15% 0.155 71.6)",
+          "oklch(26% 0.155 71.6)",
+          "oklch(37% 0.155 71.6)",
+          "oklch(48% 0.155 71.6)",
+          "oklch(60% 0.155 71.6)",
+          "oklch(71% 0.155 71.6)",
+          "oklch(83% 0.155 71.6)",
+          "oklch(95% 0.155 71.6)"
+        ]
+      },
+      "base": {
+        "role": "neutral",
+        "displayName": "Lights-Off Umber",
+        "canonical": "#12100E",
+        "tonalRamp": [
+          "oklch(15% 0.005 67.5)",
+          "oklch(26% 0.005 67.5)",
+          "oklch(37% 0.005 67.5)",
+          "oklch(48% 0.005 67.5)",
+          "oklch(60% 0.005 67.5)",
+          "oklch(71% 0.005 67.5)",
+          "oklch(83% 0.005 67.5)",
+          "oklch(95% 0.005 67.5)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sprung Floor",
+        "canonical": "#1A1714",
+        "tonalRamp": [
+          "oklch(15% 0.008 67.4)",
+          "oklch(26% 0.008 67.4)",
+          "oklch(37% 0.008 67.4)",
+          "oklch(48% 0.008 67.4)",
+          "oklch(60% 0.008 67.4)",
+          "oklch(71% 0.008 67.4)",
+          "oklch(83% 0.008 67.4)",
+          "oklch(95% 0.008 67.4)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Barre Walnut",
+        "canonical": "#211D19",
+        "tonalRamp": [
+          "oklch(15% 0.010 67.3)",
+          "oklch(26% 0.010 67.3)",
+          "oklch(37% 0.010 67.3)",
+          "oklch(48% 0.010 67.3)",
+          "oklch(60% 0.010 67.3)",
+          "oklch(71% 0.010 67.3)",
+          "oklch(83% 0.010 67.3)",
+          "oklch(95% 0.010 67.3)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Spike-Tape Line",
+        "canonical": "#332D26",
+        "tonalRamp": [
+          "oklch(15% 0.015 71.5)",
+          "oklch(26% 0.015 71.5)",
+          "oklch(37% 0.015 71.5)",
+          "oklch(48% 0.015 71.5)",
+          "oklch(60% 0.015 71.5)",
+          "oklch(71% 0.015 71.5)",
+          "oklch(83% 0.015 71.5)",
+          "oklch(95% 0.015 71.5)"
+        ]
+      },
+      "skeleton": {
+        "role": "neutral",
+        "displayName": "Rosin Haze",
+        "canonical": "#2A241F",
+        "tonalRamp": [
+          "oklch(15% 0.013 62.0)",
+          "oklch(26% 0.013 62.0)",
+          "oklch(37% 0.013 62.0)",
+          "oklch(48% 0.013 62.0)",
+          "oklch(60% 0.013 62.0)",
+          "oklch(71% 0.013 62.0)",
+          "oklch(83% 0.013 62.0)",
+          "oklch(95% 0.013 62.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Chalk",
+        "canonical": "#EDEAE6",
+        "tonalRamp": [
+          "oklch(15% 0.006 75.4)",
+          "oklch(26% 0.006 75.4)",
+          "oklch(37% 0.006 75.4)",
+          "oklch(48% 0.006 75.4)",
+          "oklch(60% 0.006 75.4)",
+          "oklch(71% 0.006 75.4)",
+          "oklch(83% 0.006 75.4)",
+          "oklch(95% 0.006 75.4)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Worn Canvas",
+        "canonical": "#A9A29A",
+        "tonalRamp": [
+          "oklch(15% 0.014 71.3)",
+          "oklch(26% 0.014 71.3)",
+          "oklch(37% 0.014 71.3)",
+          "oklch(48% 0.014 71.3)",
+          "oklch(60% 0.014 71.3)",
+          "oklch(71% 0.014 71.3)",
+          "oklch(83% 0.014 71.3)",
+          "oklch(95% 0.014 71.3)"
+        ]
+      },
+      "ink-disabled": {
+        "role": "neutral",
+        "displayName": "Unlit Mirror",
+        "canonical": "#736C64",
+        "tonalRamp": [
+          "oklch(15% 0.015 71.2)",
+          "oklch(26% 0.015 71.2)",
+          "oklch(37% 0.015 71.2)",
+          "oklch(48% 0.015 71.2)",
+          "oklch(60% 0.015 71.2)",
+          "oklch(71% 0.015 71.2)",
+          "oklch(83% 0.015 71.2)",
+          "oklch(95% 0.015 71.2)"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Cue-Light Green",
+        "canonical": "#4ADE80",
+        "tonalRamp": [
+          "oklch(15% 0.182 151.7)",
+          "oklch(26% 0.182 151.7)",
+          "oklch(37% 0.182 151.7)",
+          "oklch(48% 0.182 151.7)",
+          "oklch(60% 0.182 151.7)",
+          "oklch(71% 0.182 151.7)",
+          "oklch(83% 0.182 151.7)",
+          "oklch(95% 0.182 151.7)"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Exit-Sign Red",
+        "canonical": "#F2635B",
+        "tonalRamp": [
+          "oklch(15% 0.178 26.1)",
+          "oklch(26% 0.178 26.1)",
+          "oklch(37% 0.178 26.1)",
+          "oklch(48% 0.178 26.1)",
+          "oklch(60% 0.178 26.1)",
+          "oklch(71% 0.178 26.1)",
+          "oklch(83% 0.178 26.1)",
+          "oklch(95% 0.178 26.1)"
+        ]
+      },
+      "black": {
+        "role": "neutral",
+        "displayName": "Blackout",
+        "canonical": "#000",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(26% 0.000 0.0)",
+          "oklch(37% 0.000 0.0)",
+          "oklch(48% 0.000 0.0)",
+          "oklch(60% 0.000 0.0)",
+          "oklch(71% 0.000 0.0)",
+          "oklch(83% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one page title: video title, admin view titles, login and legal headings."
+      },
+      "h1": {
+        "displayName": "H1",
+        "purpose": "The product name in the header."
+      },
+      "h2": {
+        "displayName": "H2",
+        "purpose": "Card titles, modal titles and empty-state headings."
+      },
+      "h3": {
+        "displayName": "H3",
+        "purpose": "Panel headings and form section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text, field values, descriptions; buttons at 600."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Metadata, labels, tabs, nav and menu items, toasts, small buttons."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Filter labels, badges, table headers, footer, version line."
+      },
+      "timestamp": {
+        "displayName": "Timestamp",
+        "purpose": "Move timestamps in tabular figures; 600 when playing."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 8px 24px rgb(0 0 0 / 0.45)",
+        "purpose": "Dropdown menus, modal panels and toasts; nothing at rest."
+      },
+      {
+        "name": "tab-row-rule",
+        "value": "inset 0 -1px 0 var(--color-hairline)",
+        "purpose": "Hairline baseline painted inside a scrolling tab row; not depth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-state",
+        "value": "120ms",
+        "purpose": "Colour, fill and border changes on hover, focus and selection. 0ms under prefers-reduced-motion."
+      },
+      {
+        "name": "duration-entrance",
+        "value": "180ms",
+        "purpose": "Fade-in of modals, menus, toasts, the library grid, the moves list and the player frame. 0ms under prefers-reduced-motion."
+      },
+      {
+        "name": "ease-default",
+        "value": "cubic-bezier(.2, 0, 0, 1)",
+        "purpose": "The one easing for every transition."
+      },
+      {
+        "name": "spinner",
+        "value": "spin 1s linear infinite",
+        "purpose": "Button pending spinner; the only motion exempt from reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled control on a screen: save, upload or confirm.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"24\" height=\"24\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12\"/></svg>Upload video</button> <button class=\"ds-btn-primary\" disabled>Upload video</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 24px; border-radius: var(--radius-control); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); background: var(--color-signal); color: var(--color-base); border: none; } .ds-btn-primary:hover:not(:disabled) { background: var(--color-signal-pressed); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--color-raised); color: var(--color-ink-disabled); border-color: var(--color-hairline); cursor: default; border: 1px solid var(--color-hairline); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Cancel, close, edit, reset and pagination: hairline border that turns amber on hover.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button> <button class=\"ds-btn-secondary ds-btn-sm\">Next</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 24px; border-radius: var(--radius-control); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-hairline); } .ds-btn-secondary:hover:not(:disabled) { border-color: var(--color-signal); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-btn-secondary:disabled { background: var(--color-raised); color: var(--color-ink-disabled); border-color: var(--color-hairline); cursor: default; } .ds-btn-sm { padding: 8px 12px; font-size: 0.8125rem; line-height: 1.4; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action: red border and label on the surface, never a red fill.",
+      "html": "<button class=\"ds-btn-danger\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16\"/></svg>Delete</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 24px; border-radius: var(--radius-control); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); background: var(--color-surface); color: var(--color-error); border: 1px solid var(--color-error); } .ds-btn-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--color-error) 10%, transparent); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-btn-danger:disabled { background: var(--color-raised); color: var(--color-ink-disabled); border-color: var(--color-hairline); cursor: default; }"
+    },
+    {
+      "name": "Filter Field",
+      "kind": "input",
+      "refersTo": "field-filter",
+      "description": "Filter bar search and selects; the border turns amber while a filter is applied.",
+      "html": "<div class=\"ds-filter\"><label class=\"ds-filter-label\" for=\"ds-q\">Search</label><div class=\"ds-filter-wrap\"><span class=\"ds-filter-icon\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></span><input id=\"ds-q\" class=\"ds-field-filter ds-field-search\" placeholder=\"Title, dance or move\"></div></div><div class=\"ds-filter\"><label class=\"ds-filter-label\" for=\"ds-d\">Dance</label><select id=\"ds-d\" class=\"ds-field-filter is-applied\"><option>Kizomba (12)</option></select></div>",
+      "css": ".ds-filter { display: block; margin-bottom: 16px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-filter-label { display: block; font-size: 0.75rem; line-height: 1.3; font-weight: 500; color: var(--color-ink-muted); margin-bottom: 4px; } .ds-filter-wrap { position: relative; } .ds-filter-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); pointer-events: none; display: flex; } .ds-field-filter { width: 100%; height: 40px; padding: 8px 16px; background: var(--color-raised); color: var(--color-ink); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-variant-numeric: tabular-nums; border: 1px solid var(--color-hairline); border-radius: var(--radius-control); transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-field-search { padding-left: 48px; } .ds-field-filter::placeholder { color: var(--color-ink-muted); } .ds-field-filter.is-applied { border-color: var(--color-signal); } .ds-field-filter:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
+    },
+    {
+      "name": "Tab Row",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Admin view tabs, the public and admin switch, and playback speeds: amber rule and label on the active tab.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Pending (3)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Approved (41)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">All (46)</button></div>",
+      "css": ".ds-tabs { display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 var(--color-hairline); } .ds-tab { padding: 8px 16px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--color-ink-muted); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-tab:hover { color: var(--color-ink); } .ds-tab[aria-selected=\"true\"] { border-bottom-color: var(--color-signal); color: var(--color-signal); } .ds-tab:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
+    },
+    {
+      "name": "Admin Sidebar",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Admin dashboard navigation: left amber rule on the active view, round pending count.",
+      "html": "<nav class=\"ds-sidebar\"><a href=\"#\" class=\"ds-nav-item is-active\"><svg width=\"24\" height=\"24\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12\"/></svg><span class=\"ds-nav-label\">Upload video</span></a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"24\" height=\"24\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 18V5l11-2v13\"/><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 18a3 2.5 0 11-6 0 3 2.5 0 016 0zM20 16a3 2.5 0 11-6 0 3 2.5 0 016 0z\"/></svg><span class=\"ds-nav-label\">Dances</span></a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"24\" height=\"24\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01\"/></svg><span class=\"ds-nav-label\">Audit log</span><span class=\"ds-nav-count\">2</span></a></nav>",
+      "css": ".ds-sidebar { display: flex; flex-direction: column; gap: 4px; width: 256px; padding: 8px; background: var(--color-surface); border: 1px solid var(--color-hairline); border-radius: var(--radius-control); } .ds-nav-item { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-left: 2px solid transparent; color: var(--color-ink-muted); text-decoration: none; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.4; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-nav-item:hover { background: var(--color-raised); color: var(--color-ink); } .ds-nav-item.is-active { border-left-color: var(--color-signal); color: var(--color-signal); font-weight: 600; background: none; } .ds-nav-item:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-nav-label { flex-grow: 1; } .ds-nav-count { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-raised); color: var(--color-ink); font-size: 0.75rem; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Video Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "One library entry: 16:9 thumbnail, title, tabular metadata, move chips; the whole card is a button.",
+      "html": "<button type=\"button\" class=\"ds-card\"><span class=\"ds-card-thumb\"><span class=\"ds-card-level\">Level 2</span></span><span class=\"ds-card-body\"><span class=\"ds-card-title\">Kizomba basics, week 4</span><span class=\"ds-card-meta\">Kizomba · 12/03/2026 · 42:10</span><span class=\"ds-card-label\">Moves</span><span class=\"ds-card-chips\"><span class=\"ds-card-chip\">Saída</span><span class=\"ds-card-chip\">Virgula</span></span></span></button>",
+      "css": ".ds-card { display: flex; flex-direction: column; width: 300px; padding: 0; text-align: left; background: var(--color-surface); border: 1px solid var(--color-hairline); border-radius: var(--radius-control); overflow: hidden; cursor: pointer; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-card:hover { border-color: var(--color-signal); } .ds-card:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-card-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--color-base); } .ds-card-level { position: absolute; top: 8px; right: 8px; padding: 4px 12px; border-radius: 9999px; background: var(--color-raised); color: var(--color-ink-muted); font-size: 0.75rem; line-height: 1.3; font-weight: 500; } .ds-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px; } .ds-card-title { font-size: 1.25rem; line-height: 1.3; font-weight: 600; color: var(--color-ink); } .ds-card-meta { font-size: 0.8125rem; line-height: 1.4; color: var(--color-ink-muted); font-variant-numeric: tabular-nums; } .ds-card-label { font-size: 0.75rem; line-height: 1.3; font-weight: 500; color: var(--color-ink-muted); } .ds-card-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-card-chip { padding: 4px 12px; border-radius: 9999px; background: var(--color-raised); color: var(--color-ink); font-size: 0.75rem; line-height: 1.3; font-weight: 500; }"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Fully round labels: move, level, user status and counts. Labels, not controls.",
+      "html": "<span class=\"ds-badge ds-badge-move\">Saída</span> <span class=\"ds-badge\">Level 2</span> <span class=\"ds-badge ds-badge-ok\">Approved</span> <span class=\"ds-badge ds-badge-error\">Rejected</span> <span class=\"ds-badge\">Pending</span>",
+      "css": ".ds-badge { display: inline-block; padding: 4px 12px; border-radius: 9999px; background: var(--color-raised); color: var(--color-ink-muted); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; line-height: 1.3; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-badge-move { color: var(--color-ink); } .ds-badge-ok { background: color-mix(in oklab, var(--color-ok) 15%, transparent); color: var(--color-ok); } .ds-badge-error { background: color-mix(in oklab, var(--color-error) 15%, transparent); color: var(--color-error); }"
+    },
+    {
+      "name": "Move Timestamp Rail",
+      "kind": "custom",
+      "refersTo": "timestamp",
+      "description": "The signature: tabular timestamps in one column beside each Move; the Move playing now lights amber.",
+      "html": "<ul class=\"ds-rail\"><li class=\"ds-rail-row\"><button class=\"ds-rail-time\">0:42</button><button class=\"ds-rail-move\">Saída</button></li><li class=\"ds-rail-row is-playing\"><button class=\"ds-rail-time\">3:15</button><button class=\"ds-rail-move\">Virgula</button></li><li class=\"ds-rail-row\"><button class=\"ds-rail-time\">12:08</button><button class=\"ds-rail-move\">Passeio com rotação</button></li></ul>",
+      "css": ".ds-rail { list-style: none; margin: 0; padding: 0; width: 320px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-rail-row { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-top: 1px solid var(--color-hairline); } .ds-rail-row:first-child { border-top: none; } .ds-rail-time { width: 48px; flex-shrink: 0; padding: 0; background: none; border: none; text-align: right; color: var(--color-ink-muted); font: inherit; font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-rail-time:hover { color: var(--color-ink); } .ds-rail-move { padding: 0; background: none; border: none; text-align: left; color: var(--color-ink); font: inherit; font-size: 0.9375rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-rail-move:hover { text-decoration: underline; } .ds-rail-row.is-playing .ds-rail-time, .ds-rail-row.is-playing .ds-rail-move { color: var(--color-signal); font-weight: 600; text-decoration: none; } .ds-rail-time:focus-visible, .ds-rail-move:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirm Modal",
+      "kind": "custom",
+      "refersTo": "modal",
+      "description": "Raised panel over a 60% black scrim; secondary cancel beside a primary or danger confirm.",
+      "html": "<div class=\"ds-scrim\"><div class=\"ds-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ds-modal-title\"><h2 id=\"ds-modal-title\" class=\"ds-modal-title\">Delete this video?</h2><p class=\"ds-modal-text\">The video and its moves leave the library.</p><p class=\"ds-modal-warn\">This cannot be undone.</p><div class=\"ds-modal-actions\"><button class=\"ds-modal-cancel\">Cancel</button><button class=\"ds-modal-danger\">Delete</button></div></div></div>",
+      "css": "@keyframes ds-fade { from { opacity: 0; } } .ds-scrim { display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / 0.6); backdrop-filter: blur(4px); animation: ds-fade var(--duration-entrance) cubic-bezier(.2, 0, 0, 1); } .ds-modal { width: 100%; max-width: 448px; padding: 24px; background: var(--color-raised); border: 1px solid var(--color-hairline); border-radius: var(--radius-control); box-shadow: 0 8px 24px rgb(0 0 0 / 0.45); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-modal-title { margin: 0 0 16px; font-size: 1.25rem; line-height: 1.3; font-weight: 600; color: var(--color-ink); } .ds-modal-text { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-muted); } .ds-modal-warn { margin: 8px 0 0; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; color: var(--color-error); } .ds-modal-actions { display: flex; justify-content: flex-end; gap: 16px; padding-top: 24px; } .ds-modal-cancel, .ds-modal-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 24px; border-radius: var(--radius-control); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); background: var(--color-surface); border: 1px solid var(--color-hairline); color: var(--color-ink); } .ds-modal-cancel:hover { border-color: var(--color-signal); } .ds-modal-danger { border-color: var(--color-error); color: var(--color-error); } .ds-modal-danger:hover { background: color-mix(in oklab, var(--color-error) 10%, transparent); } .ds-modal-cancel:focus-visible, .ds-modal-danger:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Studio After Hours",
+    "overview": "The library looks like the dance studio with the main lights off. The room is a warm dark brown, close to black but never cold, and one amber lamp is left on over whatever matters right now: the button that does the job, the tab you are on, the filter you applied, the move playing in the video. Everything else sits quietly in the dark at low contrast until it is needed.\n\nComponents are precise and quiet. Surfaces are flat, separated by hairline borders and three close tones of warm brown rather than by shadow. Each screen has one filled control at most. There is no decoration: no gradients, no glow, no illustration, no imagery beyond the YouTube thumbnails themselves. The grid is Swiss in spirit: one typeface, hierarchy carried by size and weight, generous gaps, and numbers set in tabular figures so they line up like a rehearsal schedule.\n\nThe density is moderate. Students mostly read the library on a phone propped up in a practice room, so the type stays at a readable 15px body size, controls stand about 40px tall, and the screen keeps its dark ground so it does not glare across the room.",
+    "keyCharacteristics": [
+      "Warm near-black base with two lifted tones, all on the same brown hue.",
+      "One accent, Stage-Light Amber, limited to five roles and filled only on the primary action.",
+      "Selection shown as a 2px amber rule with an amber label, never as a filled pill.",
+      "Flat surfaces with 1px hairline borders; shadow only on things that float.",
+      "One 6px radius for every control and container; fully round only for badges and counts.",
+      "One self-hosted typeface, Archivo Variable, at four weights.",
+      "Tabular figures wherever numbers line up: timestamps and counts first of all.",
+      "Two motion durations on one easing, zeroed under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Lamp Rule",
+        "body": "Stage-Light Amber has five roles and no others: the active or selected state, the filter currently applied, the Move playing now, the primary action, and the focus ring. If a new use is none of these, it does not get amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Fill Rule",
+        "body": "Only the primary action is filled with amber, one per screen. Every other selected state is a 2px amber rule against the hairline with the label in amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bordered Delete Rule",
+        "body": "A destructive control is an Exit-Sign Red border and label on Sprung Floor, never a red fill. A filled red control reads as the main action of its surface, and a delete never is; the confirming modal already scopes it.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Archivo Variable is the only typeface, loaded from the app bundle. Do not add a display or mono family, and do not fetch fonts from a third-party host.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Clock Rule",
+        "body": "Every number read in a column or against its neighbour sets in tabular figures: timestamps, durations, dates, counts in filter options and badges, page numbers, playback speeds and the version line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Preference Is Not a State Rule",
+        "body": "The language switcher marks the current locale by weight alone (Warm Chalk at 600 against Worn Canvas), never with amber, because choosing a language is a preference, not a selection the screen depends on.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Floor Rule",
+        "body": "Cards and panels stay shadowless, and so do buttons and fields, at rest and on hover. A hover changes a border or a fill, never an elevation. The overlay shadow belongs to floating menus, modal panels and toasts only.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Radius Rule",
+        "body": "A control or container uses the 6px radius and nothing else. A fully round shape is allowed only on a badge or a count. A mismatched radius is the first sign of off-system work.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Two Tempos Rule",
+        "body": "Motion uses the state duration (120ms) or the entrance duration (180ms) on the shared easing, nothing else, so the reduced-motion override reaches it. The button spinner is the one exemption, because a loading indicator that does not move says nothing.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do build every surface from the warm ramp: Lights-Off Umber for the page and fields, Sprung Floor for panels and cards, plus the header and filter bars; Barre Walnut for overlays and chips, and for hover fills.",
+      "Do mark a selected tab, nav item, speed or playing Move with a 2px Stage-Light Amber rule and an amber label against the hairline.",
+      "Do turn a filter's border amber while it is applied, and back to the hairline when it is reset.",
+      "Do set every timestamp, duration, date, count or page number in tabular figures.",
+      "Do give every control and container the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.",
+      "Do route every transition through the 120ms state or 180ms entrance duration on `cubic-bezier(.2, 0, 0, 1)`, so reduced motion turns it off.",
+      "Do use palette tokens only; a colour class outside the palette compiles to nothing."
+    ],
+    "donts": [
+      "Don't fill anything with amber except the primary action, and don't put two filled primaries on one screen.",
+      "Don't fill a destructive control with red; use the bordered danger button and confirm in a modal.",
+      "Don't use amber for a preference: the language switcher marks the current locale by weight alone.",
+      "Don't add a second typeface or load fonts from a third-party host.",
+      "Don't put a shadow on a card, panel, button or field; the overlay shadow is for floating menus, modal panels and toasts.",
+      "Don't mix radii, or add gradients, glows, textures or decorative images.",
+      "Don't add an animation outside the two durations; the button spinner is the only motion exempt from reduced motion."
+    ]
+  }
+}
