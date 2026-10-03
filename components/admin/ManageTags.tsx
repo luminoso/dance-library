@@ -113,14 +113,14 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           aria-label={t('manageTags.filterPlaceholder', { tagType: tagTypeName })}
           value={textFilter}
           onChange={(e) => setTextFilter(e.target.value)}
-          className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
+          className="w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body"
         />
         {tagType === 'move' && (
           <select
             value={danceFilter}
             aria-label={t('manageTags.filterByDance')}
             onChange={(e) => setDanceFilter(e.target.value)}
-            className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
+            className="w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body"
           >
             <option value="">{t('manageTags.filterByDance')}</option>
             {uniqueDanceNamesForFilter.map(dance => <option key={dance} value={dance}>{dance}</option>)}

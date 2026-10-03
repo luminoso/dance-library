@@ -9,7 +9,7 @@ import Pagination from '../common/Pagination';
 import { CELL_CLASS, ROW_CLASS, SORT_BUTTON_CLASS, TH_CLASS } from '../common/table';
 
 const PER_PAGE = 50;
-const FIELD_CLASS = 'max-w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
+const FIELD_CLASS = 'max-w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const LABEL_CLASS = 'block text-micro text-ink-muted mb-1';
 const HEAD_CLASS = `${TH_CLASS} sticky top-0 bg-surface`;
 

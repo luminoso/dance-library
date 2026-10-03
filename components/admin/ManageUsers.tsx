@@ -30,9 +30,12 @@ const compareUsers = (a: User, b: User, key: SortKey, language: string): number 
   return a[key].localeCompare(b[key], language);
 };
 
-const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
+const FIELD_CLASS = 'w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const BADGE_CLASS = 'px-3 py-1 text-micro rounded-full';
 const NEUTRAL_BADGE_CLASS = `bg-raised text-ink-muted ${BADGE_CLASS}`;
+// Below lg the table scrolls sideways, so the actions column stays pinned to the right edge. Each
+// pinned cell stacks over the rows above it, so the one with an open menu is lifted above the rest.
+const STICKY_ACTIONS_CLASS = 'sticky right-0 has-[[aria-expanded=true]]:z-10 bg-surface pl-2 shadow-[inset_1px_0_0_var(--color-hairline)] lg:static lg:pl-0 lg:shadow-none';
 const CHECKBOX_CLASS = 'w-4 h-4 rounded-control border border-hairline bg-base accent-signal';
 
 const STATUS_BADGE_CLASS: Record<User['status'], string> = {
@@ -302,7 +305,7 @@ const ManageUsers: React.FC = () => {
                   <th scope="col" className={`${TH_CLASS} ${CELL_CLASS}`}>{t('manageUsers.columns.role')}</th>
                   <th scope="col" className={`${TH_CLASS} ${CELL_CLASS}`}>{t('manageUsers.columns.access')}</th>
                   {sortHeader('joined', t('manageUsers.columns.joined'))}
-                  <th scope="col" className={`${TH_CLASS} py-2`}><span className="sr-only">{t('manageUsers.actions')}</span></th>
+                  <th scope="col" className={`${TH_CLASS} py-2 ${STICKY_ACTIONS_CLASS}`}><span className="sr-only">{t('manageUsers.actions')}</span></th>
                 </tr>
               </thead>
               {isLoading ? (
@@ -322,14 +325,14 @@ const ManageUsers: React.FC = () => {
                   {filteredUsers.map(user => (
                     <tr key={user.id} className={ROW_CLASS}>
                       <td className={`${CELL_CLASS} text-small text-ink`}>{user.name}</td>
-                      <td className={`${CELL_CLASS} text-small text-ink-muted wrap-anywhere`}>{user.email}</td>
+                      <td className={`${CELL_CLASS} text-small text-ink-muted whitespace-nowrap lg:whitespace-normal wrap-anywhere`}>{user.email}</td>
                       <td className={CELL_CLASS}><StatusBadge status={user.status} /></td>
                       <td className={`${CELL_CLASS} text-small text-ink-muted`}>{user.status === 'approved' && t(`manageUsers.role.${user.role}`)}</td>
                       <td className={CELL_CLASS}><AccessTags user={user} /></td>
                       <td className={`${CELL_CLASS} text-small text-ink-muted tabular-nums whitespace-nowrap`}>
                         {user.createdAt ? new Date(user.createdAt).toLocaleDateString(language) : ''}
                       </td>
-                      <td className="py-2"><DropdownMenu items={getActionsForUser(user)} /></td>
+                      <td className={`py-2 ${STICKY_ACTIONS_CLASS}`}><DropdownMenu items={getActionsForUser(user)} /></td>
                     </tr>
                   ))}
                 </tbody>

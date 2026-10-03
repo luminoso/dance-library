@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import VideoUploadForm from './VideoUploadForm';
 import ManageTags from './admin/ManageTags';
 import ManageUsers from './admin/ManageUsers';
@@ -26,6 +26,14 @@ const AdminDashboard: React.FC = () => {
 
   const pendingUsersCount = useMemo(() => users.filter(u => u.status === 'pending').length, [users]);
 
+  // Below md the nav is a scrolling tab row, so a view opened from a link may start out of sight.
+  // The webfont and the pending count both widen the tabs, so it scrolls again once they arrive.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    document.fonts.ready.then(() =>
+      navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  }, [activeView, pendingUsersCount]);
+
   const renderActiveView = () => {
     switch (activeView) {
       case 'manage-dances':
@@ -47,7 +55,10 @@ const AdminDashboard: React.FC = () => {
     <div className="wide py-8">
       <div className="flex flex-col md:flex-row gap-8">
         <aside className="md:w-64 shrink-0">
-          <nav className="flex flex-col gap-1 bg-surface border border-hairline rounded-control p-2">
+          <nav
+            ref={navRef}
+            className="flex gap-2 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-hairline)] md:flex-col md:gap-1 md:overflow-visible md:bg-surface md:border md:border-hairline md:rounded-control md:p-2 md:shadow-none"
+          >
             <NavItem
               to="/admin/upload"
               label={t('admin.nav.upload')}
@@ -102,13 +113,14 @@ const AdminDashboard: React.FC = () => {
 const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isActive: boolean, badgeCount?: number }> = ({ to, label, icon, isActive, badgeCount = 0 }) => (
   <Link
     to={to}
-    className={`w-full flex items-center gap-4 px-4 py-3 border-l-2 text-small text-left transition ${isActive
-      ? 'border-signal text-signal font-semibold'
-      : 'border-transparent text-ink-muted hover:bg-raised hover:text-ink'
+    aria-current={isActive ? 'page' : undefined}
+    className={`flex shrink-0 items-center gap-2 min-h-11 px-4 py-2 border-b-2 text-small font-semibold whitespace-nowrap text-left transition md:w-full md:gap-4 md:min-h-0 md:py-3 md:border-b-0 md:border-l-2 md:whitespace-normal ${isActive
+      ? 'border-signal text-signal'
+      : 'border-transparent text-ink-muted hover:text-ink md:font-normal md:hover:bg-raised'
       }`}
   >
-    {icon}
-    <span className="grow">{label}</span>
+    <span className="hidden md:contents">{icon}</span>
+    <span className="md:grow">{label}</span>
     {badgeCount > 0 && (
       <span className="text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">
         {badgeCount}

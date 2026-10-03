@@ -125,7 +125,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
 
       <div className={sectionClass}>
         <label className={`${LABEL_CLASS} mb-2`}>{t('uploadForm.categoryLabel')}</label>
-        <div className="flex items-center gap-4 mb-2 border border-hairline py-2 px-4 rounded-control">
+        <div className="flex items-center gap-4 mb-2 border border-hairline md:py-2 px-4 rounded-control">
           <RadioOption id={`${idPrefix}-cat-none`} name={`${idPrefix}-category`} label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
           <RadioOption id={`${idPrefix}-cat-class`} name={`${idPrefix}-category`} label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
           <RadioOption id={`${idPrefix}-cat-event`} name={`${idPrefix}-category`} label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />

@@ -71,7 +71,7 @@ const ManageCategories: React.FC = () => {
         aria-label={t('manageCategories.filterPlaceholder', { categoryType: categoryTypeName })}
         value={textFilter}
         onChange={(e) => setTextFilter(e.target.value)}
-        className="w-full bg-base border border-hairline rounded-control py-2 px-4 text-body mb-6"
+        className="w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body mb-6"
       />
 
       <div className="max-h-[60vh] overflow-y-auto pr-2">

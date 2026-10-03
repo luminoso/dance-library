@@ -80,7 +80,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', labe
             <button
                 ref={buttonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2.5 md:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
+                className="p-3 md:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                 aria-label={label ?? t('common.actionsMenu')}
                 title={label}
                 aria-expanded={isOpen}

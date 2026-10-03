@@ -27,6 +27,9 @@
 - Rejecting a waiting user and revoking an approved user's access both ask for confirmation.
 - Cancelling the add video form after typing anything asks before throwing the draft away.
 - In Manage dances, Manage moves and Manage categories, Delete sits apart from Rename and Merge, and all three buttons are easier to tap on a phone.
+- On a phone, the admin pages are a row of tabs above the page instead of a six-row menu, and the current one is scrolled into view.
+- On a phone, the users table scrolls sideways under a pinned actions column, so approving or rejecting someone no longer means scrolling to the far right, and emails stay on one line.
+- On a phone, the fields, category choices, column headers and menu buttons on the admin pages are large enough to tap.
 
 ## 0.3.1
 
