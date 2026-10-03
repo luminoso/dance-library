@@ -13,4 +13,4 @@ Amber carries five roles and no others: active or selected state, the filter cur
 
 A fourth container role, dialog (`--container-dialog`, 28rem), now holds the confirm modals and the toast column, which had drifted between two widths.
 
-A third duration, layout (`--duration-layout`, 320 ms), now carries the rail marker and the card-to-player view transition, and reduced motion no longer zeroes the durations: it stops movement and keeps fades and colour changes.
+A third duration, layout (`--duration-layout`, 320 ms), now carries the rail marker and the view transitions (card to player, Back to library), and reduced motion no longer zeroes the durations: it stops movement and keeps fades and colour changes.

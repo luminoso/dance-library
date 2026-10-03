@@ -8,11 +8,12 @@
 
 ## 0.5.0
 
-- While a video plays, an amber line beside the moves slides to the move being taught. On a computer the list scrolls to keep that move in view; on a phone the page stays where you left it.
-- Opening a video from the library carries its thumbnail into the player, and Back to library fades back to the library.
-- On a phone, the fields under More filters fade in when opened.
+- An amber line beside the moves marks the move being taught and slides to the next one as the video plays. On wider screens the list scrolls to keep that move in view; on phones and tablets the page stays where you left it.
+- Opening a video from the library moves and enlarges its thumbnail into the player, and Back to library fades between the pages. Browsers without view transitions open the page at once.
+- Back to library shows while a video is still loading.
+- On phones and tablets, the fields under More filters fade in when opened.
 - Messages fade in when they appear and leave quicker than before.
-- When Now fills a move's time in the edit panel, the time field flashes so the change is easy to see.
+- When Now fills a move's time, the time field flashes so the change is easy to see.
 - With reduced motion turned on in the device settings, nothing slides or travels across the screen; fades and colour changes still show what changed.
 
 ## 0.4.2
