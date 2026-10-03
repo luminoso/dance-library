@@ -35,7 +35,7 @@ const library: DanceVideo[] = [
     video('v3', 'Bachata', '2024-03-01', 900, ['Sensual Wave'], { class_level: 'Advanced' }),
     video('v4', 'Bachata', '2024-04-01', 1200, ['Sensual Wave', 'Dip'], { event: 'Congress' }),
     video('v5', 'Kizomba', '2024-05-01', 450, ['Saida'], { class_level: 'Beginner', event: 'Congress' }),
-    video('v6', 'Salsa', '2024-06-01', 200, [], { description: 'end of year showcase' }),
+    video('v6', 'Salsa', '2024-06-01', 200, [], { description: 'end of year showcase', youtube_title: 'Salsa social at the Rooftop' }),
 ];
 
 const admin: Viewer = { role: 'admin', status: 'approved' };
@@ -74,6 +74,7 @@ const searchRows: [string, string, string[]][] = [
     ['dance name', 'bachata', ['v3', 'v4']],
     ['move name', 'copa', ['v1', 'v2']],
     ['description', 'beach', ['v1']],
+    ['YouTube title', 'rooftop', ['v6']],
     ['no match', 'tango', []],
 ];
 

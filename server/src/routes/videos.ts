@@ -5,6 +5,7 @@ import { queryVideos, Filter } from '../services/videoQuery';
 import { readVideo } from '../services/videoRead';
 import { auditService } from '../services/auditService';
 import { diffVideo } from '../services/videoDiff';
+import { fetchYoutubeTitle } from '../services/youtubeTitle';
 import { transformVideo } from '../utils/transformers';
 
 const router = Router();
@@ -125,6 +126,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
             // Prepare video data (using snake_case for videoService)
             const videoData = {
                 youtube_video_id: youtubeVideoId,
+                youtube_title: await fetchYoutubeTitle(youtubeVideoId),
                 dance_name: danceName,
                 date,
                 video_length: videoLength,
@@ -243,6 +245,8 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
         }
 
         try {
+            const refetchTitle = youtubeVideoId !== existingVideo.youtube_video_id || !existingVideo.youtube_title;
+
             // Prepare update data (using snake_case for videoService)
             const updates = {
                 youtube_video_id: youtubeVideoId,
@@ -252,7 +256,8 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
                 video_length: videoLength,
                 class_level: classLevel || '',
                 event: event || '',
-                description: description || ''
+                description: description || '',
+                ...(refetchTitle && { youtube_title: await fetchYoutubeTitle(youtubeVideoId) })
             };
 
             // Update video with new moves

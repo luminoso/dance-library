@@ -10,6 +10,7 @@ export interface DanceMove {
 export interface DanceVideo {
     id: string;
     youtube_video_id: string;
+    youtube_title?: string;
     dance_name: string;
     date: string;
     date_added: string;

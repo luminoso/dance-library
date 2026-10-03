@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Library cards, the video page and link previews lead with the video's YouTube title, and the library search matches it. After deploying the server, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once to add titles to the videos already saved.
+
 ## 0.2.9
 
 - The billing kill switch runs on a supported Node.js release.

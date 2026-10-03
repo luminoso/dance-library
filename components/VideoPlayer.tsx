@@ -188,6 +188,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     setIsSaving(false);
   };
 
+  const name = video.title || video.danceName;
+  const context = [
+    video.title ? video.danceName : '',
+    video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : video.event ? `${t('videoPlayer.event')}: ${video.event}` : '',
+  ].filter(Boolean).join(' · ');
+
   const handleDeleteConfirm = async () => {
     setDeleteError(null);
     setIsDeleting(true);
@@ -215,22 +221,18 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
               <div ref={playerRef} className="w-full h-full" />
             </div>
             <div className={`mt-4 ${PANEL_CLASS}`}>
-              <div className="flex items-center gap-4">
-                <h1 className="text-display text-ink">{video.danceName}</h1>
+              <div className="flex items-center gap-4 min-w-0">
+                <h1 className="min-w-0 break-words text-display text-ink">{name}</h1>
                 <button
                   onClick={() => fetchAndShowDanceInfo(video.danceName)}
-                  className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
+                  className="shrink-0 p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                   title={t('videoPlayer.getDanceInfo')}
                   aria-label={t('videoPlayer.getDanceInfo')}
                 >
                   <InfoIcon />
                 </button>
               </div>
-              {(video.classLevel || video.event) && (
-                <p className="text-small text-ink-muted mt-1">
-                  {video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : `${t('videoPlayer.event')}: ${video.event}`}
-                </p>
-              )}
+              {context && <p className="text-small text-ink-muted mt-1">{context}</p>}
               {video.date && (
                 <p className="text-small text-ink-muted tabular-nums mt-1">
                   {new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}
@@ -361,7 +363,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       </div>
       {showDeleteModal && (
         <Modal
-          title={t('videoPlayer.deleteModal.title', { videoName: video.danceName })}
+          title={t('videoPlayer.deleteModal.title', { videoName: name })}
           onClose={() => setShowDeleteModal(false)}
           onConfirm={handleDeleteConfirm}
           confirmLabel={t('common.delete')}

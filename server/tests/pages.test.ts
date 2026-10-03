@@ -52,6 +52,10 @@ test('a video with no description falls back to the site sentence', () => {
     );
 });
 
+test('the page title is the YouTube title when the video has one', () => {
+    assert.equal(describeVideo(video({ title: 'Salsa social' }), 'https://example.test').title, 'Salsa social - Dance Move Library');
+});
+
 test('the tags carry the video title, url and thumbnail', () => {
     const tags = describeVideo(video(), 'https://example.test');
     assert.equal(tags.title, 'Salsa - Dance Move Library');

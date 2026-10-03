@@ -38,6 +38,7 @@ function matches(video: DanceVideo, filter: Filter): boolean {
     if (filter.generalSearch) {
         const needle = filter.generalSearch.toLowerCase();
         const found = video.dance_name.toLowerCase().includes(needle)
+            || (video.youtube_title || '').toLowerCase().includes(needle)
             || (video.description || '').toLowerCase().includes(needle)
             || moves.some(move => move.name.toLowerCase().includes(needle));
         if (!found) return false;

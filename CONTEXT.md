@@ -10,6 +10,10 @@ A members-only gallery of YouTube dance class and event recordings, tagged by da
 A YouTube recording of one dance class or event, tagged with one Dance and any number of Moves.
 _Avoid_: movie, clip, item
 
+**Title**:
+The YouTube title of a Video, read from YouTube when the Video is saved. Shown before the Dance wherever a Video is named.
+_Avoid_: name, heading
+
 **Dance**:
 The style a Video belongs to (for example Salsa). A Dance is one kind of Tag.
 _Avoid_: dance type, dance name

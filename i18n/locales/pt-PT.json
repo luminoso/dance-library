@@ -53,12 +53,12 @@
     "addFirstVideo": "Adicionar o primeiro vídeo",
     "moves": "Movimentos",
     "noMovesRecorded": "Nenhum movimento registado",
-    "thumbnailAlt": "Miniatura de {{danceName}}",
+    "thumbnailAlt": "Miniatura de {{name}}",
     "missingVideoId": "ID de vídeo em falta",
     "clickToFix": "Clique para editar e corrigir",
     "needsFix": "Precisa de correção",
     "heading": "Biblioteca de vídeos",
-    "cardLabel": "Abrir {{danceName}}, {{date}}"
+    "cardLabel": "Abrir {{name}}, {{date}}"
   },
   "pagination": {
     "previous": "Anterior",

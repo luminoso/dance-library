@@ -18,7 +18,7 @@ export const describeVideo = (video: WireVideo, baseUrl: string) => {
     const description = video.description || `Dance video from the ${SITE_TITLE}`;
 
     return {
-        title: `${video.danceName} - ${SITE_TITLE}`,
+        title: `${video.title || video.danceName} - ${SITE_TITLE}`,
         description: description.length > 200 ? description.substring(0, 197) + '...' : description,
         image: `https://img.youtube.com/vi/${video.youtubeVideoId}/maxresdefault.jpg`,
         url: `${baseUrl}/video/${video.id}`,

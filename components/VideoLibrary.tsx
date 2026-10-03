@@ -21,19 +21,25 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
     ? `https://img.youtube.com/vi/${video.youtubeVideoId}/mqdefault.jpg`
     : '';
   const date = video.date ? new Date(video.date).toLocaleDateString(language) : '';
+  const name = video.title || video.danceName;
+  const meta = [
+    video.title ? video.danceName : '',
+    date,
+    video.videoLength > 0 ? formatTimestamp(video.videoLength) : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      aria-label={date ? t('library.cardLabel', { danceName: video.danceName, date }) : video.danceName}
+      aria-label={date ? t('library.cardLabel', { name, date }) : name}
       className="flex w-full flex-col text-left bg-surface border border-hairline rounded-control overflow-hidden transition hover:border-signal"
     >
       <div className="relative w-full aspect-video bg-base">
         {hasValidVideoId ? (
           <img
             src={thumbnailUrl}
-            alt={t('library.thumbnailAlt', { danceName: video.danceName })}
+            alt={t('library.thumbnailAlt', { name })}
             className="w-full h-full object-cover"
             loading="lazy"
           />
@@ -63,12 +69,8 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
         )}
       </div>
       <div className="p-4 flex flex-col gap-2">
-        <h2 className="text-h2 text-ink">{video.danceName}</h2>
-        {(date || video.videoLength > 0) && (
-          <p className="text-small text-ink-muted tabular-nums">
-            {[date, video.videoLength > 0 ? formatTimestamp(video.videoLength) : ''].filter(Boolean).join(' · ')}
-          </p>
-        )}
+        <h2 className="text-h2 text-ink line-clamp-2">{name}</h2>
+        {meta && <p className="text-small text-ink-muted tabular-nums">{meta}</p>}
         {video.description && (
           <p className="text-small text-ink-muted line-clamp-2">
             {video.description}
@@ -99,6 +101,7 @@ const CardSkeleton: React.FC = () => (
     {/* One block per block of the card body, at the same heights, so the grid
         does not jump when the videos arrive. */}
     <div className="p-4 flex flex-col gap-2">
+      <div className="h-6 w-full bg-skeleton rounded-control"></div>
       <div className="h-6 w-2/3 bg-skeleton rounded-control"></div>
       <div className="h-5 w-1/2 bg-skeleton rounded-control"></div>
       <div className="h-9 w-full bg-skeleton rounded-control"></div>

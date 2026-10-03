@@ -53,12 +53,12 @@
     "addFirstVideo": "Add first video",
     "moves": "Moves",
     "noMovesRecorded": "No moves recorded",
-    "thumbnailAlt": "Thumbnail for {{danceName}}",
+    "thumbnailAlt": "Thumbnail for {{name}}",
     "missingVideoId": "Missing video ID",
     "clickToFix": "Click to edit and fix",
     "needsFix": "Needs fix",
     "heading": "Video library",
-    "cardLabel": "Open {{danceName}}, {{date}}"
+    "cardLabel": "Open {{name}}, {{date}}"
   },
   "pagination": {
     "previous": "Previous",

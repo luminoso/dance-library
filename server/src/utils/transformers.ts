@@ -66,6 +66,7 @@ export function transformAuditEntry(entry: AuditLogEntry): any {
 export interface WireVideo {
     id: string;
     youtubeVideoId: string;
+    title?: string;
     danceName: string;
     date?: string;
     dateAdded: string;
@@ -87,6 +88,7 @@ export function transformVideo(video: DanceVideo): WireVideo {
     return {
         id: video.id,
         youtubeVideoId: video.youtube_video_id,
+        title: video.youtube_title || undefined,
         danceName: video.dance_name,
         // toISOString stamps today for falsy input, which would invent a class date.
         date: video.date ? toISOString(video.date) : undefined,

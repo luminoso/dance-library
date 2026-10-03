@@ -7,6 +7,7 @@ export interface DanceMove {
 export interface DanceVideo {
   id: string;
   youtubeVideoId: string;
+  title?: string; // the YouTube title, when YouTube gave one
   danceName: string;
   date?: string; // ISO string format of class/event
   dateAdded: string; // ISO string format of when video was added

@@ -61,6 +61,16 @@ for (const [name, class_level, event, classLevel, expectedEvent] of categories) 
     });
 }
 
+test('the YouTube title passes through as the title', () => {
+    assert.equal(transformVideo(video({ youtube_title: 'Samba class, week 3' })).title, 'Samba class, week 3');
+});
+
+for (const [name, youtube_title] of [['missing', undefined], ['empty', '']] as const) {
+    test(`a ${name} YouTube title leaves the title undefined`, () => {
+        assert.equal(transformVideo(video({ youtube_title })).title, undefined);
+    });
+}
+
 test('missing moves become an empty list', () => {
     assert.deepEqual(transformVideo(video({ moves: undefined })).moves, []);
 });
