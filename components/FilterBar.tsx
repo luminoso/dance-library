@@ -18,7 +18,8 @@ const FilterBar: React.FC = () => {
   const { filters, filterOptions, setFilters } = useLibrary();
   const [showMore, setShowMore] = useState(false);
   const hiddenApplied = [filters.context, filters.move, filters.sortBy !== INITIAL_FILTERS.sortBy].filter(Boolean).length;
-  const moreClass = showMore ? '' : 'hidden lg:block';
+  // Fades in on open and closes at once; display: none keeps the closed fields out of the tab order.
+  const moreClass = showMore ? 'transition duration-entrance starting:opacity-0' : 'hidden lg:block';
   const isFiltered = (Object.keys(INITIAL_FILTERS) as (keyof Filters)[]).some(key => filters[key] !== INITIAL_FILTERS[key]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {

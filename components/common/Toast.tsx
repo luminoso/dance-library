@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import type { Toast } from '../../types';
 import { useTranslation } from '../../i18n';
 
-// Matches the --duration-entrance token in index.css: the toast is unmounted
-// once its fade has finished.
-const ENTRANCE_MS = 180;
+// Matches --duration-state in index.css, the default for a bare `transition`:
+// the toast is unmounted once its exit has finished.
+const EXIT_MS = 120;
 
 interface ToastProps {
   toast: Toast;
@@ -20,16 +20,15 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
     const timer = setTimeout(() => {
       setIsExiting(true);
       // Allow time for the animation before removing from DOM
-      const removeTimer = setTimeout(() => onRemove(toast.id), ENTRANCE_MS);
-      return () => clearTimeout(removeTimer);
-    }, toast.duration - ENTRANCE_MS); // Start the exit so it ends as the context removes the toast
+      setTimeout(() => onRemove(toast.id), EXIT_MS);
+    }, toast.duration - EXIT_MS); // Start the exit so it ends as the context removes the toast
 
     return () => clearTimeout(timer);
   }, [toast.id, toast.duration, onRemove]);
 
   const handleRemove = () => {
     setIsExiting(true);
-    setTimeout(() => onRemove(toast.id), ENTRANCE_MS);
+    setTimeout(() => onRemove(toast.id), EXIT_MS);
   };
 
   const iconClasses = {
@@ -58,7 +57,7 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
 
   return (
     <div
-      className={`relative w-full p-4 bg-raised border border-hairline rounded-control shadow-overlay transition duration-entrance pointer-events-auto ${isExiting ? 'opacity-0 translate-x-full' : 'opacity-100 translate-x-0'}`}
+      className={`relative w-full p-4 bg-raised border border-hairline rounded-control shadow-overlay transition pointer-events-auto ${isExiting ? 'opacity-0 motion-safe:translate-x-full' : 'duration-entrance starting:opacity-0'}`}
     >
       <div className="flex items-center">
         <div className={`shrink-0 ${iconClasses[toast.type]}`}>{icon[toast.type]}</div>

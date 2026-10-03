@@ -54,6 +54,7 @@
 
   --duration-state: 120ms;
   --duration-entrance: 180ms;
+  --duration-layout: 320ms;
   --default-transition-duration: var(--duration-state);
   --default-transition-timing-function: cubic-bezier(.2, 0, 0, 1);
 }
@@ -72,12 +73,22 @@
   transition-duration: var(--duration-entrance);
 }
 
-/* Both durations are read through :root, so this one override also reaches
-   --default-transition-duration and every bare `transition`. */
+@utility duration-layout {
+  transition-duration: var(--duration-layout);
+}
+
+/* Card to player and Back. Under reduced motion the groups snap into place
+   while the old and new pictures still cross-fade. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-layout);
+  animation-timing-function: var(--default-transition-timing-function);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-state: 0ms;
-    --duration-entrance: 0ms;
+  ::view-transition-group(*) {
+    animation: none;
   }
 }
 

@@ -227,7 +227,14 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                   variant="secondary"
                   size="sm"
                   className="min-h-11 md:min-h-0"
-                  onClick={() => updateMove(index, { timestamp: timeNow() })}
+                  onClick={() => {
+                    updateMove(index, { timestamp: timeNow() });
+                    // Hairline, not raised, which barely differs from the field's fill; fades back over --duration-entrance on the shared easing.
+                    document.getElementById(`${idPrefix}-move-${index}-time`)?.animate(
+                      [{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-hairline'), offset: 0 }],
+                      { duration: 180, easing: 'cubic-bezier(.2, 0, 0, 1)' },
+                    );
+                  }}
                   aria-label={t('uploadForm.moveTimeNow')}
                   title={t('uploadForm.moveTimeNow')}
                 >
