@@ -57,7 +57,7 @@ echo "Checking and building the server"
 
 if [ "$TARGET" != "web" ]; then
   echo "Deploying the server to Cloud Run"
-  # --set-env-vars would drop the FIREBASE_* variables the service already carries.
+  # --set-env-vars would drop FIREBASE_PROJECT_ID, which the service already carries.
   gcloud run deploy "$SERVICE" \
     --source server \
     --region "$REGION" \

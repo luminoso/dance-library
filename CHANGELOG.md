@@ -4,6 +4,7 @@
 
 - The library reads the database far less often, so it stays within Firestore's free daily reads. Deployers: `scripts/deploy.sh` now runs the server on one Cloud Run instance, applied on the next server deploy.
 - The dance information button and its window are gone from the video page. They never worked without a Gemini key, and a key would have been readable in the site's public code.
+- The server reaches Firestore with Application Default Credentials and no longer reads a service account key. On Cloud Run it uses the runtime service account, which needs the Cloud Datastore User role; after deploying, remove `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from the service and delete the old key. For local work, run `gcloud auth application-default login` and keep only `FIREBASE_PROJECT_ID` in `server/.env`.
 
 ## 0.5.2
 

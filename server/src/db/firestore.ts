@@ -1,15 +1,10 @@
 import admin from 'firebase-admin';
 import { Firestore } from 'firebase-admin/firestore';
 
-// Initialize Firebase Admin if not already initialized
+// No credential: the SDK uses Application Default Credentials (the Cloud Run service account,
+// or `gcloud auth application-default login` locally). Verifying ID tokens needs only the project ID.
 if (!admin.apps.length) {
-    admin.initializeApp({
-        credential: admin.credential.cert({
-            projectId: process.env.FIREBASE_PROJECT_ID,
-            clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-            privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-        }),
-    });
+    admin.initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID });
 }
 
 // Get Firestore instance

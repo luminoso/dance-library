@@ -25,7 +25,7 @@ This project is 100% vibe coded: AI coding agents wrote all of it, with a person
 
 ## Run locally
 
-You need Node.js 22 or newer and a Firebase project with Firestore and Authentication turned on. The local server reads and writes that project's Firestore, so use a separate project for development.
+You need Node.js 22 or newer, the `gcloud` CLI and a Firebase project with Firestore and Authentication turned on. The local server reads and writes that project's Firestore, so use a separate project for development.
 
 Install the dependencies for the client and the server:
 
@@ -44,10 +44,12 @@ The client reads these variables from `.env` in the repository root:
 
 The server reads these from `server/.env`:
 
-- `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`: a service account key from the Firebase console. Keep the private key on one line with `\n` for the line breaks.
+- `FIREBASE_PROJECT_ID`: the Firebase project ID.
 - `PORT` (optional, default 3001).
 - `CLIENT_URL` (optional, default `http://localhost:3000`): the origin the server accepts requests from.
 - `NODE_ENV` (optional): `development` adds stack traces to error responses.
+
+The server reaches Firestore with Application Default Credentials, so it needs no key file. Sign in once with `gcloud auth application-default login`. If `gcloud` warns about a quota project, run `gcloud auth application-default set-quota-project <PROJECT_ID>`. To use a service account key file instead, set `GOOGLE_APPLICATION_CREDENTIALS` to its path.
 
 Start each side in its own terminal:
 
@@ -77,7 +79,7 @@ Copy `scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill
 
 `scripts/deploy.sh [server|web|all]` deploys `all` by default. It warns about uncommitted changes, checks the `gcloud` and Firebase logins, then type-checks, builds and tests the client and the server. After that it deploys the server to Cloud Run with `NODE_ENV=production` and `CLIENT_URL`, capped at one instance because each instance keeps its own copy of the video list, and the client to Firebase Hosting.
 
-The script does not set the server's Firebase credentials. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` on the Cloud Run service once, for example in the Cloud Run console. Later deploys keep them. On a new project the first server deploy creates the service, but it cannot start until those three are set.
+On Cloud Run the server uses the service's runtime service account, so it needs no key. That account needs the Cloud Datastore User role (`roles/datastore.user`). The script does not set `FIREBASE_PROJECT_ID`. Set it on the Cloud Run service once, for example in the Cloud Run console, and later deploys keep it. On a new project the first server deploy creates the service, but it cannot start until `FIREBASE_PROJECT_ID` is set.
 
 Before the first web deploy, set `VITE_SITE_URL` and `VITE_CONTACT_EMAIL` in `.env` and read the legal pages in `i18n/legal.ts`. To run the Firebase CLI by hand, copy `.firebaserc.example` to `.firebaserc` (git-ignored) and put your project ID in it. `scripts/deploy.sh` does not need it.
 
@@ -87,7 +89,7 @@ Before the first web deploy, set `VITE_SITE_URL` and `VITE_CONTACT_EMAIL` in `.e
 
 ### Title backfill
 
-Videos saved before the server started reading YouTube titles have no title. Run this once to fill them in, using the credentials in `server/.env`:
+Videos saved before the server started reading YouTube titles have no title. Run this once to fill them in. It uses `FIREBASE_PROJECT_ID` from `server/.env` and your Application Default Credentials, like the local server:
 
 ```sh
 cd server && npx tsx scripts/backfill-youtube-titles.ts
