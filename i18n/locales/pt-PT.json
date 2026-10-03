@@ -68,6 +68,8 @@
     "backToLibrary": "Voltar à biblioteca",
     "playbackSpeed": "Velocidade de reprodução",
     "movesTitle": "Movimentos neste vídeo",
+    "goToMove": "Ir para {{time}}, {{move}}",
+    "showVideosWithMove": "Mostrar vídeos com {{move}}",
     "editingTitle": "A editar o vídeo",
     "editVideo": "Editar vídeo",
     "deleteVideo": "Apagar vídeo",

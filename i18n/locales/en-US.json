@@ -68,6 +68,8 @@
     "backToLibrary": "Back to library",
     "playbackSpeed": "Playback speed",
     "movesTitle": "Moves in this video",
+    "goToMove": "Go to {{time}}, {{move}}",
+    "showVideosWithMove": "Show videos with {{move}}",
     "editingTitle": "Editing video",
     "editVideo": "Edit video",
     "deleteVideo": "Delete video",

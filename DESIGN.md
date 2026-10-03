@@ -211,7 +211,7 @@ A warm brown-black ramp lit by a single amber, with green and red held back for 
 **Character:** One grotesque at several weights does all the work, in the Swiss manner: size and weight set the hierarchy, and no second family is needed. Archivo is self-hosted from the Fontsource package, so no font request leaves the site.
 
 ### Hierarchy
-- **Display** (700, 2rem, 1.1): The one page title: the video title on the player page, the admin view titles, the login heading and the legal page titles.
+- **Display** (700, 2rem, 1.1): The one page title: the video title on the player page (H1 below 1024px), the admin view titles, the login heading and the legal page titles.
 - **H1** (700, 1.5rem, 1.2): The product name in the header.
 - **H2** (600, 1.25rem, 1.3): Card titles (clamped to two lines), modal titles and empty-state headings.
 - **H3** (600, 1rem, 1.4): Panel headings such as the Moves list heading and form section titles.
@@ -233,7 +233,7 @@ Spacing follows Tailwind's 4px step, and the steps in use are 4, 8, 12, 16, 24, 
 
 There are four container roles. The wide container (max 1536px, centred, 16px side gutters growing to 24px from 768px) holds the header, filter bar, library grid, admin dashboard and footer. The reading container (960px) holds the video player page and the admin forms; the users and audit tables drop it and use the full admin column. The narrow container (720px) holds the privacy policy and terms, and the dance info modal. The dialog container (`--container-dialog`, 28rem or 448px) holds the confirm modals and the toast column.
 
-The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. The video page stacks on phones and splits into a two-thirds player column and a one-third moves panel from 1024px. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header keeps only the product name and the upload button, and a second bar under it carries the public and admin tabs at half width each, the language switcher and log out.
+The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header keeps only the product name and the upload button, and a second bar under it carries the public and admin tabs at half width each, the language switcher and log out.
 
 ## Elevation & Depth
 
@@ -304,7 +304,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Style:** Full-width rows divided by 1px hairlines, 8px by 16px cell padding, micro 500-weight Worn Canvas headers. Rows take a half-strength Barre Walnut fill on hover. Sortable headers are buttons that brighten to Warm Chalk.
 
 ### Move Timestamp Rail
-The signature of the system. The moves panel lists each Move as one row: a 48px right-aligned timestamp in tabular figures, then the move name, with a hairline between rows and 8px of vertical padding. The timestamps align into a single column like a cue sheet. Tapping a timestamp seeks the video there; tapping the name filters the library by that Move. While the video plays, the rail reads the clock once a second and lights the Move being taught now: its timestamp and name turn Stage-Light Amber at 600 weight. Every other row stays Worn Canvas and Warm Chalk.
+The signature of the system. The moves panel lists each Move as one row: a 48px right-aligned timestamp in tabular figures, then the move name, with a hairline between rows. The timestamps align into a single column like a cue sheet. The whole row is one button with 12px of vertical padding that seeks the video to the Move; a magnifier icon button at the end of the row opens the library filtered by that Move. While the video plays, the rail reads the clock once a second and lights the Move being taught now: its timestamp and name turn Stage-Light Amber at 600 weight, and the row is marked as current for screen readers. Every other row stays Worn Canvas and Warm Chalk.
 
 ## Do's and Don'ts
 

@@ -4,6 +4,7 @@ import BackIcon from './icons/BackIcon';
 import EditIcon from './icons/EditIcon';
 import DeleteIcon from './icons/DeleteIcon';
 import InfoIcon from './icons/InfoIcon';
+import SearchIcon from './icons/SearchIcon';
 import Button from './common/Button';
 import Modal from './common/Modal';
 import VideoDraftFields from './common/VideoDraftFields';
@@ -24,19 +25,16 @@ interface VideoPlayerProps {
 const PANEL_CLASS = 'bg-surface border border-hairline rounded-control p-6';
 const READ_ONLY_FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-ink-muted text-small';
 const EDIT_LABEL_CLASS = 'block text-small font-medium text-ink-muted';
+// Below lg the moves panel follows the player; from lg it spans both rows of the right column,
+// and the 1fr row takes its extra height so the info panel stays under the player.
+const LAYOUT_CLASS = 'grid gap-4 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-8';
 
 const PlayerSkeleton: React.FC<{ label: string }> = ({ label }) => (
   <div className="max-w-reading mx-auto px-4 py-8" role="status">
     <span className="sr-only">{label}</span>
-    <div className="flex flex-col lg:flex-row gap-8">
-      <div className="grow lg:w-2/3">
-        <div className="aspect-video bg-skeleton rounded-control"></div>
-        <div className={`mt-4 flex flex-col gap-2 ${PANEL_CLASS}`}>
-          <div className="h-6 w-1/2 bg-skeleton rounded-control"></div>
-          <div className="h-4 w-1/3 bg-skeleton rounded-control"></div>
-        </div>
-      </div>
-      <div className={`lg:w-1/3 ${PANEL_CLASS}`}>
+    <div className={LAYOUT_CLASS}>
+      <div className="aspect-video bg-skeleton rounded-control lg:col-start-1"></div>
+      <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${PANEL_CLASS}`}>
         <div className="h-5 w-2/3 bg-skeleton rounded-control mb-4"></div>
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }, (_, index) => (
@@ -46,6 +44,10 @@ const PlayerSkeleton: React.FC<{ label: string }> = ({ label }) => (
             </div>
           ))}
         </div>
+      </div>
+      <div className={`flex flex-col gap-2 lg:self-start ${PANEL_CLASS}`}>
+        <div className="h-6 w-1/2 bg-skeleton rounded-control"></div>
+        <div className="h-4 w-1/3 bg-skeleton rounded-control"></div>
       </div>
     </div>
   </div>
@@ -210,154 +212,162 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   return (
     <>
       <div className="max-w-reading mx-auto px-4 py-8">
-        <button onClick={handleBackToLibrary} className="flex items-center gap-2 mb-6 text-small text-ink-muted hover:text-ink transition">
+        <button onClick={handleBackToLibrary} className="flex min-h-11 lg:min-h-0 items-center gap-2 mb-6 text-small text-ink-muted hover:text-ink transition">
           <BackIcon />
           {t('videoPlayer.backToLibrary')}
         </button>
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="grow lg:w-2/3">
-            <div className="aspect-video bg-black rounded-control overflow-hidden transition duration-entrance starting:opacity-0">
-              <div ref={playerRef} className="w-full h-full" />
-            </div>
-            <div className={`mt-4 ${PANEL_CLASS}`}>
-              <div className="flex items-start gap-4">
-                <h1 className="min-w-0 break-words text-display text-ink">{name}</h1>
-                <button
-                  onClick={() => fetchAndShowDanceInfo(video.danceName)}
-                  className="shrink-0 p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
-                  title={t('videoPlayer.getDanceInfo')}
-                  aria-label={t('videoPlayer.getDanceInfo')}
-                >
-                  <InfoIcon />
-                </button>
-              </div>
-              {context && <p className="text-small text-ink-muted mt-1">{context}</p>}
-              {video.date && (
-                <p className="text-small text-ink-muted tabular-nums mt-1">
-                  {new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}
-                </p>
-              )}
-
-              {video.description && !isEditing && (
-                <p className="text-body text-ink-muted mt-4 whitespace-pre-wrap">{video.description}</p>
-              )}
-
-              <div className="mt-6">
-                <p className="text-micro text-ink-muted mb-2">{t('videoPlayer.playbackSpeed')}</p>
-                <div className="flex items-center gap-2 flex-wrap">
-                  {playbackRates.map(rate => (
-                    <button
-                      key={rate}
-                      onClick={() => setSpeed(rate)}
-                      aria-pressed={currentSpeed === rate}
-                      className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`}
-                    >
-                      {rate}x
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+        <div className={LAYOUT_CLASS}>
+          <div className="aspect-video bg-black rounded-control overflow-hidden transition duration-entrance starting:opacity-0 lg:col-start-1">
+            <div ref={playerRef} className="w-full h-full" />
           </div>
-
-          <div className="lg:w-1/3">
-            <div className={`h-full ${PANEL_CLASS}`}>
-              <div className="flex flex-wrap justify-between items-center gap-4 border-b border-hairline pb-4 mb-4">
-                <h2 className="text-h3 text-ink">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h2>
-                {user?.role === 'admin' && !isEditing && (
-                  <div className="flex items-center gap-2">
-                    <Button variant="secondary" size="sm" icon={<EditIcon />} onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} aria-label={t('videoPlayer.editVideo')}>
-                      <span className="hidden sm:inline">{t('common.edit')}</span>
-                    </Button>
-                    <Button variant="danger" size="sm" icon={<DeleteIcon />} onClick={() => setShowDeleteModal(true)} title={t('videoPlayer.deleteVideo')} aria-label={t('videoPlayer.deleteVideo')}>
-                      <span className="hidden sm:inline">{t('common.delete')}</span>
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {isEditing ? (
-                <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
-                  <div>
-                    <label className={EDIT_LABEL_CLASS}>{t('uploadForm.youtubeUrlLabel')}</label>
-                    <div className={READ_ONLY_FIELD_CLASS}>
-                      {video.youtubeVideoId ? `https://www.youtube.com/watch?v=${video.youtubeVideoId}` : ''}
-                    </div>
-                    {video.youtubeVideoId && (
-                      <div className="mt-2 aspect-video bg-black rounded-control overflow-hidden">
-                        <iframe
-                          key={video.youtubeVideoId}
-                          className="w-full h-full"
-                          src={`https://www.youtube.com/embed/${video.youtubeVideoId}`}
-                          title={t('uploadForm.youtubePlayerTitle')}
-                          frameBorder="0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen>
-                        </iframe>
-                      </div>
-                    )}
-                  </div>
-                  <VideoDraftFields
-                    idPrefix="edit"
-                    controls={draftControls}
-                    taxonomy={taxonomy}
-                    descriptionLabel={t('videoPlayer.descriptionLabel')}
-                    descriptionPlaceholder={t('videoPlayer.descriptionPlaceholder')}
-                    descriptionRows={4}
-                    danceDateClass="space-y-4"
-                    sectionClass="border-t border-hairline pt-4"
-                    afterDate={
-                      <>
-                        <label className={`${EDIT_LABEL_CLASS} mt-4`}>{t('uploadForm.durationLabel')}</label>
-                        <div className={`${READ_ONLY_FIELD_CLASS} tabular-nums`}>
-                          {formatTimestamp(video.videoLength || 0)}
-                        </div>
-                        <label htmlFor="edit-dateAdded" className={`${EDIT_LABEL_CLASS} mt-4`}>{t('videoPlayer.dateAddedLabel')}</label>
-                        <input
-                          type="date"
-                          id="edit-dateAdded"
-                          value={draft.dateAdded}
-                          onChange={(e) => draftControls.updateDraft({ dateAdded: e.target.value })}
-                          className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body tabular-nums"
-                        />
-                      </>
-                    }
-                  />
-                  {editError && (
-                    <p className="text-small text-error">{editError}</p>
-                  )}
-                  <div className="flex justify-end gap-4 pt-4 sticky bottom-0 bg-surface py-2">
-                    <Button variant="secondary" size="sm" onClick={handleToggleEdit}>{t('common.cancel')}</Button>
-                    <Button size="sm" onClick={handleSaveChanges} pending={isSaving}>{t('videoPlayer.saveChanges')}</Button>
-                  </div>
+          <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${PANEL_CLASS}`}>
+            <div className="flex flex-wrap justify-between items-center gap-4 border-b border-hairline pb-4 mb-4">
+              <h2 className="text-h3 text-ink">{isEditing ? t('videoPlayer.editingTitle') : t('videoPlayer.movesTitle')}</h2>
+              {user?.role === 'admin' && !isEditing && (
+                <div className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" className="min-h-11 lg:min-h-0" icon={<EditIcon />} onClick={handleToggleEdit} title={t('videoPlayer.editVideo')} aria-label={t('videoPlayer.editVideo')}>
+                    <span className="hidden sm:inline">{t('common.edit')}</span>
+                  </Button>
+                  <Button variant="danger" size="sm" className="min-h-11 lg:min-h-0" icon={<DeleteIcon />} onClick={() => setShowDeleteModal(true)} title={t('videoPlayer.deleteVideo')} aria-label={t('videoPlayer.deleteVideo')}>
+                    <span className="hidden sm:inline">{t('common.delete')}</span>
+                  </Button>
                 </div>
-              ) : (
-                <>
-                  {sortedMoves.length > 0 ? (
-                    <ul className="max-h-[60vh] overflow-y-auto pr-2 transition duration-entrance starting:opacity-0">
-                      {sortedMoves.map(move => (
-                        <li key={move.id} className="flex items-baseline gap-4 border-t border-hairline first:border-t-0 py-2">
+              )}
+            </div>
+
+            {isEditing ? (
+              <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-2">
+                <div>
+                  <label className={EDIT_LABEL_CLASS}>{t('uploadForm.youtubeUrlLabel')}</label>
+                  <div className={READ_ONLY_FIELD_CLASS}>
+                    {video.youtubeVideoId ? `https://www.youtube.com/watch?v=${video.youtubeVideoId}` : ''}
+                  </div>
+                  {video.youtubeVideoId && (
+                    <div className="mt-2 aspect-video bg-black rounded-control overflow-hidden">
+                      <iframe
+                        key={video.youtubeVideoId}
+                        className="w-full h-full"
+                        src={`https://www.youtube.com/embed/${video.youtubeVideoId}`}
+                        title={t('uploadForm.youtubePlayerTitle')}
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen>
+                      </iframe>
+                    </div>
+                  )}
+                </div>
+                <VideoDraftFields
+                  idPrefix="edit"
+                  controls={draftControls}
+                  taxonomy={taxonomy}
+                  descriptionLabel={t('videoPlayer.descriptionLabel')}
+                  descriptionPlaceholder={t('videoPlayer.descriptionPlaceholder')}
+                  descriptionRows={4}
+                  danceDateClass="space-y-4"
+                  sectionClass="border-t border-hairline pt-4"
+                  afterDate={
+                    <>
+                      <label className={`${EDIT_LABEL_CLASS} mt-4`}>{t('uploadForm.durationLabel')}</label>
+                      <div className={`${READ_ONLY_FIELD_CLASS} tabular-nums`}>
+                        {formatTimestamp(video.videoLength || 0)}
+                      </div>
+                      <label htmlFor="edit-dateAdded" className={`${EDIT_LABEL_CLASS} mt-4`}>{t('videoPlayer.dateAddedLabel')}</label>
+                      <input
+                        type="date"
+                        id="edit-dateAdded"
+                        value={draft.dateAdded}
+                        onChange={(e) => draftControls.updateDraft({ dateAdded: e.target.value })}
+                        className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body tabular-nums"
+                      />
+                    </>
+                  }
+                />
+                {editError && (
+                  <p className="text-small text-error">{editError}</p>
+                )}
+                <div className="flex justify-end gap-4 pt-4 sticky bottom-0 bg-surface py-2">
+                  <Button variant="secondary" size="sm" onClick={handleToggleEdit}>{t('common.cancel')}</Button>
+                  <Button size="sm" onClick={handleSaveChanges} pending={isSaving}>{t('videoPlayer.saveChanges')}</Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {sortedMoves.length > 0 ? (
+                  <ul className="max-h-[60vh] overflow-y-auto pr-2 transition duration-entrance starting:opacity-0">
+                    {sortedMoves.map(move => {
+                      const isPlaying = move.id === playingMoveId;
+                      const time = formatTimestamp(move.timestamp);
+                      const showVideos = t('videoPlayer.showVideosWithMove', { move: move.name });
+                      return (
+                        <li key={move.id} className="flex items-center gap-2 border-t border-hairline first:border-t-0">
                           <button
                             onClick={() => seekTo(move.timestamp)}
-                            className={`w-12 shrink-0 text-right text-small tabular-nums transition ${move.id === playingMoveId ? 'text-signal font-semibold' : 'text-ink-muted hover:text-ink'}`}
+                            aria-label={t('videoPlayer.goToMove', { time, move: move.name })}
+                            aria-current={isPlaying ? 'true' : undefined}
+                            className={`group flex grow min-w-0 items-baseline gap-4 py-3 text-left transition ${isPlaying ? 'text-signal font-semibold' : ''}`}
                           >
-                            {formatTimestamp(move.timestamp)}
+                            <span className={`w-12 shrink-0 text-right text-small tabular-nums transition ${isPlaying ? '' : 'text-ink-muted group-hover:text-ink'}`}>
+                              {time}
+                            </span>
+                            <span className={`text-body truncate ${isPlaying ? '' : 'text-ink'}`}>{move.name}</span>
                           </button>
                           <button
                             onClick={() => handleSearchByMove(move.name)}
-                            className={`text-left text-body truncate transition ${move.id === playingMoveId ? 'text-signal font-semibold' : 'text-ink hover:underline'}`}
+                            aria-label={showVideos}
+                            title={showVideos}
+                            className="shrink-0 p-2.5 lg:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                           >
-                            {move.name}
+                            <SearchIcon />
                           </button>
                         </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-body text-ink-muted">{t('videoPlayer.noMoves')}</p>
-                  )}
-                </>
-              )}
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-body text-ink-muted">{t('videoPlayer.noMoves')}</p>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className={`lg:self-start ${PANEL_CLASS}`}>
+            <div className="flex items-start gap-4">
+              <h1 className="min-w-0 break-words text-h1 lg:text-display text-ink">{name}</h1>
+              <button
+                onClick={() => fetchAndShowDanceInfo(video.danceName)}
+                className="shrink-0 p-2.5 lg:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
+                title={t('videoPlayer.getDanceInfo')}
+                aria-label={t('videoPlayer.getDanceInfo')}
+              >
+                <InfoIcon />
+              </button>
+            </div>
+            {context && <p className="text-small text-ink-muted mt-1">{context}</p>}
+            {video.date && (
+              <p className="text-small text-ink-muted tabular-nums mt-1">
+                {new Date(video.date).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' })}
+              </p>
+            )}
+
+            {video.description && !isEditing && (
+              <p className="text-body text-ink-muted mt-4 whitespace-pre-wrap">{video.description}</p>
+            )}
+
+            <div className="mt-6">
+              <p className="text-micro text-ink-muted mb-2">{t('videoPlayer.playbackSpeed')}</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                {playbackRates.map(rate => (
+                  <button
+                    key={rate}
+                    onClick={() => setSpeed(rate)}
+                    aria-pressed={currentSpeed === rate}
+                    className={`min-h-11 lg:min-h-0 px-4 py-2 -mb-px border-b-2 text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`}
+                  >
+                    {rate}x
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

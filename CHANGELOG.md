@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- On a phone, a video's moves sit right under the player and its title is smaller. Tapping anywhere on a move's row plays the video from that move, and the magnifier at the end of the row lists the other videos with that move.
+- Playback speed offers 0.5x.
+- Opening a video or another page starts at the top of the page.
+
 ## 0.3.1
 
 - Amber now marks only the current selection and the main action: the current page in the library reads like a selected tab, the header upload button is a quiet outlined button, and hovering over cards and buttons brightens their border instead of turning it amber. Confirm dialogs and toasts share one width.

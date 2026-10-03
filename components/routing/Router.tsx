@@ -18,8 +18,10 @@ export const Router: React.FC<{children: React.ReactNode}> = ({ children }) => {
         try {
             // Construct an absolute URL from the relative path to avoid resolution
             // issues in sandboxed/iframe environments that may have incorrect base URIs.
-            const absoluteUrl = new URL(to, window.location.href).href;
-            window.history.pushState({}, '', absoluteUrl);
+            const url = new URL(to, window.location.href);
+            const isNewPage = url.pathname !== window.location.pathname;
+            window.history.pushState({}, '', url.href);
+            if (isNewPage) window.scrollTo(0, 0);
         } catch (e) {
             console.error('[Router] Error during pushState:', e);
         }
