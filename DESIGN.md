@@ -178,7 +178,7 @@ The density is moderate. Students mostly read the library on a phone propped up 
 A warm brown-black ramp lit by a single amber, with green and red held back for status.
 
 ### Primary
-- **Stage-Light Amber** (#FFB020): The lamp left on. It fills the primary action and nothing else, and it draws the 2px rule and label colour of every selected tab, nav item and speed, the border of an applied filter, the playing Move's rail marker, timestamp and name, and the 2px focus ring on every focusable element.
+- **Stage-Light Amber** (#FFB020): The lamp left on. It fills the primary action and nothing else, and it draws the 2px rule and label colour of every selected tab, nav item and speed, the Loop move toggle while on, the border of an applied filter, the playing Move's rail marker, timestamp and name, and the 2px focus ring on every focusable element.
 - **Gel-Dimmed Amber** (#E09200): The primary action's hover and pressed fill. It never appears at rest.
 
 ### Neutral
@@ -223,7 +223,7 @@ A warm brown-black ramp lit by a single amber, with green and red held back for 
 ### Named Rules
 **The One Face Rule.** Archivo Variable is the only typeface, loaded from the app bundle. Do not add a display or mono family, and do not fetch fonts from a third-party host.
 
-**The Tabular Clock Rule.** Every number read in a column or against its neighbour sets in tabular figures: timestamps, durations, dates, counts in filter options and badges, page numbers, playback speeds and the version line.
+**The Tabular Clock Rule.** Every number read in a column or against its neighbour sets in tabular figures: timestamps, durations, dates, counts in filter options and badges, page numbers, playback speeds, the loop range and the version line.
 
 **The Preference Is Not a State Rule.** The language switcher marks the current locale by weight alone (Warm Chalk at 600 against Worn Canvas), never with amber, because choosing a language is a preference, not a selection the screen depends on.
 
@@ -290,7 +290,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 
 ### Navigation
 - **Header:** Sprung Floor bar with a hairline bottom, the product name at H1 size on the left (H2 below 768px, so it fits beside the header buttons); the name dims to Worn Canvas on hover.
-- **Tabs:** Small 600-weight labels with 8px by 16px padding over a 2px bottom rule, 44px tall on a phone. Inactive tabs are Worn Canvas with a transparent rule and brighten to Warm Chalk on hover; the active tab turns both rule and label amber. The same treatment serves the public and admin switch in the header, the admin view tabs, the playback speed row, the Loop move toggle and, on a phone, the admin navigation.
+- **Tabs:** Small 600-weight labels with 8px by 16px padding over a 2px bottom rule, 44px tall on a phone. Inactive tabs are Worn Canvas with a transparent rule and brighten to Warm Chalk on hover; the active tab turns both rule and label amber. The same treatment serves the public and admin switch in the header, the admin view tabs, the playback speed row, the Loop move toggle and, on a phone, the admin navigation. The Loop move toggle sits under the speeds and replays the playing Move up to the next one, with the range beside it in small Worn Canvas tabular figures; tapping another row loops that Move instead. It is hidden for videos without Moves and while editing.
 - **Admin sidebar:** A Sprung Floor panel with a hairline border and 8px padding holding full-width items: icon, small label and an optional round pending count. Items carry a 2px left rule. Inactive items are Worn Canvas and take a Barre Walnut fill on hover; the active item has an amber rule, amber label and 600 weight, and is marked as the current page. From 768px it is a 256px column; below it, the same links become a horizontally scrolling tab row with the tab treatment and no icons, the pending count kept, and the current view scrolled into sight.
 - **Language switcher:** Two small labels, PT then EN, in a Barre Walnut capsule with a hairline divider. Each is a toggle button marked pressed and tagged with its language. The current locale is Warm Chalk at 600; the other is Worn Canvas.
 - **Pagination:** Small secondary buttons for previous and next with one per page number between them, in tabular figures, at least 44px tall and wide below 768px. The current page is not a button: it takes the active tab treatment, an amber label over a 2px amber rule, marked `aria-current="page"`.
@@ -304,13 +304,13 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Style:** Full-width rows divided by 1px hairlines, 8px by 16px cell padding, micro 500-weight Worn Canvas headers. Rows take a half-strength Barre Walnut fill on hover. Sortable headers are buttons that brighten to Warm Chalk. Below 1024px, where the users table scrolls sideways, its actions column is pinned to the right edge on Sprung Floor with a hairline on its left.
 
 ### Move Timestamp Rail
-The signature of the system. The moves panel lists each Move as one row: a 48px right-aligned timestamp in tabular figures, then the move name, with a hairline between rows. The timestamps align into a single column like a cue sheet. The whole row is one button with 12px of vertical padding that seeks the video to the Move; a magnifier icon button at the end of the row opens the library filtered by that Move. While the video plays, the rail reads the clock once a second (four times a second while a Move loops) and lights the Move being taught now: its timestamp and name turn Stage-Light Amber at 600 weight, and the row is marked as current for screen readers. Every other row stays Worn Canvas and Warm Chalk. A 2px Stage-Light Amber rule on the list's left edge marks the playing row: it fades in when the first Move lights and slides to each new playing row, both over 320ms, whether the clock moved on or a row was tapped, and under reduced motion it jumps there instead. On a phone the list grows with its rows and the page never scrolls by itself; from 1024px the list scrolls inside the panel at up to 60% of the screen height and brings the playing row into view, smoothly unless reduced motion is set. Under the playback speeds, a Loop move toggle with the tab treatment replays the playing Move up to the next one, with the range beside it in small Worn Canvas tabular figures; tapping another row loops that Move instead.
+The signature of the system. The moves panel lists each Move as one row: a 48px right-aligned timestamp in tabular figures, then the move name, with a hairline between rows. The timestamps align into a single column like a cue sheet. The whole row is one button with 12px of vertical padding that seeks the video to the Move; a magnifier icon button at the end of the row opens the library filtered by that Move. While the video plays, the rail reads the clock once a second (four times a second while a Move loops) and lights the Move being taught now: its timestamp and name turn Stage-Light Amber at 600 weight, and the row is marked as current for screen readers. Every other row stays Worn Canvas and Warm Chalk. A 2px Stage-Light Amber rule on the list's left edge marks the playing row: it fades in when the first Move lights and slides to each new playing row, both over 320ms, whether the clock moved on or a row was tapped, and under reduced motion it jumps there instead. On a phone the list grows with its rows and the page never scrolls by itself; from 1024px the list scrolls inside the panel at up to 60% of the screen height and brings the playing row into view, smoothly unless reduced motion is set.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** build every surface from the warm ramp: Lights-Off Umber for the page and fields, Sprung Floor for panels and cards, plus the header and filter bars; Barre Walnut for overlays and chips, and for hover fills.
-- **Do** mark a selected tab, nav item, speed or playing Move with a 2px Stage-Light Amber rule and an amber label against the hairline.
+- **Do** mark a selected tab, nav item, speed, the Loop move toggle while on, or the playing Move with a 2px Stage-Light Amber rule and an amber label against the hairline.
 - **Do** turn a filter's border amber while it is applied, and back to the hairline when it is reset.
 - **Do** set every timestamp, duration, date, count or page number in tabular figures.
 - **Do** give every control and container the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.

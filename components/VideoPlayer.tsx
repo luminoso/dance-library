@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useId } from 'react';
 import type { DanceVideo } from '../types';
 import BackIcon from './icons/BackIcon';
 import EditIcon from './icons/EditIcon';
@@ -69,8 +69,15 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const listRef = useRef<HTMLUListElement>(null);
   const [marker, setMarker] = useState<{ top: number; height: number } | null>(null);
   const [looping, setLooping] = useState(false);
-  // Latched when the loop starts and on a rail tap, never from the clock, so the loop stays on its Move.
+  // Latched when the loop starts, on a rail tap, or at the first tick past the first Move; never re-latched
+  // from the clock, so the loop stays on its Move.
   const loopRef = useRef<{ start: number; end: number } | null>(null);
+  const [loopBounds, setLoopBounds] = useState<{ start: number; end: number } | null>(null);
+  const latch = (bounds: { start: number; end: number } | null) => {
+    loopRef.current = bounds;
+    setLoopBounds(bounds);
+  };
+  const loopRangeId = useId();
   const playbackRates = DEFAULT_PLAYBACK_RATES;
 
   const draftControls = useVideoDraft(emptyDraft());
@@ -126,18 +133,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   useEffect(() => {
     if (!player?.getCurrentTime) return;
     const tick = () => {
-      const time = player.getCurrentTime();
+      let time = player.getCurrentTime();
       if (looping) {
-        loopRef.current ??= moveLoopBounds(sortedMoves, time, player.getDuration() || video?.videoLength || 0);
+        if (!loopRef.current) latch(moveLoopBounds(sortedMoves, time, player.getDuration() || video?.videoLength || 0));
         const bounds = loopRef.current;
         const state = player.getPlayerState();
-        // 1 is playing and 0 is ended; a paused player is never resumed.
-        if (bounds && ((state === 1 && time >= bounds.end - 0.25) || state === 0)) {
+        // 1 is playing and 0 is ended; a paused player is never resumed. A faster rate covers more
+        // video between ticks, so the margin before the end grows with it.
+        if (bounds && ((state === 1 && time >= bounds.end - 0.25 * player.getPlaybackRate()) || state === 0)) {
           player.seekTo(bounds.start, true);
           player.playVideo();
           // The start, not the time read, so the rail never lights the next Move for a tick.
-          setPlaybackTime(bounds.start);
-          return;
+          time = bounds.start;
+        } else if (bounds && time > bounds.start - 1 && time < bounds.start) {
+          // A seek lands on a keyframe, often just before the start, so the rail stays on the looped Move.
+          time = bounds.start;
         }
       }
       setPlaybackTime(time);
@@ -150,7 +160,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     setIsEditing(false);
     setShowDeleteModal(false);
     setLooping(false);
-    loopRef.current = null;
+    latch(null);
   }, [video]);
 
   // Rows change height at lg, when the font loads and when a name wraps, so an observer on each row
@@ -210,11 +220,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   }
 
   const latchLoop = (seconds: number) => {
-    loopRef.current = moveLoopBounds(sortedMoves, seconds, player?.getDuration?.() || video.videoLength || 0);
+    latch(moveLoopBounds(sortedMoves, seconds, player?.getDuration?.() || video.videoLength || 0));
   };
 
   const toggleLoop = () => {
-    if (looping) loopRef.current = null;
+    if (looping) latch(null);
     else if (player?.getCurrentTime) latchLoop(player.getCurrentTime());
     setLooping(!looping);
   };
@@ -245,7 +255,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     if (!isEditing) {
       draftControls.reset(draftFromVideo(video));
       setLooping(false);
-      loopRef.current = null;
+      latch(null);
     }
     setIsEditing(!isEditing);
   };
@@ -274,8 +284,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   };
 
   const name = video.title || video.danceName;
-  // Every latch is followed by a render: the toggle and a tap set state, and a tick moves the clock.
-  const loopBounds = looping ? loopRef.current : null;
   const context = [
     video.title ? video.danceName : '',
     video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : video.event ? `${t('videoPlayer.event')}: ${video.event}` : '',
@@ -430,13 +438,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   </button>
                 ))}
               </div>
-              {sortedMoves.length > 0 && (
+              {sortedMoves.length > 0 && !isEditing && (
                 <div className="mt-4 flex items-center gap-3 flex-wrap">
-                  <button onClick={toggleLoop} aria-pressed={looping} aria-describedby={loopBounds ? 'loop-range' : undefined} className={tabClass(looping)}>
+                  <button onClick={toggleLoop} aria-pressed={looping} aria-describedby={loopBounds ? loopRangeId : undefined} className={tabClass(looping)}>
                     {t('videoPlayer.loopMove')}
                   </button>
                   {loopBounds && (
-                    <span id="loop-range" className="text-small text-ink-muted tabular-nums">
+                    <span id={loopRangeId} className="text-small text-ink-muted tabular-nums">
                       {t('videoPlayer.loopRange', { start: formatTimestamp(loopBounds.start), end: formatTimestamp(loopBounds.end) })}
                     </span>
                   )}

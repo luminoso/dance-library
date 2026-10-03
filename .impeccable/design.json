@@ -351,7 +351,7 @@
       "name": "Tab Row",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Admin view tabs, the public and admin switch, playback speeds, the Loop move toggle and the admin views on a phone: amber rule and label on the active tab.",
+      "description": "Admin view tabs, the public and admin switch, playback speeds, the Loop move toggle (hidden for videos without moves and while editing) and the admin views on a phone: amber rule and label on the active tab.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Pending (3)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Approved (41)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">All (46)</button></div>",
       "css": ".ds-tabs { display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 var(--color-hairline); } .ds-tab { padding: 8px 16px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--color-ink-muted); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-tab:hover { color: var(--color-ink); } .ds-tab[aria-selected=\"true\"] { border-bottom-color: var(--color-signal); color: var(--color-signal); } .ds-tab:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
     },
@@ -432,7 +432,7 @@
       },
       {
         "name": "The Tabular Clock Rule",
-        "body": "Every number read in a column or against its neighbour sets in tabular figures: timestamps, durations, dates, counts in filter options and badges, page numbers, playback speeds and the version line.",
+        "body": "Every number read in a column or against its neighbour sets in tabular figures: timestamps, durations, dates, counts in filter options and badges, page numbers, playback speeds, the loop range and the version line.",
         "section": "typography"
       },
       {
@@ -458,7 +458,7 @@
     ],
     "dos": [
       "Do build every surface from the warm ramp: Lights-Off Umber for the page and fields, Sprung Floor for panels and cards, plus the header and filter bars; Barre Walnut for overlays and chips, and for hover fills.",
-      "Do mark a selected tab, nav item, speed or playing Move with a 2px Stage-Light Amber rule and an amber label against the hairline.",
+      "Do mark a selected tab, nav item, speed, the Loop move toggle while on, or the playing Move with a 2px Stage-Light Amber rule and an amber label against the hairline.",
       "Do turn a filter's border amber while it is applied, and back to the hairline when it is reset.",
       "Do set every timestamp, duration, date, count or page number in tabular figures.",
       "Do give every control and container the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.",
