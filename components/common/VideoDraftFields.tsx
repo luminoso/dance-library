@@ -27,7 +27,7 @@ interface VideoDraftFieldsProps {
   danceDateClass: string;
   /** Applied to each field block; the edit panel rules a line between them. */
   sectionClass?: string;
-  /** Rendered under the date field: the duration hint on upload, duration and date added on edit. */
+  /** Rendered under the date field: the duration hint on upload, the duration on edit. */
   afterDate?: React.ReactNode;
   movesTitle?: string;
   /** Reads the player's clock, so a move's time can be taken from the video instead of typed. */

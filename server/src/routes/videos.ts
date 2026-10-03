@@ -219,7 +219,7 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
         const user = (req as any).user;
 
         const { id } = req.params;
-        const { youtubeVideoId, danceName, date, dateAdded, videoLength, moves, classLevel, event, description } = req.body;
+        const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
 
         // Validate required fields
         if (!youtubeVideoId) {
@@ -251,7 +251,6 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
                 youtube_video_id: youtubeVideoId,
                 dance_name: danceName,
                 date,
-                date_added: dateAdded || existingVideo.date_added,
                 video_length: videoLength,
                 class_level: classLevel || '',
                 event: event || '',

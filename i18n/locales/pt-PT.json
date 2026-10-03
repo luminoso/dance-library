@@ -38,8 +38,8 @@
     "events": "Eventos",
     "sortByLabel": "Ordenar por",
     "sortOptions": {
-      "date_desc": "Data (recentes)",
-      "date_asc": "Data (antigos)",
+      "date_desc": "Data da aula (mais recente)",
+      "date_asc": "Data da aula (mais antiga)",
       "videoLength_desc": "Duração (longos)",
       "videoLength_asc": "Duração (curtos)",
       "numberOfMoves_desc": "Movimentos (mais)",
@@ -87,7 +87,6 @@
     "getDanceInfo": "Obter informação sobre esta dança",
     "classLevel": "Nível da aula",
     "event": "Evento",
-    "dateAddedLabel": "Data de adição",
     "loading": "A carregar o vídeo...",
     "notFound": "Vídeo não encontrado."
   },

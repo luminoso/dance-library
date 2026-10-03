@@ -69,7 +69,6 @@ export interface WireVideo {
     title?: string;
     danceName: string;
     date?: string;
-    dateAdded: string;
     videoLength: number;
     numberOfMoves: number;
     moves: DanceMove[];
@@ -92,7 +91,6 @@ export function transformVideo(video: DanceVideo): WireVideo {
         danceName: video.dance_name,
         // toISOString stamps today for falsy input, which would invent a class date.
         date: video.date ? toISOString(video.date) : undefined,
-        dateAdded: toISOString(video.date_added),
         videoLength: video.video_length,
         numberOfMoves: video.number_of_moves,
         classLevel: video.class_level || undefined,

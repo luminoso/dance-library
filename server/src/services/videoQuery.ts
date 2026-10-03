@@ -101,7 +101,12 @@ export function queryVideos(
     const sortValue = SORT_KEYS.get(sortKey);
     if (sortValue) {
         const sign = direction === 'asc' ? 1 : -1;
-        matched.sort((a, b) => sign * (sortValue(a) - sortValue(b)));
+        // A missing value (a video without a class date) is NaN and sorts last in both directions.
+        matched.sort((a, b) => {
+            const x = sortValue(a), y = sortValue(b);
+            if (isNaN(x) || isNaN(y)) return Number(isNaN(x)) - Number(isNaN(y));
+            return sign * (x - y);
+        });
     }
 
     const forCategories = apply({ context: '' });

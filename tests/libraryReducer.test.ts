@@ -8,7 +8,6 @@ const video = (id: string): DanceVideo => ({
   youtubeVideoId: 'abcdefghijk',
   danceName: 'Salsa',
   date: '2026-01-01T00:00:00.000Z',
-  dateAdded: '2026-01-01T00:00:00.000Z',
   videoLength: 600,
   numberOfMoves: 0,
   moves: [],

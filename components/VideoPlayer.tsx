@@ -180,7 +180,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       ...video,
       ...edited,
       date: draft.date ? new Date(draft.date).toISOString() : video.date,
-      dateAdded: draft.dateAdded ? new Date(draft.dateAdded).toISOString() : video.dateAdded,
     });
     if (result.success) {
       setVideo(await backendService.getVideo(videoId));
@@ -262,14 +261,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                       <div className={`${READ_ONLY_FIELD_CLASS} tabular-nums`}>
                         {formatTimestamp(video.videoLength || 0)}
                       </div>
-                      <label htmlFor="edit-dateAdded" className={`${EDIT_LABEL_CLASS} mt-4`}>{t('videoPlayer.dateAddedLabel')}</label>
-                      <input
-                        type="date"
-                        id="edit-dateAdded"
-                        value={draft.dateAdded}
-                        onChange={(e) => draftControls.updateDraft({ dateAdded: e.target.value })}
-                        className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body tabular-nums"
-                      />
                     </>
                   }
                 />

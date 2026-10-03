@@ -6,7 +6,7 @@ import { useTranslation } from '../i18n';
 import { useAppContext } from './AppContext';
 import { initialLibraryState, libraryReducer } from './libraryReducer';
 
-type NewVideo = Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>;
+type NewVideo = Omit<DanceVideo, 'id' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>;
 type WriteOutcome = { success: boolean; error?: string; id?: string };
 
 const SEARCH_DEBOUNCE_MS = 300;

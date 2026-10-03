@@ -38,8 +38,8 @@
     "events": "Events",
     "sortByLabel": "Sort by",
     "sortOptions": {
-      "date_desc": "Date (newest)",
-      "date_asc": "Date (oldest)",
+      "date_desc": "Class date (newest)",
+      "date_asc": "Class date (oldest)",
       "videoLength_desc": "Duration (longest)",
       "videoLength_asc": "Duration (shortest)",
       "numberOfMoves_desc": "Moves (most)",
@@ -87,7 +87,6 @@
     "getDanceInfo": "Get information about this dance",
     "classLevel": "Class level",
     "event": "Event",
-    "dateAddedLabel": "Date added",
     "loading": "Loading video...",
     "notFound": "Video not found."
   },

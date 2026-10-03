@@ -98,7 +98,7 @@ class APIBackendService {
     }
 
     /** Resolves to the new video's id. */
-    async addVideo(videoData: Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>): Promise<string> {
+    async addVideo(videoData: Omit<DanceVideo, 'id' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>): Promise<string> {
         const { newVideo } = await this._fetch<{ newVideo: DanceVideo }>('/videos', {
             method: 'POST',
             body: JSON.stringify(videoData)

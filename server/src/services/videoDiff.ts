@@ -15,7 +15,6 @@ const scalars: [string, (video: DanceVideo) => string][] = [
     ['youtubeVideoId', v => v.youtube_video_id || ''],
     ['danceName', v => v.dance_name || ''],
     ['date', v => asDate(v.date)],
-    ['dateAdded', v => asDate(v.date_added)],
     ['videoLength', v => String(v.video_length ?? '')],
     ['classLevel', v => v.class_level || ''],
     ['event', v => v.event || ''],

@@ -16,7 +16,6 @@ const video = (
     youtube_video_id: `yt-${id}`,
     dance_name,
     date,
-    date_added: date,
     video_length,
     number_of_moves: moves.length,
     class_level: '',
@@ -98,6 +97,13 @@ for (const [sortBy, expected] of sortRows) {
         assert.deepEqual(ids(admin, { sortBy }), expected);
     });
 }
+
+test('videos without a class date sort last in both directions', () => {
+    const undated = [video('u1', 'Salsa', '', 300, []), ...library.slice(0, 2), video('u2', 'Salsa', undefined as any, 300, [])];
+    const sorted = (sortBy: string) => queryVideos(undated, admin, { sortBy }, 1, 10).videos.map(v => v.id);
+    assert.deepEqual(sorted('date_desc'), ['v2', 'v1', 'u1', 'u2']);
+    assert.deepEqual(sorted('date_asc'), ['v1', 'v2', 'u1', 'u2']);
+});
 
 test('total is independent of the page', () => {
     const pages = [1, 2, 3, 9].map(page => queryVideos(library, admin, { sortBy: 'date_asc' }, page, 2));

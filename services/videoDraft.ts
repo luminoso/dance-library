@@ -12,7 +12,6 @@ export type VideoDraft = {
   selectedDanceType: string;
   danceName: string;
   date: string;
-  dateAdded: string;
   description: string;
   category: 'class' | 'event' | null;
   selectedClassLevel: string;
@@ -64,7 +63,6 @@ export const emptyDraft = (): VideoDraft => ({
   selectedDanceType: '',
   danceName: '',
   date: new Date().toISOString().split('T')[0],
-  dateAdded: '',
   description: '',
   category: null,
   selectedClassLevel: '',
@@ -83,7 +81,6 @@ export const draftFromVideo = (video: DanceVideo): VideoDraft => ({
   selectedDanceType: video.danceName,
   danceName: video.danceName,
   date: toDateInput(video.date),
-  dateAdded: toDateInput(video.dateAdded),
   description: video.description || '',
   category: video.classLevel ? 'class' : video.event ? 'event' : null,
   selectedClassLevel: video.classLevel || '',

@@ -13,7 +13,6 @@ export interface DanceVideo {
     youtube_title?: string;
     dance_name: string;
     date: string;
-    date_added: string;
     video_length: number;
     number_of_moves: number;
     class_level: string;
@@ -51,14 +50,13 @@ export class VideoService {
     /**
      * Create a new video with moves
      */
-    async create(videoData: Omit<DanceVideo, 'id' | 'date_added' | 'number_of_moves' | 'created_at' | 'updated_at'>, moves: Omit<DanceMove, 'id'>[]): Promise<DanceVideo> {
+    async create(videoData: Omit<DanceVideo, 'id' | 'number_of_moves' | 'created_at' | 'updated_at'>, moves: Omit<DanceMove, 'id'>[]): Promise<DanceVideo> {
         const id = generateId();
         const now = serverTimestamp();
 
         const video = {
             id,
             ...videoData,
-            date_added: now,
             number_of_moves: moves.length,
             created_at: now,
             updated_at: now,
@@ -82,7 +80,7 @@ export class VideoService {
 
         await batch.commit();
 
-        return { ...video, date_added: new Date().toISOString(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), moves: moves.map((m, i) => ({ id: `move-${i}`, ...m })) };
+        return { ...video, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), moves: moves.map((m, i) => ({ id: `move-${i}`, ...m })) };
     }
 
     /**

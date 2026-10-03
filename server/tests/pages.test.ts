@@ -7,7 +7,6 @@ const video = (overrides: Partial<WireVideo> = {}): WireVideo => ({
     id: 'v1',
     youtubeVideoId: 'abcdefghijk',
     danceName: 'Salsa',
-    dateAdded: '2026-03-04T10:15:00.000Z',
     videoLength: 600,
     numberOfMoves: 2,
     moves: [],

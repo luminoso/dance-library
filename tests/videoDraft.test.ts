@@ -19,7 +19,6 @@ const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
   selectedDanceType: 'Salsa',
   danceName: 'Salsa',
   date: '2026-01-01',
-  dateAdded: '2026-01-02',
   description: '',
   category: null,
   selectedClassLevel: '',
@@ -110,7 +109,6 @@ test('a draft from a video keeps the move ids and shows the category it has', ()
     youtubeVideoId: 'dQw4w9WgXcQ',
     danceName: 'Salsa',
     date: '2026-01-01T00:00:00.000Z',
-    dateAdded: '2026-01-02T00:00:00.000Z',
     videoLength: 3723,
     numberOfMoves: 2,
     moves: [
@@ -126,7 +124,6 @@ test('a draft from a video keeps the move ids and shows the category it has', ()
   assert.equal(result.category, 'event');
   assert.equal(result.selectedEvent, 'Summer Congress');
   assert.equal(result.date, '2026-01-01');
-  assert.equal(result.dateAdded, '2026-01-02');
   assert.deepEqual(result.moves.map(move => [move.id, move.timestamp]), [['m1', '05:30'], ['m2', '01:02:03']]);
 });
 
@@ -136,7 +133,6 @@ test('a draft round trips a video back to the same category and moves', () => {
     youtubeVideoId: 'dQw4w9WgXcQ',
     danceName: 'Salsa',
     date: '2026-01-01T00:00:00.000Z',
-    dateAdded: '2026-01-02T00:00:00.000Z',
     videoLength: 600,
     numberOfMoves: 1,
     moves: [{ id: 'm1', name: 'Copa', timestamp: 330 }],

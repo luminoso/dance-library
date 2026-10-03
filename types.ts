@@ -10,7 +10,6 @@ export interface DanceVideo {
   title?: string; // the YouTube title, when YouTube gave one
   danceName: string;
   date?: string; // ISO string format of class/event
-  dateAdded: string; // ISO string format of when video was added
   videoLength: number; // in seconds
   numberOfMoves: number;
   moves: DanceMove[];

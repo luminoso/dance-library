@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- The class date is the only date a video has: the edit panel no longer offers Date added, the sort options read Class date (newest) and Class date (oldest), and videos without a class date sort last.
+
 ## 0.4.0
 
 - On a phone, a video's moves sit right under the player and scroll with the page, and its title is smaller. Tapping anywhere on a move's row plays the video from that move, and the magnifier at the end of the row lists the other videos with that move. Screen readers reach the video's title as the page heading before the moves.

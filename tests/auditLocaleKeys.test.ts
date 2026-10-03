@@ -11,7 +11,7 @@ const KINDS = [
   'rejectedUser', 'renamedCategory', 'renamedTag', 'updatedUserAccess', 'updatedVideo', 'uploadedVideo',
 ];
 
-/** Every field videoDiff reports; keep in step with server/src/services/videoDiff.ts. */
+/** Every field videoDiff reports; keep in step with server/src/services/videoDiff.ts. dateAdded is no longer compared, but stored events can still name it. */
 const FIELDS = [
   'youtubeVideoId', 'danceName', 'date', 'dateAdded', 'videoLength', 'classLevel', 'event', 'description',
   'moveAdded', 'moveRemoved', 'moveRenamed', 'moveRetimed',

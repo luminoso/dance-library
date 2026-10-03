@@ -12,7 +12,6 @@ const video = (overrides: Partial<DanceVideo> = {}): DanceVideo => ({
     youtube_video_id: 'abcdefghijk',
     dance_name: 'Salsa',
     date: '2026-03-01',
-    date_added: ISO,
     video_length: 600,
     number_of_moves: 2,
     class_level: '',
