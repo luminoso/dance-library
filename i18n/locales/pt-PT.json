@@ -204,7 +204,10 @@
     "deleteModal": {
       "title": "Apagar \"{{tag}}\"?",
       "description_dance": "Tem a certeza? Isto irá apagar todos os vídeos marcados com a dança \"{{tag}}\".",
-      "description_move": "Tem a certeza? Isto irá remover o movimento \"{{tag}}\" de todos os vídeos onde está marcado."
+      "description_move": "Tem a certeza? Isto irá remover o movimento \"{{tag}}\" de todos os vídeos onde está marcado.",
+      "typeToConfirm": "Escreva \"{{tag}}\" para confirmar",
+      "mergeHint": "Para manter os vídeos, junte esta dança a outra.",
+      "mergeInstead": "Juntar em vez de apagar"
     }
   },
   "manageCategories": {
@@ -289,6 +292,14 @@
       "title": "Apagar todos os utilizadores rejeitados?",
       "description": "Isto irá apagar permanentemente todos os utilizadores com estado rejeitado. Esta ação não pode ser desfeita.",
       "count": "{{count}} utilizador(es) rejeitado(s) será(ão) apagado(s)."
+    },
+    "rejectModal": {
+      "title": "Rejeitar {{userName}}?",
+      "description": "Esta conta não terá acesso à biblioteca. Pode aprová-la mais tarde no separador Rejeitados."
+    },
+    "revokeModal": {
+      "title": "Revogar o acesso de {{userName}}?",
+      "description": "Esta conta deixa de ver a biblioteca. Pode aprová-la novamente no separador Rejeitados."
     }
   },
   "auditLog": {

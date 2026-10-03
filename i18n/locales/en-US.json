@@ -204,7 +204,10 @@
     "deleteModal": {
       "title": "Delete \"{{tag}}\"?",
       "description_dance": "Are you sure? This will delete every video tagged with the \"{{tag}}\" dance.",
-      "description_move": "Are you sure? This will remove the \"{{tag}}\" move from all videos it's tagged in."
+      "description_move": "Are you sure? This will remove the \"{{tag}}\" move from all videos it's tagged in.",
+      "typeToConfirm": "Type \"{{tag}}\" to confirm",
+      "mergeHint": "To keep the videos, merge this dance into another one.",
+      "mergeInstead": "Merge instead"
     }
   },
   "manageCategories": {
@@ -289,6 +292,14 @@
     "tags": {
       "events": "Events",
       "moreClasses": "+{{count}} more"
+    },
+    "rejectModal": {
+      "title": "Reject {{userName}}?",
+      "description": "This account will not get access to the library. You can still approve it later from the Rejected tab."
+    },
+    "revokeModal": {
+      "title": "Revoke access for {{userName}}?",
+      "description": "This account will no longer see the library. You can approve it again from the Rejected tab."
     }
   },
   "auditLog": {

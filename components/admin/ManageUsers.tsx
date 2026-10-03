@@ -82,7 +82,7 @@ const ManageUsers: React.FC = () => {
   const [permissionFilter, setPermissionFilter] = useState<PermissionFilter>('all');
   const [isPending, setIsPending] = useState(false);
   const [modalState, setModalState] = useState<{
-    action: 'promote' | 'demote' | 'deleteAllRejected' | 'manageAccess' | null;
+    action: 'promote' | 'demote' | 'reject' | 'revoke' | 'deleteAllRejected' | 'manageAccess' | null;
     user: User | null;
   }>({ action: null, user: null });
 
@@ -169,7 +169,7 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.reject'),
         icon: <RejectIcon />,
-        onClick: () => rejectUser(user.id),
+        onClick: () => setModalState({ action: 'reject', user }),
         isDestructive: true,
       });
     }
@@ -209,7 +209,7 @@ const ManageUsers: React.FC = () => {
       actions.push({
         label: t('manageUsers.revoke'),
         icon: <RejectIcon />,
-        onClick: () => rejectUser(user.id),
+        onClick: () => setModalState({ action: 'revoke', user }),
         isDestructive: true,
       });
     }
@@ -365,6 +365,19 @@ const ManageUsers: React.FC = () => {
         >
           <p className="text-body text-ink-muted">{t('manageUsers.demoteModal.description')}</p>
           <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
+        </Modal>
+      )}
+
+      {(modalState.action === 'reject' || modalState.action === 'revoke') && modalState.user && (
+        <Modal
+          title={t(`manageUsers.${modalState.action}Modal.title`, { userName: modalState.user.name })}
+          onClose={closeModal}
+          onConfirm={() => modalState.user && runCommand(rejectUser(modalState.user.id))}
+          confirmLabel={t(`manageUsers.${modalState.action}`)}
+          isDestructive
+          pending={isPending}
+        >
+          <p className="text-body text-ink-muted">{t(`manageUsers.${modalState.action}Modal.description`)}</p>
         </Modal>
       )}
 

@@ -5,7 +5,7 @@ const ActionButton: React.FC<{ icon: React.ReactNode, title: string, onClick: ()
     onClick={onClick}
     title={title}
     aria-label={title}
-    className={`p-2 rounded-control transition ${isDestructive ? 'text-error hover:bg-error/10' : 'text-ink-muted hover:text-ink hover:bg-raised'}`}
+    className={`p-3 md:p-2 rounded-control transition ${isDestructive ? 'text-error hover:bg-error/10' : 'text-ink-muted hover:text-ink hover:bg-raised'}`}
   >
     {icon}
   </button>

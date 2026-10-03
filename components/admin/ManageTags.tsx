@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import Modal from '../common/Modal';
 import ActionButton from '../common/ActionButton';
+import Button from '../common/Button';
 import EditIcon from '../icons/EditIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import MergeIcon from '../icons/MergeIcon';
@@ -95,6 +96,9 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     if (modalState.tag) runCommand(deleteTag(tagType, modalState.tag));
   };
 
+  // Deleting a dance deletes its videos, so one still in use asks for its name to be typed.
+  const deletesVideos = tagType === 'dance' && taxonomy.dances.some(d => d.name === modalState.tag && d.count > 0);
+
   const title = tagType === 'dance' ? t('manageTags.title_dance') : t('manageTags.title_move');
   const tagTypeName = tagType === 'dance' ? t('manageTags.tagType_dance') : t('manageTags.tagType_move');
 
@@ -145,10 +149,12 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
                     {tag.count}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center md:gap-2">
                   <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', tag: tag.name })} />
                   <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', tag: tag.name })} />
-                  <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', tag: tag.name })} isDestructive />
+                  <span className="ml-4 flex">
+                    <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', tag: tag.name })} isDestructive />
+                  </span>
                 </div>
               </div>
             ))}
@@ -195,6 +201,9 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           confirmLabel={t('common.delete')}
           isDestructive
           pending={isPending}
+          inputType={deletesVideos ? 'text' : undefined}
+          inputLabel={t('manageTags.deleteModal.typeToConfirm', { tag: modalState.tag ?? '' })}
+          requiredInput={deletesVideos ? modalState.tag ?? '' : undefined}
         >
           <p className="text-body text-ink-muted">
             {tagType === 'dance'
@@ -203,6 +212,14 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
             }
           </p>
           <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
+          {deletesVideos && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-small text-ink-muted">{t('manageTags.deleteModal.mergeHint')}</p>
+              <Button variant="secondary" size="sm" icon={<MergeIcon />} onClick={() => setModalState({ action: 'merge', tag: modalState.tag })}>
+                {t('manageTags.deleteModal.mergeInstead')}
+              </Button>
+            </div>
+          )}
         </Modal>
       )}
     </div>

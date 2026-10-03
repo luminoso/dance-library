@@ -15,6 +15,8 @@ interface ModalProps {
   inputType?: 'text' | 'select';
   inputLabel?: string;
   selectOptions?: string[];
+  /** With inputType text, the confirm stays disabled until the input matches this. */
+  requiredInput?: string;
 }
 
 const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
@@ -32,6 +34,7 @@ const Modal: React.FC<ModalProps> = ({
   inputType,
   inputLabel,
   selectOptions = [],
+  requiredInput,
 }) => {
   const { t } = useTranslation();
   const [inputValue, setInputValue] = useState(inputType === 'select' ? selectOptions[0] || '' : '');
@@ -95,7 +98,12 @@ const Modal: React.FC<ModalProps> = ({
           <Button variant="secondary" onClick={onClose} disabled={pending}>
             {cancelLabel || t('common.cancel')}
           </Button>
-          <Button variant={isDestructive ? 'danger' : 'primary'} onClick={handleConfirm} pending={pending}>
+          <Button
+            variant={isDestructive ? 'danger' : 'primary'}
+            onClick={handleConfirm}
+            pending={pending}
+            disabled={requiredInput !== undefined && inputValue.trim() !== requiredInput}
+          >
             {finalConfirmLabel}
           </Button>
         </div>

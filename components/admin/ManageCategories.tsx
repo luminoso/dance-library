@@ -95,10 +95,12 @@ const ManageCategories: React.FC = () => {
                     {category.count}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center md:gap-2">
                   <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', category: category.name })} />
                   <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', category: category.name })} />
-                  <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', category: category.name })} isDestructive />
+                  <span className="ml-4 flex">
+                    <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', category: category.name })} isDestructive />
+                  </span>
                 </div>
               </div>
             ))}

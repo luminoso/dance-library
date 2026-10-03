@@ -267,7 +267,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Danger:** Sprung Floor fill, Exit-Sign Red border and label, with a 10% red tint on hover. Used for delete, inside or opening a confirming modal.
 - **Small size:** 8px by 12px padding at small size, used in toolbars and panel headers and for pagination.
 - **Disabled / Pending:** Barre Walnut fill, Unlit Mirror text, hairline border. A pending button shows a 16px spinner in place of its icon.
-- **Icon buttons:** 8px padding, Worn Canvas icon, Warm Chalk with a Barre Walnut fill on hover; destructive ones are Exit-Sign Red with a 10% tint.
+- **Icon buttons:** 8px padding (the row actions in the admin lists take 12px below 768px, so they stand 44px tall), Worn Canvas icon, Warm Chalk with a Barre Walnut fill on hover; destructive ones are Exit-Sign Red with a 10% tint. In a row of actions the delete comes last, 16px further out than the others.
 
 ### Chips
 - **Style:** Fully round, 4px by 12px padding, micro text on Barre Walnut. Move chips use Warm Chalk text; class level and event chips use Worn Canvas, as do count chips.
@@ -296,7 +296,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Pagination:** Small secondary buttons for previous and next with one per page number between them, in tabular figures. The current page is not a button: it takes the active tab treatment, an amber label over a 2px amber rule, marked `aria-current="page"`.
 
 ### Modals and Menus
-- **Modal:** A Barre Walnut panel in the dialog container (up to 448px), 24px padding, hairline border, overlay shadow, over a 60% Blackout scrim with a small blur. An H2 title, body text in Worn Canvas, and a right-aligned secondary cancel beside the confirm, which is primary or danger depending on the action.
+- **Modal:** A Barre Walnut panel in the dialog container (up to 448px), 24px padding, hairline border, overlay shadow, over a 60% Blackout scrim with a small blur. An H2 title, body text in Worn Canvas, and a right-aligned secondary cancel beside the confirm, which is primary or danger depending on the action. A delete that takes videos with it, such as a dance still in use, asks for the name to be typed and keeps the confirm disabled until it matches, and offers the safer action (Merge) as a small secondary button.
 - **Dropdown menu:** Opened from a vertical-dots icon button; a Barre Walnut list at least 160px wide with a hairline border, overlay shadow and 4px vertical padding. Items are small text with 8px by 12px padding and a Sprung Floor hover; destructive items are Exit-Sign Red.
 - **Toast:** Bottom-right in the dialog container (up to 448px), Barre Walnut with a hairline border and overlay shadow. A status-coloured icon, small Warm Chalk text and a close button; it slides out to the right on exit.
 

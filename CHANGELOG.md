@@ -23,6 +23,10 @@
 - The add video form shows one player, which also reads the video's length, and the move list grows with the moves instead of scrolling inside a small box. Editing a video uses the player already on the page instead of a second copy.
 - Once a video is added, its page opens.
 - Adding a video goes by one name, Add video, in the header, the admin menu and the form. The options to add a new dance, class level, event or move no longer carry dashes.
+- Deleting a dance that still has videos asks for the dance's name to be typed first, and offers to merge it into another dance instead, which keeps the videos.
+- Rejecting a waiting user and revoking an approved user's access both ask for confirmation.
+- Cancelling the add video form after typing anything asks before throwing the draft away.
+- In Manage dances, Manage moves and Manage categories, Delete sits apart from Rename and Merge, and all three buttons are easier to tap on a phone.
 
 ## 0.3.1
 
