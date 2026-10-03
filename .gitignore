@@ -48,5 +48,5 @@ firebase-debug.log
 *.sln
 *.sw?
 
-# Planning files, see AGENTS_GENERIC.md
+# Local planning files
 docs/specs
