@@ -5,7 +5,7 @@ export interface LegalPage {
   sections: { heading: string; body: string }[];
 }
 
-export const DELETION_REQUEST_EMAIL = 'contact@example.com';
+export const DELETION_REQUEST_EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
 
 export const privacy: Record<SupportedLanguage, LegalPage> = {
   'en-US': {
@@ -78,7 +78,7 @@ export const terms: Record<SupportedLanguage, LegalPage> = {
       },
       {
         heading: 'Account and data deletion',
-        body: 'To request deletion of your account and your data, write to the address below. All deletion requests are processed within 72 hours.',
+        body: 'To request deletion of your account and your data, contact the site administrator. All deletion requests are processed within 72 hours.',
       },
     ],
   },
@@ -107,7 +107,7 @@ export const terms: Record<SupportedLanguage, LegalPage> = {
       },
       {
         heading: 'Eliminação da conta e dos dados',
-        body: 'Para pedir a eliminação da sua conta e dos seus dados, escreva para o endereço abaixo. Todos os pedidos de eliminação são tratados no prazo de 72 horas.',
+        body: 'Para pedir a eliminação da sua conta e dos seus dados, contacte o administrador do site. Todos os pedidos de eliminação são tratados no prazo de 72 horas.',
       },
     ],
   },

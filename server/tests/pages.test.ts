@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeVideo, escapeHtml } from '../src/utils/pageTags';
+import { describeVideo, escapeHtml, requestBaseUrl } from '../src/utils/pageTags';
 import type { WireVideo } from '../src/utils/transformers';
 
 const video = (overrides: Partial<WireVideo> = {}): WireVideo => ({
@@ -60,4 +60,17 @@ test('the tags carry the video title, url and thumbnail', () => {
     assert.equal(tags.title, 'Salsa - Dance Move Library');
     assert.equal(tags.url, 'https://example.test/video/v1');
     assert.equal(tags.image, 'https://img.youtube.com/vi/abcdefghijk/maxresdefault.jpg');
+});
+
+test('the base url comes from the request host', () => {
+    assert.equal(requestBaseUrl('https', 'example.test'), 'https://example.test');
+});
+
+test('a request without a host falls back to CLIENT_URL', () => {
+    process.env.CLIENT_URL = 'https://site.example.test/';
+    try {
+        assert.equal(requestBaseUrl('https', undefined), 'https://site.example.test');
+    } finally {
+        delete process.env.CLIENT_URL;
+    }
 });

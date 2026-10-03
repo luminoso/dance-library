@@ -39,6 +39,9 @@ The client reads these variables from `.env` in the repository root:
 - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`: the web app config from the Firebase console.
 - `VITE_API_BASE_URL`: where the API lives. It defaults to `/api`, which is right for Firebase Hosting. For local work, put `VITE_API_BASE_URL=http://localhost:3001/api` in `.env.development.local` so production builds keep the default.
 - `GEMINI_API_KEY` (optional): turns on the dance information window. Without it, that window says the feature is off.
+- `VITE_SITE_URL` (optional): the public URL of the site, such as `https://my-project-id.web.app`. Link previews use it for their URL and image. Without it, the previews have no URL and a relative image.
+- `VITE_OG_IMAGE` (optional, default `/og-default.png`): the path of the link preview image under `public/`.
+- `VITE_CONTACT_EMAIL` (optional): the address for account deletion requests, shown on the terms of service. Without it, the page asks people to contact the site administrator.
 
 The server reads these from `server/.env`:
 
@@ -77,7 +80,7 @@ Copy `scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill
 
 The script does not set the server's Firebase credentials. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` on the Cloud Run service once, for example in the Cloud Run console. Later deploys keep them. On a new project the first server deploy creates the service, but it cannot start until those three are set.
 
-Before the first web deploy, replace the instance details that live in the code: the link preview URLs in `index.html`, and the legal pages and the email for deletion requests in `i18n/legal.ts`.
+Before the first web deploy, set `VITE_SITE_URL` and `VITE_CONTACT_EMAIL` in `.env` and read the legal pages in `i18n/legal.ts`. To run the Firebase CLI by hand, copy `.firebaserc.example` to `.firebaserc` (git-ignored) and put your project ID in it. `scripts/deploy.sh` does not need it.
 
 ### Billing kill switch
 

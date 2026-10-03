@@ -1,4 +1,5 @@
 import type { WireVideo } from './transformers';
+import { DEFAULT_CLIENT_URL } from '../constants';
 
 export const SITE_TITLE = 'Dance Move Library';
 export const SITE_DESCRIPTION = "The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped.";
@@ -13,6 +14,9 @@ export const escapeHtml = (text: string): string =>
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+
+export const requestBaseUrl = (protocol: string | string[], host: string | string[] | undefined): string =>
+    host ? `${protocol}://${host}` : (process.env.CLIENT_URL || DEFAULT_CLIENT_URL).replace(/\/$/, '');
 
 export const describeVideo = (video: WireVideo, baseUrl: string) => {
     const description = video.description || `Dance video from the ${SITE_TITLE}`;

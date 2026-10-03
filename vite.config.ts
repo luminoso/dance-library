@@ -8,12 +8,20 @@ const { version } = createRequire(import.meta.url)('./package.json');
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
+  const siteUrl = (env.VITE_SITE_URL || '').replace(/\/$/, '');
+  const ogImage = siteUrl + (env.VITE_OG_IMAGE || '/og-default.png');
   return {
     server: {
       port: 3000,
       host: '0.0.0.0',
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), {
+      name: 'link-preview-tags',
+      // Without a site URL the url tags are dropped, since crawlers reject a relative og:url.
+      transformIndexHtml: (html: string) => html
+        .replace(/^.*%SITE_URL%.*\n/gm, (line) => (siteUrl ? line.replace('%SITE_URL%', siteUrl) : ''))
+        .replaceAll('%OG_IMAGE%', ogImage),
+    }],
     define: {
       __APP_VERSION__: JSON.stringify(version),
       'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY || ""),

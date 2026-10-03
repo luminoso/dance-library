@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { readVideo } from '../services/videoRead';
-import { describeVideo, generateVideoPageHTML, SITE_DESCRIPTION, SITE_TITLE } from '../utils/pageTags';
+import { describeVideo, generateVideoPageHTML, requestBaseUrl, SITE_DESCRIPTION, SITE_TITLE } from '../utils/pageTags';
 
 const router = Router();
 
@@ -13,8 +13,7 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
         const { id } = req.params;
 
         const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-        const host = req.headers['x-forwarded-host'] || req.headers.host || 'example.web.app';
-        const baseUrl = `${protocol}://${host}`;
+        const baseUrl = requestBaseUrl(protocol, req.headers['x-forwarded-host'] || req.headers.host);
 
         const video = await readVideo(null, id);
 
@@ -23,7 +22,7 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
             : {
                 title: SITE_TITLE,
                 description: SITE_DESCRIPTION,
-                image: `${baseUrl}/og-image.jpg`,
+                image: `${baseUrl}/og-default.png`,
                 url: `${baseUrl}/video/${id}`
             };
 
