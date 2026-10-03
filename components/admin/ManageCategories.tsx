@@ -60,7 +60,7 @@ const ManageCategories: React.FC = () => {
     <div className="bg-surface border border-hairline rounded-control p-6">
       <h1 className="text-display mb-6">{t('manageCategories.title')}</h1>
 
-      <div role="tablist" className="flex items-center gap-2 mb-6 border-b border-hairline overflow-x-auto">
+      <div role="tablist" className="flex items-center gap-2 mb-6 shadow-[inset_0_-1px_0_var(--color-hairline)] overflow-x-auto">
         <TabButton label={t('manageCategories.classLevelsTab')} isActive={activeTab === 'class'} onClick={() => setActiveTab('class')} />
         <TabButton label={t('manageCategories.eventsTab')} isActive={activeTab === 'event'} onClick={() => setActiveTab('event')} />
       </div>

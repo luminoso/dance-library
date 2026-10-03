@@ -266,7 +266,7 @@ const ManageUsers: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center justify-between gap-4 mb-6 border-b border-hairline">
+        <div className="flex items-end justify-between gap-4 mb-6 shadow-[inset_0_-1px_0_var(--color-hairline)]">
           <div role="tablist" className="flex items-center gap-2 overflow-x-auto">
             {(['pending', 'approved', 'rejected', 'all'] as const).map(status => (
               <TabButton
