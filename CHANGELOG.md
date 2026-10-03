@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Sign-in is with Google only. The Facebook and Microsoft buttons are gone from the sign-in page.
+
 ## 0.5.1
 
 - Link previews read the site URL from `VITE_SITE_URL` and the image from `VITE_OG_IMAGE` in `.env`. Without them, previews show the bundled `/og-default.png` and no URL. To keep a custom image, put it in `public/` and set `VITE_OG_IMAGE` to its path.

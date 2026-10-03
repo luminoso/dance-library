@@ -23,7 +23,7 @@ Private to the school. YouTube holds the videos; this library adds what YouTube 
 
 ## Operating Context
 
-- Sign in with Google, Facebook or Microsoft. New accounts wait for an admin to approve them.
+- Sign in with Google. New accounts wait for an admin to approve them.
 - Access: an approved user sees public videos plus the class levels they are allowed and, if granted, event videos. Admins see everything.
 - Admin work: uploading and tagging videos, keeping dance, move and category names tidy (rename, merge, delete), approving users and setting their access, and reading the audit log.
 - Shared video links show a preview only for public videos.

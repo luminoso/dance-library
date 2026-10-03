@@ -11,7 +11,7 @@ This project is 100% vibe coded: AI coding agents wrote all of it, with a person
 - Library with free-text search and filters for category, dance and move, each option showing how many videos it would match, plus sorting by class date, length or number of moves.
 - Video page with the moves listed beside the player. Choosing a move plays the video from its timestamp.
 - Add video form for teachers: paste a YouTube link, pick the dance and category, and tag moves while the video plays with Now, which takes the player's current time.
-- Sign-in with Google, Facebook or Microsoft. New accounts wait until an admin approves them, and each approved user gets a list of allowed class levels and, optionally, event access.
+- Sign-in with Google. New accounts wait until an admin approves them, and each approved user gets a list of allowed class levels and, optionally, event access.
 - Admin tables for users and for the dance, move and category names, which can be renamed, merged or deleted across every video at once.
 - Audit log of approvals, access changes and every edit to videos and tags, shown in the reader's language.
 - Link previews for shared links to public videos.
@@ -21,7 +21,7 @@ This project is 100% vibe coded: AI coding agents wrote all of it, with a person
 - Client: React 19, Vite and Tailwind CSS v4, served from Firebase Hosting.
 - Server: Express on Cloud Run. Firebase Hosting sends `/api/**` and `/video/**` to it.
 - Data: Firestore.
-- Sign-in: Firebase Authentication, with a provider per sign-in button.
+- Sign-in: Firebase Authentication with Google.
 
 ## Run locally
 

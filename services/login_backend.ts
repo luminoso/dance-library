@@ -1,9 +1,6 @@
 import {
   signInWithPopup,
   GoogleAuthProvider,
-  FacebookAuthProvider,
-
-  OAuthProvider,
   signOut,
   onAuthStateChanged,
   User as FirebaseUser
@@ -27,9 +24,6 @@ export interface AuthProviderUser {
  */
 export interface AuthService {
   signInWithGoogle(): Promise<AuthProviderUser | null>;
-  signInWithFacebook(): Promise<AuthProviderUser | null>;
-
-  signInWithOutlook(): Promise<AuthProviderUser | null>;
   logout(): Promise<void>;
   onAuthStateChanged(callback: (user: AuthProviderUser | null) => void): () => void;
   getCurrentUser(): AuthProviderUser | null;
@@ -38,17 +32,6 @@ export interface AuthService {
 class LoginBackendService implements AuthService {
   constructor() {
     console.log("LoginBackendService initialized with real Firebase Auth.");
-  }
-
-  private async _signInWithProvider(provider: any): Promise<AuthProviderUser | null> {
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      return this._mapFirebaseUser(user);
-    } catch (error) {
-      console.error("Error during sign-in:", error);
-      return null;
-    }
   }
 
   private _mapFirebaseUser(user: FirebaseUser): AuthProviderUser {
@@ -65,21 +48,13 @@ class LoginBackendService implements AuthService {
     const provider = new GoogleAuthProvider();
     // Without the chooser a signed-in browser reuses its account, and "Use another account" could not switch.
     provider.setCustomParameters({ prompt: 'select_account' });
-    return this._signInWithProvider(provider);
-  }
-
-  async signInWithFacebook(): Promise<AuthProviderUser | null> {
-    const provider = new FacebookAuthProvider();
-    // Facebook has no account chooser parameter like prompt=select_account, so it keeps the browser's account.
-    return this._signInWithProvider(provider);
-  }
-
-
-
-  async signInWithOutlook(): Promise<AuthProviderUser | null> {
-    const provider = new OAuthProvider('microsoft.com');
-    provider.setCustomParameters({ prompt: 'select_account' });
-    return this._signInWithProvider(provider);
+    try {
+      const result = await signInWithPopup(auth, provider);
+      return this._mapFirebaseUser(result.user);
+    } catch (error) {
+      console.error("Error during sign-in:", error);
+      return null;
+    }
   }
 
   async logout(): Promise<void> {

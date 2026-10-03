@@ -469,7 +469,7 @@
       "Don't fill anything with amber except the primary action, and don't put two filled primaries on one screen.",
       "Don't fill a destructive control with red; use the bordered danger button and confirm in a modal.",
       "Don't use amber for a preference: the language switcher marks the current locale by weight alone.",
-      "Don't use amber for a hover. Secondary buttons, video cards and sign-in buttons lift their border to Worn Canvas; only the primary fill darkens to Gel-Dimmed Amber.",
+      "Don't use amber for a hover. Secondary buttons, video cards and the sign-in button lift their border to Worn Canvas; only the primary fill darkens to Gel-Dimmed Amber.",
       "Don't add a second typeface or load fonts from a third-party host.",
       "Don't put a shadow on a card, panel, button or field; the overlay shadow is for floating menus, modal panels and toasts.",
       "Don't mix radii, or add gradients, glows, textures or decorative images.",
