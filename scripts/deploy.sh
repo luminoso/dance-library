@@ -58,6 +58,7 @@ echo "Checking and building the server"
 if [ "$TARGET" != "web" ]; then
   echo "Deploying the server to Cloud Run"
   # --set-env-vars would drop FIREBASE_PROJECT_ID, which the service already carries.
+  # One instance: each keeps its own video cache (docs/adr/0002).
   gcloud run deploy "$SERVICE" \
     --source server \
     --region "$REGION" \

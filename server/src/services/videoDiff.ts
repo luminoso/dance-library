@@ -1,4 +1,4 @@
-import { DanceMove, DanceVideo } from './videoService';
+import type { DanceMove, DanceVideo } from './videoService';
 import { toISOString } from '../utils/transformers';
 
 export interface VideoChange {

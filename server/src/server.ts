@@ -1,4 +1,4 @@
-// Must precede ./db/firestore, which reads FIREBASE_* at import time.
+// Must precede ./db/firestore, which reads FIREBASE_PROJECT_ID at import time.
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';

@@ -79,7 +79,7 @@ Copy `scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill
 
 `scripts/deploy.sh [server|web|all]` deploys `all` by default. It warns about uncommitted changes, checks the `gcloud` and Firebase logins, then type-checks, builds and tests the client and the server. After that it deploys the server to Cloud Run with `NODE_ENV=production` and `CLIENT_URL`, capped at one instance because each instance keeps its own copy of the video list, and the client to Firebase Hosting.
 
-On Cloud Run the server uses the service's runtime service account, so it needs no key. That account needs the Cloud Datastore User role (`roles/datastore.user`). The script does not set `FIREBASE_PROJECT_ID`. Set it on the Cloud Run service once, for example in the Cloud Run console, and later deploys keep it. On a new project the first server deploy creates the service, but it cannot start until `FIREBASE_PROJECT_ID` is set.
+On Cloud Run the server uses the service's runtime service account, so it needs no key. That account needs the Cloud Datastore User role (`roles/datastore.user`). The script does not set `FIREBASE_PROJECT_ID`. Set it on the Cloud Run service once, for example in the Cloud Run console, and later deploys keep it.
 
 Before the first web deploy, set `VITE_SITE_URL` and `VITE_CONTACT_EMAIL` in `.env` and read the legal pages in `i18n/legal.ts`. To run the Firebase CLI by hand, copy `.firebaserc.example` to `.firebaserc` (git-ignored) and put your project ID in it. `scripts/deploy.sh` does not need it.
 
@@ -95,7 +95,7 @@ Videos saved before the server started reading YouTube titles have no title. Run
 cd server && npx tsx scripts/backfill-youtube-titles.ts
 ```
 
-It prints one line per video. Private videos have no public title and keep showing the dance name. A new installation does not need it.
+It prints one line per video. Private videos have no public title and keep showing the dance name. A running server shows the new titles within 15 minutes. A new installation does not need it.
 
 ## Design and docs
 

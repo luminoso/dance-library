@@ -159,7 +159,7 @@ export class VideoService {
      * Get every video with its moves loaded
      */
     // Callers share the cached array and videos, so they must not mutate them.
-    // ponytail: one load reads every video and move (ADR-0002); storing moves as an array on the video document cuts it to one read per video.
+    // ponytail: per-instance cache, so deploy.sh pins --max-instances 1; scaling out needs shared invalidation (ADR-0002).
     getAll(): Promise<DanceVideo[]> {
         return this.cache.get();
     }

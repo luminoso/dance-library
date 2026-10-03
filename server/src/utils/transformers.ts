@@ -1,6 +1,6 @@
-import { User } from '../services/userService';
-import { AuditLogEntry } from '../services/auditService';
-import { DanceMove, DanceVideo } from '../services/videoService';
+import type { User } from '../services/userService';
+import type { AuditLogEntry } from '../services/auditService';
+import type { DanceMove, DanceVideo } from '../services/videoService';
 
 /**
  * Transform User from database snake_case to frontend camelCase

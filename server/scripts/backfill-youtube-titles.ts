@@ -1,4 +1,4 @@
-// Must precede ../src/db/firestore, which reads FIREBASE_* at import time.
+// Must precede ../src/db/firestore, which reads FIREBASE_PROJECT_ID at import time.
 import 'dotenv/config';
 import { db, collections } from '../src/db/firestore';
 import { fetchYoutubeTitle } from '../src/services/youtubeTitle';
