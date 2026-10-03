@@ -18,11 +18,10 @@
     "uploadVideo": "Add video",
     "public": "Library",
     "admin": "Admin",
-    "logout": "Logout",
+    "logout": "Sign out",
     "accountMenu": "Your account",
     "publicView": "Library",
-    "adminDashboard": "Admin dashboard",
-    "loading": "Loading library..."
+    "adminDashboard": "Admin dashboard"
   },
   "filter": {
     "searchLabel": "Search anything",
@@ -56,7 +55,6 @@
     "moves": "Moves",
     "noMovesRecorded": "No moves recorded",
     "moreMoves": "+{{count}} more",
-    "thumbnailAlt": "Thumbnail for {{videoName}}",
     "missingVideoId": "Missing video ID",
     "videoUnavailable": "Video unavailable",
     "clickToFix": "Click to edit and fix",
@@ -122,6 +120,7 @@
       "manageUsers": "Manage users",
       "auditLog": "Audit log"
     },
+    "waitingForApproval": "waiting for approval",
     "footer": {
       "version": "Library version: {{version}}"
     }
@@ -178,7 +177,7 @@
     "moveTimeNow": "Now: use the video's current time",
     "addMoveNow": "Add move at current time",
     "discardModal": {
-      "title": "Discard this video?",
+      "title": "Discard this draft?",
       "description": "The link, dance, moves and times you entered will be lost.",
       "confirm": "Discard",
       "keepEditing": "Keep editing"

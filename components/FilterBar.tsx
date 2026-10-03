@@ -5,7 +5,7 @@ import { useTranslation } from '../i18n';
 import Button from './common/Button';
 import { INITIAL_FILTERS } from '../services/constants';
 import { useLibrary } from '../context/LibraryContext';
-import type { FilterOptions } from '../types';
+import type { FilterOptions, Filters } from '../types';
 
 const LABEL_CLASS = 'block text-micro text-ink-muted mb-1';
 const FIELD_CLASS = 'w-full h-11 lg:h-10 py-2 px-4 bg-raised text-ink text-body rounded-control border transition';
@@ -17,9 +17,9 @@ const FilterBar: React.FC = () => {
   const { t } = useTranslation();
   const { filters, filterOptions, setFilters } = useLibrary();
   const [showMore, setShowMore] = useState(false);
-  // Below lg only search and Dance show; Category, Move and Sort open behind "More filters".
   const hiddenApplied = [filters.context, filters.move, filters.sortBy !== INITIAL_FILTERS.sortBy].filter(Boolean).length;
   const moreClass = showMore ? '' : 'hidden lg:block';
+  const isFiltered = (Object.keys(INITIAL_FILTERS) as (keyof Filters)[]).some(key => filters[key] !== INITIAL_FILTERS[key]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -35,7 +35,11 @@ const FilterBar: React.FC = () => {
   const totalAllCategories = useMemo(() => filterOptions.classLevels.reduce((s, i) => s + i.count, 0) + filterOptions.events.reduce((s, i) => s + i.count, 0), [filterOptions.classLevels, filterOptions.events]);
   const movesByDance = useMemo(() => {
     const groups = new Map<string, FilterOptions['moves']>();
-    for (const move of filterOptions.moves) groups.set(move.dance, [...(groups.get(move.dance) ?? []), move]);
+    for (const move of filterOptions.moves) {
+      const group = groups.get(move.dance);
+      if (group) group.push(move);
+      else groups.set(move.dance, [move]);
+    }
     return groups;
   }, [filterOptions.moves]);
 
@@ -112,7 +116,7 @@ const FilterBar: React.FC = () => {
               className={`${SELECT_CLASS} ${fieldBorder(Boolean(filters.move))}`}
             >
               <option value="">{t('filter.allMoves')} ({totalAllMoves})</option>
-              {[...movesByDance].map(([dance, moves]) => (
+              {Array.from(movesByDance, ([dance, moves]) => (
                 <optgroup key={dance} label={dance}>
                   {moves.map(move => <option key={`${move.name}-${dance}`} value={move.name}>{move.name} ({move.count})</option>)}
                 </optgroup>
@@ -152,7 +156,7 @@ const FilterBar: React.FC = () => {
           <Button
             variant="secondary"
             size="sm"
-            className="min-h-11 lg:min-h-0"
+            className={`min-h-11 lg:min-h-0 ${isFiltered ? '' : 'max-lg:hidden'}`}
             icon={<ClearIcon />}
             onClick={handleResetFilters}
           >

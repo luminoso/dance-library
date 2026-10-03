@@ -2,6 +2,8 @@ import React from 'react';
 import { useTranslation } from '../../i18n';
 import Button from './Button';
 
+const TAP_CLASS = 'min-h-11 min-w-11 md:min-h-0 md:min-w-0';
+
 interface PaginationProps {
   currentPage: number;
   totalItems: number;
@@ -58,6 +60,7 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsP
         size="sm"
         variant="secondary"
         onClick={() => handlePageClick(currentPage - 1)}
+        className={TAP_CLASS}
         disabled={currentPage === 1}
       >
         {t('pagination.previous')}
@@ -67,6 +70,7 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsP
         size="sm"
         variant="secondary"
         onClick={() => handlePageClick(currentPage + 1)}
+        className={TAP_CLASS}
         disabled={currentPage === totalPages}
       >
         {t('pagination.next')}
@@ -78,11 +82,11 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsP
 // The current page is a selection, so it takes the tab treatment rather than the amber fill.
 const PageButton: React.FC<{ page: number; isActive?: boolean; onClick: (page: number) => void }> = ({ page, isActive = false, onClick }) => (
     isActive ? (
-        <span aria-current="page" className="px-3 py-2 border-b-2 border-signal text-small font-semibold text-signal tabular-nums">
+        <span aria-current="page" className={`${TAP_CLASS} inline-flex items-center justify-center px-3 py-2 border-b-2 border-signal text-small font-semibold text-signal tabular-nums`}>
             {page}
         </span>
     ) : (
-        <Button size="sm" variant="secondary" className="tabular-nums" onClick={() => onClick(page)}>
+        <Button size="sm" variant="secondary" className={`${TAP_CLASS} tabular-nums`} onClick={() => onClick(page)}>
             {page}
         </Button>
     )

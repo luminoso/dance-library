@@ -32,10 +32,13 @@ const navPill = (isActive: boolean) =>
 
 // Neutral like the sidebar's count, so the header keeps amber for the current tab.
 const PendingUsersCount: React.FC = () => {
+  const { t } = useTranslation();
   const { users } = useAdmin();
   const count = users.filter(u => u.status === 'pending').length;
   return count > 0 ? (
-    <span className="text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">{count}</span>
+    <span className="relative text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">
+      {count}<span className="sr-only"> {t('admin.waitingForApproval')}</span>
+    </span>
   ) : null;
 };
 
@@ -173,7 +176,7 @@ const App: React.FC = () => {
       </PageHeader>
 
       {isAdmin && (
-        <nav className="md:hidden bg-surface border-b border-hairline">
+        <nav aria-label={t('app.title')} className="md:hidden bg-surface border-b border-hairline">
           <div className="wide flex">
             <Link to="/" className={`w-1/2 min-h-11 ${navPill(isLibraryView)}`}>{t('app.publicView')}</Link>
             <Link to="/admin" className={`w-1/2 min-h-11 ${navPill(!isLibraryView)}`}>{t('app.adminDashboard')}<PendingUsersCount /></Link>

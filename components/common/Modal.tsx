@@ -19,7 +19,7 @@ interface ModalProps {
   requiredInput?: string;
 }
 
-const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
+const FIELD_CLASS = 'w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const LABEL_CLASS = 'block text-small font-medium text-ink-muted mb-1';
 
 const Modal: React.FC<ModalProps> = ({
@@ -95,11 +95,12 @@ const Modal: React.FC<ModalProps> = ({
         )}
 
         <div className="flex justify-end gap-4 pt-6">
-          <Button variant="secondary" onClick={onClose} disabled={pending}>
+          <Button variant="secondary" className="min-h-11 md:min-h-0" onClick={onClose} disabled={pending}>
             {cancelLabel || t('common.cancel')}
           </Button>
           <Button
             variant={isDestructive ? 'danger' : 'primary'}
+            className="min-h-11 md:min-h-0"
             onClick={handleConfirm}
             pending={pending}
             disabled={requiredInput !== undefined && inputValue.trim() !== requiredInput}

@@ -33,15 +33,14 @@ const VideoCard: React.FC<{ video: DanceVideo }> = ({ video }) => {
     video.videoLength > 0 ? formatTimestamp(video.videoLength) : '',
   ].filter(Boolean).join(' · ');
 
-  // The title link stretches over the card, so the whole card opens the video while the
-  // heading, metadata and chips stay readable; the card takes the link's focus ring.
+  // The card takes the link's focus ring.
   return (
     <article className="relative flex flex-col bg-surface border border-hairline rounded-control overflow-hidden transition hover:border-ink-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-signal">
       <div className="relative w-full aspect-video bg-base">
         {hasValidVideoId ? (
           <img
             src={thumbnailUrl}
-            alt={t('library.thumbnailAlt', { videoName })}
+            alt=""
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
           />

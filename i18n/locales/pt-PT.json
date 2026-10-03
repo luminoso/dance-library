@@ -21,8 +21,7 @@
     "logout": "Sair",
     "accountMenu": "A sua conta",
     "publicView": "Biblioteca",
-    "adminDashboard": "Painel de admin",
-    "loading": "A carregar a biblioteca..."
+    "adminDashboard": "Painel de admin"
   },
   "filter": {
     "searchLabel": "Pesquisar tudo",
@@ -56,7 +55,6 @@
     "moves": "Movimentos",
     "noMovesRecorded": "Nenhum movimento registado",
     "moreMoves": "+{{count}} mais",
-    "thumbnailAlt": "Miniatura de {{videoName}}",
     "missingVideoId": "ID de vídeo em falta",
     "videoUnavailable": "Vídeo indisponível",
     "clickToFix": "Clique para editar e corrigir",
@@ -122,6 +120,7 @@
       "manageUsers": "Gerir utilizadores",
       "auditLog": "Registo de auditoria"
     },
+    "waitingForApproval": "a aguardar aprovação",
     "footer": {
       "version": "Versão da biblioteca: {{version}}"
     }
@@ -178,10 +177,10 @@
     "moveTimeNow": "Agora: usar o tempo atual do vídeo",
     "addMoveNow": "Adicionar movimento no tempo atual",
     "discardModal": {
-      "title": "Descartar este vídeo?",
+      "title": "Descartar este rascunho?",
       "description": "O link, a dança, os movimentos e os tempos que introduziu serão perdidos.",
       "confirm": "Descartar",
-      "keepEditing": "Continuar a editar"
+      "keepEditing": "Continuar"
     }
   },
   "manageTags": {

@@ -28,10 +28,17 @@ const AdminDashboard: React.FC = () => {
 
   // Below md the nav is a scrolling tab row, so a view opened from a link may start out of sight.
   // The webfont and the pending count both widen the tabs, so it scrolls again once they arrive.
+  // Only the row scrolls: scrollIntoView would move the page as well.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    document.fonts.ready.then(() =>
-      navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    document.fonts.ready.then(() => {
+      const nav = navRef.current;
+      const current = nav?.querySelector('[aria-current="page"]');
+      if (!nav || !current) return;
+      const row = nav.getBoundingClientRect();
+      const tab = current.getBoundingClientRect();
+      nav.scrollLeft += tab.left - row.left - (row.width - tab.width) / 2;
+    });
   }, [activeView, pendingUsersCount]);
 
   const renderActiveView = () => {
@@ -57,6 +64,7 @@ const AdminDashboard: React.FC = () => {
         <aside className="md:w-64 shrink-0">
           <nav
             ref={navRef}
+            aria-label={t('app.adminDashboard')}
             className="flex gap-2 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-hairline)] md:flex-col md:gap-1 md:overflow-visible md:bg-surface md:border md:border-hairline md:rounded-control md:p-2 md:shadow-none"
           >
             <NavItem
@@ -110,23 +118,27 @@ const AdminDashboard: React.FC = () => {
   );
 };
 
-const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isActive: boolean, badgeCount?: number }> = ({ to, label, icon, isActive, badgeCount = 0 }) => (
-  <Link
-    to={to}
-    aria-current={isActive ? 'page' : undefined}
-    className={`flex shrink-0 items-center gap-2 min-h-11 px-4 py-2 border-b-2 text-small font-semibold whitespace-nowrap text-left transition md:w-full md:gap-4 md:min-h-0 md:py-3 md:border-b-0 md:border-l-2 md:whitespace-normal ${isActive
-      ? 'border-signal text-signal'
-      : 'border-transparent text-ink-muted hover:text-ink md:font-normal md:hover:bg-raised'
-      }`}
-  >
-    <span className="hidden md:contents">{icon}</span>
-    <span className="md:grow">{label}</span>
-    {badgeCount > 0 && (
-      <span className="text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">
-        {badgeCount}
-      </span>
-    )}
-  </Link>
-);
+const NavItem: React.FC<{ to: string, label: string, icon: React.ReactNode, isActive: boolean, badgeCount?: number }> = ({ to, label, icon, isActive, badgeCount = 0 }) => {
+  const { t } = useTranslation();
+  return (
+    <Link
+      to={to}
+      aria-current={isActive ? 'page' : undefined}
+      className={`flex shrink-0 items-center gap-2 min-h-11 px-4 py-2 border-b-2 text-small font-semibold whitespace-nowrap text-left transition focus-visible:-outline-offset-2 md:focus-visible:outline-offset-2 md:w-full md:gap-4 md:min-h-0 md:py-3 md:border-b-0 md:border-l-2 md:whitespace-normal ${isActive
+        ? 'border-signal text-signal'
+        : 'border-transparent text-ink-muted hover:text-ink md:font-normal md:hover:bg-raised'
+        }`}
+    >
+      <span className="hidden md:contents">{icon}</span>
+      <span className="md:grow">{label}</span>
+      {/* relative keeps the sr-only suffix inside the scrolling tab row. */}
+      {badgeCount > 0 && (
+        <span className="relative text-micro font-semibold tabular-nums w-5 h-5 flex items-center justify-center rounded-full bg-raised text-ink">
+          {badgeCount}<span className="sr-only"> {t('admin.waitingForApproval')}</span>
+        </span>
+      )}
+    </Link>
+  );
+};
 
 export default AdminDashboard;

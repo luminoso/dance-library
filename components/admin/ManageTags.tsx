@@ -215,7 +215,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           {deletesVideos && (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="text-small text-ink-muted">{t('manageTags.deleteModal.mergeHint')}</p>
-              <Button variant="secondary" size="sm" icon={<MergeIcon />} onClick={() => setModalState({ action: 'merge', tag: modalState.tag })}>
+              <Button variant="secondary" size="sm" className="min-h-11 md:min-h-0" icon={<MergeIcon />} onClick={() => setModalState({ action: 'merge', tag: modalState.tag })}>
                 {t('manageTags.deleteModal.mergeInstead')}
               </Button>
             </div>

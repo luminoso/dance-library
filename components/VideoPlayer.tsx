@@ -216,6 +216,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
           <BackIcon />
           {t('videoPlayer.backToLibrary')}
         </button>
+        {/* On a phone the moves panel precedes the title, so the heading sits here and the visible title is hidden from screen readers. */}
+        <h1 className="sr-only">{name}</h1>
 
         <div className={LAYOUT_CLASS}>
           <div className="aspect-video bg-black rounded-control overflow-hidden transition duration-entrance starting:opacity-0 lg:col-start-1">
@@ -282,7 +284,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
             ) : (
               <>
                 {sortedMoves.length > 0 ? (
-                  <ul className="max-h-[60vh] overflow-y-auto pr-2 transition duration-entrance starting:opacity-0">
+                  <ul className="lg:max-h-[60vh] lg:overflow-y-auto lg:pr-2 transition duration-entrance starting:opacity-0">
                     {sortedMoves.map(move => {
                       const isPlaying = move.id === playingMoveId;
                       const time = formatTimestamp(move.timestamp);
@@ -293,7 +295,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                             onClick={() => seekTo(move.timestamp)}
                             aria-label={t('videoPlayer.goToMove', { time, move: move.name })}
                             aria-current={isPlaying ? 'true' : undefined}
-                            className={`group flex grow min-w-0 items-baseline gap-4 py-3 text-left transition ${isPlaying ? 'text-signal font-semibold' : ''}`}
+                            className={`group flex grow min-w-0 items-baseline gap-4 py-3 text-left transition lg:focus-visible:-outline-offset-2 ${isPlaying ? 'text-signal font-semibold' : ''}`}
                           >
                             <span className={`w-12 shrink-0 text-right text-small tabular-nums transition ${isPlaying ? '' : 'text-ink-muted group-hover:text-ink'}`}>
                               {time}
@@ -304,7 +306,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                             onClick={() => handleSearchByMove(move.name)}
                             aria-label={showVideos}
                             title={showVideos}
-                            className="shrink-0 p-2.5 lg:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
+                            className="shrink-0 p-3 lg:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                           >
                             <SearchIcon />
                           </button>
@@ -321,7 +323,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
 
           <div className={`lg:self-start ${PANEL_CLASS}`}>
             <div className="flex items-start gap-4">
-              <h1 className="min-w-0 break-words text-h1 lg:text-display text-ink">{name}</h1>
+              <p aria-hidden="true" className="min-w-0 break-words text-h1 lg:text-display text-ink">{name}</p>
               <button
                 onClick={() => fetchAndShowDanceInfo(video.danceName)}
                 className="shrink-0 p-2.5 lg:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
@@ -350,7 +352,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     key={rate}
                     onClick={() => setSpeed(rate)}
                     aria-pressed={currentSpeed === rate}
-                    className={`min-h-11 lg:min-h-0 px-4 py-2 -mb-px border-b-2 text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`}
+                    className={`min-h-11 lg:min-h-0 px-4 py-2 border-b-2 text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`}
                   >
                     {rate}x
                   </button>
