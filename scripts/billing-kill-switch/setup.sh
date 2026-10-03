@@ -3,13 +3,24 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-PROJECT=my-project-id
-REGION=europe-west1
-ACCOUNT=you@example.com
+if [ -f scripts/deploy.env ]; then
+  set -a; . scripts/deploy.env; set +a
+fi
+MISSING=
+for VAR in GCP_PROJECT GCP_REGION GCP_ACCOUNT BILLING_BUDGET; do
+  [ -n "${!VAR:-}" ] || MISSING="$MISSING $VAR"
+done
+if [ -n "$MISSING" ]; then
+  echo "Missing:$MISSING. Set them in scripts/deploy.env (copy scripts/deploy.env.example) or in the environment."
+  exit 1
+fi
+PROJECT=$GCP_PROJECT
+REGION=$GCP_REGION
+ACCOUNT=$GCP_ACCOUNT
 TOPIC=billing-alerts
 FUNCTION=stop-billing
 SERVICE_ACCOUNT=billing-kill-switch@$PROJECT.iam.gserviceaccount.com
-BUDGET=billingAccounts/000000-000000-000000/budgets/00000000-0000-0000-0000-000000000000
+BUDGET=$BILLING_BUDGET
 
 echo "Checking the gcloud account"
 if [ "$(gcloud auth list --filter=status:ACTIVE --format='value(account)')" != "$ACCOUNT" ]; then
@@ -68,6 +79,7 @@ gcloud functions deploy "$FUNCTION" \
   --entry-point stopBilling \
   --trigger-topic "$TOPIC" \
   --service-account "$SERVICE_ACCOUNT" \
+  --update-env-vars "GOOGLE_CLOUD_PROJECT=$PROJECT" \
   --max-instances 1 \
   --memory 256Mi \
   --no-allow-unauthenticated

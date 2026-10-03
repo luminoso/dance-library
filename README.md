@@ -1,28 +1,101 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Dance Move Library
 
-# Run and deploy your AI Studio app
+A private, members-only library of YouTube dance class and event recordings. Each video is tagged with its dance and with the moves taught, each move at its timestamp, and each user sees only the class levels and events their access allows. Teachers run it from an admin area. The interface is in European Portuguese and English.
 
-This contains everything you need to run your app locally.
+This project is 100% vibe coded: AI coding agents wrote all of it, with a person directing the work. Treat it as unreviewed code. Read it and test it against your own needs before you trust it in production or with other people's data.
 
-View your app in AI Studio: https://ai.studio/apps/drive/your-app-id
+![The library on a computer: search and filters above a grid of video cards, each showing its title, dance, class date, length and moves](docs/screenshots/library.png)
 
-## Run Locally
+## Features
 
-**Prerequisites:**  Node.js
+- Library with free-text search and filters for category, dance and move, each option showing how many videos it would match, plus sorting by class date, length or number of moves.
+- Video page with the moves listed beside the player. Choosing a move plays the video from its timestamp.
+- Add video form for teachers: paste a YouTube link, pick the dance and category, and tag moves while the video plays with Now, which takes the player's current time.
+- Sign-in with Google, Facebook or Microsoft. New accounts wait until an admin approves them, and each approved user gets a list of allowed class levels and, optionally, event access.
+- Admin tables for users and for the dance, move and category names, which can be renamed, merged or deleted across every video at once.
+- Audit log of approvals, access changes and every edit to videos and tags, shown in the reader's language.
+- Link previews for shared links to public videos.
 
+## Stack
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- Client: React 19, Vite and Tailwind CSS v4, served from Firebase Hosting.
+- Server: Express on Cloud Run. Firebase Hosting sends `/api/**` and `/video/**` to it.
+- Data: Firestore.
+- Sign-in: Firebase Authentication, with a provider per sign-in button.
+
+## Run locally
+
+You need Node.js 22 or newer and a Firebase project with Firestore and Authentication turned on. The local server reads and writes that project's Firestore, so use a separate project for development.
+
+Install the dependencies for the client and the server:
+
+```sh
+npm install
+(cd server && npm install)
+```
+
+The client reads these variables from `.env` in the repository root:
+
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`: the web app config from the Firebase console.
+- `VITE_API_BASE_URL`: where the API lives. It defaults to `/api`, which is right for Firebase Hosting. For local work, put `VITE_API_BASE_URL=http://localhost:3001/api` in `.env.development.local` so production builds keep the default.
+- `GEMINI_API_KEY` (optional): turns on the dance information window. Without it, that window says the feature is off.
+
+The server reads these from `server/.env`:
+
+- `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`: a service account key from the Firebase console. Keep the private key on one line with `\n` for the line breaks.
+- `PORT` (optional, default 3001).
+- `CLIENT_URL` (optional, default `http://localhost:3000`): the origin the server accepts requests from.
+- `NODE_ENV` (optional): `development` adds stack traces to error responses.
+
+Start each side in its own terminal:
+
+```sh
+npm run dev                 # client on http://localhost:3000
+cd server && npm run dev    # server on http://localhost:3001
+```
+
+Every new account starts as pending. To get your first admin, sign in once, then open your document in the `users` collection in the Firestore console and set `status` to `approved` and `role` to `admin`. From then on, approve people from the admin area.
+
+Run the tests with `npm test` in the root, in `server/` and in `scripts/billing-kill-switch/`.
 
 ## Deploy
 
-`scripts/deploy.sh [server|web|all]` deploys the project, `all` by default. It type-checks, builds and tests both the site and the server first, then pushes the server to Cloud Run in europe-west1 and the site to Firebase Hosting. It expects the Google account you@example.com and prompts for a gcloud or Firebase login when one is missing.
+You need the `gcloud` CLI. `scripts/deploy.sh` runs the Firebase CLI through `npx`.
 
-A kill switch guards the bill. When the month's spend passes the 5 EUR budget, the budget alert reaches a Cloud Function that detaches the billing account from the project, which takes the site offline until billing is attached again. To bring it back, open Billing in the Google Cloud console, go to Account management and link the project to the billing account. `scripts/billing-kill-switch/setup.sh` installs or updates the switch and is safe to run again.
+Copy `scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill it in. The scripts read these variables from that file, or from the environment when the file is missing, and stop with a list of any that are unset:
 
-After the first server deploy that reads video titles from YouTube, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once. It reads the Firebase credentials from `server/.env`, stores the YouTube title on every video saved before then and prints one line per video. Private videos have no public title and keep showing the dance name.
+- `GCP_PROJECT`: the Google Cloud and Firebase project ID.
+- `GCP_REGION`: the region for the Cloud Run service and the kill switch function.
+- `GCP_ACCOUNT`: the Google account the scripts sign in to `gcloud` with.
+- `RUN_SERVICE`: the Cloud Run service name.
+- `CLIENT_URL`: the public URL of the site.
+- `BILLING_BUDGET`: the budget for the kill switch, as `billingAccounts/<account>/budgets/<budget>`. Only the kill switch needs it.
+
+`firebase.json` names the Cloud Run service and its region in the rewrites for `/api/**` and `/video/**`. Change them there to match `RUN_SERVICE` and `GCP_REGION`.
+
+`scripts/deploy.sh [server|web|all]` deploys `all` by default. It warns about uncommitted changes, checks the `gcloud` and Firebase logins, then type-checks, builds and tests the client and the server. After that it deploys the server to Cloud Run with `NODE_ENV=production` and `CLIENT_URL`, and the client to Firebase Hosting.
+
+The script does not set the server's Firebase credentials. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` on the Cloud Run service once, for example in the Cloud Run console. Later deploys keep them. On a new project the first server deploy creates the service, but it cannot start until those three are set.
+
+Before the first web deploy, replace the instance details that live in the code: the link preview URLs in `index.html`, and the legal pages and the email for deletion requests in `i18n/legal.ts`.
+
+### Billing kill switch
+
+`scripts/billing-kill-switch/` holds an optional Cloud Function that detaches the billing account from the project when spending passes a budget, which takes the site offline until you link billing again. Create the budget in the Cloud Billing console first, set `BILLING_BUDGET`, then run `scripts/billing-kill-switch/setup.sh`. It is safe to run again.
+
+### Title backfill
+
+Videos saved before the server started reading YouTube titles have no title. Run this once to fill them in, using the credentials in `server/.env`:
+
+```sh
+cd server && npx tsx scripts/backfill-youtube-titles.ts
+```
+
+It prints one line per video. Private videos have no public title and keep showing the dance name. A new installation does not need it.
+
+## Design and docs
+
+- [CONTEXT.md](CONTEXT.md): the domain terms used in code and in the interface.
+- [PRODUCT.md](PRODUCT.md): who the library is for and what it must do.
+- [DESIGN.md](DESIGN.md): the design system.
+- [docs/adr/](docs/adr/): architecture decision records.

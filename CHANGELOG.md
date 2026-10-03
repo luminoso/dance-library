@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Deploy settings now come from `scripts/deploy.env` instead of the scripts themselves: copy `scripts/deploy.env.example` to `scripts/deploy.env` and fill it in before running `scripts/deploy.sh` or `scripts/billing-kill-switch/setup.sh`.
+
 ## 0.4.1
 
 - The class date is the only date a video has: the edit panel no longer offers Date added, the sort options read Class date (newest) and Class date (oldest), and videos without a class date sort last.

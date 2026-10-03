@@ -1,6 +1,7 @@
 const functions = require('@google-cloud/functions-framework');
 
-const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || 'my-project-id';
+// Set by setup.sh; Cloud Functions gen2 does not provide it.
+const PROJECT = process.env.GOOGLE_CLOUD_PROJECT;
 const BILLING_URL = `https://cloudbilling.googleapis.com/v1/projects/${PROJECT}/billingInfo`;
 const TOKEN_URL =
   'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token';
@@ -17,6 +18,7 @@ async function accessToken() {
 }
 
 functions.cloudEvent('stopBilling', async (cloudEvent) => {
+  if (!PROJECT) throw new Error('GOOGLE_CLOUD_PROJECT is not set');
   const payload = JSON.parse(
     Buffer.from(cloudEvent.data.message.data, 'base64').toString('utf8'),
   );

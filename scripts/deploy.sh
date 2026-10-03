@@ -3,17 +3,27 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-PROJECT=my-project-id
-REGION=europe-west1
-SERVICE=dance-movie-gallery-server
-ACCOUNT=you@example.com
-CLIENT_URL=https://my-project-id.web.app
-
 TARGET=${1:-all}
 case "$TARGET" in
   server|web|all) ;;
   *) echo "Usage: scripts/deploy.sh [server|web|all]"; exit 1 ;;
 esac
+
+if [ -f scripts/deploy.env ]; then
+  set -a; . scripts/deploy.env; set +a
+fi
+MISSING=
+for VAR in GCP_PROJECT GCP_REGION GCP_ACCOUNT RUN_SERVICE CLIENT_URL; do
+  [ -n "${!VAR:-}" ] || MISSING="$MISSING $VAR"
+done
+if [ -n "$MISSING" ]; then
+  echo "Missing:$MISSING. Set them in scripts/deploy.env (copy scripts/deploy.env.example) or in the environment."
+  exit 1
+fi
+PROJECT=$GCP_PROJECT
+REGION=$GCP_REGION
+SERVICE=$RUN_SERVICE
+ACCOUNT=$GCP_ACCOUNT
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "Warning: the working tree has uncommitted changes."
