@@ -22,7 +22,7 @@ const PrivacyPolicy: React.FC = () => {
             {sections.map(section => (
               <section key={section.heading}>
                 <h2 className="text-h2 mb-4 text-ink">{section.heading}</h2>
-                <p className="text-body">{section.body}</p>
+                <p className="text-body max-w-prose">{section.body}</p>
               </section>
             ))}
           </div>

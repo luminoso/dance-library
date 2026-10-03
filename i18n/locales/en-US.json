@@ -413,6 +413,6 @@
   },
   "geminiModal": {
     "title": "About {{danceName}}",
-    "loading": "Getting information from Gemini..."
+    "loading": "Getting information about this dance"
   }
 }

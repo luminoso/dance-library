@@ -110,11 +110,11 @@ const AuditLogView: React.FC = () => {
         </select>
         <div>
           <label htmlFor="audit-from" className={LABEL_CLASS}>{t('auditLog.filters.from')}</label>
-          <input id="audit-from" type="date" value={filters.from} max={filters.to} onChange={e => setFilter({ from: e.target.value })} className={`${FIELD_CLASS} scheme-dark`} />
+          <input id="audit-from" type="date" value={filters.from} max={filters.to} onChange={e => setFilter({ from: e.target.value })} className={FIELD_CLASS} />
         </div>
         <div>
           <label htmlFor="audit-to" className={LABEL_CLASS}>{t('auditLog.filters.to')}</label>
-          <input id="audit-to" type="date" value={filters.to} min={filters.from} onChange={e => setFilter({ to: e.target.value })} className={`${FIELD_CLASS} scheme-dark`} />
+          <input id="audit-to" type="date" value={filters.to} min={filters.from} onChange={e => setFilter({ to: e.target.value })} className={FIELD_CLASS} />
         </div>
         {hasFilter && (
           <Button variant="secondary" onClick={() => setFilter(EMPTY_AUDIT_FILTERS)}>{t('filter.reset')}</Button>

@@ -22,7 +22,7 @@ const TermsOfService: React.FC = () => {
             {sections.map((section, index) => (
               <section key={section.heading}>
                 <h2 className="text-h2 mb-4 text-ink">{section.heading}</h2>
-                <p className="text-body">{section.body}</p>
+                <p className="text-body max-w-prose">{section.body}</p>
                 {index === sections.length - 1 && (
                   <p className="text-body mt-4">
                     <a href={`mailto:${DELETION_REQUEST_EMAIL}`} className="text-ink underline transition hover:text-ink-muted">

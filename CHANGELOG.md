@@ -15,6 +15,10 @@
 - An account waiting for approval now sees a page that says a teacher approves new accounts, with buttons to check again and to use another account. A refused account is told to ask a teacher. The sign-in page speaks to students and teachers.
 - Choosing Google or Microsoft at sign-in shows the account chooser, so another account can be picked.
 - Error messages stay on screen for 10 seconds, and screen readers announce each message once.
+- Date pickers, dropdown lists and scrollbars use their dark form throughout the site.
+- The privacy policy and the terms of service keep their lines to a comfortable reading length.
+- The dance information window no longer names the service behind it.
+- Students see "Video unavailable" on a video whose YouTube link is missing, instead of a technical message.
 
 ## 0.3.1
 
