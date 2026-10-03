@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Link previews read the site URL from `VITE_SITE_URL` and the image from `VITE_OG_IMAGE` in `.env`. Without them, previews show the bundled `/og-default.png` and no URL. To keep a custom image, put it in `public/` and set `VITE_OG_IMAGE` to its path.
+- The terms of service show the deletion request address from `VITE_CONTACT_EMAIL`. Without it, they ask people to contact the site administrator.
+- `.firebaserc` is no longer in the repository. `scripts/deploy.sh` does not need it; to run the Firebase CLI by hand, copy `.firebaserc.example` to `.firebaserc` and put your project ID in it.
+
 ## 0.5.0
 
 - While a video plays, an amber line beside the moves slides to the move being taught. On a computer the list scrolls to keep that move in view; on a phone the page stays where you left it.

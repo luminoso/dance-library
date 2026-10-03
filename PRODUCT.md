@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Students and teachers of one Portuguese dance school, in equal measure.
+Students and teachers of a dance school, in equal measure.
 
 - Students rewatch class and event recordings to practise the moves they were taught. They mostly watch on a phone, at home or in the practice room, often with the phone propped up while they dance.
 - Teachers are the admins. They upload YouTube recordings, tag each one with its dance, moves and timestamps, decide who sees which class level, and use the library as their own archive of what was taught at each level.
@@ -33,7 +33,7 @@ Private to the school. YouTube holds the videos; this library adds what YouTube 
 - React and Vite client on Firebase Hosting, Express server on Cloud Run, Firestore for data. Videos are YouTube embeds; the library never hosts video files.
 - Interface in Portuguese (pt-PT, primary) and English. All UI copy exists in both.
 - Domain terms are fixed in CONTEXT.md (Video, Title, Dance, Move, Category, Class level, Event, User, Access, Audit event). UI copy uses them.
-- Runs on a 5 EUR monthly budget with a billing kill switch, so features must stay within free-tier reads and avoid paid APIs by default.
+- Runs on a small monthly budget with a billing kill switch, so features must stay within free-tier reads and avoid paid APIs by default.
 - Undecided: the school's public name as it should appear in the product.
 
 ## Brand Commitments
