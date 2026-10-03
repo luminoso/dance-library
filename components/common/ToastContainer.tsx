@@ -13,7 +13,7 @@ const ToastContainer: React.FC = () => {
       aria-live="polite"
       className="fixed inset-0 flex flex-col items-end justify-end p-4 sm:p-6 pointer-events-none z-[100]"
     >
-      <div className="w-full max-w-sm space-y-4">
+      <div className="w-full max-w-dialog space-y-4">
         {toasts.map((toast) => (
           <ToastMessage
             key={toast.id}

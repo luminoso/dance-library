@@ -63,7 +63,7 @@ const GeminiInfoModal: React.FC = () => {
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className="bg-raised w-full max-w-2xl rounded-control shadow-overlay border border-hairline flex flex-col"
+                className="bg-raised w-full max-w-narrow rounded-control shadow-overlay border border-hairline flex flex-col"
                 onClick={e => e.stopPropagation()}
             >
                 <div className="p-6 border-b border-hairline">

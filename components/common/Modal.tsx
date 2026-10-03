@@ -53,7 +53,7 @@ const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-raised w-full max-w-md rounded-control shadow-overlay p-6 border border-hairline"
+        className="bg-raised w-full max-w-dialog rounded-control shadow-overlay p-6 border border-hairline"
         onClick={e => e.stopPropagation()}
       >
         <h2 id={titleId} className="text-h2 mb-4">{title}</h2>

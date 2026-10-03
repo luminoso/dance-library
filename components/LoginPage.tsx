@@ -38,7 +38,7 @@ const SocialButton: React.FC<{ provider: string; icon: React.ReactNode; onClick:
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-4 py-4 px-4 bg-raised border border-hairline rounded-control transition hover:border-signal text-ink font-medium"
+      className="w-full flex items-center gap-4 py-4 px-4 bg-raised border border-hairline rounded-control transition hover:border-ink-muted text-ink font-medium"
     >
       {icon}
       {t('login.signInWith', { provider })}

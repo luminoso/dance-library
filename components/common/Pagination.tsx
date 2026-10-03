@@ -75,16 +75,17 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalItems, itemsP
   );
 };
 
+// The current page is a selection, so it takes the tab treatment rather than the amber fill.
 const PageButton: React.FC<{ page: number; isActive?: boolean; onClick: (page: number) => void }> = ({ page, isActive = false, onClick }) => (
-    <Button
-        size="sm"
-        variant={isActive ? 'primary' : 'secondary'}
-        className="tabular-nums"
-        aria-current={isActive ? 'page' : undefined}
-        onClick={() => onClick(page)}
-    >
-        {page}
-    </Button>
+    isActive ? (
+        <span aria-current="page" className="px-3 py-2 border-b-2 border-signal text-small font-semibold text-signal tabular-nums">
+            {page}
+        </span>
+    ) : (
+        <Button size="sm" variant="secondary" className="tabular-nums" onClick={() => onClick(page)}>
+            {page}
+        </Button>
+    )
 );
 
 export default Pagination;

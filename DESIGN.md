@@ -194,7 +194,7 @@ A warm brown-black ramp lit by a single amber, with green and red held back for 
 ### Status
 - **Cue-Light Green** (#4ADE80): Success only: the approved status badge (on a 15% tint of itself), success toasts and the upload form's duration confirmation.
 - **Exit-Sign Red** (#F2635B): Destructive and error only: the danger button's border and label, destructive menu items and icon buttons (with a 10% tint on hover), the rejected status badge and needs-fix badge (15% tint), error text and error toasts.
-- **Blackout** (#000): Only as the modal scrim at 60% opacity and behind the YouTube player frame.
+- **Blackout** (#000): Only for scrims and the video letterbox: the modal scrim at 60% opacity and the frame behind the YouTube player.
 
 ### Named Rules
 **The One Lamp Rule.** Stage-Light Amber has five roles and no others: the active or selected state, the filter currently applied, the Move playing now, the primary action, and the focus ring. If a new use is none of these, it does not get amber.
@@ -231,7 +231,7 @@ A warm brown-black ramp lit by a single amber, with green and red held back for 
 
 Spacing follows Tailwind's 4px step, and the steps in use are 4, 8, 12, 16, 24, 32 and 64px. Gaps between cards and between major columns are 32px; gaps inside cards and between form controls are 8 to 16px; panels pad 24px; cards pad 16px.
 
-There are three container roles. The wide container (max 1536px, centred, 16px side gutters growing to 24px from 768px) holds the header, filter bar, library grid, admin dashboard and footer. The reading container (960px) holds the video player page and the admin forms; the users and audit tables drop it and use the full admin column. The narrow container (720px) holds the privacy policy and terms.
+There are four container roles. The wide container (max 1536px, centred, 16px side gutters growing to 24px from 768px) holds the header, filter bar, library grid, admin dashboard and footer. The reading container (960px) holds the video player page and the admin forms; the users and audit tables drop it and use the full admin column. The narrow container (720px) holds the privacy policy and terms, and the dance info modal. The dialog container (`--container-dialog`, 28rem or 448px) holds the confirm modals and the toast column.
 
 The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. The video page stacks on phones and splits into a two-thirds player column and a one-third moves panel from 1024px. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header keeps only the product name and the upload button, and a second bar under it carries the public and admin tabs at half width each, the language switcher and log out.
 
@@ -262,8 +262,8 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 ### Buttons
 - **Shape:** Gently squared corners (6px).
 - **Primary:** Stage-Light Amber fill with Lights-Off Umber text at 600 weight, 8px by 24px padding at body size. One per screen: the save, upload or confirm action.
-- **Hover / Focus:** The primary fill drops to Gel-Dimmed Amber. Secondary buttons keep their fill and turn their border amber. Focus shows the global 2px amber outline at 2px offset.
-- **Secondary:** Sprung Floor fill, Spike-Tape Line border, Warm Chalk label. Used for cancel and close, for edit and reset, and for pagination.
+- **Hover / Focus:** The primary fill drops to Gel-Dimmed Amber. Secondary buttons keep their fill and lift their border from Spike-Tape Line to Worn Canvas, never to amber. Focus shows the global 2px amber outline at 2px offset.
+- **Secondary:** Sprung Floor fill, Spike-Tape Line border, Warm Chalk label. Used for cancel and close, for edit and reset, for pagination and for the upload button in the header.
 - **Danger:** Sprung Floor fill, Exit-Sign Red border and label, with a 10% red tint on hover. Used for delete, inside or opening a confirming modal.
 - **Small size:** 8px by 12px padding at small size, used in toolbars and panel headers and for pagination.
 - **Disabled / Pending:** Barre Walnut fill, Unlit Mirror text, hairline border. A pending button shows a 16px spinner in place of its icon.
@@ -277,7 +277,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Corner Style:** 6px.
 - **Background:** Sprung Floor; the thumbnail well is Lights-Off Umber, and a missing thumbnail shows Barre Walnut with a warning icon.
 - **Shadow Strategy:** None (see Elevation & Depth).
-- **Border:** 1px Spike-Tape Line. The whole video card is one button, and its border turns amber on hover.
+- **Border:** 1px Spike-Tape Line. The whole video card is one button, and its border lifts to Worn Canvas on hover.
 - **Internal Padding:** 16px on video cards with 8px between the title, the tabular metadata line, the description and the move chips; 24px on panels such as the player info, the moves panel and the admin forms.
 - **Loading:** Skeletons copy the card's exact layout in Rosin Haze bars with the 6px radius.
 
@@ -293,12 +293,12 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Tabs:** Small 600-weight labels with 8px by 16px padding over a 2px bottom rule. Inactive tabs are Worn Canvas with a transparent rule and brighten to Warm Chalk on hover; the active tab turns both rule and label amber. The same treatment serves the public and admin switch in the header, the admin view tabs and the playback speed row.
 - **Admin sidebar:** A Sprung Floor panel with a hairline border and 8px padding holding full-width items: icon, small label and an optional round pending count. Items carry a 2px left rule. Inactive items are Worn Canvas and take a Barre Walnut fill on hover; the active item has an amber rule, amber label and 600 weight. From 768px it is a 256px column; below it, it stacks above the content.
 - **Language switcher:** Two small labels, EN and PT, in a Barre Walnut capsule with a hairline divider. The current locale is Warm Chalk at 600; the other is Worn Canvas.
-- **Pagination:** Small secondary buttons for previous and next with one per page number between them, in tabular figures.
+- **Pagination:** Small secondary buttons for previous and next with one per page number between them, in tabular figures. The current page is not a button: it takes the active tab treatment, an amber label over a 2px amber rule, marked `aria-current="page"`.
 
 ### Modals and Menus
-- **Modal:** A Barre Walnut panel up to 448px wide, 24px padding, hairline border, overlay shadow, over a 60% Blackout scrim with a small blur. An H2 title, body text in Worn Canvas, and a right-aligned secondary cancel beside the confirm, which is primary or danger depending on the action.
+- **Modal:** A Barre Walnut panel in the dialog container (up to 448px), 24px padding, hairline border, overlay shadow, over a 60% Blackout scrim with a small blur. An H2 title, body text in Worn Canvas, and a right-aligned secondary cancel beside the confirm, which is primary or danger depending on the action.
 - **Dropdown menu:** Opened from a vertical-dots icon button; a Barre Walnut list at least 160px wide with a hairline border, overlay shadow and 4px vertical padding. Items are small text with 8px by 12px padding and a Sprung Floor hover; destructive items are Exit-Sign Red.
-- **Toast:** Bottom-right, up to 384px wide, Barre Walnut with a hairline border and overlay shadow. A status-coloured icon, small Warm Chalk text and a close button; it slides out to the right on exit.
+- **Toast:** Bottom-right in the dialog container (up to 448px), Barre Walnut with a hairline border and overlay shadow. A status-coloured icon, small Warm Chalk text and a close button; it slides out to the right on exit.
 
 ### Tables
 - **Style:** Full-width rows divided by 1px hairlines, 8px by 16px cell padding, micro 500-weight Worn Canvas headers. Rows take a half-strength Barre Walnut fill on hover. Sortable headers are buttons that brighten to Warm Chalk.
@@ -321,6 +321,7 @@ The signature of the system. The moves panel lists each Move as one row: a 48px 
 - **Don't** fill anything with amber except the primary action, and don't put two filled primaries on one screen.
 - **Don't** fill a destructive control with red; use the bordered danger button and confirm in a modal.
 - **Don't** use amber for a preference: the language switcher marks the current locale by weight alone.
+- **Don't** use amber for a hover. Secondary buttons, video cards and sign-in buttons lift their border to Worn Canvas; only the primary fill darkens to Gel-Dimmed Amber.
 - **Don't** add a second typeface or load fonts from a third-party host.
 - **Don't** put a shadow on a card, panel, button or field; the overlay shadow is for floating menus, modal panels and toasts.
 - **Don't** mix radii, or add gradients, glows, textures or decorative images.

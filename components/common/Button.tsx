@@ -2,7 +2,7 @@ import React from 'react';
 
 const VARIANT_CLASS = {
   primary: 'bg-signal text-base hover:bg-signal-pressed',
-  secondary: 'bg-surface border border-hairline text-ink hover:border-signal',
+  secondary: 'bg-surface border border-hairline text-ink hover:border-ink-muted',
   danger: 'bg-surface border border-error text-error hover:bg-error/10',
 };
 

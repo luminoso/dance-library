@@ -34,7 +34,7 @@ const VideoCard: React.FC<{ video: DanceVideo; onSelect: () => void }> = ({ vide
       type="button"
       onClick={onSelect}
       aria-label={details ? t('library.cardLabel', { videoName, details }) : videoName}
-      className="flex w-full flex-col text-left bg-surface border border-hairline rounded-control overflow-hidden transition hover:border-signal"
+      className="flex w-full flex-col text-left bg-surface border border-hairline rounded-control overflow-hidden transition hover:border-ink-muted"
     >
       <div className="relative w-full aspect-video bg-base">
         {hasValidVideoId ? (

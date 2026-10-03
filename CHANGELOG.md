@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Amber now marks only the current selection and the main action: the current page in the library reads like a selected tab, the header upload button is a quiet outlined button, and hovering over cards and buttons brightens their border instead of turning it amber. Confirm dialogs and toasts share one width.
+
 ## 0.3.0
 
 - Library cards, the video page and link previews lead with the video's YouTube title, and the library search matches it. After deploying the server, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once to add titles to the videos already saved.

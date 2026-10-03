@@ -250,6 +250,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     <button
                       key={rate}
                       onClick={() => setSpeed(rate)}
+                      aria-pressed={currentSpeed === rate}
                       className={`px-4 py-2 -mb-px border-b-2 text-small font-semibold tabular-nums transition ${currentSpeed === rate ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`}
                     >
                       {rate}x

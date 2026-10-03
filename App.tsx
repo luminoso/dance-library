@@ -17,6 +17,7 @@ import { LibraryProvider } from './context/LibraryContext';
 import { AdminProvider } from './context/AdminContext';
 import ToastContainer from './components/common/ToastContainer';
 import PageHeader from './components/common/PageHeader';
+import Button from './components/common/Button';
 import GeminiInfoModal from './components/common/GeminiInfoModal';
 import { useRouteMatch } from './hooks/useRouteMatch';
 import Link from './components/routing/Link';
@@ -118,13 +119,16 @@ const App: React.FC = () => {
         <PageHeader>
           <div className="flex items-center gap-2 md:gap-4">
             {user.role === 'admin' && (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<UploadIcon />}
                 onClick={handleShowUploadForm}
-                className="flex items-center gap-2 px-4 py-2 bg-signal text-base rounded-control hover:bg-signal-pressed transition text-small font-semibold"
+                title={t('app.uploadVideo')}
+                aria-label={t('app.uploadVideo')}
               >
-                <UploadIcon />
                 <span className="hidden sm:inline">{t('app.uploadVideo')}</span>
-              </button>
+              </Button>
             )}
 
             <div className="hidden md:flex items-center gap-4">
