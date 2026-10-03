@@ -16,15 +16,11 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
   const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
-    // This effect handles the exit animation.
-    const timer = setTimeout(() => {
-      setIsExiting(true);
-      // Allow time for the animation before removing from DOM
-      setTimeout(() => onRemove(toast.id), EXIT_MS);
-    }, toast.duration - EXIT_MS); // Start the exit so it ends as the context removes the toast
+    // Start the exit so it ends as the context removes the toast.
+    const timer = setTimeout(() => setIsExiting(true), toast.duration - EXIT_MS);
 
     return () => clearTimeout(timer);
-  }, [toast.id, toast.duration, onRemove]);
+  }, [toast.duration]);
 
   const handleRemove = () => {
     setIsExiting(true);

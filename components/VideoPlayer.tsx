@@ -29,7 +29,7 @@ const EDIT_LABEL_CLASS = 'block text-small font-medium text-ink-muted';
 // and the 1fr row takes its extra height so the info panel stays under the player.
 const LAYOUT_CLASS = 'grid gap-4 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-8';
 // A library card's thumbnail morphs into this frame (view-transition-name: player).
-const FRAME_CLASS = 'aspect-video rounded-control overflow-hidden transition duration-entrance [view-transition-name:player] lg:col-start-1';
+const FRAME_CLASS = 'aspect-video rounded-control overflow-hidden transition [view-transition-name:player] lg:col-start-1';
 
 const SkeletonPanels: React.FC = () => (
   <>
@@ -128,7 +128,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     setShowDeleteModal(false);
   }, [video]);
 
-  // Row heights change at lg and when the font loads, so the observer measures again, but never scrolls.
+  // Rows change height at lg, when the font loads and when a name wraps, so an observer on each row
+  // measures again, but never scrolls.
   // Only the rail's own scroll box from lg moves to the playing row; the page never does.
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -148,7 +149,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
       else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
     }
     const observer = new ResizeObserver(measure);
-    observer.observe(list);
+    for (const li of list.children) observer.observe(li);
     return () => observer.disconnect();
   }, [playingMoveId, sortedMoves, isEditing]);
 
@@ -175,7 +176,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   }
 
   if (!video) {
-    return <p className="max-w-reading mx-auto px-4 py-16 text-body text-ink-muted">{t('videoPlayer.notFound')}</p>;
+    return (
+      <div className="max-w-reading mx-auto px-4 py-8">
+        {backButton}
+        <p className="text-body text-ink-muted">{t('videoPlayer.notFound')}</p>
+      </div>
+    );
   }
 
   const seekTo = (seconds: number) => {
@@ -340,6 +346,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                       );
                     })}
                     {marker && (
+                      // Not `motion-safe:transition-transform`: it resets the duration, since `duration-layout` does not set `--tw-duration`.
                       <li
                         aria-hidden="true"
                         className="absolute left-0 top-0 w-0.5 bg-signal transition-opacity duration-layout motion-safe:[transition-property:opacity,transform] starting:opacity-0"

@@ -93,9 +93,11 @@
 }
 
 @layer base {
-  /* Native pickers, select popups and scrollbars draw in their dark form. */
+  /* Native pickers, select popups and scrollbars draw in their dark form. The scrollbar's gutter is
+     always reserved, so the header keeps its width on pages that do not scroll. */
   :root {
     color-scheme: dark;
+    scrollbar-gutter: stable;
   }
 
   :focus-visible {
