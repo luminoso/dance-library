@@ -9,7 +9,7 @@ import Footer from './components/Footer';
 import LogoutIcon from './components/icons/LogoutIcon';
 import UserIcon from './components/icons/UserIcon';
 import FilterBar from './components/FilterBar';
-import UploadIcon from './components/icons/UploadIcon';
+import PlusIcon from './components/icons/PlusIcon';
 import { useTranslation } from './i18n';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useAppContext } from './context/AppContext';
@@ -131,7 +131,7 @@ const App: React.FC = () => {
               variant="secondary"
               size="sm"
               className="min-h-11 md:min-h-0"
-              icon={<UploadIcon />}
+              icon={<PlusIcon />}
               onClick={handleShowUploadForm}
               title={t('app.uploadVideo')}
               aria-label={t('app.uploadVideo')}

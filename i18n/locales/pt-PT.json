@@ -15,7 +15,7 @@
   },
   "app": {
     "title": "Dance Move Library",
-    "uploadVideo": "Carregar vídeo",
+    "uploadVideo": "Adicionar vídeo",
     "public": "Biblioteca",
     "admin": "Admin",
     "logout": "Sair",
@@ -115,7 +115,7 @@
   },
   "admin": {
     "nav": {
-      "upload": "Carregar vídeo",
+      "upload": "Adicionar vídeo",
       "manageDances": "Gerir danças",
       "manageMoves": "Gerir movimentos",
       "manageCategories": "Gerir categorias",
@@ -127,13 +127,12 @@
     }
   },
   "uploadForm": {
-    "title": "Adicionar novo vídeo de dança",
+    "title": "Adicionar um vídeo",
     "youtubeUrlLabel": "URL do vídeo do YouTube",
     "youtubeUrlPlaceholder": "ex: https://www.youtube.com/watch?v=...",
-    "youtubePlayerTitle": "Leitor de vídeo do YouTube",
     "danceNameLabel": "Dança",
     "selectDanceStyle": "Selecione uma dança",
-    "addNewDance": "-- Adicionar nova dança --",
+    "addNewDance": "Adicionar uma dança nova",
     "newDanceNamePlaceholder": "Introduza a nova dança",
     "dateLabel": "Data da aula",
     "durationLabel": "Duração do vídeo",
@@ -143,15 +142,15 @@
     "categoryClass": "Aula",
     "categoryEvent": "Evento",
     "selectClassLevel": "Selecione um nível",
-    "addNewClassLevel": "-- Adicionar novo nível --",
+    "addNewClassLevel": "Adicionar um nível novo",
     "newClassLevelPlaceholder": "Introduza o novo nível",
     "selectEvent": "Selecione um evento",
-    "addNewEvent": "-- Adicionar novo evento --",
+    "addNewEvent": "Adicionar um evento novo",
     "newEventPlaceholder": "Introduza o novo evento",
     "movesTitle": "Movimentos e tempos",
     "selectMove": "Selecione um movimento",
     "selectDanceFirst": "Selecione primeiro uma dança",
-    "addNewMove": "-- Adicionar novo movimento --",
+    "addNewMove": "Adicionar um movimento novo",
     "newMoveNamePlaceholder": "Introduza o novo movimento",
     "submitButton": "Adicionar vídeo",
     "submitting": "A adicionar...",
@@ -173,6 +172,16 @@
       "event": "Evento",
       "moveName": "Nome de cada movimento novo",
       "moveTime": "Tempos dos movimentos no formato 1:23"
+    },
+    "moveTimeLabel": "Tempo do movimento",
+    "now": "Agora",
+    "moveTimeNow": "Agora: usar o tempo atual do vídeo",
+    "addMoveNow": "Adicionar movimento no tempo atual",
+    "discardModal": {
+      "title": "Descartar este vídeo?",
+      "description": "O link, a dança, os movimentos e os tempos que introduziu serão perdidos.",
+      "confirm": "Descartar",
+      "keepEditing": "Continuar a editar"
     }
   },
   "manageTags": {
@@ -336,7 +345,7 @@
       "moveRenamed": "Movimento renomeado",
       "moveRetimed": "Marcação do movimento"
     },
-    "uploadedVideo": "Carregou o vídeo para a dança: {{danceName}}.",
+    "uploadedVideo": "Adicionou um vídeo para a dança: {{danceName}}.",
     "updatedVideo": "Atualizou o vídeo: {{danceName}}.",
     "deletedVideo": "Apagou o vídeo: {{danceName}}.",
     "addedTag": "Adicionou a nova tag de {{tagType}}: \"{{name}}\".",

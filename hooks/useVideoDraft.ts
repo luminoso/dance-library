@@ -7,7 +7,7 @@ export interface VideoDraftControls {
   reset: (draft: VideoDraft) => void;
   updateDraft: (patch: Partial<VideoDraft>) => void;
   updateMove: (index: number, patch: Partial<DraftMove>) => void;
-  addMove: () => void;
+  addMove: (timestamp?: string) => void;
   removeMove: (index: number) => void;
   changeDance: (danceValue: string) => void;
   isAddingNewDance: boolean;
@@ -28,7 +28,7 @@ export const useVideoDraft = (initial: VideoDraft): VideoDraftControls => {
       ...current,
       moves: current.moves.map((move, i) => (i === index ? { ...move, ...patch } : move)),
     })),
-    addMove: () => setDraft(current => ({ ...current, moves: [...current.moves, newDraftMove()] })),
+    addMove: timestamp => setDraft(current => ({ ...current, moves: [...current.moves, newDraftMove(timestamp)] })),
     removeMove: index => setDraft(current => ({ ...current, moves: current.moves.filter((_, i) => i !== index) })),
     // Moves belong to a dance, so the list starts over whenever the dance changes.
     changeDance: danceValue => updateDraft({

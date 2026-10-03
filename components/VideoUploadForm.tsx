@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import UploadIcon from './icons/UploadIcon';
+import React, { useState, useEffect, useRef } from 'react';
+import PlusIcon from './icons/PlusIcon';
 import ApproveIcon from './icons/ApproveIcon';
 import Button from './common/Button';
+import Modal from './common/Modal';
 import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
 import {
@@ -16,11 +17,7 @@ import { useNavigate } from '../hooks/useRouter';
 const UPLOAD_ID_PREFIX = 'upload';
 const DURATION_TIMEOUT_MS = 8000;
 
-interface VideoUploadFormProps {
-  onUploadComplete: () => void;
-}
-
-const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) => {
+const VideoUploadForm: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { taxonomy, addVideo } = useLibrary();
@@ -30,8 +27,12 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   // Keyed by video id so a new link never shows the previous video's length, not even for one render.
   const [reported, setReported] = useState<{ id: string; seconds: number } | null>(null);
   const [manualLength, setManualLength] = useState('');
-  const draftControls = useVideoDraft(emptyDraft());
+  const [initialDraft] = useState(emptyDraft);
+  const draftControls = useVideoDraft(initialDraft);
   const { draft } = draftControls;
+  const playerHostRef = useRef<HTMLDivElement>(null);
+  const [player, setPlayer] = useState<any>(null);
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,23 +48,26 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
     setError(null);
   };
 
-  // The hidden player exists only to read the duration YouTube does not expose any other way.
+  // The preview player also reports the duration, which YouTube does not expose any other way.
   useEffect(() => {
     if (!youtubeVideoId) return;
     // Gives up after the timeout, also when the IFrame API never loads, so the hint asks for a typed length.
     const settle = (seconds: number) => setReported({ id: youtubeVideoId, seconds });
     const timer = setTimeout(() => settle(0), DURATION_TIMEOUT_MS);
-    if (!isApiReady) return () => clearTimeout(timer);
+    if (!isApiReady || !playerHostRef.current) return () => clearTimeout(timer);
 
+    // The API replaces its target with the iframe, so it gets a node React does not own.
     const host = document.createElement('div');
-    document.body.appendChild(host);
-    const player = new (window as any).YT.Player(host, {
-      height: '1',
-      width: '1',
+    playerHostRef.current.appendChild(host);
+    const instance = new (window as any).YT.Player(host, {
+      height: '100%',
+      width: '100%',
       videoId: youtubeVideoId,
+      playerVars: { playsinline: 1, rel: 0 },
       events: {
         onReady: (event: any) => {
           clearTimeout(timer);
+          setPlayer(event.target);
           settle(Math.floor(event.target.getDuration()));
         },
         onError: (event: any) => {
@@ -76,7 +80,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
 
     return () => {
       clearTimeout(timer);
-      player.destroy();
+      setPlayer(null);
+      instance.destroy();
       host.remove();
     };
   }, [youtubeVideoId, isApiReady]);
@@ -102,7 +107,8 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
   };
 
   const handleCancel = () => {
-    navigate('/');
+    if (youtubeUrl || draft !== initialDraft) setIsConfirmingCancel(true);
+    else navigate('/');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -120,7 +126,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
       videoLength,
     });
     if (result.success) {
-      onUploadComplete();
+      navigate(result.id ? `/video/${result.id}` : '/');
     } else {
       setError(result.error || t('uploadForm.errors.uploadFailed'));
       setIsSubmitting(false);
@@ -139,24 +145,14 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
               id="youtubeUrl"
               value={youtubeUrl}
               onChange={(e) => handleUrlChange(e.target.value)}
-              className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body"
+              className="mt-1 block w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body"
               placeholder={t('uploadForm.youtubeUrlPlaceholder')}
               required
             />
           </div>
 
           {youtubeVideoId && (
-            <div className="aspect-video bg-base rounded-control overflow-hidden">
-              <iframe
-                key={youtubeVideoId}
-                className="w-full h-full"
-                src={`https://www.youtube.com/embed/${youtubeVideoId}`}
-                title={t('uploadForm.youtubePlayerTitle')}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen>
-              </iframe>
-            </div>
+            <div ref={playerHostRef} className="aspect-video bg-black rounded-control overflow-hidden" />
           )}
 
           <VideoDraftFields
@@ -168,7 +164,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             descriptionRows={3}
             danceDateClass="grid grid-cols-1 md:grid-cols-2 gap-8"
             movesTitle={t('uploadForm.movesTitle')}
-            movesListClass="max-h-60 overflow-y-auto pr-2"
+            currentTime={player ? () => player.getCurrentTime() : undefined}
             requireDanceForMoves
             afterDate={
               <>
@@ -183,7 +179,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
                       placeholder="MM:SS"
                       pattern={TIMESTAMP_PATTERN}
                       aria-describedby={`${UPLOAD_ID_PREFIX}-duration-hint`}
-                      className="mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body tabular-nums"
+                      className="mt-1 block w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body tabular-nums"
                     />
                     <p id={`${UPLOAD_ID_PREFIX}-duration-hint`} className="mt-2 text-small text-ink-muted">
                       {isLoadingDuration ? t('uploadForm.loadingDuration') : t('uploadForm.durationNotReported')}
@@ -226,7 +222,7 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
             <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting}>{t('common.cancel')}</Button>
             <Button
               type="submit"
-              icon={<UploadIcon />}
+              icon={<PlusIcon />}
               pending={isSubmitting}
               disabled={isSubmitting || missing.length > 0}
             >
@@ -235,6 +231,18 @@ const VideoUploadForm: React.FC<VideoUploadFormProps> = ({ onUploadComplete }) =
           </div>
         </div>
       </form>
+      {isConfirmingCancel && (
+        <Modal
+          title={t('uploadForm.discardModal.title')}
+          onClose={() => setIsConfirmingCancel(false)}
+          onConfirm={() => navigate('/')}
+          confirmLabel={t('uploadForm.discardModal.confirm')}
+          cancelLabel={t('uploadForm.discardModal.keepEditing')}
+          isDestructive
+        >
+          <p className="text-body text-ink-muted">{t('uploadForm.discardModal.description')}</p>
+        </Modal>
+      )}
     </div>
   );
 };

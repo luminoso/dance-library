@@ -7,7 +7,7 @@ import { useAppContext } from './AppContext';
 import { initialLibraryState, libraryReducer } from './libraryReducer';
 
 type NewVideo = Omit<DanceVideo, 'id' | 'dateAdded' | 'numberOfMoves' | 'uploadedBy' | 'createdAt' | 'updatedAt'>;
-type WriteOutcome = { success: boolean; error?: string };
+type WriteOutcome = { success: boolean; error?: string; id?: string };
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -91,15 +91,15 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [reloadTaxonomy]);
 
   const run = useCallback(async (
-    write: () => Promise<void>,
+    write: () => Promise<string | void>,
     successKey: string,
     logLabel: string
   ): Promise<WriteOutcome> => {
     try {
-      await write();
+      const id = await write();
       showToast(t(successKey), 'success');
       await Promise.all([refresh(), reloadTaxonomy()]);
-      return { success: true };
+      return { success: true, id: id || undefined };
     } catch (error) {
       console.error(logLabel, error);
       return { success: false, error: error instanceof Error ? error.message : undefined };

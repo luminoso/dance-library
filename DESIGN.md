@@ -192,7 +192,7 @@ A warm brown-black ramp lit by a single amber, with green and red held back for 
 - **Unlit Mirror** (#736C64): Text on disabled buttons only.
 
 ### Status
-- **Cue-Light Green** (#4ADE80): Success only: the approved status badge (on a 15% tint of itself), success toasts and the upload form's duration confirmation.
+- **Cue-Light Green** (#4ADE80): Success only: the approved status badge (on a 15% tint of itself), success toasts and the add video form's duration confirmation.
 - **Exit-Sign Red** (#F2635B): Destructive and error only: the danger button's border and label, destructive menu items and icon buttons (with a 10% tint on hover), the rejected status badge and needs-fix badge (15% tint), error text and error toasts.
 - **Blackout** (#000): Only for scrims and the video letterbox: the modal scrim at 60% opacity and the frame behind the YouTube player.
 
@@ -233,7 +233,7 @@ Spacing follows Tailwind's 4px step, and the steps in use are 4, 8, 12, 16, 24, 
 
 There are four container roles. The wide container (max 1536px, centred, 16px side gutters growing to 24px from 768px) holds the header, filter bar, library grid, admin dashboard and footer. The reading container (960px) holds the video player page and the admin forms; the users and audit tables drop it and use the full admin column. The narrow container (720px) holds the privacy policy and terms, whose paragraphs stop at about 65 characters, and the dance info modal. The dialog container (`--container-dialog`, 28rem or 448px) holds the confirm modals and the toast column.
 
-The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. Below 1024px only search and Dance show; a secondary "More filters" button, with the number of hidden filters in use, opens Category, Move and Sort in the 2-column grid, and Clear filters stays beside it. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header is one row: the product name, the upload button and an account menu (a person icon) that holds the user's name and email, the language switcher and log out. Admins get a second row with the public and admin tabs at half width each. From 768px the header shows the user's name (the email is its tooltip), the tabs, the language switcher and log out.
+The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. Below 1024px only search and Dance show; a secondary "More filters" button, with the number of hidden filters in use, opens Category, Move and Sort in the 2-column grid, and Clear filters stays beside it. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard stacks on phones and puts a 256px sidebar beside the content from 768px. Below 768px the header is one row: the product name, the Add video button and an account menu (a person icon) that holds the user's name and email, the language switcher and log out. Admins get a second row with the public and admin tabs at half width each. From 768px the header shows the user's name (the email is its tooltip), the tabs, the language switcher and log out.
 
 ## Elevation & Depth
 
@@ -261,9 +261,9 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 
 ### Buttons
 - **Shape:** Gently squared corners (6px).
-- **Primary:** Stage-Light Amber fill with Lights-Off Umber text at 600 weight, 8px by 24px padding at body size. One per screen: the save, upload or confirm action.
+- **Primary:** Stage-Light Amber fill with Lights-Off Umber text at 600 weight, 8px by 24px padding at body size. One per screen: the save, add or confirm action.
 - **Hover / Focus:** The primary fill drops to Gel-Dimmed Amber. Secondary buttons keep their fill and lift their border from Spike-Tape Line to Worn Canvas, never to amber. Focus shows the global 2px amber outline at 2px offset.
-- **Secondary:** Sprung Floor fill, Spike-Tape Line border, Warm Chalk label. Used for cancel and close, for edit and reset, for pagination and for the upload button in the header.
+- **Secondary:** Sprung Floor fill, Spike-Tape Line border, Warm Chalk label. Used for cancel and close, for edit and reset, for pagination, for the Add video button in the header and for the Now buttons that take a move's time from the player.
 - **Danger:** Sprung Floor fill, Exit-Sign Red border and label, with a 10% red tint on hover. Used for delete, inside or opening a confirming modal.
 - **Small size:** 8px by 12px padding at small size, used in toolbars and panel headers and for pagination.
 - **Disabled / Pending:** Barre Walnut fill, Unlit Mirror text, hairline border. A pending button shows a 16px spinner in place of its icon.

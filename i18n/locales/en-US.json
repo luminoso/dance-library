@@ -15,7 +15,7 @@
   },
   "app": {
     "title": "Dance Move Library",
-    "uploadVideo": "Upload video",
+    "uploadVideo": "Add video",
     "public": "Library",
     "admin": "Admin",
     "logout": "Logout",
@@ -115,7 +115,7 @@
   },
   "admin": {
     "nav": {
-      "upload": "Upload video",
+      "upload": "Add video",
       "manageDances": "Manage dances",
       "manageMoves": "Manage moves",
       "manageCategories": "Manage categories",
@@ -127,13 +127,12 @@
     }
   },
   "uploadForm": {
-    "title": "Add new dance video",
+    "title": "Add a video",
     "youtubeUrlLabel": "YouTube video URL",
     "youtubeUrlPlaceholder": "e.g., https://www.youtube.com/watch?v=...",
-    "youtubePlayerTitle": "YouTube video player",
     "danceNameLabel": "Dance",
     "selectDanceStyle": "Select a dance",
-    "addNewDance": "-- Add new dance --",
+    "addNewDance": "Add a new dance",
     "newDanceNamePlaceholder": "Enter the new dance",
     "dateLabel": "Class date",
     "durationLabel": "Video length",
@@ -143,15 +142,15 @@
     "categoryClass": "Class",
     "categoryEvent": "Event",
     "selectClassLevel": "Select a class level",
-    "addNewClassLevel": "-- Add new class level --",
+    "addNewClassLevel": "Add a new class level",
     "newClassLevelPlaceholder": "Enter the new class level",
     "selectEvent": "Select an event",
-    "addNewEvent": "-- Add new event --",
+    "addNewEvent": "Add a new event",
     "newEventPlaceholder": "Enter the new event",
     "movesTitle": "Moves and timestamps",
     "selectMove": "Select a move",
     "selectDanceFirst": "Select a dance first",
-    "addNewMove": "-- Add new move --",
+    "addNewMove": "Add a new move",
     "newMoveNamePlaceholder": "Enter the new move",
     "submitButton": "Add video",
     "submitting": "Adding...",
@@ -173,6 +172,16 @@
       "event": "Event",
       "moveName": "Name for each new move",
       "moveTime": "Move times like 1:23"
+    },
+    "moveTimeLabel": "Move time",
+    "now": "Now",
+    "moveTimeNow": "Now: use the video's current time",
+    "addMoveNow": "Add move at current time",
+    "discardModal": {
+      "title": "Discard this video?",
+      "description": "The link, dance, moves and times you entered will be lost.",
+      "confirm": "Discard",
+      "keepEditing": "Keep editing"
     }
   },
   "manageTags": {
@@ -336,7 +345,7 @@
       "moveRenamed": "Move renamed",
       "moveRetimed": "Move timestamp"
     },
-    "uploadedVideo": "Uploaded video for dance: {{danceName}}.",
+    "uploadedVideo": "Added a video for dance: {{danceName}}.",
     "updatedVideo": "Updated video: {{danceName}}.",
     "deletedVideo": "Deleted video: {{danceName}}.",
     "addedTag": "Added new {{tagType}} tag: \"{{name}}\".",

@@ -4,7 +4,7 @@ import ManageTags from './admin/ManageTags';
 import ManageUsers from './admin/ManageUsers';
 import AuditLogView from './admin/AuditLogView';
 import ManageCategories from './admin/ManageCategories';
-import UploadIcon from './icons/UploadIcon';
+import PlusIcon from './icons/PlusIcon';
 import DanceIcon from './icons/DanceIcon';
 import MoveIcon from './icons/MoveIcon';
 import FolderIcon from './icons/FolderIcon';
@@ -13,7 +13,6 @@ import UserCheckIcon from './icons/UserCheckIcon';
 import { useTranslation } from '../i18n';
 import { useAdmin } from '../context/AdminContext';
 import { useRouteMatch } from '../hooks/useRouteMatch';
-import { useNavigate } from '../hooks/useRouter';
 import Link from './routing/Link';
 
 type AdminView = 'upload' | 'manage-dances' | 'manage-moves' | 'manage-categories' | 'manage-users' | 'audit-log';
@@ -21,16 +20,11 @@ type AdminView = 'upload' | 'manage-dances' | 'manage-moves' | 'manage-categorie
 const AdminDashboard: React.FC = () => {
   const { t } = useTranslation();
   const { users } = useAdmin();
-  const navigate = useNavigate();
 
   const match = useRouteMatch('/admin/:view');
   const activeView = (match?.params.view || 'upload') as AdminView;
 
   const pendingUsersCount = useMemo(() => users.filter(u => u.status === 'pending').length, [users]);
-
-  const handleUploadComplete = () => {
-    navigate('/');
-  };
 
   const renderActiveView = () => {
     switch (activeView) {
@@ -45,7 +39,7 @@ const AdminDashboard: React.FC = () => {
       case 'audit-log':
         return <AuditLogView />;
       default:
-        return <VideoUploadForm onUploadComplete={handleUploadComplete} />;
+        return <VideoUploadForm />;
     }
   }
 
@@ -57,7 +51,7 @@ const AdminDashboard: React.FC = () => {
             <NavItem
               to="/admin/upload"
               label={t('admin.nav.upload')}
-              icon={<UploadIcon />}
+              icon={<PlusIcon className="h-6 w-6" />}
               isActive={activeView === 'upload'}
             />
             <NavItem

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DanceVideo } from '../types';
-import UploadIcon from './icons/UploadIcon';
+import PlusIcon from './icons/PlusIcon';
 import ClearIcon from './icons/ClearIcon';
 import { useTranslation } from '../i18n';
 import Button from './common/Button';
@@ -177,7 +177,7 @@ const VideoLibrary: React.FC = () => {
           )}
           {!isFiltered && user?.role === 'admin' && (
             <div className="mt-6">
-              <Button icon={<UploadIcon />} onClick={handleShowUploadForm}>
+              <Button icon={<PlusIcon />} onClick={handleShowUploadForm}>
                 {t('library.addFirstVideo')}
               </Button>
             </div>

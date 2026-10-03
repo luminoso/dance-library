@@ -19,6 +19,10 @@
 - The privacy policy and the terms of service keep their lines to a comfortable reading length.
 - The dance information window no longer names the service behind it.
 - Students see "Video unavailable" on a video whose YouTube link is missing, instead of a technical message.
+- Teachers can take a move's time from the video while it plays: Now beside a move's time fills in the current time, and Add move at current time starts a new move there. This works when adding a video and when editing one.
+- The add video form shows one player, which also reads the video's length, and the move list grows with the moves instead of scrolling inside a small box. Editing a video uses the player already on the page instead of a second copy.
+- Once a video is added, its page opens.
+- Adding a video goes by one name, Add video, in the header, the admin menu and the form. The options to add a new dance, class level, event or move no longer carry dashes.
 
 ## 0.3.1
 

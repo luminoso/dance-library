@@ -53,11 +53,11 @@ export const getYoutubeVideoId = (url: string): string | null => {
 const resolveTag = (selected: string, newName: string): string =>
   selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
 
-export const newDraftMove = (): DraftMove => ({
+export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
   id: crypto.randomUUID(),
   selectedMove: '',
   newMoveName: '',
-  timestamp: formatTimestamp(0),
+  timestamp,
 });
 
 export const emptyDraft = (): VideoDraft => ({

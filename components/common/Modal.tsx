@@ -9,6 +9,7 @@ interface ModalProps {
   onClose: () => void;
   onConfirm: (inputValue?: any) => void;
   confirmLabel?: string;
+  cancelLabel?: string;
   isDestructive?: boolean;
   pending?: boolean;
   inputType?: 'text' | 'select';
@@ -25,6 +26,7 @@ const Modal: React.FC<ModalProps> = ({
   onClose,
   onConfirm,
   confirmLabel,
+  cancelLabel,
   isDestructive = false,
   pending = false,
   inputType,
@@ -91,7 +93,7 @@ const Modal: React.FC<ModalProps> = ({
 
         <div className="flex justify-end gap-4 pt-6">
           <Button variant="secondary" onClick={onClose} disabled={pending}>
-            {t('common.cancel')}
+            {cancelLabel || t('common.cancel')}
           </Button>
           <Button variant={isDestructive ? 'danger' : 'primary'} onClick={handleConfirm} pending={pending}>
             {finalConfirmLabel}

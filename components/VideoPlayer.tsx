@@ -243,19 +243,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   <div className={READ_ONLY_FIELD_CLASS}>
                     {video.youtubeVideoId ? `https://www.youtube.com/watch?v=${video.youtubeVideoId}` : ''}
                   </div>
-                  {video.youtubeVideoId && (
-                    <div className="mt-2 aspect-video bg-black rounded-control overflow-hidden">
-                      <iframe
-                        key={video.youtubeVideoId}
-                        className="w-full h-full"
-                        src={`https://www.youtube.com/embed/${video.youtubeVideoId}`}
-                        title={t('uploadForm.youtubePlayerTitle')}
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen>
-                      </iframe>
-                    </div>
-                  )}
                 </div>
                 <VideoDraftFields
                   idPrefix="edit"
@@ -266,6 +253,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   descriptionRows={4}
                   danceDateClass="space-y-4"
                   sectionClass="border-t border-hairline pt-4"
+                  currentTime={player ? () => player.getCurrentTime() : undefined}
                   afterDate={
                     <>
                       <label className={`${EDIT_LABEL_CLASS} mt-4`}>{t('uploadForm.durationLabel')}</label>

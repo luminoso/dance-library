@@ -2,15 +2,18 @@ import React, { useMemo } from 'react';
 import type { FilterOptions } from '../../types';
 import DeleteIcon from '../icons/DeleteIcon';
 import PlusIcon from '../icons/PlusIcon';
+import Button from './Button';
 import RadioOption from './RadioOption';
 import { useTranslation } from '../../i18n';
 import { ADD_NEW_TAG_VALUE } from '../../services/constants';
-import { TIMESTAMP_PATTERN } from '../../services/videoDraft';
+import { TIMESTAMP_PATTERN, formatTimestamp } from '../../services/videoDraft';
 import type { VideoDraftControls } from '../../hooks/useVideoDraft';
 
-const FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
+const FIELD_CLASS = 'mt-1 block w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const NEW_NAME_CLASS = FIELD_CLASS.replace('mt-1 ', 'mt-2 ');
 const LABEL_CLASS = 'block text-small font-medium text-ink-muted';
+const MOVE_FIELD_CLASS = 'min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-2 text-small';
+const ADD_MOVE_CLASS = 'grow min-h-11 md:min-h-0 flex items-center justify-center gap-2 text-small text-ink-muted hover:text-ink p-2 rounded-control transition';
 
 interface VideoDraftFieldsProps {
   /** Keeps ids and the category radio group unique when both screens render on one page. */
@@ -27,8 +30,8 @@ interface VideoDraftFieldsProps {
   /** Rendered under the date field: the duration hint on upload, duration and date added on edit. */
   afterDate?: React.ReactNode;
   movesTitle?: string;
-  /** The upload form scrolls a long move list instead of growing the page. */
-  movesListClass?: string;
+  /** Reads the player's clock, so a move's time can be taken from the video instead of typed. */
+  currentTime?: () => number;
   /** The upload form cannot offer moves before a dance is chosen. */
   requireDanceForMoves?: boolean;
 }
@@ -44,7 +47,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
   sectionClass = '',
   afterDate,
   movesTitle,
-  movesListClass = '',
+  currentTime,
   requireDanceForMoves = false,
 }) => {
   const { t } = useTranslation();
@@ -59,6 +62,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
   }, [taxonomy.moves, draft.danceName]);
 
   const movesDisabled = requireDanceForMoves && !draft.danceName;
+  const timeNow = currentTime && (() => formatTimestamp(Math.floor(currentTime())));
 
   return (
     <>
@@ -180,15 +184,15 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
 
       <div className={sectionClass}>
         {movesTitle && <h3 className="text-h3 mb-2">{movesTitle}</h3>}
-        <div className={`space-y-3 ${movesListClass}`}>
+        <div className="@container space-y-3">
           {draft.moves.map((move, index) => (
-            <div key={move.id} className="flex items-start gap-2 border border-hairline p-2 rounded-control">
-              <div className="grow min-w-0">
+            <div key={move.id} className="flex flex-wrap items-start gap-2 border border-hairline p-2 rounded-control">
+              <div className="grow basis-full @md:basis-0 min-w-0">
                 <select
                   id={`${idPrefix}-move-${index}`}
                   value={move.selectedMove}
                   onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
-                  className="w-full bg-base border border-hairline rounded-control py-2 px-2 text-small"
+                  className={`w-full ${MOVE_FIELD_CLASS}`}
                   disabled={movesDisabled}
                 >
                   <option value="" disabled>{movesDisabled ? t('uploadForm.selectDanceFirst') : t('uploadForm.selectMove')}</option>
@@ -202,7 +206,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                     placeholder={t('uploadForm.newMoveNamePlaceholder')}
                     value={move.newMoveName}
                     onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
-                    className="mt-2 block w-full bg-base border border-hairline rounded-control py-2 px-2 text-small"
+                    className={`mt-2 block w-full ${MOVE_FIELD_CLASS}`}
                     required
                     autoFocus
                   />
@@ -215,17 +219,37 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                 onChange={(e) => updateMove(index, { timestamp: e.target.value })}
                 placeholder="MM:SS"
                 pattern={TIMESTAMP_PATTERN}
-                className="w-24 bg-base border border-hairline rounded-control py-2 px-2 text-small tabular-nums"
+                aria-label={t('uploadForm.moveTimeLabel')}
+                className={`w-24 tabular-nums ${MOVE_FIELD_CLASS}`}
               />
-              <button type="button" onClick={() => removeMove(index)} className="p-2 text-error hover:bg-error/10 rounded-control transition" title={t('videoPlayer.removeMove')} aria-label={t('videoPlayer.removeMove')}>
+              {timeNow && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="min-h-11 md:min-h-0"
+                  onClick={() => updateMove(index, { timestamp: timeNow() })}
+                  aria-label={t('uploadForm.moveTimeNow')}
+                  title={t('uploadForm.moveTimeNow')}
+                >
+                  {t('uploadForm.now')}
+                </Button>
+              )}
+              <button type="button" onClick={() => removeMove(index)} className="ml-auto @md:ml-0 min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-2 text-error hover:bg-error/10 rounded-control transition" title={t('videoPlayer.removeMove')} aria-label={t('videoPlayer.removeMove')}>
                 <DeleteIcon />
               </button>
             </div>
           ))}
         </div>
-        <button type="button" onClick={addMove} className="w-full mt-2 flex items-center justify-center gap-2 text-small text-ink-muted hover:text-ink p-2 rounded-control transition">
-          <PlusIcon /> {t('videoPlayer.addMove')}
-        </button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={() => addMove()} className={ADD_MOVE_CLASS}>
+            <PlusIcon /> {t('videoPlayer.addMove')}
+          </button>
+          {timeNow && (
+            <button type="button" onClick={() => addMove(timeNow())} className={ADD_MOVE_CLASS}>
+              <PlusIcon /> {t('uploadForm.addMoveNow')}
+            </button>
+          )}
+        </div>
       </div>
     </>
   );
