@@ -70,6 +70,7 @@ class LoginBackendService implements AuthService {
 
   async signInWithFacebook(): Promise<AuthProviderUser | null> {
     const provider = new FacebookAuthProvider();
+    // Facebook has no account chooser parameter like prompt=select_account, so it keeps the browser's account.
     return this._signInWithProvider(provider);
   }
 

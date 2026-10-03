@@ -388,6 +388,7 @@
     "login": {
       "success": "Welcome back, {{name}}!",
       "pending": "Your account is still waiting for approval.",
+      "checkFailed": "Could not check your account. Please try again.",
       "failed": "Login failed. Please try again.",
       "cancelled": "Login was cancelled before we could read your account details."
     },

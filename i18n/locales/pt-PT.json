@@ -388,6 +388,7 @@
     "login": {
       "success": "Bem-vindo de volta, {{name}}!",
       "pending": "A sua conta continua a aguardar aprovação.",
+      "checkFailed": "Não foi possível verificar a sua conta. Tente novamente.",
       "failed": "A sessão não foi iniciada. Tente novamente.",
       "cancelled": "O início de sessão foi cancelado antes de podermos ler os dados da conta."
     },

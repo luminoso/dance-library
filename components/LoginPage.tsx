@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import GoogleIcon from './icons/GoogleIcon';
 import FacebookIcon from './icons/FacebookIcon';
 
@@ -11,6 +11,16 @@ const LoginPage: React.FC = () => {
   const { t } = useTranslation();
   const { login, logout, checkAgain, signInOutcome } = useAppContext();
   const [isChecking, setIsChecking] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const shownOutcome = useRef(signInOutcome);
+
+  // Moving focus to the heading announces the new outcome and keeps keyboard focus on the page
+  // when the button that changed it is gone.
+  useEffect(() => {
+    if (shownOutcome.current === signInOutcome) return;
+    shownOutcome.current = signInOutcome;
+    headingRef.current?.focus();
+  }, [signInOutcome]);
 
   const handleCheckAgain = async () => {
     setIsChecking(true);
@@ -20,26 +30,23 @@ const LoginPage: React.FC = () => {
 
   return (
     <div className="flex items-center justify-center p-4">
-      <div className="w-full max-w-md p-8 space-y-6 bg-surface border border-hairline rounded-control">
+      <div className="w-full max-w-dialog p-8 space-y-6 bg-surface border border-hairline rounded-control">
         <div>
           <h1 className="text-display">
             {t('app.title')}
           </h1>
-          {/* Always mounted, so a screen reader announces the outcome when it replaces the heading. */}
-          <div aria-live="polite">
-            <h2 className={`mt-2 text-h2 ${signInOutcome ? 'text-ink' : 'text-ink-muted'}`}>
-              {t(signInOutcome ? `login.${signInOutcome}.title` : 'login.title')}
-            </h2>
-            {signInOutcome && <p className="mt-4 text-body text-ink-muted">{t(`login.${signInOutcome}.body`)}</p>}
-          </div>
+          <h2 ref={headingRef} tabIndex={-1} className={`mt-2 text-h2 ${signInOutcome ? 'text-ink' : 'text-ink-muted'}`}>
+            {t(signInOutcome ? `login.${signInOutcome}.title` : 'login.title')}
+          </h2>
+          {signInOutcome && <p className="mt-4 text-body text-ink-muted">{t(`login.${signInOutcome}.body`)}</p>}
         </div>
 
         {signInOutcome ? (
           <div className="flex flex-wrap gap-4">
             {signInOutcome === 'pending' && (
-              <Button variant="secondary" pending={isChecking} onClick={handleCheckAgain}>{t('login.pending.checkAgain')}</Button>
+              <Button variant="secondary" className="min-h-11 md:min-h-0" pending={isChecking} onClick={handleCheckAgain}>{t('login.pending.checkAgain')}</Button>
             )}
-            <Button variant="secondary" onClick={logout}>{t('login.useAnotherAccount')}</Button>
+            <Button variant="secondary" className="min-h-11 md:min-h-0" onClick={logout}>{t('login.useAnotherAccount')}</Button>
           </div>
         ) : (
           <div className="space-y-4">

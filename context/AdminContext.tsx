@@ -8,6 +8,7 @@ import { useLibrary } from './LibraryContext';
 interface AdminContextType {
   users: User[];
   isLoading: boolean;
+  reload: () => Promise<void>;
   approveUser: (userId: string) => Promise<void>;
   rejectUser: (userId: string) => Promise<void>;
   promoteUser: (userId: string) => Promise<void>;
@@ -42,9 +43,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [showToast, t]);
 
+  // Once per session, for the pending count; Manage users reloads when it opens. Not keyed on
+  // reload, which changes with the language.
   useEffect(() => {
     reload();
-  }, [reload]);
+  }, []);
 
   const showCommandError = useCallback((error: unknown, failureKey: string) => {
     console.error('Admin command failed:', error);
@@ -82,6 +85,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const value = useMemo<AdminContextType>(() => ({
     users,
     isLoading,
+    reload,
     approveUser: userId => run(() => backendService.approveUser(userId), 'toasts.user.updated', 'toasts.user.update_failed'),
     rejectUser: userId => run(() => backendService.rejectUser(userId), 'toasts.user.updated', 'toasts.user.update_failed'),
     promoteUser: userId => run(() => backendService.promoteUser(userId), 'toasts.user.role_updated', 'toasts.user.role_update_failed'),
@@ -101,7 +105,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       run(() => backendService.mergeCategory(categoryType, sourceName, targetName), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
     deleteCategory: (categoryType, name) =>
       run(() => backendService.deleteCategory(categoryType, name), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
-  }), [users, isLoading, run, deleteRejectedUsers]);
+  }), [users, isLoading, reload, run, deleteRejectedUsers]);
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 };

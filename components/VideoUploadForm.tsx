@@ -51,7 +51,8 @@ const VideoUploadForm: React.FC = () => {
   // The preview player also reports the duration, which YouTube does not expose any other way.
   useEffect(() => {
     if (!youtubeVideoId) return;
-    // Gives up after the timeout, also when the IFrame API never loads, so the hint asks for a typed length.
+    // Gives up when the timeout passes without a player, also when the IFrame API never loads, so the
+    // hint asks for a typed length. The wait starts again when the API arrives.
     const settle = (seconds: number) => setReported({ id: youtubeVideoId, seconds });
     const timer = setTimeout(() => settle(0), DURATION_TIMEOUT_MS);
     if (!isApiReady || !playerHostRef.current) return () => clearTimeout(timer);
@@ -59,6 +60,8 @@ const VideoUploadForm: React.FC = () => {
     // The API replaces its target with the iframe, so it gets a node React does not own.
     const host = document.createElement('div');
     playerHostRef.current.appendChild(host);
+    // A destroyed player can still call back, which would bring back the previous link's player and length.
+    let active = true;
     const instance = new (window as any).YT.Player(host, {
       height: '100%',
       width: '100%',
@@ -66,11 +69,13 @@ const VideoUploadForm: React.FC = () => {
       playerVars: { playsinline: 1, rel: 0 },
       events: {
         onReady: (event: any) => {
+          if (!active) return;
           clearTimeout(timer);
           setPlayer(event.target);
           settle(Math.floor(event.target.getDuration()));
         },
         onError: (event: any) => {
+          if (!active) return;
           console.error('YouTube player error:', event);
           clearTimeout(timer);
           settle(0);
@@ -79,6 +84,7 @@ const VideoUploadForm: React.FC = () => {
     });
 
     return () => {
+      active = false;
       clearTimeout(timer);
       setPlayer(null);
       instance.destroy();

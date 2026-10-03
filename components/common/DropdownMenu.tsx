@@ -14,13 +14,14 @@ interface DropdownMenuProps {
     className?: string;
     label?: string;
     icon?: React.ReactNode;
-    // Shown above the items, such as the account details in the phone header.
+    /** Shown above the items. */
     children?: React.ReactNode;
 }
 
 const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', label, icon, children }) => {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
+    const [position, setPosition] = useState<React.CSSProperties>({});
     const menuRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -41,12 +42,19 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', labe
             }
         };
 
+        // The menu is placed once from the trigger, so moving the page would leave it behind.
+        const dismiss = () => setIsOpen(false);
+
         if (isOpen) {
             document.addEventListener('mousedown', handleClickOutside);
+            window.addEventListener('scroll', dismiss, true);
+            window.addEventListener('resize', dismiss);
         }
 
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
+            window.removeEventListener('scroll', dismiss, true);
+            window.removeEventListener('resize', dismiss);
         };
     }, [isOpen]);
 
@@ -66,6 +74,18 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', labe
         };
     }, [isOpen]);
 
+    // Fixed, so the scrolling users table cannot clip it; from the lower half of the screen it opens upward.
+    const toggle = () => {
+        const trigger = buttonRef.current?.getBoundingClientRect();
+        if (!isOpen && trigger) {
+            const right = document.documentElement.clientWidth - trigger.right;
+            setPosition(trigger.bottom > window.innerHeight / 2
+                ? { right, bottom: window.innerHeight - trigger.top + 4 }
+                : { right, top: trigger.bottom + 4 });
+        }
+        setIsOpen(!isOpen);
+    };
+
     const handleItemClick = (item: DropdownMenuItem) => {
         item.onClick();
         close();
@@ -76,10 +96,10 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', labe
     }
 
     return (
-        <div className={`relative ${className}`}>
+        <div className={className}>
             <button
                 ref={buttonRef}
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={toggle}
                 className="p-3 md:p-2 rounded-control text-ink-muted hover:text-ink hover:bg-raised transition"
                 aria-label={label ?? t('common.actionsMenu')}
                 title={label}
@@ -92,7 +112,8 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ items, className = '', labe
             {isOpen && (
                 <div
                     ref={menuRef}
-                    className="absolute right-0 top-full mt-1 z-50 min-w-40 bg-raised border border-hairline rounded-control shadow-overlay py-1 transition duration-entrance starting:opacity-0"
+                    style={position}
+                    className="fixed z-50 min-w-40 bg-raised border border-hairline rounded-control shadow-overlay py-1 transition duration-entrance starting:opacity-0"
                 >
                     {children}
                     {items.map((item, index) => (

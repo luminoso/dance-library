@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { User } from '../../types';
 import ApproveIcon from '../icons/ApproveIcon';
 import RejectIcon from '../icons/RejectIcon';
@@ -78,7 +78,7 @@ const ManageUsers: React.FC = () => {
   const { t, language } = useTranslation();
   const { user: currentUser } = useAppContext();
   const { taxonomy } = useLibrary();
-  const { users, isLoading, approveUser, rejectUser, promoteUser, demoteUser, updateUserAccess, deleteRejectedUsers } = useAdmin();
+  const { users, isLoading, reload, approveUser, rejectUser, promoteUser, demoteUser, updateUserAccess, deleteRejectedUsers } = useAdmin();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; ascending: boolean }>({ key: 'name', ascending: true });
@@ -88,6 +88,11 @@ const ManageUsers: React.FC = () => {
     action: 'promote' | 'demote' | 'reject' | 'revoke' | 'deleteAllRejected' | 'manageAccess' | null;
     user: User | null;
   }>({ action: null, user: null });
+
+  // The admin tree loaded the users when the session began, so opening the view fetches them fresh.
+  useEffect(() => {
+    reload();
+  }, []);
 
   const [accessForm, setAccessForm] = useState<{ allowedClasses: string[], hasEventAccess: boolean }>({ allowedClasses: [], hasEventAccess: false });
 
@@ -293,8 +298,8 @@ const ManageUsers: React.FC = () => {
           )}
         </div>
 
-        {/* Visible from lg so the last row menus are not clipped; below lg the table is wider than the admin column. relative keeps the sr-only header inside the scroll box. */}
-        <div className="relative overflow-x-auto lg:overflow-visible">
+        {/* relative keeps the sr-only header inside the scroll box. */}
+        <div className="relative overflow-x-auto">
           {(isLoading || filteredUsers.length > 0) && (
             <table className="w-full">
               <thead>

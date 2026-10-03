@@ -29,7 +29,7 @@ interface AppContextType {
   checkAgain: () => Promise<void>;
   logout: () => Promise<void>;
   toasts: Toast[];
-  showToast: (message: string, type?: Toast['type'], duration?: number) => void;
+  showToast: (message: string, type?: Toast['type']) => void;
   removeToast: (id: string) => void;
   geminiInfo: GeminiInfo;
   fetchAndShowDanceInfo: (danceName: string) => Promise<void>;
@@ -49,8 +49,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts(current => current.filter(toast => toast.id !== id));
   }, []);
 
-  const showToast = useCallback((message: string, type: Toast['type'] = 'info', duration: number = type === 'error' ? 10000 : 4000) => {
+  const showToast = useCallback((message: string, type: Toast['type'] = 'info') => {
     const id = crypto.randomUUID();
+    const duration = type === 'error' ? 10000 : 4000;
     setToasts(current => [...current, { id, message, type, duration }]);
     setTimeout(() => removeToast(id), duration);
   }, [removeToast]);
@@ -85,7 +86,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [checkSession]);
 
   const checkAgain = useCallback(async () => {
-    if (await checkSession() === 'pending') showToast(t('toasts.login.pending'), 'info');
+    try {
+      if (await checkSession() === 'pending') showToast(t('toasts.login.pending'), 'info');
+    } catch (error) {
+      console.error('Failed to check the sign-in status:', error);
+      showToast(t('toasts.login.checkFailed'), 'error');
+    }
   }, [checkSession, showToast, t]);
 
   const login = useCallback(async (provider: 'google' | 'facebook' | 'outlook') => {
@@ -116,15 +122,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = useCallback(async () => {
     // The sign-out must not depend on the audit call: once Firebase signs out there is no
     // bearer token left to authenticate it with, so it goes first and its failure is ignored.
-    try {
-      await backendService.logout();
-    } catch (error) {
-      console.error('Failed to record the logout:', error);
+    // A pending or refused account never signed in to the app, so it has no logout to record.
+    if (user) {
+      try {
+        await backendService.logout();
+      } catch (error) {
+        console.error('Failed to record the logout:', error);
+      }
     }
     await loginBackendService.logout();
     setUser(null);
     setSignInOutcome(null);
-  }, []);
+  }, [user]);
 
   const fetchAndShowDanceInfo = useCallback(async (danceName: string) => {
     setGeminiInfo({ isOpen: true, title: t('geminiModal.title', { danceName }), content: '', isLoading: true });

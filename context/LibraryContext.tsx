@@ -40,35 +40,37 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { filters, page } = state;
   const lastRequest = useRef(0);
 
-  // Typing in the search waits for a pause before it queries; clearing it applies at once.
-  const [search, setSearch] = useState(filters.generalSearch);
+  // Typing waits for a pause before it queries; clearing the search applies in the same render.
+  const [debouncedSearch, setDebouncedSearch] = useState(filters.generalSearch);
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(filters.generalSearch), filters.generalSearch ? SEARCH_DEBOUNCE_MS : 0);
+    const timer = setTimeout(() => setDebouncedSearch(filters.generalSearch), filters.generalSearch ? SEARCH_DEBOUNCE_MS : 0);
     return () => clearTimeout(timer);
   }, [filters.generalSearch]);
+  // From page 2 on, the first keystroke resets the page, so the previous search loads once more on page 1.
+  const generalSearch = filters.generalSearch ? debouncedSearch : '';
   const { danceType, move, context, sortBy } = filters;
-  const query = useMemo(() => ({ generalSearch: search, danceType, move, context, sortBy }), [search, danceType, move, context, sortBy]);
+  const query = useMemo(() => ({ generalSearch, danceType, move, context, sortBy }), [generalSearch, danceType, move, context, sortBy]);
 
   const refresh = useCallback(async () => {
     const request = ++lastRequest.current;
-    dispatch({ type: 'REQUEST', payload: request });
     try {
       const filtered = await backendService.getFilteredData(query, page, VIDEOS_PER_PAGE);
+      // A newer request is out, so this answers a Filter the Viewer has left.
+      if (request !== lastRequest.current) return;
       dispatch({
         type: 'SET_VIDEOS',
         payload: {
-          request,
           videos: filtered.paginatedVideos.data,
           total: filtered.paginatedVideos.total,
           filterOptions: filtered.filterOptions,
         },
       });
     } catch (error) {
+      if (request !== lastRequest.current) return;
       console.error('Failed to load the library:', error);
-      showToast(t('toasts.library.loadFailed'), 'error', 10000);
-    } finally {
-      dispatch({ type: 'FINISH_LOADING', payload: request });
+      showToast(t('toasts.library.loadFailed'), 'error');
     }
+    dispatch({ type: 'FINISH_LOADING' });
   }, [query, page, showToast, t]);
 
   // The Taxonomy covers the whole Library, so only a write can change it.
