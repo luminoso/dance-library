@@ -5,6 +5,7 @@ import PlusIcon from '../icons/PlusIcon';
 import RadioOption from './RadioOption';
 import { useTranslation } from '../../i18n';
 import { ADD_NEW_TAG_VALUE } from '../../services/constants';
+import { TIMESTAMP_PATTERN } from '../../services/videoDraft';
 import type { VideoDraftControls } from '../../hooks/useVideoDraft';
 
 const FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
@@ -81,6 +82,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
           {isAddingNewDance && (
             <input
               type="text"
+              id={`${idPrefix}-dance-new`}
               placeholder={t('uploadForm.newDanceNamePlaceholder')}
               value={draft.danceName}
               onChange={(e) => updateDraft({ danceName: e.target.value })}
@@ -127,6 +129,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
         {draft.category === 'class' && (
           <div>
             <select
+              id={`${idPrefix}-class`}
               value={draft.selectedClassLevel}
               onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
               className={FIELD_CLASS}
@@ -138,6 +141,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
             {isAddingNewClassLevel && (
               <input
                 type="text"
+                id={`${idPrefix}-class-new`}
                 placeholder={t('uploadForm.newClassLevelPlaceholder')}
                 value={draft.newClassLevel}
                 onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
@@ -150,6 +154,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
         {draft.category === 'event' && (
           <div>
             <select
+              id={`${idPrefix}-event`}
               value={draft.selectedEvent}
               onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
               className={FIELD_CLASS}
@@ -161,6 +166,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
             {isAddingNewEvent && (
               <input
                 type="text"
+                id={`${idPrefix}-event-new`}
                 placeholder={t('uploadForm.newEventPlaceholder')}
                 value={draft.newEvent}
                 onChange={(e) => updateDraft({ newEvent: e.target.value })}
@@ -179,6 +185,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
             <div key={move.id} className="flex items-start gap-2 border border-hairline p-2 rounded-control">
               <div className="grow min-w-0">
                 <select
+                  id={`${idPrefix}-move-${index}`}
                   value={move.selectedMove}
                   onChange={(e) => updateMove(index, { selectedMove: e.target.value, newMoveName: '' })}
                   className="w-full bg-base border border-hairline rounded-control py-2 px-2 text-small"
@@ -191,6 +198,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
                 {move.selectedMove === ADD_NEW_TAG_VALUE && (
                   <input
                     type="text"
+                    id={`${idPrefix}-move-${index}-new`}
                     placeholder={t('uploadForm.newMoveNamePlaceholder')}
                     value={move.newMoveName}
                     onChange={(e) => updateMove(index, { newMoveName: e.target.value })}
@@ -202,10 +210,11 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
               </div>
               <input
                 type="text"
+                id={`${idPrefix}-move-${index}-time`}
                 value={move.timestamp}
                 onChange={(e) => updateMove(index, { timestamp: e.target.value })}
                 placeholder="MM:SS"
-                pattern="(\d+:)?\d{1,2}:\d{1,2}|\d+"
+                pattern={TIMESTAMP_PATTERN}
                 className="w-24 bg-base border border-hairline rounded-control py-2 px-2 text-small tabular-nums"
               />
               <button type="button" onClick={() => removeMove(index)} className="p-2 text-error hover:bg-error/10 rounded-control transition" title={t('videoPlayer.removeMove')} aria-label={t('videoPlayer.removeMove')}>

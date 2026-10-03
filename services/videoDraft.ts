@@ -22,6 +22,12 @@ export type VideoDraft = {
   moves: DraftMove[];
 };
 
+/** Source for both the inputs' `pattern` attribute, which the browser anchors itself, and the checks below. */
+export const TIMESTAMP_PATTERN = '(\\d+:)?\\d{1,2}:\\d{1,2}|\\d+';
+const TIMESTAMP = new RegExp(`^(?:${TIMESTAMP_PATTERN})$`);
+
+export const isTimestamp = (text: string): boolean => TIMESTAMP.test(text);
+
 export const parseTimestamp = (timestamp: string): number => {
   const parts = timestamp.split(':').map(Number);
   if (parts.length > 3 || parts.some(Number.isNaN)) return 0;
@@ -110,3 +116,37 @@ export const videoFromDraft = (draft: VideoDraft): {
   classLevel: draft.category === 'class' ? resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined : undefined,
   event: draft.category === 'event' ? resolveTag(draft.selectedEvent, draft.newEvent) || undefined : undefined,
 });
+
+/** null for a row with no move selected, because videoFromDraft drops it. */
+export const moveProblem = (move: DraftMove): 'moveName' | 'moveTime' | null => {
+  if (move.selectedMove === '') return null;
+  if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return 'moveName';
+  return isTimestamp(move.timestamp) ? null : 'moveTime';
+};
+
+export type MissingField =
+  | 'youtubeLink' | 'durationLoading' | 'duration' | 'dance' | 'date'
+  | 'classLevel' | 'event' | 'moveName' | 'moveTime';
+
+/** What still blocks an upload, in form order. */
+export const missingForUpload = ({ draft, youtubeVideoId, durationLoading, videoLength }: {
+  draft: VideoDraft;
+  youtubeVideoId: string | null;
+  durationLoading: boolean;
+  videoLength: number;
+}): MissingField[] => {
+  const video = videoFromDraft(draft);
+  const moveProblems = draft.moves.map(moveProblem);
+  const checks: [MissingField, boolean][] = [
+    ['youtubeLink', !youtubeVideoId],
+    ['durationLoading', !!youtubeVideoId && durationLoading && videoLength === 0],
+    ['duration', !!youtubeVideoId && !durationLoading && videoLength === 0],
+    ['dance', !video.danceName],
+    ['date', !draft.date],
+    ['classLevel', draft.category === 'class' && !video.classLevel],
+    ['event', draft.category === 'event' && !video.event],
+    ['moveName', moveProblems.includes('moveName')],
+    ['moveTime', moveProblems.includes('moveTime')],
+  ];
+  return checks.filter(([, missing]) => missing).map(([field]) => field);
+};

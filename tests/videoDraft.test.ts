@@ -5,8 +5,11 @@ import {
   draftFromVideo,
   formatTimestamp,
   getYoutubeVideoId,
+  missingForUpload,
+  moveProblem,
   parseTimestamp,
   videoFromDraft,
+  type DraftMove,
   type VideoDraft,
 } from '../services/videoDraft';
 import type { DanceVideo } from '../types';
@@ -148,4 +151,54 @@ test('a draft round trips a video back to the same category and moves', () => {
   assert.equal(result.event, undefined);
   assert.equal(result.description, 'A class');
   assert.deepEqual(result.moves, original.moves);
+});
+
+const ID = 'dQw4w9WgXcQ';
+const move = (overrides: Partial<DraftMove> = {}): DraftMove => ({
+  id: 'm', selectedMove: 'Copa', newMoveName: '', timestamp: '01:30', ...overrides,
+});
+const missing = (overrides: Partial<Parameters<typeof missingForUpload>[0]> = {}) =>
+  missingForUpload({ draft: draft({ moves: [move()] }), youtubeVideoId: ID, durationLoading: false, videoLength: 600, ...overrides });
+
+test('a complete upload is missing nothing', () => {
+  assert.deepEqual(missing(), []);
+});
+
+test('each missing field is reported in its own case', () => {
+  const rows: [Partial<Parameters<typeof missingForUpload>[0]>, string[]][] = [
+    [{ youtubeVideoId: null, videoLength: 0 }, ['youtubeLink']],
+    [{ durationLoading: true, videoLength: 0 }, ['durationLoading']],
+    [{ videoLength: 0 }, ['duration']],
+    [{ draft: draft({ selectedDanceType: '', danceName: '' }) }, ['dance']],
+    [{ draft: draft({ selectedDanceType: ADD_NEW_TAG_VALUE, danceName: '  ' }) }, ['dance']],
+    [{ draft: draft({ date: '' }) }, ['date']],
+    [{ draft: draft({ category: 'class' }) }, ['classLevel']],
+    [{ draft: draft({ category: 'event', selectedEvent: ADD_NEW_TAG_VALUE, newEvent: ' ' }) }, ['event']],
+    [{ draft: draft({ moves: [move({ selectedMove: ADD_NEW_TAG_VALUE })] }) }, ['moveName']],
+    [{ draft: draft({ moves: [move({ timestamp: '' })] }) }, ['moveTime']],
+    [{ draft: draft({ moves: [move({ timestamp: 'soon' })] }) }, ['moveTime']],
+  ];
+  for (const [overrides, expected] of rows) {
+    assert.deepEqual(missing(overrides), expected);
+  }
+});
+
+test('the missing fields come in form order', () => {
+  assert.deepEqual(
+    missing({ youtubeVideoId: null, draft: draft({ date: '', category: 'class', moves: [move({ timestamp: 'x' })] }) }),
+    ['youtubeLink', 'date', 'classLevel', 'moveTime'],
+  );
+});
+
+test('a row with no move selected is ignored whatever its time says', () => {
+  assert.deepEqual(missing({ draft: draft({ moves: [move({ selectedMove: '', timestamp: 'garbage' })] }) }), []);
+  assert.equal(moveProblem(move({ selectedMove: '', timestamp: 'garbage' })), null);
+});
+
+test('a length typed in while YouTube is still loading is enough', () => {
+  assert.deepEqual(missing({ durationLoading: true, videoLength: parseTimestamp('1:30') }), []);
+});
+
+test('a typed length of zero still counts as missing', () => {
+  assert.deepEqual(missing({ videoLength: parseTimestamp('0:00') }), ['duration']);
 });

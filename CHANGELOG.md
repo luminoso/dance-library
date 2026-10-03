@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - Library cards, the video page and link previews lead with the video's YouTube title, and the library search matches it. After deploying the server, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once to add titles to the videos already saved.
+- The upload form lists what is still needed before a video can be added, and each item jumps to its field. When YouTube does not report a video's length, it can be typed in.
 
 ## 0.2.9
 

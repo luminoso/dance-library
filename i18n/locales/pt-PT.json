@@ -143,10 +143,22 @@
     "errors": {
       "invalidUrl": "Por favor, introduza um URL de vídeo do YouTube válido.",
       "requiredFields": "Por favor, preencha todos os campos obrigatórios: um URL do YouTube válido, uma dança e uma data.",
-      "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente.",
-      "durationFailed": "Não foi possível carregar a duração do vídeo do YouTube. Verifique o URL do vídeo."
+      "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente."
     },
-    "loadingDuration": "A carregar a duração do vídeo..."
+    "loadingDuration": "A obter a duração do YouTube.",
+    "durationNotReported": "O YouTube não indicou a duração, por isso introduza-a.",
+    "missing": {
+      "label": "Ainda em falta:",
+      "youtubeLink": "Ligação do YouTube",
+      "durationLoading": "Duração do vídeo, a obter do YouTube",
+      "duration": "Duração do vídeo",
+      "dance": "Dança",
+      "date": "Data",
+      "classLevel": "Nível da aula",
+      "event": "Nome do evento",
+      "moveName": "Nome de cada movimento novo",
+      "moveTime": "Tempos dos movimentos como 1:23"
+    }
   },
   "manageTags": {
     "title_dance": "Gerir danças",

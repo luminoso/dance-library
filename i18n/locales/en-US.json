@@ -121,7 +121,7 @@
     "addNewDance": "-- Add new dance --",
     "newDanceNamePlaceholder": "Enter the new dance",
     "dateLabel": "Class date",
-    "durationLabel": "Video duration",
+    "durationLabel": "Video length",
     "descriptionLabel": "Description (optional)",
     "descriptionPlaceholder": "Add any notes about the class, event, or video...",
     "categoryLabel": "Category",
@@ -143,10 +143,22 @@
     "errors": {
       "invalidUrl": "Please enter a valid YouTube video URL.",
       "requiredFields": "Please fill all required fields: a valid YouTube URL, a dance and a date.",
-      "uploadFailed": "Failed to add video. Please try again.",
-      "durationFailed": "Failed to load video duration from YouTube. Please check the video URL."
+      "uploadFailed": "Failed to add video. Please try again."
     },
-    "loadingDuration": "Loading video duration..."
+    "loadingDuration": "Reading the length from YouTube.",
+    "durationNotReported": "YouTube did not report the length, so type it in.",
+    "missing": {
+      "label": "Still needed:",
+      "youtubeLink": "YouTube link",
+      "durationLoading": "Video length, reading from YouTube",
+      "duration": "Video length",
+      "dance": "Dance",
+      "date": "Date",
+      "classLevel": "Class level",
+      "event": "Event name",
+      "moveName": "Name for each new move",
+      "moveTime": "Move times like 1:23"
+    }
   },
   "manageTags": {
     "title_dance": "Manage dances",
