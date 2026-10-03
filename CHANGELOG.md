@@ -11,6 +11,8 @@
 - An amber line beside the moves marks the move being taught and slides to the next one as the video plays. On wider screens the list scrolls to keep that move in view; on phones and tablets the page stays where you left it.
 - Opening a video from the library moves and enlarges its thumbnail into the player, and Back to library fades between the pages. Browsers without view transitions open the page at once.
 - Back to library shows while a video is still loading.
+- The header stays in place when moving between pages on screens with a visible scrollbar.
+- The video not found page has a Back to library button.
 - On phones and tablets, the fields under More filters fade in when opened.
 - Messages fade in when they appear and leave quicker than before.
 - When Now fills a move's time, the time field flashes so the change is easy to see.
