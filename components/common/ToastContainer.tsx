@@ -9,6 +9,7 @@ const ToastContainer: React.FC = () => {
   const portalElement = document.body;
 
   return createPortal(
+    // The one live region for every toast; a role on each toast as well would announce it twice.
     <div
       aria-live="polite"
       className="fixed inset-0 flex flex-col items-end justify-end p-4 sm:p-6 pointer-events-none z-[100]"

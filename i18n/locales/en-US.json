@@ -95,8 +95,18 @@
   },
   "login": {
     "title": "Sign in to the library",
-    "instructions": "Sign in to manage the video library. New accounts require admin approval.",
-    "signInWith": "Sign in with {{provider}}"
+    "instructions": "Sign in with the account you gave the school. New accounts are approved by a teacher.",
+    "signInWith": "Sign in with {{provider}}",
+    "pending": {
+      "title": "Your account is waiting for approval",
+      "body": "A teacher at the school approves new accounts. Once yours is approved, the library opens the next time you sign in, or here when you check again.",
+      "checkAgain": "Check again"
+    },
+    "rejected": {
+      "title": "Access was refused",
+      "body": "A teacher refused access for this account. If you think this is a mistake, ask your teacher at the school to approve it."
+    },
+    "useAnotherAccount": "Use another account"
   },
   "footer": {
     "copyright": "© {{year}} Dance Move Library.",
@@ -357,9 +367,7 @@
   "toasts": {
     "login": {
       "success": "Welcome back, {{name}}!",
-      "pending": "Your account is awaiting approval.",
-      "rejected": "Your account access has been rejected.",
-      "newUser": "Account created! An admin will review your request.",
+      "pending": "Your account is still waiting for approval.",
       "failed": "Login failed. Please try again.",
       "cancelled": "Login was cancelled before we could read your account details."
     },

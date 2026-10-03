@@ -20,9 +20,13 @@ const SIGN_IN = {
   outlook: () => loginBackendService.signInWithOutlook(),
 };
 
+export type SignInOutcome = 'pending' | 'rejected';
+
 interface AppContextType {
   user: User | null;
+  signInOutcome: SignInOutcome | null;
   login: (provider: 'google' | 'facebook' | 'outlook') => Promise<void>;
+  checkAgain: () => Promise<void>;
   logout: () => Promise<void>;
   toasts: Toast[];
   showToast: (message: string, type?: Toast['type'], duration?: number) => void;
@@ -37,6 +41,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t } = useTranslation();
   const [user, setUser] = useState<User | null>(null);
+  const [signInOutcome, setSignInOutcome] = useState<SignInOutcome | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [geminiInfo, setGeminiInfo] = useState<GeminiInfo>(CLOSED_GEMINI_INFO);
 
@@ -44,19 +49,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts(current => current.filter(toast => toast.id !== id));
   }, []);
 
-  const showToast = useCallback((message: string, type: Toast['type'] = 'info', duration: number = 4000) => {
+  const showToast = useCallback((message: string, type: Toast['type'] = 'info', duration: number = type === 'error' ? 10000 : 4000) => {
     const id = crypto.randomUUID();
-    setToasts(current => [...current, { id, message, type }]);
+    setToasts(current => [...current, { id, message, type, duration }]);
     setTimeout(() => removeToast(id), duration);
   }, [removeToast]);
 
-  // Only an approved user is signed in; everyone else stays on the login screen with a toast.
+  // Only an approved user is signed in; everyone else stays on the login screen, which explains the outcome.
   const rejectUnapproved = useCallback((status: string) => {
     setUser(null);
-    if (status === 'pending') showToast(t('toasts.login.pending'), 'info');
-    else if (status === 'new_pending') showToast(t('toasts.login.newUser'), 'info');
-    else showToast(t('toasts.login.rejected'), 'error');
-  }, [showToast, t]);
+    setSignInOutcome(status === 'rejected' ? 'rejected' : 'pending');
+  }, []);
+
+  const checkSession = useCallback(async () => {
+    const { user: sessionUser } = await backendService.checkSession();
+    if (sessionUser && sessionUser.status === 'approved') {
+      setUser(sessionUser);
+      setSignInOutcome(null);
+    } else if (sessionUser) {
+      rejectUnapproved(sessionUser.status);
+    } else {
+      setUser(null);
+    }
+    return sessionUser?.status;
+  }, [rejectUnapproved]);
 
   useEffect(() => {
     return loginBackendService.onAuthStateChanged(async (firebaseUser) => {
@@ -64,12 +80,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setUser(null);
         return;
       }
-      const { user: sessionUser } = await backendService.checkSession();
-      if (sessionUser && sessionUser.status === 'approved') setUser(sessionUser);
-      else if (sessionUser) rejectUnapproved(sessionUser.status);
-      else setUser(null);
+      await checkSession();
     });
-  }, [rejectUnapproved]);
+  }, [checkSession]);
+
+  const checkAgain = useCallback(async () => {
+    if (await checkSession() === 'pending') showToast(t('toasts.login.pending'), 'info');
+  }, [checkSession, showToast, t]);
 
   const login = useCallback(async (provider: 'google' | 'facebook' | 'outlook') => {
     let authUser = null;
@@ -89,6 +106,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const result = await backendService.login({ name: authUser.displayName, email: authUser.email });
     if (result.user && result.status === 'approved') {
       setUser(result.user);
+      setSignInOutcome(null);
       showToast(t('toasts.login.success', { name: result.user.name }), 'success');
     } else {
       rejectUnapproved(result.status);
@@ -105,6 +123,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     await loginBackendService.logout();
     setUser(null);
+    setSignInOutcome(null);
   }, []);
 
   const fetchAndShowDanceInfo = useCallback(async (danceName: string) => {
@@ -122,7 +141,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const closeGeminiInfo = useCallback(() => setGeminiInfo(CLOSED_GEMINI_INFO), []);
 
   return (
-    <AppContext.Provider value={{ user, login, logout, toasts, showToast, removeToast, geminiInfo, fetchAndShowDanceInfo, closeGeminiInfo }}>
+    <AppContext.Provider value={{ user, signInOutcome, login, checkAgain, logout, toasts, showToast, removeToast, geminiInfo, fetchAndShowDanceInfo, closeGeminiInfo }}>
       {children}
     </AppContext.Provider>
   );

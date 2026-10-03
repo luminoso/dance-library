@@ -22,10 +22,10 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
       // Allow time for the animation before removing from DOM
       const removeTimer = setTimeout(() => onRemove(toast.id), ENTRANCE_MS);
       return () => clearTimeout(removeTimer);
-    }, 3700); // Start exit animation slightly before it's removed by the context
+    }, toast.duration - ENTRANCE_MS); // Start the exit so it ends as the context removes the toast
 
     return () => clearTimeout(timer);
-  }, [toast.id, onRemove]);
+  }, [toast.id, toast.duration, onRemove]);
 
   const handleRemove = () => {
     setIsExiting(true);
@@ -59,7 +59,6 @@ const ToastMessage: React.FC<ToastProps> = ({ toast, onRemove }) => {
   return (
     <div
       className={`relative w-full p-4 bg-raised border border-hairline rounded-control shadow-overlay transition duration-entrance pointer-events-auto ${isExiting ? 'opacity-0 translate-x-full' : 'opacity-100 translate-x-0'}`}
-      role={toast.type === 'error' ? 'alert' : 'status'}
     >
       <div className="flex items-center">
         <div className={`shrink-0 ${iconClasses[toast.type]}`}>{icon[toast.type]}</div>

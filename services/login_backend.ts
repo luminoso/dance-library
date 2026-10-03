@@ -63,6 +63,8 @@ class LoginBackendService implements AuthService {
 
   async signInWithGoogle(): Promise<AuthProviderUser | null> {
     const provider = new GoogleAuthProvider();
+    // Without the chooser a signed-in browser reuses its account, and "Use another account" could not switch.
+    provider.setCustomParameters({ prompt: 'select_account' });
     return this._signInWithProvider(provider);
   }
 
@@ -75,6 +77,7 @@ class LoginBackendService implements AuthService {
 
   async signInWithOutlook(): Promise<AuthProviderUser | null> {
     const provider = new OAuthProvider('microsoft.com');
+    provider.setCustomParameters({ prompt: 'select_account' });
     return this._signInWithProvider(provider);
   }
 

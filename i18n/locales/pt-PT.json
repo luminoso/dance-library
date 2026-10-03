@@ -95,8 +95,18 @@
   },
   "login": {
     "title": "Inicie sessão na biblioteca",
-    "instructions": "Inicie sessão para gerir a biblioteca de vídeos. Novas contas requerem aprovação de admin.",
-    "signInWith": "Entrar com {{provider}}"
+    "instructions": "Inicie sessão com a conta que indicou à escola. As contas novas são aprovadas por um professor.",
+    "signInWith": "Entrar com {{provider}}",
+    "pending": {
+      "title": "A sua conta aguarda aprovação",
+      "body": "Um professor da escola aprova as contas novas. Depois de a sua conta ser aprovada, a biblioteca abre quando voltar a iniciar sessão, ou aqui quando verificar novamente.",
+      "checkAgain": "Verificar novamente"
+    },
+    "rejected": {
+      "title": "O acesso foi recusado",
+      "body": "Um professor recusou o acesso a esta conta. Se acha que é um engano, peça ao seu professor na escola que a aprove."
+    },
+    "useAnotherAccount": "Usar outra conta"
   },
   "footer": {
     "copyright": "© {{year}} Dance Move Library.",
@@ -357,9 +367,7 @@
   "toasts": {
     "login": {
       "success": "Bem-vindo de volta, {{name}}!",
-      "pending": "A sua conta aguarda aprovação.",
-      "rejected": "O acesso da sua conta foi rejeitado.",
-      "newUser": "Conta criada! Um admin irá rever o seu pedido.",
+      "pending": "A sua conta continua a aguardar aprovação.",
       "failed": "A sessão não foi iniciada. Tente novamente.",
       "cancelled": "O início de sessão foi cancelado antes de podermos ler os dados da conta."
     },

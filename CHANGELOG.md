@@ -12,6 +12,9 @@
 - Video cards show up to four moves and how many more there are, and their thumbnails are sharper. Screen readers read each card's title, details and moves.
 - When no video matches the filters, the library offers to clear them. A student with no videos yet reads that teachers add the recordings after each class.
 - Admins see the number of users waiting for approval on the Admin tab in the header.
+- An account waiting for approval now sees a page that says a teacher approves new accounts, with buttons to check again and to use another account. A refused account is told to ask a teacher. The sign-in page speaks to students and teachers.
+- Choosing Google or Microsoft at sign-in shows the account chooser, so another account can be picked.
+- Error messages stay on screen for 10 seconds, and screen readers announce each message once.
 
 ## 0.3.1
 
