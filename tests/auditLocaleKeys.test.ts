@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import enUS from '../i18n/locales/en-US.json';
 import ptPT from '../i18n/locales/pt-PT.json';
+import { AUDIT_GROUPS } from '../i18n/renderAuditEvent';
 
 /** Every kind the server logs; keep in step with `kind:` in server/src/routes. */
 const KINDS = [
@@ -15,6 +16,10 @@ const FIELDS = [
   'youtubeVideoId', 'danceName', 'date', 'dateAdded', 'videoLength', 'classLevel', 'event', 'description',
   'moveAdded', 'moveRemoved', 'moveRenamed', 'moveRetimed',
 ];
+
+test('every kind belongs to exactly one audit group', () => {
+  assert.deepEqual(Object.values(AUDIT_GROUPS).flat().sort(), [...KINDS].sort());
+});
 
 const required = [
   ...KINDS.map(kind => `auditLog.${kind}`),
@@ -34,6 +39,7 @@ const required = [
   'auditLog.changes_prefix',
   'auditLog.none',
   'uploadForm.dateLabel',
+  ...[...Object.keys(AUDIT_GROUPS), 'other'].map(group => `auditLog.groups.${group}`),
 ];
 
 const lookup = (locale: unknown, key: string): unknown =>

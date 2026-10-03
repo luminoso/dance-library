@@ -258,8 +258,34 @@
     }
   },
   "auditLog": {
-    "byUser": "por {{user}}",
     "noEntries": "Ainda não existem entradas no registo.",
+    "groups": {
+      "videos": "Vídeos",
+      "tags": "Danças e movimentos",
+      "categories": "Categorias",
+      "users": "Utilizadores",
+      "sessions": "Sessões",
+      "other": "Outros"
+    },
+    "columns": {
+      "when": "Quando",
+      "who": "Quem",
+      "type": "Tipo",
+      "what": "O quê"
+    },
+    "filters": {
+      "search": "Pesquisar eventos",
+      "everyone": "Todos",
+      "allTypes": "Todos os tipos",
+      "from": "De",
+      "to": "Até"
+    },
+    "countOne": "1 evento",
+    "count": "{{count}} eventos",
+    "truncated": "A mostrar os {{shown}} eventos mais recentes de {{total}}",
+    "noMatches": "Nenhum evento corresponde a estes filtros.",
+    "showChanges": "Mostrar alterações",
+    "hideChanges": "Ocultar alterações",
     "none": "nenhum",
     "changes_prefix": "Alterações:",
     "change": "{{field}} de \"{{from}}\" para \"{{to}}\"",

@@ -4,6 +4,7 @@
 
 - Library cards, the video page and link previews lead with the video's YouTube title, and the library search matches it. After deploying the server, run `cd server && npx tsx scripts/backfill-youtube-titles.ts` once to add titles to the videos already saved.
 - The upload form lists what is still needed before a video can be added, and each item jumps to its field. When YouTube does not report a video's length, it can be typed in.
+- The audit log is a table of the newest 1000 events that can be searched, filtered by person, type and date, and sorted by time. It loads when the audit log is opened instead of after every admin change.
 
 ## 0.2.9
 

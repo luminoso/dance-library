@@ -2,6 +2,30 @@ import { AuditLogEntry } from '../types';
 
 type Translate = (key: string, options?: Record<string, string | number>) => string;
 
+export type AuditGroup = 'videos' | 'tags' | 'categories' | 'users' | 'sessions';
+
+export const AUDIT_GROUPS: Record<AuditGroup, string[]> = {
+    videos: ['uploadedVideo', 'updatedVideo', 'deletedVideo'],
+    tags: ['addedTag', 'renamedTag', 'mergedTag', 'deletedTag'],
+    categories: ['addedCategory', 'renamedCategory', 'mergedCategory', 'deletedCategory'],
+    users: ['newUser', 'approvedUser', 'rejectedUser', 'promotedUser', 'demotedUser', 'updatedUserAccess', 'deletedRejectedUsers'],
+    sessions: ['loggedOut'],
+};
+
+export function auditGroup(entry: AuditLogEntry): AuditGroup | 'other' {
+    const groups = Object.keys(AUDIT_GROUPS) as AuditGroup[];
+    return groups.find(group => entry.kind && AUDIT_GROUPS[group].includes(entry.kind)) ?? 'other';
+}
+
+export function renderAuditChanges(entry: AuditLogEntry, t: Translate): string[] {
+    const changes = (entry.operands?.changes || []) as { field: string; from: string; to: string }[];
+    return changes.map(change => t('auditLog.change', {
+        field: t(`auditLog.fields.${change.field}`),
+        from: change.from || t('auditLog.none'),
+        to: change.to || t('auditLog.none')
+    }));
+}
+
 export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     if (!entry.kind) return entry.action || '';
 
@@ -23,14 +47,8 @@ export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     const text = t(key, params);
     if (text === key) return `${entry.kind} ${JSON.stringify(operands)}`;
 
-    const changes = (operands.changes || []) as { field: string; from: string; to: string }[];
+    const changes = renderAuditChanges(entry, t);
     if (changes.length === 0) return text;
 
-    const list = changes.map(change => t('auditLog.change', {
-        field: t(`auditLog.fields.${change.field}`),
-        from: change.from || t('auditLog.none'),
-        to: change.to || t('auditLog.none')
-    })).join('; ');
-
-    return `${text} ${t('auditLog.changes_prefix')} ${list}`;
+    return `${text} ${t('auditLog.changes_prefix')} ${changes.join('; ')}`;
 }

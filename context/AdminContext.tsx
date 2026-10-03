@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
-import type { AuditLogEntry, User } from '../types';
+import type { User } from '../types';
 import { apiBackendService as backendService, ApiError } from '../services/apiBackend';
 import { useTranslation } from '../i18n';
 import { useAppContext } from './AppContext';
@@ -7,7 +7,6 @@ import { useLibrary } from './LibraryContext';
 
 interface AdminContextType {
   users: User[];
-  auditLog: AuditLogEntry[];
   isLoading: boolean;
   approveUser: (userId: string) => Promise<void>;
   rejectUser: (userId: string) => Promise<void>;
@@ -30,16 +29,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const { showToast } = useAppContext();
   const { refresh: refreshLibrary, reloadTaxonomy } = useLibrary();
   const [users, setUsers] = useState<User[]>([]);
-  const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const reload = useCallback(async () => {
     try {
-      const [userList, log] = await Promise.all([backendService.getUsers(), backendService.getAuditLog()]);
-      setUsers(userList.data);
-      setAuditLog(log.data);
+      setUsers((await backendService.getUsers()).data);
     } catch (error) {
-      console.error('Failed to load the admin data:', error);
+      console.error('Failed to load the users:', error);
       showToast(t('toasts.admin.loadFailed'), 'error');
     } finally {
       setIsLoading(false);
@@ -85,7 +81,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const value = useMemo<AdminContextType>(() => ({
     users,
-    auditLog,
     isLoading,
     approveUser: userId => run(() => backendService.approveUser(userId), 'toasts.user.updated', 'toasts.user.update_failed'),
     rejectUser: userId => run(() => backendService.rejectUser(userId), 'toasts.user.updated', 'toasts.user.update_failed'),
@@ -106,7 +101,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       run(() => backendService.mergeCategory(categoryType, sourceName, targetName), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
     deleteCategory: (categoryType, name) =>
       run(() => backendService.deleteCategory(categoryType, name), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
-  }), [users, auditLog, isLoading, run, deleteRejectedUsers]);
+  }), [users, isLoading, run, deleteRejectedUsers]);
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 };

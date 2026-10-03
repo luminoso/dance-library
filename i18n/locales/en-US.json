@@ -258,8 +258,34 @@
     }
   },
   "auditLog": {
-    "byUser": "by {{user}}",
     "noEntries": "No log entries yet.",
+    "groups": {
+      "videos": "Videos",
+      "tags": "Dances and moves",
+      "categories": "Categories",
+      "users": "Users",
+      "sessions": "Sessions",
+      "other": "Other"
+    },
+    "columns": {
+      "when": "When",
+      "who": "Who",
+      "type": "Type",
+      "what": "What"
+    },
+    "filters": {
+      "search": "Search events",
+      "everyone": "Everyone",
+      "allTypes": "All types",
+      "from": "From",
+      "to": "To"
+    },
+    "countOne": "1 event",
+    "count": "{{count}} events",
+    "truncated": "Showing the newest {{shown}} of {{total}} events",
+    "noMatches": "No events match these filters.",
+    "showChanges": "Show changes",
+    "hideChanges": "Hide changes",
     "none": "none",
     "changes_prefix": "Changes:",
     "change": "{{field}} from \"{{from}}\" to \"{{to}}\"",

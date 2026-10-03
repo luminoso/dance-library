@@ -3,8 +3,10 @@ import { loginBackendService } from './login_backend';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-// ponytail: the admin screens show one unpaged list each; add paging when a list outgrows this.
+// ponytail: the user list and the audit log each load as one page and are filtered in the browser;
+// page or filter on the server when either outgrows its limit.
 const ADMIN_LIST_LIMIT = 200;
+const AUDIT_LOG_LIMIT = 1000;
 
 export class ApiError extends Error {
     constructor(message: string, readonly status: number) {
@@ -66,7 +68,7 @@ class APIBackendService {
     }
 
     async getAuditLog(): Promise<PaginatedResponse<AuditLogEntry>> {
-        return await this._fetch<PaginatedResponse<AuditLogEntry>>(`/audit?page=1&perPage=${ADMIN_LIST_LIMIT}`);
+        return await this._fetch<PaginatedResponse<AuditLogEntry>>(`/audit?page=1&perPage=${AUDIT_LOG_LIMIT}`);
     }
 
     async login(credentials: { name: string; email: string }): Promise<{ user: User | null; status: 'approved' | 'pending' | 'rejected' | 'new_pending' }> {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderAuditEvent } from '../i18n/renderAuditEvent';
+import { auditGroup, renderAuditChanges, renderAuditEvent } from '../i18n/renderAuditEvent';
 import type { AuditLogEntry } from '../types';
 
 const known = new Set(['auditLog.deletedTag', 'auditLog.renamedCategory', 'auditLog.updatedVideo', 'auditLog.updatedUserAccess', 'auditLog.approvedUser']);
@@ -85,4 +85,27 @@ test('updatedVideo without changes renders only the sentence', () => {
 test('an unknown kind renders the kind and its operands', () => {
     const rendered = renderAuditEvent(entry({ kind: 'invented', operands: { a: 1 } }), t);
     assert.equal(rendered, 'invented {"a":1}');
+});
+
+test('auditGroup places a known kind in its group', () => {
+    assert.equal(auditGroup(entry({ kind: 'mergedTag' })), 'tags');
+});
+
+test('auditGroup gives other for an unknown kind and a legacy row', () => {
+    assert.equal(auditGroup(entry({ kind: 'invented' })), 'other');
+    assert.equal(auditGroup(entry({ action: 'Uploaded video for dance: Salsa.' })), 'other');
+});
+
+test('renderAuditChanges gives one line per change and none without changes', () => {
+    const change = (key: string, options?: Record<string, string | number>): string =>
+        key === 'auditLog.change' ? `${options?.field}: ${options?.from} -> ${options?.to}` : key;
+    const changes = renderAuditChanges(entry({
+        kind: 'updatedVideo',
+        operands: { changes: [{ field: 'danceName', from: 'Salsa', to: 'Bachata' }, { field: 'classLevel', from: '', to: 'Beginner' }] }
+    }), change);
+    assert.deepEqual(changes, [
+        'auditLog.fields.danceName: Salsa -> Bachata',
+        'auditLog.fields.classLevel: auditLog.none -> Beginner'
+    ]);
+    assert.deepEqual(renderAuditChanges(entry({ kind: 'deletedVideo', operands: { danceName: 'Salsa' } }), change), []);
 });
