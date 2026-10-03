@@ -171,21 +171,21 @@ The density is moderate. Students mostly read the library on a phone propped up 
 - One 6px radius for every control and container; fully round only for badges and counts.
 - One self-hosted typeface, Archivo Variable, at four weights.
 - Tabular figures wherever numbers line up: timestamps and counts first of all.
-- Two motion durations on one easing, zeroed under reduced motion.
+- Three motion durations on one easing; reduced motion drops movement and keeps fades.
 
 ## Colors
 
 A warm brown-black ramp lit by a single amber, with green and red held back for status.
 
 ### Primary
-- **Stage-Light Amber** (#FFB020): The lamp left on. It fills the primary action and nothing else, and it draws the 2px rule and label colour of every selected tab, nav item and speed, the border of an applied filter, the playing Move's timestamp and name, and the 2px focus ring on every focusable element.
+- **Stage-Light Amber** (#FFB020): The lamp left on. It fills the primary action and nothing else, and it draws the 2px rule and label colour of every selected tab, nav item and speed, the border of an applied filter, the playing Move's rail marker, timestamp and name, and the 2px focus ring on every focusable element.
 - **Gel-Dimmed Amber** (#E09200): The primary action's hover and pressed fill. It never appears at rest.
 
 ### Neutral
 - **Lights-Off Umber** (#12100E): The page ground set on the body, the inside of form fields and read-only fields, and the text colour on the amber primary button.
 - **Sprung Floor** (#1A1714): Panels, cards, the header, the filter bar, the footer, the admin sidebar, and the fill of secondary and danger buttons.
 - **Barre Walnut** (#211D19): Things that sit above the floor: modals, dropdown menus, toasts, badges, the filter bar's fields, the language switcher, and the hover fill on icon buttons and sidebar items. Disabled buttons also fall back to it.
-- **Spike-Tape Line** (#332D26): Every hairline border and divider, the inactive tab rows' baseline, and the default border of buttons and fields.
+- **Spike-Tape Line** (#332D26): Every hairline border and divider, the inactive tab rows' baseline, the default border of buttons and fields, and the brief flash on a time field that Now has just filled.
 - **Rosin Haze** (#2A241F): Skeleton bars and blocks while content loads.
 - **Warm Chalk** (#EDEAE6): Primary text and headings, including move names.
 - **Worn Canvas** (#A9A29A): Secondary text, labels, metadata lines, inactive tabs and nav items, and table headers.
@@ -233,7 +233,7 @@ Spacing follows Tailwind's 4px step, and the steps in use are 4, 8, 12, 16, 24, 
 
 There are four container roles. The wide container (max 1536px, centred, 16px side gutters growing to 24px from 768px) holds the header, filter bar, library grid, admin dashboard and footer. The reading container (960px) holds the video player page and the admin forms; the users and audit tables drop it and use the full admin column. The narrow container (720px) holds the privacy policy and terms, whose paragraphs stop at about 65 characters, and the dance info modal. The dialog container (`--container-dialog`, 28rem or 448px) holds the confirm modals and the toast column.
 
-The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. Below 1024px only search and Dance show; a secondary "More filters" button, with the number of hidden filters in use, opens Category, Move and Sort in the 2-column grid, and Clear filters shows beside it while any filter or the sort differs from its default. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard puts its views in a scrolling tab row above the content on phones and in a 256px sidebar beside the content from 768px. Below 768px the header is one row: the product name, the Add video button and an account menu (a person icon) that holds the user's name and email, the language switcher and sign out. Admins get a second row with the public and admin tabs at half width each. From 768px the header shows the user's name (the email is its tooltip), the tabs, the language switcher and sign out.
+The library grid runs one column on phones, two from 640px, three from 1024px and four from 1280px. The filter bar is two columns on phones, with search spanning both, and six columns from 1024px, with every field bottom-aligned. Below 1024px only search and Dance show; a secondary "More filters" button, with the number of hidden filters in use, opens Category, Move and Sort in the 2-column grid (they fade in over 180ms and close at once), and Clear filters shows beside it while any filter or the sort differs from its default. The video page stacks on phones with the moves panel directly under the player, and from 1024px splits into a two-thirds column (the player, then the title panel) and a one-third moves panel. The admin dashboard puts its views in a scrolling tab row above the content on phones and in a 256px sidebar beside the content from 768px. Below 768px the header is one row: the product name, the Add video button and an account menu (a person icon) that holds the user's name and email, the language switcher and sign out. Admins get a second row with the public and admin tabs at half width each. From 768px the header shows the user's name (the email is its tooltip), the tabs, the language switcher and sign out.
 
 ## Elevation & Depth
 
@@ -248,22 +248,22 @@ The system is flat. Depth comes from tone, not shadow: Lights-Off Umber is the f
 
 ## Shapes
 
-One gently squared corner (6px) is used on every control and container: buttons, fields, cards, panels, modals, menus, toasts and skeleton bars, with checkboxes and video frames too. Fully round shapes are kept for badges: move chips, class level and event chips, user status, usage counts and the pending-users count in the sidebar and on the header's admin tab. Borders are 1px hairlines everywhere, with two exceptions: the 2px amber rule that marks a selected tab or nav item (on the bottom edge for tabs, the left edge for the sidebar), and the 2px amber focus outline offset by 2px (drawn 2px inside instead where a scrolling row would clip it: the phone admin tabs and the rail's rows from 1024px). Thumbnails and the player are cropped to 16:9 inside their container's radius.
+One gently squared corner (6px) is used on every control and container: buttons, fields, cards, panels, modals, menus, toasts and skeleton bars, with checkboxes and video frames too. Fully round shapes are kept for badges: move chips, class level and event chips, user status, usage counts and the pending-users count in the sidebar and on the header's admin tab. Borders are 1px hairlines everywhere, with two exceptions: the 2px amber rule that marks a selected tab, nav item or the playing Move (on the bottom edge for tabs, the left edge for the sidebar and the move rail), and the 2px amber focus outline offset by 2px (drawn 2px inside instead where a scrolling row would clip it: the phone admin tabs and the rail's rows from 1024px). Thumbnails and the player are cropped to 16:9 inside their container's radius.
 
 ### Named Rules
 **The One Radius Rule.** A control or container uses the 6px radius and nothing else. A fully round shape is allowed only on a badge or a count. A mismatched radius is the first sign of off-system work.
 
 ## Components
 
-Every component is precise and quiet: hairline borders, flat fills, one filled primary per screen, no ornament. State changes take 120ms; surfaces entering the screen (modals, menus, toasts, the library grid, the moves list, the player frame) fade in over 180ms. Both use one easing, `cubic-bezier(.2, 0, 0, 1)`, and both durations drop to 0ms under `prefers-reduced-motion`.
+Every component is precise and quiet: hairline borders, flat fills, one filled primary per screen, no ornament. State changes and exits take 120ms; surfaces entering the screen (modals, menus, toasts, the library grid, the moves list, the More filters fields) fade in over 180ms. Layout and page changes take 320ms: the rail marker slides to the playing Move, and opening a video from a library card morphs its thumbnail into the player frame while the rest of the page cross-fades; Back to library cross-fades. All three use one easing, `cubic-bezier(.2, 0, 0, 1)`. Under `prefers-reduced-motion` nothing moves: the marker and the toast stop sliding, the rail stops scrolling smoothly and the thumbnail cross-fades into the frame without travelling, while fades and colour changes keep their durations.
 
-**The Two Tempos Rule.** Motion uses the state duration (120ms) or the entrance duration (180ms) on the shared easing, nothing else, so the reduced-motion override reaches it. The button spinner is the one exemption, because a loading indicator that does not move says nothing.
+**The Three Tempos Rule.** Motion uses one of three durations on the shared easing: state (120ms) for colour, fill and border changes and for every exit; entrance (180ms) for surfaces that fade in; layout (320ms) for movement that explains a layout or page change: the rail marker and the card-to-player morph. Movement stops under reduced motion; fades and colour changes keep their durations. The button spinner is the one movement that keeps running, because a loading indicator that does not move says nothing.
 
 ### Buttons
 - **Shape:** Gently squared corners (6px).
 - **Primary:** Stage-Light Amber fill with Lights-Off Umber text at 600 weight, 8px by 24px padding at body size. One per screen: the save, add or confirm action.
 - **Hover / Focus:** The primary fill drops to Gel-Dimmed Amber. Secondary buttons keep their fill and lift their border from Spike-Tape Line to Worn Canvas, never to amber. Focus shows the global 2px amber outline at 2px offset.
-- **Secondary:** Sprung Floor fill, Spike-Tape Line border, Warm Chalk label. Used for cancel and close, for edit and reset, for pagination, for the Add video button in the header and for the Now buttons that take a move's time from the player.
+- **Secondary:** Sprung Floor fill, Spike-Tape Line border, Warm Chalk label. Used for cancel and close, for edit and reset, for pagination, for the Add video button in the header and for the Now buttons that take a move's time from the player. Now flashes the time field it fills with Spike-Tape Line, fading back to the field's fill over 180ms.
 - **Danger:** Sprung Floor fill, Exit-Sign Red border and label, with a 10% red tint on hover. Used for delete, inside or opening a confirming modal.
 - **Small size:** 8px by 12px padding at small size, used in toolbars and panel headers and for pagination.
 - **Disabled / Pending:** Barre Walnut fill, Unlit Mirror text, hairline border. A pending button shows a 16px spinner in place of its icon.
@@ -298,13 +298,13 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 ### Modals and Menus
 - **Modal:** A Barre Walnut panel in the dialog container (up to 448px), 24px padding, hairline border, overlay shadow, over a 60% Blackout scrim with a small blur. An H2 title, body text in Worn Canvas, and a right-aligned secondary cancel beside the confirm, which is primary or danger depending on the action; below 768px its buttons and field stand 44px tall. A delete that takes videos with it, such as a dance still in use, asks for the name to be typed and keeps the confirm disabled until it matches, and offers the safer action (Merge) as a small secondary button.
 - **Dropdown menu:** Opened from a vertical-dots icon button for row actions, or from a person icon for the phone account menu, which shows the user's name, email and the language switcher above its items. A Barre Walnut list at least 160px wide with a hairline border, overlay shadow and 4px vertical padding, placed from its trigger: it opens upward from the lower half of the screen and closes when the page scrolls. Items are small text with 8px by 12px padding, 44px tall below 768px, and a Sprung Floor hover; destructive items are Exit-Sign Red.
-- **Toast:** Bottom-right in the dialog container (up to 448px), Barre Walnut with a hairline border and overlay shadow. A status-coloured icon, small Warm Chalk text and a close button; it slides out to the right on exit.
+- **Toast:** Bottom-right in the dialog container (up to 448px), Barre Walnut with a hairline border and overlay shadow. A status-coloured icon, small Warm Chalk text and a close button. It fades in over 180ms and on exit fades and slides out to the right in 120ms; under reduced motion it only fades.
 
 ### Tables
 - **Style:** Full-width rows divided by 1px hairlines, 8px by 16px cell padding, micro 500-weight Worn Canvas headers. Rows take a half-strength Barre Walnut fill on hover. Sortable headers are buttons that brighten to Warm Chalk. Below 1024px, where the users table scrolls sideways, its actions column is pinned to the right edge on Sprung Floor with a hairline on its left.
 
 ### Move Timestamp Rail
-The signature of the system. The moves panel lists each Move as one row: a 48px right-aligned timestamp in tabular figures, then the move name, with a hairline between rows. The timestamps align into a single column like a cue sheet. The whole row is one button with 12px of vertical padding that seeks the video to the Move; a magnifier icon button at the end of the row opens the library filtered by that Move. While the video plays, the rail reads the clock once a second and lights the Move being taught now: its timestamp and name turn Stage-Light Amber at 600 weight, and the row is marked as current for screen readers. Every other row stays Worn Canvas and Warm Chalk. On a phone the list grows with its rows; from 1024px it scrolls inside the panel at up to 60% of the screen height.
+The signature of the system. The moves panel lists each Move as one row: a 48px right-aligned timestamp in tabular figures, then the move name, with a hairline between rows. The timestamps align into a single column like a cue sheet. The whole row is one button with 12px of vertical padding that seeks the video to the Move; a magnifier icon button at the end of the row opens the library filtered by that Move. While the video plays, the rail reads the clock once a second and lights the Move being taught now: its timestamp and name turn Stage-Light Amber at 600 weight, and the row is marked as current for screen readers. Every other row stays Worn Canvas and Warm Chalk. A 2px Stage-Light Amber rule on the list's left edge marks the playing row: it fades in when a Move first plays and slides to each new playing row over 320ms, whether the clock moved on or a row was tapped, and under reduced motion it jumps there instead. On a phone the list grows with its rows and the page never scrolls by itself; from 1024px the list scrolls inside the panel at up to 60% of the screen height and brings the playing row into view, smoothly unless reduced motion is set.
 
 ## Do's and Don'ts
 
@@ -314,7 +314,7 @@ The signature of the system. The moves panel lists each Move as one row: a 48px 
 - **Do** turn a filter's border amber while it is applied, and back to the hairline when it is reset.
 - **Do** set every timestamp, duration, date, count or page number in tabular figures.
 - **Do** give every control and container the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.
-- **Do** route every transition through the 120ms state or 180ms entrance duration on `cubic-bezier(.2, 0, 0, 1)`, so reduced motion turns it off.
+- **Do** route every transition through the 120ms state, 180ms entrance or 320ms layout duration on `cubic-bezier(.2, 0, 0, 1)`, and gate any movement on `motion-safe` so reduced motion keeps only fades and colour changes.
 - **Do** use palette tokens only; a colour class outside the palette compiles to nothing.
 
 ### Don't:
@@ -325,4 +325,4 @@ The signature of the system. The moves panel lists each Move as one row: a 48px 
 - **Don't** add a second typeface or load fonts from a third-party host.
 - **Don't** put a shadow on a card, panel, button or field; the overlay shadow is for floating menus, modal panels and toasts.
 - **Don't** mix radii, or add gradients, glows, textures or decorative images.
-- **Don't** add an animation outside the two durations; the button spinner is the only motion exempt from reduced motion.
+- **Don't** add an animation outside the three durations, or movement that runs under reduced motion; the button spinner is the only exemption.

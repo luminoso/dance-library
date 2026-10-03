@@ -250,12 +250,17 @@
       {
         "name": "duration-state",
         "value": "120ms",
-        "purpose": "Colour, fill and border changes on hover, focus and selection. 0ms under prefers-reduced-motion."
+        "purpose": "Colour, fill and border changes on hover, focus and selection, and every exit. Kept under prefers-reduced-motion."
       },
       {
         "name": "duration-entrance",
         "value": "180ms",
-        "purpose": "Fade-in of modals, menus, toasts, the library grid, the moves list and the player frame. 0ms under prefers-reduced-motion."
+        "purpose": "Fade-in of modals, menus, toasts, the library grid, the moves list and the More filters fields. Kept under prefers-reduced-motion."
+      },
+      {
+        "name": "duration-layout",
+        "value": "320ms",
+        "purpose": "The rail marker sliding to the playing Move and the view transitions: the card thumbnail morphing into the player frame and the cross-fade back. Under prefers-reduced-motion nothing moves; the cross-fades remain."
       },
       {
         "name": "ease-default",
@@ -265,7 +270,7 @@
       {
         "name": "spinner",
         "value": "spin 1s linear infinite",
-        "purpose": "Button pending spinner; the only motion exempt from reduced motion."
+        "purpose": "Button pending spinner; the only movement that runs under reduced motion."
       }
     ],
     "breakpoints": [
@@ -378,9 +383,9 @@
       "name": "Move Timestamp Rail",
       "kind": "custom",
       "refersTo": "timestamp",
-      "description": "The signature: tabular timestamps in one column beside each Move; the whole row seeks, a trailing icon filters the library, and the Move playing now lights amber.",
-      "html": "<ul class=\"ds-rail\"><li class=\"ds-rail-row\"><button class=\"ds-rail-seek\" aria-label=\"Go to 0:42, Saída\"><span class=\"ds-rail-time\">0:42</span><span class=\"ds-rail-move\">Saída</span></button><button class=\"ds-rail-filter\" aria-label=\"Show videos with Saída\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></button></li><li class=\"ds-rail-row\"><button class=\"ds-rail-seek is-playing\" aria-current=\"true\" aria-label=\"Go to 3:15, Virgula\"><span class=\"ds-rail-time\">3:15</span><span class=\"ds-rail-move\">Virgula</span></button><button class=\"ds-rail-filter\" aria-label=\"Show videos with Virgula\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></button></li><li class=\"ds-rail-row\"><button class=\"ds-rail-seek\" aria-label=\"Go to 12:08, Passeio com rotação\"><span class=\"ds-rail-time\">12:08</span><span class=\"ds-rail-move\">Passeio com rotação</span></button><button class=\"ds-rail-filter\" aria-label=\"Show videos with Passeio com rotação\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></button></li></ul>",
-      "css": ".ds-rail { list-style: none; margin: 0; padding: 0; width: 320px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-rail-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--color-hairline); } .ds-rail-row:first-child { border-top: none; } .ds-rail-seek { display: flex; flex-grow: 1; min-width: 0; align-items: baseline; gap: 16px; padding: 12px 0; background: none; border: none; text-align: left; font: inherit; color: var(--color-ink); cursor: pointer; } .ds-rail-time { width: 48px; flex-shrink: 0; text-align: right; color: var(--color-ink-muted); font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; transition-property: color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-rail-seek:hover .ds-rail-time { color: var(--color-ink); } .ds-rail-move { color: var(--color-ink); font-size: 0.9375rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-rail-seek.is-playing .ds-rail-time, .ds-rail-seek.is-playing .ds-rail-move { color: var(--color-signal); font-weight: 600; } .ds-rail-filter { flex-shrink: 0; display: flex; padding: 8px; background: none; border: none; border-radius: var(--radius-control); color: var(--color-ink-muted); cursor: pointer; transition-property: color, background-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-rail-filter:hover { color: var(--color-ink); background: var(--color-raised); } .ds-rail-seek:focus-visible, .ds-rail-filter:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
+      "description": "The signature: tabular timestamps in one column beside each Move; the whole row seeks, a trailing icon filters the library, and the Move playing now lights amber under a 2px marker that slides from row to row.",
+      "html": "<ul class=\"ds-rail\"><li class=\"ds-rail-row\"><button class=\"ds-rail-seek\" aria-label=\"Go to 0:42, Saída\"><span class=\"ds-rail-time\">0:42</span><span class=\"ds-rail-move\">Saída</span></button><button class=\"ds-rail-filter\" aria-label=\"Show videos with Saída\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></button></li><li class=\"ds-rail-row\"><button class=\"ds-rail-seek is-playing\" aria-current=\"true\" aria-label=\"Go to 3:15, Virgula\"><span class=\"ds-rail-time\">3:15</span><span class=\"ds-rail-move\">Virgula</span></button><button class=\"ds-rail-filter\" aria-label=\"Show videos with Virgula\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></button></li><li class=\"ds-rail-row\"><button class=\"ds-rail-seek\" aria-label=\"Go to 12:08, Passeio com rotação\"><span class=\"ds-rail-time\">12:08</span><span class=\"ds-rail-move\">Passeio com rotação</span></button><button class=\"ds-rail-filter\" aria-label=\"Show videos with Passeio com rotação\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\"/></svg></button></li><li class=\"ds-rail-marker\" aria-hidden=\"true\" style=\"height: 48px; transform: translateY(47px)\"></li></ul>",
+      "css": ".ds-rail { position: relative; list-style: none; margin: 0; padding: 0; width: 320px; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; } .ds-rail-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--color-hairline); } .ds-rail-row:first-child { border-top: none; } .ds-rail-seek { display: flex; flex-grow: 1; min-width: 0; align-items: baseline; gap: 16px; padding: 12px 0; background: none; border: none; text-align: left; font: inherit; color: var(--color-ink); cursor: pointer; } .ds-rail-time { width: 48px; flex-shrink: 0; text-align: right; color: var(--color-ink-muted); font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; transition-property: color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-rail-seek:hover .ds-rail-time { color: var(--color-ink); } .ds-rail-move { color: var(--color-ink); font-size: 0.9375rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-rail-seek.is-playing .ds-rail-time, .ds-rail-seek.is-playing .ds-rail-move { color: var(--color-signal); font-weight: 600; } .ds-rail-filter { flex-shrink: 0; display: flex; padding: 8px; background: none; border: none; border-radius: var(--radius-control); color: var(--color-ink-muted); cursor: pointer; transition-property: color, background-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-rail-filter:hover { color: var(--color-ink); background: var(--color-raised); } .ds-rail-seek:focus-visible, .ds-rail-filter:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-rail-marker { position: absolute; left: 0; top: 0; width: 2px; background: var(--color-signal); transition: opacity var(--duration-layout) cubic-bezier(.2, 0, 0, 1), transform var(--duration-layout) cubic-bezier(.2, 0, 0, 1); } @starting-style { .ds-rail-marker { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ds-rail-marker { transition-property: opacity; } }"
     },
     {
       "name": "Confirm Modal",
@@ -402,7 +407,7 @@
       "One 6px radius for every control and container; fully round only for badges and counts.",
       "One self-hosted typeface, Archivo Variable, at four weights.",
       "Tabular figures wherever numbers line up: timestamps and counts first of all.",
-      "Two motion durations on one easing, zeroed under reduced motion."
+      "Three motion durations on one easing; reduced motion drops movement and keeps fades."
     ],
     "rules": [
       {
@@ -446,8 +451,8 @@
         "section": "shapes"
       },
       {
-        "name": "The Two Tempos Rule",
-        "body": "Motion uses the state duration (120ms) or the entrance duration (180ms) on the shared easing, nothing else, so the reduced-motion override reaches it. The button spinner is the one exemption, because a loading indicator that does not move says nothing.",
+        "name": "The Three Tempos Rule",
+        "body": "Motion uses one of three durations on the shared easing: state (120ms) for colour, fill and border changes and for every exit; entrance (180ms) for surfaces that fade in; layout (320ms) for movement that explains a layout or page change: the rail marker and the card-to-player morph. Movement stops under reduced motion; fades and colour changes keep their durations. The button spinner is the one movement that keeps running, because a loading indicator that does not move says nothing.",
         "section": "components"
       }
     ],
@@ -457,7 +462,7 @@
       "Do turn a filter's border amber while it is applied, and back to the hairline when it is reset.",
       "Do set every timestamp, duration, date, count or page number in tabular figures.",
       "Do give every control and container the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.",
-      "Do route every transition through the 120ms state or 180ms entrance duration on `cubic-bezier(.2, 0, 0, 1)`, so reduced motion turns it off.",
+      "Do route every transition through the 120ms state, 180ms entrance or 320ms layout duration on `cubic-bezier(.2, 0, 0, 1)`, and gate any movement on `motion-safe` so reduced motion keeps only fades and colour changes.",
       "Do use palette tokens only; a colour class outside the palette compiles to nothing."
     ],
     "donts": [
@@ -468,7 +473,7 @@
       "Don't add a second typeface or load fonts from a third-party host.",
       "Don't put a shadow on a card, panel, button or field; the overlay shadow is for floating menus, modal panels and toasts.",
       "Don't mix radii, or add gradients, glows, textures or decorative images.",
-      "Don't add an animation outside the two durations; the button spinner is the only motion exempt from reduced motion."
+      "Don't add an animation outside the three durations, or movement that runs under reduced motion; the button spinner is the only exemption."
     ]
   }
 }

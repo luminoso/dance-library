@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- While a video plays, an amber line beside the moves slides to the move being taught. On a computer the list scrolls to keep that move in view; on a phone the page stays where you left it.
+- Opening a video from the library carries its thumbnail into the player, and Back to library fades back to the library.
+- On a phone, the fields under More filters fade in when opened.
+- Messages fade in when they appear and leave quicker than before.
+- When Now fills a move's time in the edit panel, the time field flashes so the change is easy to see.
+- With reduced motion turned on in the device settings, nothing slides or travels across the screen; fades and colour changes still show what changed.
+
 ## 0.4.2
 
 - Deploy settings now come from `scripts/deploy.env` instead of the scripts themselves: copy `scripts/deploy.env.example` to `scripts/deploy.env` and fill it in before running `scripts/deploy.sh` or `scripts/billing-kill-switch/setup.sh`.
