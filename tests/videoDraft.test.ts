@@ -6,6 +6,7 @@ import {
   formatTimestamp,
   getYoutubeVideoId,
   missingForUpload,
+  moveLoopBounds,
   moveProblem,
   parseTimestamp,
   uploadLength,
@@ -198,4 +199,36 @@ test('the upload length prefers the reported one and accepts only a valid typed 
   assert.equal(uploadLength(0, '1.5'), 0);
   assert.equal(uploadLength(0, ' 90'), 0);
   assert.equal(uploadLength(600, '1:30'), 600);
+});
+
+const moves = [
+  { id: 'a', name: 'Basic', timestamp: 10 },
+  { id: 'b', name: 'Copa', timestamp: 40 },
+  { id: 'c', name: 'Dip', timestamp: 40 },
+  { id: 'd', name: 'Shine', timestamp: 70 },
+];
+
+test('a loop runs from the playing move to the next later one', () => {
+  assert.deepEqual(moveLoopBounds(moves, 25, 100), { start: 10, end: 40 });
+  assert.deepEqual(moveLoopBounds(moves, 10, 100), { start: 10, end: 40 });
+});
+
+test('moves on the same second share one loop up to the next later move', () => {
+  assert.deepEqual(moveLoopBounds(moves, 40, 100), { start: 40, end: 70 });
+  assert.deepEqual(moveLoopBounds(moves, 55, 100), { start: 40, end: 70 });
+});
+
+test('the last move loops to the end of the video', () => {
+  assert.deepEqual(moveLoopBounds(moves, 80, 120), { start: 70, end: 120 });
+});
+
+test('the last move loops for 30 seconds when the length is unknown or too short', () => {
+  assert.deepEqual(moveLoopBounds(moves, 80, 0), { start: 70, end: 100 });
+  assert.deepEqual(moveLoopBounds(moves, 80, 70), { start: 70, end: 100 });
+  assert.deepEqual(moveLoopBounds(moves, 80, 60), { start: 70, end: 100 });
+});
+
+test('there is no loop before the first move or without moves', () => {
+  assert.equal(moveLoopBounds(moves, 5, 100), null);
+  assert.equal(moveLoopBounds([], 50, 100), null);
 });

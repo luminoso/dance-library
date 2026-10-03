@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- The video page has a Loop move button under the playback speeds. It replays the move playing now until it is turned off, and tapping another move in the list loops that one.
+
 ## 0.6.0
 
 - The library reads the database far less often, so it stays within Firestore's free daily reads. Deployers: `scripts/deploy.sh` now runs the server on one Cloud Run instance, applied on the next server deploy.

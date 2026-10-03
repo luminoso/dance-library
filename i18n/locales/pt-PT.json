@@ -68,6 +68,8 @@
   "videoPlayer": {
     "backToLibrary": "Voltar à biblioteca",
     "playbackSpeed": "Velocidade de reprodução",
+    "loopMove": "Repetir movimento",
+    "loopRange": "de {{start}} a {{end}}",
     "movesTitle": "Movimentos neste vídeo",
     "goToMove": "Ir para {{time}}, {{move}}",
     "showVideosWithMove": "Mostrar vídeos com {{move}}",

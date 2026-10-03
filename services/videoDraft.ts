@@ -43,6 +43,14 @@ export const formatTimestamp = (seconds: number): string => {
   return parts.map(part => String(part).padStart(2, '0')).join(':');
 };
 
+/** The playing Move's span by the rail's rule: to the next later Move, else the video's end, else 30 seconds. */
+export const moveLoopBounds = (sortedMoves: DanceMove[], time: number, duration: number): { start: number; end: number } | null => {
+  const start = sortedMoves.filter(move => move.timestamp <= time).at(-1)?.timestamp;
+  if (start === undefined) return null;
+  const next = sortedMoves.find(move => move.timestamp > start)?.timestamp;
+  return { start, end: next ?? (duration > start ? duration : start + 30) };
+};
+
 export const getYoutubeVideoId = (url: string): string | null => {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url.match(regExp);

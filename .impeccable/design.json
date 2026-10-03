@@ -351,7 +351,7 @@
       "name": "Tab Row",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Admin view tabs, the public and admin switch, playback speeds and the admin views on a phone: amber rule and label on the active tab.",
+      "description": "Admin view tabs, the public and admin switch, playback speeds, the Loop move toggle and the admin views on a phone: amber rule and label on the active tab.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Pending (3)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Approved (41)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">All (46)</button></div>",
       "css": ".ds-tabs { display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 var(--color-hairline); } .ds-tab { padding: 8px 16px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--color-ink-muted); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-tab:hover { color: var(--color-ink); } .ds-tab[aria-selected=\"true\"] { border-bottom-color: var(--color-signal); color: var(--color-signal); } .ds-tab:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
     },
