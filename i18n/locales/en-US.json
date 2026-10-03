@@ -207,12 +207,21 @@
   },
   "manageUsers": {
     "title": "Manage users",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "status": "Status",
+      "role": "Role",
+      "access": "Access",
+      "joined": "Joined"
+    },
+    "actions": "Actions",
     "filters": {
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
       "all": "All",
-      "searchEmail": "Search by email...",
+      "searchNameEmail": "Search name or email",
       "allPermissions": "All permissions",
       "adminOnly": "Admins only",
       "hasEventAccess": "Has event access"
@@ -229,7 +238,8 @@
       "rejected": "rejected"
     },
     "role": {
-      "admin": "admin"
+      "admin": "Admin",
+      "user": "Member"
     },
     "approve": "Approve",
     "reject": "Reject",

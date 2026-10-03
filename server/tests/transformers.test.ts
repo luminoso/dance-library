@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { transformVideo } from '../src/utils/transformers';
+import { transformUser, transformVideo } from '../src/utils/transformers';
 import type { DanceVideo } from '../src/services/videoService';
+import type { User } from '../src/services/userService';
 
 const ISO = '2026-03-04T10:15:00.000Z';
 const EPOCH_SECONDS = Date.parse(ISO) / 1000;
@@ -73,4 +74,24 @@ for (const [name, youtube_title] of [['missing', undefined], ['empty', '']] as c
 
 test('missing moves become an empty list', () => {
     assert.deepEqual(transformVideo(video({ moves: undefined })).moves, []);
+});
+
+const user = (overrides: Partial<User> = {}): User => ({
+    id: 'u1',
+    firebase_uid: 'f1',
+    name: 'Ana',
+    email: 'ana@example.com',
+    status: 'approved',
+    role: 'user',
+    created_at: ISO,
+    updated_at: ISO,
+    ...overrides
+} as User);
+
+test('a user createdAt is converted', () => {
+    assert.equal(transformUser(user()).createdAt, ISO);
+});
+
+test('a user without created_at gets an empty createdAt rather than today', () => {
+    assert.equal(transformUser(user({ created_at: undefined })).createdAt, '');
 });

@@ -207,12 +207,21 @@
   },
   "manageUsers": {
     "title": "Gerir utilizadores",
+    "columns": {
+      "name": "Nome",
+      "email": "Email",
+      "status": "Estado",
+      "role": "Função",
+      "access": "Acesso",
+      "joined": "Data de registo"
+    },
+    "actions": "Ações",
     "filters": {
       "pending": "Pendentes",
       "approved": "Aprovados",
       "rejected": "Rejeitados",
       "all": "Todos",
-      "searchEmail": "Pesquisar por email...",
+      "searchNameEmail": "Pesquisar nome ou email",
       "allPermissions": "Todas as permissões",
       "adminOnly": "Apenas admins",
       "hasEventAccess": "Com acesso a eventos"
@@ -223,7 +232,8 @@
       "rejected": "rejeitado"
     },
     "role": {
-      "admin": "admin"
+      "admin": "Admin",
+      "user": "Membro"
     },
     "approve": "Aprovar",
     "reject": "Rejeitar",

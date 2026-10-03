@@ -15,7 +15,7 @@ export function transformUser(user: User): any {
         role: user.role,
         allowedClasses: user.allowed_classes || [],
         hasEventAccess: user.has_event_access || false,
-        createdAt: toISOString(user.created_at),
+        createdAt: user.created_at ? toISOString(user.created_at) : '',
         updatedAt: toISOString(user.updated_at)
     };
 }

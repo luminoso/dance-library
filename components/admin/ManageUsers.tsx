@@ -15,9 +15,19 @@ import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
 import { useLibrary } from '../../context/LibraryContext';
 import { useAdmin } from '../../context/AdminContext';
+import { CELL_CLASS, ROW_CLASS, SORT_BUTTON_CLASS, TH_CLASS } from '../common/table';
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PermissionFilter = 'all' | 'admin' | 'events' | string;
+type SortKey = 'name' | 'email' | 'status' | 'joined';
+
+const STATUS_ORDER: User['status'][] = ['pending', 'approved', 'rejected'];
+
+const compareUsers = (a: User, b: User, key: SortKey): number => {
+  if (key === 'status') return STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
+  if (key === 'joined') return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0;
+  return a[key].localeCompare(b[key]);
+};
 
 const FIELD_CLASS = 'w-full bg-base border border-hairline rounded-control py-2 px-4 text-body';
 const BADGE_CLASS = 'px-3 py-1 text-micro rounded-full';
@@ -25,12 +35,13 @@ const NEUTRAL_BADGE_CLASS = `bg-raised text-ink-muted ${BADGE_CLASS}`;
 const CHECKBOX_CLASS = 'w-4 h-4 rounded-control border border-hairline bg-base accent-signal';
 
 const ManageUsers: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { user: currentUser } = useAppContext();
   const { taxonomy } = useLibrary();
   const { users, isLoading, approveUser, rejectUser, promoteUser, demoteUser, updateUserAccess, deleteRejectedUsers } = useAdmin();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
-  const [emailSearch, setEmailSearch] = useState('');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<{ key: SortKey; ascending: boolean }>({ key: 'name', ascending: true });
   const [permissionFilter, setPermissionFilter] = useState<PermissionFilter>('all');
   const [isPending, setIsPending] = useState(false);
   const [modalState, setModalState] = useState<{
@@ -72,20 +83,25 @@ const ManageUsers: React.FC = () => {
     });
   };
 
-  const rejectedCount = users.filter(u => u.status === 'rejected').length;
+  const statusCounts = {
+    pending: users.filter(u => u.status === 'pending').length,
+    approved: users.filter(u => u.status === 'approved').length,
+    rejected: users.filter(u => u.status === 'rejected').length,
+    all: users.length,
+  };
+  const rejectedCount = statusCounts.rejected;
 
   const filteredUsers = useMemo(() => {
-    let result = [...users].sort((a, b) => a.name.localeCompare(b.name));
+    let result = [...users].sort((a, b) => (sort.ascending ? 1 : -1) * compareUsers(a, b, sort.key));
 
     // Filter by status
     if (statusFilter !== 'all') {
       result = result.filter(user => user.status === statusFilter);
     }
 
-    // Filter by email search
-    if (emailSearch.trim()) {
-      const searchLower = emailSearch.toLowerCase().trim();
-      result = result.filter(user => user.email.toLowerCase().includes(searchLower));
+    if (search.trim()) {
+      const searchLower = search.toLowerCase().trim();
+      result = result.filter(user => user.name.toLowerCase().includes(searchLower) || user.email.toLowerCase().includes(searchLower));
     }
 
     // Filter by permission
@@ -101,7 +117,7 @@ const ManageUsers: React.FC = () => {
     }
 
     return result;
-  }, [users, statusFilter, emailSearch, permissionFilter]);
+  }, [users, statusFilter, search, permissionFilter, sort]);
 
   const getActionsForUser = (user: User): DropdownMenuItem[] => {
     const actions: DropdownMenuItem[] = [];
@@ -176,7 +192,7 @@ const ManageUsers: React.FC = () => {
     );
   };
 
-  const UserTags: React.FC<{ user: User }> = ({ user }) => {
+  const AccessTags: React.FC<{ user: User }> = ({ user }) => {
     const classes = user.allowedClasses || [];
     const maxVisibleClasses = 2;
     const visibleClasses = classes.slice(0, maxVisibleClasses);
@@ -184,15 +200,11 @@ const ManageUsers: React.FC = () => {
 
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge status={user.status} />
-        {user.role === 'admin' && (
-          <span className={NEUTRAL_BADGE_CLASS}>{t('manageUsers.role.admin')}</span>
-        )}
         {user.hasEventAccess && (
           <span className={NEUTRAL_BADGE_CLASS}>{t('manageUsers.tags.events')}</span>
         )}
         {visibleClasses.map(cls => (
-          <span key={cls} className={NEUTRAL_BADGE_CLASS}>{cls}</span>
+          <span key={cls} className={`${NEUTRAL_BADGE_CLASS} whitespace-nowrap`}>{cls}</span>
         ))}
         {remainingCount > 0 && (
           <span className={`${NEUTRAL_BADGE_CLASS} tabular-nums`}>
@@ -200,6 +212,22 @@ const ManageUsers: React.FC = () => {
           </span>
         )}
       </div>
+    );
+  };
+
+  const sortHeader = (key: SortKey, label: string) => {
+    const isActive = sort.key === key;
+    return (
+      <th scope="col" aria-sort={isActive ? (sort.ascending ? 'ascending' : 'descending') : undefined} className={TH_CLASS}>
+        <button
+          type="button"
+          onClick={() => setSort(current => ({ key, ascending: current.key === key ? !current.ascending : true }))}
+          className={SORT_BUTTON_CLASS}
+        >
+          {label}
+          {isActive && <span aria-hidden="true">{sort.ascending ? '↑' : '↓'}</span>}
+        </button>
+      </th>
     );
   };
 
@@ -213,11 +241,11 @@ const ManageUsers: React.FC = () => {
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
             <input
               type="text"
-              id="userEmailSearch"
-              aria-label={t('manageUsers.filters.searchEmail')}
-              placeholder={t('manageUsers.filters.searchEmail')}
-              value={emailSearch}
-              onChange={(e) => setEmailSearch(e.target.value)}
+              id="userSearch"
+              aria-label={t('manageUsers.filters.searchNameEmail')}
+              placeholder={t('manageUsers.filters.searchNameEmail')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className={`${FIELD_CLASS} pl-12`}
             />
           </div>
@@ -238,10 +266,14 @@ const ManageUsers: React.FC = () => {
 
         <div className="flex items-center justify-between gap-4 mb-6 border-b border-hairline">
           <div role="tablist" className="flex items-center gap-2 overflow-x-auto">
-            <TabButton label={t('manageUsers.filters.pending')} isActive={statusFilter === 'pending'} onClick={() => setStatusFilter('pending')} />
-            <TabButton label={t('manageUsers.filters.approved')} isActive={statusFilter === 'approved'} onClick={() => setStatusFilter('approved')} />
-            <TabButton label={t('manageUsers.filters.rejected')} isActive={statusFilter === 'rejected'} onClick={() => setStatusFilter('rejected')} />
-            <TabButton label={t('manageUsers.filters.all')} isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
+            {(['pending', 'approved', 'rejected', 'all'] as const).map(status => (
+              <TabButton
+                key={status}
+                label={`${t(`manageUsers.filters.${status}`)} (${statusCounts[status]})`}
+                isActive={statusFilter === status}
+                onClick={() => setStatusFilter(status)}
+              />
+            ))}
           </div>
           {rejectedCount > 0 && (
             <Button
@@ -256,36 +288,55 @@ const ManageUsers: React.FC = () => {
           )}
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto pr-2">
-          {isLoading ? (
-            <div role="status">
-              <span className="sr-only">{t('common.loading')}</span>
-              {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className="border-t border-hairline first:border-t-0 py-4">
-                  <div className="h-4 w-40 bg-skeleton rounded-control"></div>
-                  <div className="h-3 w-56 bg-skeleton rounded-control mt-2"></div>
-                  <div className="h-6 w-24 bg-skeleton rounded-full mt-2"></div>
-                </div>
-              ))}
-            </div>
-          ) : filteredUsers.length > 0 ? (
-            <div className="transition duration-entrance starting:opacity-0">
-              {filteredUsers.map(user => (
-                <div key={user.id} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-4">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-body text-ink truncate">{user.name}</p>
-                    <p className="text-small text-ink-muted truncate">{user.email}</p>
-                    <div className="mt-2">
-                      <UserTags user={user} />
-                    </div>
-                  </div>
-                  <DropdownMenu items={getActionsForUser(user)} />
-                </div>
-              ))}
-            </div>
+        {/* Visible from lg so the last row menus are not clipped; below lg the admin column is narrower than the table. relative keeps the sr-only header inside the scroll box. */}
+        <div className="relative overflow-x-auto lg:overflow-visible">
+          {isLoading || filteredUsers.length > 0 ? (
+            <table className="w-full">
+              <thead>
+                <tr>
+                  {sortHeader('name', t('manageUsers.columns.name'))}
+                  {sortHeader('email', t('manageUsers.columns.email'))}
+                  {sortHeader('status', t('manageUsers.columns.status'))}
+                  <th scope="col" className={`${TH_CLASS} ${CELL_CLASS}`}>{t('manageUsers.columns.role')}</th>
+                  <th scope="col" className={`${TH_CLASS} ${CELL_CLASS}`}>{t('manageUsers.columns.access')}</th>
+                  {sortHeader('joined', t('manageUsers.columns.joined'))}
+                  <th scope="col" className={`${TH_CLASS} py-2`}><span className="sr-only">{t('manageUsers.actions')}</span></th>
+                </tr>
+              </thead>
+              {isLoading ? (
+                <tbody aria-hidden="true">
+                  {Array.from({ length: 3 }, (_, index) => (
+                    <tr key={index} className="border-t border-hairline">
+                      {['w-24', 'w-40', 'w-20', 'w-16', 'w-24', 'w-20', 'w-6'].map((width, cell) => (
+                        <td key={cell} className={CELL_CLASS}>
+                          <div className={`h-4 ${width} max-w-full bg-skeleton rounded-control`}></div>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ) : (
+                <tbody className="transition duration-entrance starting:opacity-0">
+                  {filteredUsers.map(user => (
+                    <tr key={user.id} className={ROW_CLASS}>
+                      <td className={`${CELL_CLASS} text-small text-ink`}>{user.name}</td>
+                      <td className={`${CELL_CLASS} text-small text-ink-muted break-all`}>{user.email}</td>
+                      <td className={CELL_CLASS}><StatusBadge status={user.status} /></td>
+                      <td className={`${CELL_CLASS} text-small text-ink-muted`}>{t(`manageUsers.role.${user.role}`)}</td>
+                      <td className={CELL_CLASS}><AccessTags user={user} /></td>
+                      <td className={`${CELL_CLASS} text-small text-ink-muted tabular-nums whitespace-nowrap`}>
+                        {user.createdAt ? new Date(user.createdAt).toLocaleDateString(language) : ''}
+                      </td>
+                      <td className="py-2"><DropdownMenu items={getActionsForUser(user)} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              )}
+            </table>
           ) : (
             <p className="text-body text-ink-muted py-4">{t('manageUsers.noUsers')}</p>
           )}
+          {isLoading && <p role="status" className="sr-only">{t('common.loading')}</p>}
         </div>
       </div>
 
