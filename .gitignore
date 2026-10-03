@@ -12,12 +12,25 @@ build
 
 # Misc
 .DS_Store
+
+# Local config and data
+.env*
 *.env
-*.env.local
-*.env.development.local
-*.env.test.local
-*.env.production.local
-*cache
+*.env.*
+!*.env.example
+!.env.example
+.firebaserc
+*.db
+*.sqlite*
+*-adminsdk-*.json
+*service-account*.json
+serviceAccount*.json
+public/og-image.jpg
+
+# Tool caches
+.firebase/
+.impeccable/hook.cache.json
+*.tsbuildinfo
 
 # Logs
 npm-debug.log*
