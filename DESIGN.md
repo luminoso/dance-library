@@ -168,7 +168,7 @@ The density is moderate. Students mostly read the library on a phone propped up 
 - One accent, Stage-Light Amber, limited to five roles and filled only on the primary action.
 - Selection shown as a 2px amber rule with an amber label, never as a filled pill.
 - Flat surfaces with 1px hairline borders; shadow only on things that float.
-- One 6px radius for every control and container; fully round only for badges and counts.
+- One 6px radius for every control and container except the edge-to-edge portrait player; fully round only for badges and counts.
 - One self-hosted typeface, Archivo Variable, at four weights.
 - Tabular figures wherever numbers line up: timestamps and counts first of all.
 - Three motion durations on one easing; reduced motion drops movement and keeps fades.
@@ -251,7 +251,7 @@ The system is flat. Depth comes from tone, not shadow: Lights-Off Umber is the f
 One gently squared corner (6px) is used on every control and container: buttons, fields, cards, panels, modals, menus, toasts and skeleton bars, with checkboxes and video frames too. Fully round shapes are kept for badges: move chips, class level and event chips, user status, usage counts and the pending-users count in the sidebar and on the header's admin tab. Borders are 1px hairlines everywhere, with two exceptions: the 2px amber rule that marks a selected tab, nav item or the playing Move (on the bottom edge for tabs, the left edge for the sidebar and the move rail), and the 2px amber focus outline offset by 2px (drawn 2px inside instead where a scrolling row would clip it: the phone admin tabs and the rail's rows from 1024px). Thumbnails and the player are cropped to 16:9 inside their container's radius, except that below 1024px in portrait the player runs edge to edge with square corners.
 
 ### Named Rules
-**The One Radius Rule.** A control or container uses the 6px radius and nothing else. A fully round shape is allowed only on a badge or a count. A mismatched radius is the first sign of off-system work.
+**The One Radius Rule.** A control or container uses the 6px radius and nothing else. A fully round shape is allowed only on a badge or a count. The one square corner is the player frame below 1024px in portrait, which runs edge to edge. A mismatched radius is the first sign of off-system work.
 
 ## Components
 
@@ -313,7 +313,7 @@ The signature of the system. The moves panel lists each Move as one row: a 48px 
 - **Do** mark a selected tab, nav item, speed, the Loop move toggle while on, or the playing Move with a 2px Stage-Light Amber rule and an amber label against the hairline.
 - **Do** turn a filter's border amber while it is applied, and back to the hairline when it is reset.
 - **Do** set every timestamp, duration, date, count or page number in tabular figures.
-- **Do** give every control and container the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.
+- **Do** give every control and container except the edge-to-edge portrait player the 6px radius, skeleton bars included, and keep the fully round shape for badges and counts.
 - **Do** route every transition through the 120ms state, 180ms entrance or 320ms layout duration on `cubic-bezier(.2, 0, 0, 1)`, and gate any movement on `motion-safe` so reduced motion keeps only fades and colour changes.
 - **Do** use palette tokens only; a colour class outside the palette compiles to nothing.
 

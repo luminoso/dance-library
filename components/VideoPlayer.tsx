@@ -414,7 +414,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
             )}
           </div>
 
-          <div className={`lg:self-start ${PANEL_CLASS}`}>
+          <div className={`max-lg:portrait:**:scroll-mt-[calc(56.25vw+1rem)] lg:self-start ${PANEL_CLASS}`}>
             <p aria-hidden="true" className="break-words text-h1 lg:text-display text-ink">{name}</p>
             {context && <p className="text-small text-ink-muted mt-1">{context}</p>}
             {video.date && (
