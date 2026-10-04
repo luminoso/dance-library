@@ -26,9 +26,12 @@ const READ_ONLY_FIELD_CLASS = 'mt-1 block w-full bg-base border border-hairline 
 const EDIT_LABEL_CLASS = 'block text-small font-medium text-ink-muted';
 // Below lg the moves panel follows the player; from lg it spans both rows of the right column,
 // and the 1fr row takes its extra height so the info panel stays under the player.
-const LAYOUT_CLASS = 'grid gap-4 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-8';
-// A library card's thumbnail morphs into this frame (view-transition-name: player).
-const FRAME_CLASS = 'aspect-video rounded-control overflow-hidden transition [view-transition-name:player] lg:col-start-1';
+const LAYOUT_CLASS = 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8';
+// 185px = header 73 + py-8 top 32 + back row 24 + mb-6 24 + bottom 32; 24rem = 22rem moves column + 2rem gap; 48px = wide's side padding
+const PAGE_CLASS = 'wide py-8 lg:max-w-[min(1536px,calc((100svh-185px)*16/9+24rem+48px))]';
+// A library card's thumbnail morphs into this frame (view-transition-name: player). Below lg it runs edge to edge and
+// sticks to the top in portrait, and in landscape it is centred and capped to the screen height.
+const FRAME_CLASS = 'aspect-video rounded-control overflow-hidden transition [view-transition-name:player] z-10 -mx-4 md:-mx-6 lg:mx-0 lg:col-start-1 max-lg:portrait:rounded-none max-lg:portrait:sticky max-lg:portrait:top-0 max-lg:landscape:w-full max-lg:landscape:mx-auto max-lg:landscape:max-w-[calc(100svh*16/9)]';
 const tabClass = (selected: boolean) =>
   `min-h-11 lg:min-h-0 px-4 py-2 border-b-2 text-small font-semibold transition ${selected ? 'border-signal text-signal' : 'border-transparent text-ink-muted hover:text-ink'}`;
 
@@ -199,7 +202,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   // video arrives: a view transition is skipped if its named element leaves the page mid-morph.
   if (isLoading) {
     return (
-      <div className="max-w-reading mx-auto px-4 py-8">
+      <div className={PAGE_CLASS}>
         {backButton}
         <p role="status" className="sr-only">{t('videoPlayer.loading')}</p>
         <div className={LAYOUT_CLASS}>
@@ -212,7 +215,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
 
   if (!video) {
     return (
-      <div className="max-w-reading mx-auto px-4 py-8">
+      <div className={PAGE_CLASS}>
         {backButton}
         <p className="text-body text-ink-muted">{t('videoPlayer.notFound')}</p>
       </div>
@@ -304,7 +307,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
 
   return (
     <>
-      <div className="max-w-reading mx-auto px-4 py-8">
+      <div className={PAGE_CLASS}>
         {backButton}
         {/* On a phone the moves panel precedes the title, so the heading sits here and the visible title is hidden from screen readers. */}
         <h1 className="sr-only">{name}</h1>
@@ -366,7 +369,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
             ) : (
               <>
                 {sortedMoves.length > 0 ? (
-                  <ul ref={listRef} className="relative lg:max-h-[60vh] lg:overflow-y-auto lg:pr-2 motion-safe:scroll-smooth transition duration-entrance starting:opacity-0">
+                  <ul ref={listRef} className="relative max-lg:portrait:**:scroll-mt-[calc(56.25vw+1rem)] lg:max-h-[60vh] lg:overflow-y-auto lg:pr-2 motion-safe:scroll-smooth transition duration-entrance starting:opacity-0">
                     {sortedMoves.map(move => {
                       const isPlaying = move.id === playingMoveId;
                       const time = formatTimestamp(move.timestamp);
@@ -421,7 +424,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
             )}
 
             {video.description && !isEditing && (
-              <p className="text-body text-ink-muted mt-4 whitespace-pre-wrap">{video.description}</p>
+              <p className="max-w-[65ch] text-body text-ink-muted mt-4 whitespace-pre-wrap">{video.description}</p>
             )}
 
             <div className="mt-6">

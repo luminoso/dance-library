@@ -295,12 +295,12 @@
       {
         "name": "wide",
         "value": "1536px",
-        "purpose": "Header, filter bar, library grid, admin dashboard and footer; 16px gutters, 24px from 768px."
+        "purpose": "Header, filter bar, library grid, admin dashboard, footer and the video page; 16px gutters, 24px from 768px. On the video page it also stops from 1024px where the player would outgrow the screen height."
       },
       {
         "name": "reading",
         "value": "960px",
-        "purpose": "The video player page and the admin forms."
+        "purpose": "The admin forms."
       },
       {
         "name": "narrow",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- The video is bigger on the video page. On a computer it fills the screen beside the moves list. On a phone held upright it runs edge to edge and stays at the top while you scroll the moves, so you can still see the video after tapping one further down.
+
 ## 0.7.0
 
 - The video page has a Loop move button under the playback speeds. It replays the move playing now until it is turned off, and tapping another move in the list loops that one.
