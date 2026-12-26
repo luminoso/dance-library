@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The server and the website on the Firebase emulators with invented data. Needs Java 21 or newer, no Google project
+# The server and the website on the Firebase emulators with invented data. Needs Java 25 or newer, no Google project
 # and no .env. PORT moves the server when 3001 is taken.
 set -euo pipefail
 cd "$(dirname "$0")/.."

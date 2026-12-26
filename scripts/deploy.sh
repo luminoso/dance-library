@@ -3,6 +3,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# The steps below still expect the layout of 0.8.1 and would deploy a broken server.
+echo "This code cannot be deployed yet. Deploy 0.8.1 from the main branch."; exit 1
+
 TARGET=${1:-all}
 case "$TARGET" in
   server|web|all) ;;

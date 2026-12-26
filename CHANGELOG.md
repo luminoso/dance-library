@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
+- Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
+
 ## 0.8.1
 
 - Deleting a class level or event now warns before it opens restricted videos. The dialog says how many videos every approved user would then see, also in link previews, and you type the name to go ahead or merge instead.
