@@ -1,48 +1,57 @@
 {
-    "hosting": {
-        "public": "dist",
-        "ignore": [
-            "firebase.json",
-            "**/.*",
-            "**/node_modules/**"
-        ],
-        "rewrites": [
-            {
-                "source": "/api/**",
-                "run": {
-                    "serviceId": "dance-movie-gallery-server",
-                    "region": "europe-west1"
-                }
-            },
-            {
-                "source": "/video/**",
-                "run": {
-                    "serviceId": "dance-movie-gallery-server",
-                    "region": "europe-west1"
-                }
-            },
-            {
-                "source": "/assets/**",
-                "run": {
-                    "serviceId": "dance-movie-gallery-server",
-                    "region": "europe-west1"
-                }
-            },
-            {
-                "source": "**",
-                "destination": "/index.html"
-            }
-        ],
+  "hosting": {
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "dance-movie-gallery-server",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/video/**",
+        "run": {
+          "serviceId": "dance-movie-gallery-server",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/assets/**",
+        "run": {
+          "serviceId": "dance-movie-gallery-server",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.json",
         "headers": [
-            {
-                "source": "**/*.json",
-                "headers": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ]
-            }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ]
+      }
+    ]
+  },
+  "emulators": {
+    "auth": {
+      "host": "0.0.0.0",
+      "port": 9099
+    },
+    "firestore": {
+      "host": "0.0.0.0",
+      "port": 8181
+    },
+    "ui": {
+      "enabled": false
     }
+  }
 }
