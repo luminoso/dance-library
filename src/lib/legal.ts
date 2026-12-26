@@ -37,7 +37,7 @@ export const privacy: Record<Language, LegalText> = {
     sections: [
       {
         heading: "Início de sessão",
-        body: "Inicia sessão com a sua conta Google. O Google dá à biblioteca o seu nome, o seu endereço de email e um número de conta, que a biblioteca guarda para que um professor o possa reconhecer e aprovar. A biblioteca nunca vê a palavra-passe da sua conta Google.",
+        body: "Inicia sessão com a sua conta Google. A Google dá à biblioteca o seu nome, o seu endereço de email e um número de conta, que a biblioteca guarda para que um professor o possa reconhecer e aprovar. A biblioteca nunca vê a palavra-passe da sua conta Google.",
       },
       {
         heading: "O que a biblioteca guarda",

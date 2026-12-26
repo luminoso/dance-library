@@ -125,7 +125,7 @@
     "useAnotherAccount": "Usar outra conta",
     "popupBlocked": "O browser bloqueou a janela do Google. Permita janelas pop-up neste site e tente novamente.",
     "cancelled": "A janela do Google foi fechada antes de iniciar sessão.",
-    "failed": "O Google não concluiu o início de sessão. Tente novamente.",
+    "failed": "A Google não concluiu o início de sessão. Tente novamente.",
     "stillPending": "A sua conta continua a aguardar aprovação.",
     "success": "Sessão iniciada como {{name}}."
   },
