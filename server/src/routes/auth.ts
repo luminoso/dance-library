@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { userService } from '../services/userService';
+import { provesEmail } from '../services/provesEmail';
 import { auditService } from '../services/auditService';
 import { authenticateToken } from '../middleware/auth';
 import { transformUser } from '../utils/transformers';
@@ -30,6 +31,10 @@ router.post('/login', authenticateToken, async (req: Request, res: Response, nex
         // (Optional, but good practice if migrating legacy users)
         const existingUser = await userService.findByEmail(firebaseUser.email);
         if (existingUser) {
+            if (!provesEmail(firebaseUser)) {
+                return res.status(403).json({ message: 'Sign in with the Google account that owns this email address' });
+            }
+
             // authenticateToken looked this account up by firebase_uid and missed, so the stored uid is stale.
             const linked = await userService.update(existingUser.id, { firebase_uid: firebaseUser.uid });
             return res.json({
