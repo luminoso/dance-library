@@ -89,7 +89,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
-    const result = await backendService.login({ name: authUser.displayName, email: authUser.email });
+    let result;
+    try {
+      result = await backendService.login({ name: authUser.displayName, email: authUser.email });
+    } catch (error) {
+      console.error('The library refused the sign-in:', error);
+      showToast(t('toasts.login.failed'), 'error');
+      return;
+    }
     if (result.user && result.status === 'approved') {
       setUser(result.user);
       setSignInOutcome(null);
