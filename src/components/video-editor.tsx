@@ -1,0 +1,173 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import type { UpdatedVideoResponse, Video, VideoInput } from "@shared/types";
+import { api } from "@/lib/api";
+import { errorKey } from "@/lib/errors";
+import { useI18n } from "@/lib/i18n";
+import { useWrite } from "@/lib/queries";
+import { useVideoDraft } from "@/lib/use-video-draft";
+import {
+  draftFromVideo,
+  formatTimestamp,
+  getYoutubeVideoId,
+  isDraftChanged,
+  isYoutubeVideoId,
+  missingInDraft,
+  videoFromDraft,
+} from "@/lib/video-draft";
+import type { YouTubePlayer } from "@/lib/youtube";
+import { DiscardDialog, DiscardGuard } from "./discard-guard";
+import { MissingFields } from "./missing-fields";
+import { Button } from "./ui/button";
+import { ConfirmDialog } from "./ui/dialog";
+import { Input, Label } from "./ui/field";
+import { toast } from "@/lib/toast";
+import { VideoDraftFields } from "./video-draft-fields";
+
+const READ_ONLY_CLASS =
+  "mt-1 rounded-control border border-hairline bg-base px-4 py-2 text-small text-ink-muted wrap-anywhere";
+
+/** Takes the place of the moves while an admin edits the video beside it. */
+export function VideoEditor({
+  video,
+  player,
+  onClose,
+}: {
+  video: Video;
+  player: YouTubePlayer | null;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const controls = useVideoDraft(() => draftFromVideo(video));
+  const { draft, initial } = controls;
+  // Only a video whose link never worked gets a new one; the rest keep theirs with their moves' times.
+  const hasLink = isYoutubeVideoId(video.youtubeVideoId);
+  const [link, setLink] = useState("");
+  const [isDiscarding, setIsDiscarding] = useState(false);
+  const isSaved = useRef(false);
+
+  const youtubeVideoId = hasLink ? video.youtubeVideoId : getYoutubeVideoId(link);
+  const missing = missingInDraft(draft);
+  if (!youtubeVideoId) missing.unshift("youtubeLink");
+  const isChanged = () => !isSaved.current && (Boolean(link) || isDraftChanged(draft, initial));
+
+  const save = useWrite((input: VideoInput) =>
+    api<UpdatedVideoResponse>(`/videos/${encodeURIComponent(video.id)}`, {
+      method: "PUT",
+      body: input,
+    }),
+  );
+  const handleSave = () => {
+    if (!youtubeVideoId) return;
+    save.mutate(
+      { ...videoFromDraft(draft), youtubeVideoId, videoLength: video.videoLength || 0 },
+      {
+        onSuccess: () => {
+          isSaved.current = true;
+          toast.success(t("toasts.saved"));
+          onClose();
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-4 lg:max-h-[55vh] lg:overflow-y-auto lg:pr-2">
+      {hasLink ? (
+        <div>
+          <p className="text-small font-medium text-ink-muted">{t("uploadForm.youtubeUrlLabel")}</p>
+          <p className={READ_ONLY_CLASS}>{`https://www.youtube.com/watch?v=${youtubeVideoId}`}</p>
+        </div>
+      ) : (
+        <div>
+          <Label htmlFor="edit-link">{t("uploadForm.youtubeUrlLabel")}</Label>
+          <Input
+            type="url"
+            id="edit-link"
+            value={link}
+            onChange={(event) => setLink(event.target.value)}
+            placeholder={t("uploadForm.youtubeUrlPlaceholder")}
+            className="mt-1 w-full"
+          />
+          {link && !youtubeVideoId && (
+            <p role="alert" className="mt-2 text-small text-error">
+              {t("uploadForm.errors.invalidUrl")}
+            </p>
+          )}
+        </div>
+      )}
+      <VideoDraftFields
+        layout="edit"
+        controls={controls}
+        player={player}
+        afterDate={
+          <>
+            <p className="mt-4 text-small font-medium text-ink-muted">
+              {t("uploadForm.durationLabel")}
+            </p>
+            <p className={`${READ_ONLY_CLASS} tabular-nums`}>
+              {formatTimestamp(video.videoLength || 0)}
+            </p>
+          </>
+        }
+      />
+      <div className="sticky bottom-0 bg-surface py-2 pt-4">
+        <MissingFields idPrefix="edit" controls={controls} missing={missing} />
+        {save.error && (
+          <p role="alert" className="text-small text-error">
+            {t(errorKey(save.error))}
+          </p>
+        )}
+        <div className="flex justify-end gap-4 pt-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={save.isPending}
+            onClick={() => (isChanged() ? setIsDiscarding(true) : onClose())}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            pending={save.isPending}
+            disabled={missing.length > 0}
+          >
+            {t("videoPlayer.saveChanges")}
+          </Button>
+        </div>
+      </div>
+      <DiscardGuard of="videoPlayer" isChanged={isChanged} />
+      {isDiscarding && (
+        <DiscardDialog
+          of="videoPlayer"
+          onDiscard={onClose}
+          onClose={() => setIsDiscarding(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export function DeleteVideoDialog({ video, onClose }: { video: Video; onClose: () => void }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const remove = useWrite(async () => {
+    await api(`/videos/${encodeURIComponent(video.id)}`, { method: "DELETE" });
+    // First off its page, or that would ask for the deleted video again.
+    await navigate({ to: "/" });
+    toast.success(t("toasts.videoDeleted"));
+  });
+  return (
+    <ConfirmDialog
+      title={t("videoPlayer.deleteModal.title", { videoName: video.title || video.danceName })}
+      confirmLabel={t("common.delete")}
+      destructive
+      onClose={onClose}
+      onConfirm={() => remove.mutateAsync()}
+    >
+      <p className="text-body text-ink-muted">{t("videoPlayer.deleteModal.description")}</p>
+      <p className="mt-2 text-body font-semibold text-error">{t("common.undoneWarning")}</p>
+    </ConfirmDialog>
+  );
+}

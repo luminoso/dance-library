@@ -1,13 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ADD_NEW_TAG_VALUE } from "../src/lib/constants.ts";
 import {
+  ADD_NEW_TAG_VALUE,
+  draftAudience,
   draftFromVideo,
+  emptyDraft,
   formatTimestamp,
   getYoutubeVideoId,
+  isDraftChanged,
+  isYoutubeVideoId,
   missingInDraft,
   missingForUpload,
-  moveLoopBounds,
   moveProblem,
   parseTimestamp,
   uploadLength,
@@ -69,8 +72,15 @@ test("the youtube id is read from every link form the app accepts", () => {
     ["https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
     ["https://www.youtube.com/v/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
     ["https://www.youtube.com/u/w/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/shorts/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://youtube.com/shorts/dQw4w9WgXcQ?feature=share", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/live/dQw4w9WgXcQ?si=abc", "dQw4w9WgXcQ"],
+    ["https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30s", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/watch?v=a-b_c-d_e-f", "a-b_c-d_e-f"],
+    ["https://www.youtube.com/watch?v=dQw4w9WgXcQtoolong", null],
+    ["https://www.youtube.com/watch?v=short", null],
+    ["https://www.youtube.com/@school", null],
     ["dQw4w9WgXcQ", null],
-    ["https://www.youtube.com/shorts/dQw4w9WgXcQ", null],
   ];
   for (const [url, expected] of rows) {
     assert.equal(getYoutubeVideoId(url), expected);
@@ -121,8 +131,8 @@ test("moves are named, timed and sorted, and the unnamed ones are dropped", () =
     }),
   );
   assert.deepEqual(video.moves, [
-    { id: "c", name: "Dile Que No", timestamp: 330 },
-    { id: "a", name: "Copa", timestamp: 3723 },
+    { name: "Dile Que No", timestamp: 330 },
+    { name: "Copa", timestamp: 3723 },
   ]);
 });
 
@@ -175,7 +185,8 @@ test("a draft round trips a video back to the same category and moves", () => {
   assert.equal(result.classLevel, "Beginner");
   assert.equal(result.event, undefined);
   assert.equal(result.description, "A class");
-  assert.deepEqual(result.moves, original.moves);
+  assert.equal(result.date, "2026-01-01");
+  assert.deepEqual(result.moves, [{ name: "Copa", timestamp: 330 }]);
 });
 
 test("a video with a class level and an event keeps both through an edit", () => {
@@ -277,34 +288,28 @@ test("the upload length prefers the reported one and accepts only a valid typed 
   assert.equal(uploadLength(600, "1:30"), 600);
 });
 
-const moves = [
-  { id: "a", name: "Basic", timestamp: 10 },
-  { id: "b", name: "Copa", timestamp: 40 },
-  { id: "c", name: "Dip", timestamp: 40 },
-  { id: "d", name: "Shine", timestamp: 70 },
-];
-
-test("a loop runs from the playing move to the next later one", () => {
-  assert.deepEqual(moveLoopBounds(moves, 25, 100), { start: 10, end: 40 });
-  assert.deepEqual(moveLoopBounds(moves, 10, 100), { start: 10, end: 40 });
+test("a draft counts as changed only when a field differs from where it started", () => {
+  const initial = emptyDraft();
+  assert.equal(isDraftChanged(emptyDraft(), initial), false);
+  assert.equal(isDraftChanged({ ...initial, description: "x" }, initial), true);
+  assert.equal(isDraftChanged({ ...initial, description: "" }, initial), false);
+  assert.equal(isDraftChanged({ ...initial, moves: [move()] }, initial), true);
 });
 
-test("moves on the same second share one loop up to the next later move", () => {
-  assert.deepEqual(moveLoopBounds(moves, 40, 100), { start: 40, end: 70 });
-  assert.deepEqual(moveLoopBounds(moves, 55, 100), { start: 40, end: 70 });
+test("the audience line follows both categories", () => {
+  assert.equal(draftAudience(draft()), "everyone");
+  assert.equal(draftAudience(draft({ selectedClassLevel: "Beginner" })), "class");
+  assert.equal(draftAudience(draft({ selectedEvent: "Congress" })), "event");
+  assert.equal(
+    draftAudience(draft({ selectedClassLevel: "Beginner", selectedEvent: "Congress" })),
+    "both",
+  );
+  // Named only once the new name is typed.
+  assert.equal(draftAudience(draft({ selectedClassLevel: ADD_NEW_TAG_VALUE })), "everyone");
 });
 
-test("the last move loops to the end of the video", () => {
-  assert.deepEqual(moveLoopBounds(moves, 80, 120), { start: 70, end: 120 });
-});
-
-test("the last move loops for 30 seconds when the length is unknown or too short", () => {
-  assert.deepEqual(moveLoopBounds(moves, 80, 0), { start: 70, end: 100 });
-  assert.deepEqual(moveLoopBounds(moves, 80, 70), { start: 70, end: 100 });
-  assert.deepEqual(moveLoopBounds(moves, 80, 60), { start: 70, end: 100 });
-});
-
-test("there is no loop before the first move or without moves", () => {
-  assert.equal(moveLoopBounds(moves, 5, 100), null);
-  assert.equal(moveLoopBounds([], 50, 100), null);
+test("a stored youtube id is told from what is not one", () => {
+  assert.equal(isYoutubeVideoId("dQw4w9WgXcQ"), true);
+  assert.equal(isYoutubeVideoId(""), false);
+  assert.equal(isYoutubeVideoId("not a video"), false);
 });

@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  clampPage,
+  isFiltered,
+  librarySearch,
+  parseSearch,
+  stringifySearch,
+  toVideoQuery,
+  videoSearch,
+} from "../src/lib/search.ts";
+
+test("defaults and values that mean nothing are left out", () => {
+  assert.deepEqual(
+    librarySearch({ q: "  ", dance: "", sort: "date_desc", page: "1", other: "x" }),
+    {},
+  );
+  assert.deepEqual(
+    librarySearch({ sort: "newest", page: "-2", category: "level:A", move: ["Copa"] }),
+    {},
+  );
+  assert.deepEqual(librarySearch({ page: "two", category: "class:" }), {});
+});
+
+test("every filter, the order and the page are read", () => {
+  const search = {
+    q: "copa",
+    dance: "Salsa",
+    move: "Copa",
+    category: "class:Iniciação",
+    sort: "videoLength_asc",
+    page: 3,
+  };
+  assert.deepEqual(librarySearch({ ...search, q: " copa ", page: "3" }), search);
+});
+
+test("a search survives the trip through the address", () => {
+  const search = { q: "123", dance: "Rock & roll", category: "event:Verão + Outono", page: 2 };
+  const query = stringifySearch(search);
+  assert.equal(query, "?q=123&dance=Rock+%26+roll&category=event%3AVer%C3%A3o+%2B+Outono&page=2");
+  assert.deepEqual(librarySearch(parseSearch(query)), search);
+  assert.equal(stringifySearch({ q: undefined, page: undefined }), "");
+});
+
+test("the order and the page do not count as a filter", () => {
+  assert.equal(isFiltered({ sort: "date_asc", page: 2 }), false);
+  assert.equal(isFiltered({ move: "Copa" }), true);
+});
+
+test("a video opens at a whole second", () => {
+  assert.deepEqual(videoSearch({ t: "83" }), { t: 83 });
+  for (const t of ["0", "-5", "1.5", "1:23", "", undefined, "99999999999"]) {
+    assert.deepEqual(videoSearch({ t }), {});
+  }
+});
+
+test("a page past the end becomes the last page", () => {
+  assert.equal(clampPage(9, 30, 24), 2);
+  assert.equal(clampPage(2, 30, 24), 2);
+  assert.equal(clampPage(2, 24, 24), 1);
+  assert.equal(clampPage(5, 0, 24), 1);
+});
+
+test("the server gets its own names, and always a page", () => {
+  assert.deepEqual(toVideoQuery({ q: "a", category: "event:Festa" }), {
+    generalSearch: "a",
+    danceType: undefined,
+    move: undefined,
+    context: "event:Festa",
+    sortBy: undefined,
+    page: 1,
+    perPage: 24,
+  });
+});

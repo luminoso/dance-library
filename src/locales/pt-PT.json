@@ -5,13 +5,13 @@
     "merge": "Juntar",
     "delete": "Apagar",
     "cancel": "Cancelar",
-    "confirm": "Confirmar",
     "save": "Guardar",
     "undoneWarning": "Esta ação não pode ser desfeita.",
     "none": "Nenhum",
     "close": "Fechar",
-    "actionsMenu": "Menu de ações",
-    "loading": "A carregar..."
+    "loading": "A carregar...",
+    "tryAgain": "Tentar novamente",
+    "skip": "Saltar para o conteúdo"
   },
   "app": {
     "title": "Dance Move Library",
@@ -20,14 +20,19 @@
     "admin": "Admin",
     "logout": "Sair",
     "accountMenu": "A sua conta",
-    "publicView": "Biblioteca",
-    "adminDashboard": "Painel de admin"
+    "adminDashboard": "Painel de admin",
+    "mainNav": "Biblioteca e admin",
+    "notFound": {
+      "title": "Página não encontrada",
+      "body": "O endereço pode estar errado, ou a página já não existe.",
+      "link": "Ir para a biblioteca"
+    }
   },
   "filter": {
     "searchLabel": "Pesquisar tudo",
     "searchPlaceholder": "Dança, movimento...",
     "danceTypeLabel": "Dança",
-    "all": "Todos",
+    "all": "Todas as danças",
     "moveNameLabel": "Movimento",
     "allMoves": "Todos os movimentos",
     "reset": "Limpar filtros",
@@ -48,7 +53,7 @@
   },
   "library": {
     "noVideosFound": "Nenhum vídeo encontrado",
-    "emptyAdmin": "A sua biblioteca está vazia. Clique abaixo para adicionar um vídeo.",
+    "emptyAdmin": "A biblioteca ainda não tem vídeos. Adicione o primeiro.",
     "emptyPublic": "Ainda não há vídeos das suas aulas. Os professores adicionam as gravações depois de cada aula.",
     "adjustFilters": "Limpe os filtros ou pesquise outra dança ou movimento.",
     "addFirstVideo": "Adicionar o primeiro vídeo",
@@ -57,13 +62,18 @@
     "moreMoves": "+{{count}} mais",
     "missingVideoId": "ID de vídeo em falta",
     "videoUnavailable": "Vídeo indisponível",
-    "clickToFix": "Clique para editar e corrigir",
+    "clickToFix": "Abra-o para corrigir o link",
     "needsFix": "Precisa de correção",
-    "heading": "Biblioteca de vídeos"
+    "heading": "Biblioteca de vídeos",
+    "emptyTitle": "Ainda não há nada aqui",
+    "countOne": "1 vídeo",
+    "count": "{{count}} vídeos"
   },
   "pagination": {
     "previous": "Anterior",
-    "next": "Seguinte"
+    "next": "Seguinte",
+    "label": "Páginas",
+    "page": "Página {{page}}"
   },
   "videoPlayer": {
     "backToLibrary": "Voltar à biblioteca",
@@ -78,18 +88,26 @@
     "deleteVideo": "Apagar vídeo",
     "deleteModal": {
       "title": "Apagar \"{{videoName}}\"?",
-      "description": "Tem a certeza que quer apagar este vídeo? Todos os dados associados serão removidos."
+      "description": "O vídeo sai da biblioteca com os seus movimentos e tempos. A gravação continua no YouTube."
     },
-    "removeMove": "Remover movimento",
+    "removeMove": "Remover movimento {{number}}",
     "addMove": "Adicionar movimento",
     "saveChanges": "Guardar alterações",
     "noMoves": "Nenhum movimento foi marcado neste vídeo.",
-    "descriptionLabel": "Descrição",
-    "descriptionPlaceholder": "Adicione notas sobre este vídeo...",
     "classLevel": "Nível da aula",
     "event": "Evento",
     "loading": "A carregar o vídeo...",
-    "notFound": "Vídeo não encontrado."
+    "notFound": "Vídeo não encontrado",
+    "notFoundBody": "Pode ter sido apagado, ou ser de uma aula ou evento a que a sua conta não tem acesso.",
+    "copyLink": "Copiar link para {{time}}, {{move}}",
+    "linkCopied": "Link copiado. Abre o vídeo em {{time}}.",
+    "linkFailed": "O browser não deixou copiar o link.",
+    "playerFailed": "O YouTube não carregou este vídeo aqui.",
+    "watchOnYouTube": "Abrir no YouTube",
+    "discardModal": {
+      "title": "Descartar as alterações?",
+      "description": "O que alterou neste vídeo ainda não foi guardado."
+    }
   },
   "login": {
     "title": "Inicie sessão na biblioteca",
@@ -104,7 +122,12 @@
       "title": "O acesso foi recusado",
       "body": "Um professor recusou o acesso a esta conta. Se acha que é um engano, peça ao seu professor na escola que a aprove."
     },
-    "useAnotherAccount": "Usar outra conta"
+    "useAnotherAccount": "Usar outra conta",
+    "popupBlocked": "O browser bloqueou a janela do Google. Permita janelas pop-up neste site e tente novamente.",
+    "cancelled": "A janela do Google foi fechada antes de iniciar sessão.",
+    "failed": "O Google não concluiu o início de sessão. Tente novamente.",
+    "stillPending": "A sua conta continua a aguardar aprovação.",
+    "success": "Sessão iniciada como {{name}}."
   },
   "footer": {
     "copyright": "© {{year}} Dance Move Library.",
@@ -127,36 +150,31 @@
   },
   "uploadForm": {
     "title": "Adicionar um vídeo",
-    "youtubeUrlLabel": "URL do vídeo do YouTube",
-    "youtubeUrlPlaceholder": "ex: https://www.youtube.com/watch?v=...",
+    "youtubeUrlLabel": "Link do vídeo no YouTube",
+    "youtubeUrlPlaceholder": "https://www.youtube.com/watch?v=...",
     "danceNameLabel": "Dança",
     "selectDanceStyle": "Selecione uma dança",
     "addNewDance": "Adicionar uma dança nova",
-    "newDanceNamePlaceholder": "Introduza a nova dança",
     "dateLabel": "Data da aula",
     "durationLabel": "Duração do vídeo",
     "descriptionLabel": "Descrição (opcional)",
     "descriptionPlaceholder": "Adicione notas sobre a aula, evento, ou vídeo...",
     "addNewClassLevel": "Adicionar um nível novo",
-    "newClassLevelPlaceholder": "Introduza o novo nível",
     "addNewEvent": "Adicionar um evento novo",
-    "newEventPlaceholder": "Introduza o novo evento",
     "movesTitle": "Movimentos e tempos",
     "selectMove": "Selecione um movimento",
     "selectDanceFirst": "Selecione primeiro uma dança",
     "addNewMove": "Adicionar um movimento novo",
-    "newMoveNamePlaceholder": "Introduza o novo movimento",
     "submitButton": "Adicionar vídeo",
     "submitting": "A adicionar...",
     "errors": {
-      "invalidUrl": "Por favor, introduza um URL de vídeo do YouTube válido.",
-      "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente."
+      "invalidUrl": "Este link não é de um vídeo do YouTube."
     },
     "loadingDuration": "A obter a duração do YouTube.",
     "durationNotReported": "O YouTube não indicou a duração. Introduza-a aqui.",
     "missing": {
       "label": "Ainda em falta:",
-      "youtubeLink": "URL do vídeo do YouTube",
+      "youtubeLink": "Link do vídeo no YouTube",
       "durationLoading": "Duração do vídeo, a obter do YouTube",
       "duration": "Duração do vídeo",
       "dance": "Dança",
@@ -166,73 +184,90 @@
       "moveName": "Nome de cada movimento novo",
       "moveTime": "Tempos dos movimentos no formato 1:23"
     },
-    "moveTimeLabel": "Tempo do movimento",
+    "moveTimeLabel": "Tempo do movimento {{number}}",
     "now": "Agora",
-    "moveTimeNow": "Agora: usar o tempo atual do vídeo",
+    "moveTimeNow": "Agora: usar o tempo atual do vídeo no movimento {{number}}",
     "addMoveNow": "Adicionar movimento no tempo atual",
     "discardModal": {
       "title": "Descartar este rascunho?",
       "description": "O link, a dança, os movimentos e os tempos que introduziu serão perdidos.",
       "confirm": "Descartar",
       "keepEditing": "Continuar"
+    },
+    "moveNameLabel": "Movimento {{number}}",
+    "newDanceLabel": "Nome da nova dança",
+    "newClassLevelLabel": "Nome do novo nível",
+    "newEventLabel": "Nome do novo evento",
+    "newMoveLabel": "Nome do novo movimento {{number}}",
+    "audience": {
+      "everyone": "Todos os utilizadores aprovados vão ver este vídeo, e quem tiver o link vê uma pré-visualização.",
+      "class": "Vão ver este vídeo os admins e quem tem acesso a {{classLevel}}.",
+      "event": "Vão ver este vídeo os admins e quem tem acesso a eventos.",
+      "both": "Vão ver este vídeo os admins, quem tem acesso a {{classLevel}} e quem tem acesso a eventos."
     }
   },
   "manageTags": {
     "title_dance": "Gerir danças",
     "title_move": "Gerir movimentos",
-    "tagType_dance": "dança",
-    "tagType_move": "movimento",
-    "filterPlaceholder": "Filtrar tags de {{tagType}}...",
-    "filterByDance": "Filtrar por dança...",
-    "noTags": "Nenhuma tag corresponde ao seu filtro.",
+    "filterByDance": "Todas as danças",
+    "noTags": "Nada corresponde a este filtro.",
     "danceScope": "Só mudam os vídeos da dança \"{{dance}}\".",
     "renameModal": {
       "title": "Renomear \"{{tag}}\"",
-      "inputLabel": "Novo nome de {{tagType}}"
+      "inputLabel_dance": "Novo nome da dança",
+      "inputLabel_move": "Novo nome do movimento"
     },
     "mergeModal": {
       "title": "Juntar \"{{tag}}\"",
-      "inputLabel": "Juntar em {{tagType}} existente",
-      "description": "Isto irá renomear todas as instâncias de \"{{tag}}\" para a tag selecionada. Esta ação não pode ser desfeita."
+      "description": "Todos os \"{{tag}}\" passam a ter o nome que escolher.",
+      "inputLabel_dance": "Juntar a esta dança",
+      "inputLabel_move": "Juntar a este movimento"
     },
     "deleteModal": {
       "title": "Apagar \"{{tag}}\"?",
-      "description_dance": "Tem a certeza? Isto irá apagar todos os vídeos marcados com a dança \"{{tag}}\".",
-      "description_move": "Tem a certeza? Isto irá remover o movimento \"{{tag}}\" dos vídeos onde está marcado.",
+      "description_dance": "Todos os vídeos da dança \"{{tag}}\" são apagados da biblioteca.",
+      "description_move": "O movimento \"{{tag}}\" é retirado dos vídeos onde está marcado. Os vídeos ficam.",
       "typeToConfirm": "Escreva \"{{tag}}\" para confirmar",
       "mergeHint": "Para manter os vídeos, junte esta dança a outra.",
       "mergeInstead": "Juntar em vez de apagar"
-    }
+    },
+    "filter_dance": "Filtrar danças",
+    "filter_move": "Filtrar movimentos",
+    "empty": "As danças e os movimentos aparecem aqui quando um vídeo os usa.",
+    "nothingToMerge": "Não há mais nenhum a que o juntar."
   },
   "manageCategories": {
     "title": "Gerir categorias",
     "classLevelsTab": "Níveis de aula",
     "eventsTab": "Eventos",
-    "categoryType_class": "nível de aula",
-    "categoryType_event": "evento",
-    "filterPlaceholder": "Filtrar nomes de {{categoryType}}...",
-    "noCategories": "Nenhuma categoria encontrada.",
+    "noCategories": "Nada corresponde a este filtro.",
     "renameModal": {
       "title": "Renomear \"{{category}}\"",
-      "inputLabel": "Novo nome de {{categoryType}}",
-      "access": "Quem tem acesso a este nível mantém o acesso. Se já existir um nível com o novo nome, os dois passam a ser um só, e quem tem acesso a um deles vê os vídeos de ambos."
+      "access": "Quem tem acesso a este nível mantém o acesso. Se já existir um nível com o novo nome, os dois passam a ser um só, e quem tem acesso a um deles vê os vídeos de ambos.",
+      "inputLabel_class": "Novo nome do nível de aula",
+      "inputLabel_event": "Novo nome do evento"
     },
     "mergeModal": {
       "title": "Juntar \"{{category}}\"",
-      "inputLabel": "Juntar em {{categoryType}} existente",
-      "description": "Isto irá reatribuir todos os vídeos de \"{{category}}\" para a categoria selecionada. Esta ação não pode ser desfeita.",
-      "access": "Quem tem acesso a \"{{category}}\" passa a ver também os vídeos do nível que escolher, e quem tem acesso a esse nível passa a ver estes."
+      "description": "Todos os vídeos de \"{{category}}\" passam para a categoria que escolher.",
+      "access": "Quem tem acesso a \"{{category}}\" passa a ver também os vídeos do nível que escolher, e quem tem acesso a esse nível passa a ver estes.",
+      "inputLabel_class": "Juntar a este nível de aula",
+      "inputLabel_event": "Juntar a este evento"
     },
     "deleteModal": {
       "title": "Apagar \"{{category}}\"?",
-      "description": "Tem a certeza? Isto irá remover a categoria \"{{category}}\" de todos os vídeos. Os vídeos em si não serão apagados.",
+      "description": "\"{{category}}\" é retirado de todos os vídeos. Os vídeos ficam na biblioteca.",
       "access": "O nível também é retirado do acesso de todos os utilizadores que o têm.",
       "becomesPublicOne": "1 vídeo não tem outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-lo, e as pré-visualizações de links mostram o título, a descrição e a imagem a qualquer pessoa com o link.",
       "becomesPublic": "{{count}} vídeos não têm outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-los, e as pré-visualizações de links mostram os títulos, as descrições e as imagens a qualquer pessoa com o link.",
       "typeToConfirm": "Escreva \"{{category}}\" para confirmar",
-      "mergeHint": "Para manter o acesso restrito, junte este {{categoryType}} a outro.",
-      "mergeInstead": "Juntar em vez de apagar"
-    }
+      "mergeInstead": "Juntar em vez de apagar",
+      "mergeHint_class": "Para manter o acesso restrito, junte este nível de aula a outro.",
+      "mergeHint_event": "Para manter o acesso restrito, junte este evento a outro."
+    },
+    "filter_class": "Filtrar níveis de aula",
+    "filter_event": "Filtrar eventos",
+    "empty": "Os níveis de aula e os eventos aparecem aqui quando um vídeo os usa."
   },
   "manageUsers": {
     "title": "Gerir utilizadores",
@@ -269,14 +304,14 @@
     "revoke": "Revogar",
     "promote": "Promover",
     "demote": "Despromover",
-    "noUsers": "Nenhum utilizador corresponde ao filtro atual.",
+    "noUsers": "Nenhum utilizador corresponde a este filtro.",
     "promoteModal": {
       "title": "Promover {{userName}} a admin?",
-      "description": "Isto irá conceder-lhes privilégios administrativos completos, incluindo a gestão de utilizadores e de todo o conteúdo de vídeo."
+      "description": "Passa a gerir os utilizadores, os acessos e todos os vídeos da biblioteca."
     },
     "demoteModal": {
-      "title": "Despromover {{userName}} de admin?",
-      "description": "Isto irá revogar os seus privilégios administrativos. Ele tornar-se-á um utilizador padrão com acesso apenas de visualização."
+      "title": "Retirar a função de admin a {{userName}}?",
+      "description": "Passa a ver só os vídeos que o seu acesso permite. Pode voltar a promover esta conta mais tarde."
     },
     "access": "Gerir acesso",
     "accessModal": {
@@ -292,8 +327,9 @@
     "deleteAllRejected": "Apagar todos os rejeitados",
     "deleteAllRejectedModal": {
       "title": "Apagar todos os utilizadores rejeitados?",
-      "description": "Isto irá apagar permanentemente todos os utilizadores com estado rejeitado. Esta ação não pode ser desfeita.",
-      "count": "{{count}} utilizador(es) rejeitado(s) será(ão) apagado(s)."
+      "description": "Podem voltar a entrar mais tarde, como contas novas a aguardar aprovação.",
+      "count": "{{count}} utilizadores rejeitados vão ser apagados.",
+      "countOne": "1 utilizador rejeitado vai ser apagado."
     },
     "rejectModal": {
       "title": "Rejeitar {{userName}}?",
@@ -302,7 +338,9 @@
     "revokeModal": {
       "title": "Revogar o acesso de {{userName}}?",
       "description": "Esta conta deixa de ver a biblioteca. Pode aprová-la novamente no separador Rejeitados."
-    }
+    },
+    "nobodyPending": "Ninguém está a aguardar aprovação.",
+    "rowActions": "Ações para {{userName}}"
   },
   "auditLog": {
     "noEntries": "Ainda não existem eventos.",
@@ -387,49 +425,29 @@
       "event": "evento"
     }
   },
+  "errors": {
+    "title": "Não foi possível carregar",
+    "unreachable": "Não foi possível chegar à biblioteca. Verifique a ligação à internet e tente novamente.",
+    "unavailable": "A biblioteca não está a responder. Tente novamente daqui a pouco.",
+    "failed": "Algo correu mal na biblioteca. Tente novamente.",
+    "invalid": "A biblioteca não aceitou os dados introduzidos. Verifique os campos e tente novamente.",
+    "not_found": "Isto já não está na biblioteca. Atualize a página para ver o que mudou.",
+    "signed_out": "A sua sessão terminou. Entre novamente para continuar.",
+    "not_approved": "Esta conta não pode abrir a biblioteca neste momento.",
+    "not_admin": "Só os admins podem fazer isto.",
+    "would_publish": "Isto deixaria todos os utilizadores aprovados ver vídeos que agora são restritos.",
+    "email_not_verified": "Já existe uma conta com este endereço de email. Entre com a conta Google a que o endereço pertence.",
+    "self_change": "Não pode rejeitar nem despromover a sua própria conta.",
+    "last_admin": "A biblioteca precisa de pelo menos um admin.",
+    "rate_limited": "Demasiadas tentativas. Espere um minuto e tente novamente."
+  },
   "toasts": {
-    "login": {
-      "success": "Bem-vindo de volta, {{name}}!",
-      "pending": "A sua conta continua a aguardar aprovação.",
-      "checkFailed": "Não foi possível verificar a sua conta. Tente novamente.",
-      "failed": "A sessão não foi iniciada. Tente novamente.",
-      "cancelled": "O início de sessão foi cancelado antes de podermos ler os dados da conta."
-    },
-    "video": {
-      "added": "Vídeo adicionado com sucesso!",
-      "updated": "Vídeo atualizado com sucesso!",
-      "update_failed": "Falha ao atualizar o vídeo. As alterações foram revertidas.",
-      "deleted": "Vídeo apagado com sucesso!",
-      "delete_failed": "Falha ao apagar o vídeo. Por favor, tente novamente."
-    },
-    "user": {
-      "updated": "Estado do utilizador atualizado.",
-      "update_failed": "Falha ao atualizar o utilizador. As alterações foram revertidas.",
-      "role_updated": "Função do utilizador atualizada.",
-      "role_update_failed": "Falha ao atualizar a função do utilizador. Por favor, tente novamente.",
-      "access_updated": "Acesso do utilizador atualizado com sucesso.",
-      "access_update_failed": "Falha ao atualizar o acesso do utilizador. Por favor, tente novamente.",
-      "noRejectedUsers": "Nenhum utilizador rejeitado para apagar.",
-      "rejectedDeleted": "{{count}} utilizador(es) rejeitado(s) apagado(s) com sucesso.",
-      "delete_failed": "Falha ao apagar utilizadores rejeitados. Por favor, tente novamente."
-    },
-    "tags": {
-      "updated": "Tags atualizadas com sucesso!",
-      "update_failed": "Falha ao atualizar as tags. Por favor, atualize a página e tente novamente."
-    },
-    "categories": {
-      "updated": "Categorias atualizadas com sucesso!",
-      "update_failed": "Falha ao atualizar as categorias. Por favor, atualize a página e tente novamente."
-    },
-    "auth": {
-      "permissionDenied": "Acesso negado: não tem as permissões necessárias para esta ação."
-    },
-    "library": {
-      "loadFailed": "Não foi possível carregar a biblioteca. Atualize a página."
-    },
-    "admin": {
-      "loadFailed": "Não foi possível carregar os utilizadores.",
-      "auditLoadFailed": "Não foi possível carregar o registo de auditoria."
-    }
+    "saved": "Alterações guardadas.",
+    "videoAdded": "Vídeo adicionado.",
+    "videoDeleted": "Vídeo apagado.",
+    "approved": "{{name}} já pode abrir a biblioteca.",
+    "rejectedDeletedOne": "1 utilizador rejeitado apagado.",
+    "rejectedDeleted": "{{count}} utilizadores rejeitados apagados.",
+    "region": "Mensagens"
   }
 }
