@@ -14,8 +14,9 @@ export type LibrarySearch = {
 export const DEFAULT_SORT: VideoSort = "date_desc";
 export const VIDEOS_PER_PAGE = 24;
 
+/** A name goes back exactly as the library gave it, outer spaces included, so nothing is trimmed here. */
 const text = (value: unknown): string | undefined =>
-  (typeof value === "string" && value.trim()) || undefined;
+  typeof value === "string" && value.trim() ? value : undefined;
 
 const wholeNumber = (value: unknown): number | undefined =>
   /^\d{1,6}$/.test(String(value)) ? Number(value) : undefined;
@@ -29,7 +30,7 @@ export function librarySearch(raw: Record<string, unknown>): LibrarySearch {
   const sort = VIDEO_SORTS.find((name) => name === raw.sort);
   const page = wholeNumber(raw.page) ?? 1;
   return compact({
-    q: text(raw.q),
+    q: text(raw.q)?.trim(),
     dance: text(raw.dance),
     move: text(raw.move),
     category: category && /^(class|event):./.test(category) ? category : undefined,

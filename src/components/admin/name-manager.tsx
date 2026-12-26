@@ -299,7 +299,7 @@ function DeleteDialog({ kind, item, others, onMerge, onClose }: DialogProps) {
       title={text("deleteModal.title")}
       confirmLabel={t("common.delete")}
       destructive
-      canConfirm={!asksName || typed.trim() === item.name}
+      canConfirm={!asksName || typed.trim() === item.name.trim()}
       onClose={onClose}
       onConfirm={async () => {
         const wouldPublish = await remove.mutateAsync(becomesPublic > 0);

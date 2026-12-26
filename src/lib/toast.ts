@@ -1,13 +1,17 @@
 import { lazy } from "react";
-import type { Kind } from "@/components/ui/messages";
+import type { Kind, Manager } from "@/components/ui/messages";
 
-// Comes after the page: no message shows before someone has done something.
-const load = () => import("@/components/ui/messages");
-export const Toaster = lazy(async () => ({ default: (await load()).Messages }));
+// Comes after the page, because no message shows before someone has done something.
+export const Toaster = lazy(() => import("@/components/ui/messages"));
+
+/** The manager drops what it gets before its list is on the page, so messages wait for that. */
+let open!: (manager: Manager) => void;
+const manager = new Promise<Manager>((resolve) => (open = resolve));
+export const openToasts = (ready: Manager) => open(ready);
 
 const show = (type: Kind, timeout: number) => (description: string) =>
-  void load().then(({ manager }) =>
-    manager.add({ type, timeout, description, priority: type === "error" ? "high" : "low" }),
+  void manager.then(({ add }) =>
+    add({ type, timeout, description, priority: type === "error" ? "high" : "low" }),
   );
 
 /** An error stays longer, because it takes longer to read. Pointing at a message keeps it there. */

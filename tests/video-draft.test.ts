@@ -208,6 +208,27 @@ test("a video with a class level and an event keeps both through an edit", () =>
   assert.equal(result.event, "Summer Congress");
 });
 
+test("a name picked from a list is saved as it is stored, and only a new one is trimmed", () => {
+  const picked = videoFromDraft(
+    draft({
+      selectedDanceType: " Salsa",
+      selectedClassLevel: "Beginner ",
+      selectedEvent: " Congress ",
+      moves: [
+        { id: "a", selectedMove: "Copa ", newMoveName: "", timestamp: "10" },
+        { id: "b", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: " Dip ", timestamp: "20" },
+      ],
+    }),
+  );
+  assert.equal(picked.danceName, " Salsa");
+  assert.equal(picked.classLevel, "Beginner ");
+  assert.equal(picked.event, " Congress ");
+  assert.deepEqual(
+    picked.moves.map(({ name }) => name),
+    ["Copa ", "Dip"],
+  );
+});
+
 const ID = "dQw4w9WgXcQ";
 const move = (overrides: Partial<DraftMove> = {}): DraftMove => ({
   id: "m",

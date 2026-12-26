@@ -34,6 +34,12 @@ test("every filter, the order and the page are read", () => {
   assert.deepEqual(librarySearch({ ...search, q: " copa ", page: "3" }), search);
 });
 
+test("only the typed search is trimmed: a name keeps the spaces it is stored with", () => {
+  const names = { dance: "Salsa ", move: " Copa", category: "class: Iniciação " };
+  assert.deepEqual(librarySearch({ q: " copa ", ...names }), { q: "copa", ...names });
+  assert.deepEqual(librarySearch(parseSearch(stringifySearch(names))), names);
+});
+
 test("a search survives the trip through the address", () => {
   const search = { q: "123", dance: "Rock & roll", category: "event:Verão + Outono", page: 2 };
   const query = stringifySearch(search);

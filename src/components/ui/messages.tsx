@@ -1,10 +1,13 @@
 import { Toast } from "@base-ui/react/toast";
 import { CircleCheck, CircleX, Info, X } from "lucide-react";
+import { useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
+import { openToasts } from "@/lib/toast";
 
 export type Kind = "success" | "error" | "info";
 
-export const manager = Toast.createToastManager();
+const manager = Toast.createToastManager();
+export type Manager = typeof manager;
 
 const ICONS = {
   success: <CircleCheck className="size-6 shrink-0 text-ok" aria-hidden="true" />,
@@ -12,15 +15,17 @@ const ICONS = {
   info: <Info className="size-6 shrink-0 text-ink-muted" aria-hidden="true" />,
 };
 
-export const Messages = () => (
+const Messages = () => (
   <Toast.Provider toastManager={manager}>
     <List />
   </Toast.Provider>
 );
+export default Messages;
 
 function List() {
   const { t } = useI18n();
   const { toasts } = Toast.useToastManager();
+  useEffect(() => openToasts(manager), []);
   return (
     <Toast.Portal>
       <Toast.Viewport
