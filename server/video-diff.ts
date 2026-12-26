@@ -1,8 +1,9 @@
 import type { VideoChange } from "../shared/types.ts";
-import type { DanceMove, DanceVideo } from "./legacy/services/videoService.ts";
+import type { DanceMove, DanceVideo } from "./firestore.ts";
 import { toISOString } from "./transformers.ts";
 
-const asDate = (value: unknown): string => (value ? toISOString(value) : "");
+/** The day alone: the form sends `2026-03-01` for a date stored as `2026-03-01T00:00:00.000Z`. */
+const asDate = (value: unknown): string => (value ? toISOString(value).slice(0, 10) : "");
 
 const label = (move: DanceMove): string => `${move.name} (${move.timestamp}s)`;
 

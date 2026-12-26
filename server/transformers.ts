@@ -1,7 +1,5 @@
 import type { AuditEvent, User as WireUser, Video } from "../shared/types.ts";
-import type { User } from "./legacy/services/userService.ts";
-import type { AuditLogEntry } from "./legacy/services/auditService.ts";
-import type { DanceVideo } from "./legacy/services/videoService.ts";
+import type { AuditLogEntry, DanceVideo, User } from "./firestore.ts";
 
 /**
  * Transform User from database snake_case to frontend camelCase
@@ -45,6 +43,7 @@ export function transformAuditEntry(entry: AuditLogEntry): AuditEvent {
     id: entry.id,
     timestamp: toISOString(entry.timestamp),
     userName: entry.user_name,
+    userId: entry.user_id,
     kind: entry.kind,
     operands: entry.operands,
     action: entry.action,

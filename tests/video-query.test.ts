@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { DanceVideo } from "../server/legacy/services/videoService.ts";
+import type { DanceVideo } from "../server/firestore.ts";
 import { queryVideos, type Filter } from "../server/video-query.ts";
 import type { Viewer } from "../server/visibility.ts";
 
@@ -111,6 +111,20 @@ for (const [sortBy, expected] of sortRows) {
     assert.deepEqual(ids(admin, { sortBy }), expected);
   });
 }
+
+test("a class date sorts the same in every shape it was stored in", () => {
+  const seconds = (iso: string) => Date.parse(iso) / 1000;
+  const mixed = [
+    { ...library[0]!, id: "string", date: "2026-02-01" },
+    { ...library[0]!, id: "stamp", date: { toDate: () => new Date("2026-04-01") } },
+    { ...library[0]!, id: "seconds", date: { _seconds: seconds("2026-03-01"), _nanoseconds: 0 } },
+    { ...library[0]!, id: "none", date: undefined },
+  ];
+  assert.deepEqual(
+    queryVideos(mixed, admin, { sortBy: "date_desc" }, 1, 10).videos.map(({ id }) => id),
+    ["stamp", "seconds", "string", "none"],
+  );
+});
 
 test("videos without a class date sort last in both directions", () => {
   const undated = [
