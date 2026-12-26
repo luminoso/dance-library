@@ -1,0 +1,31 @@
+# Nothing is sent to a build unless it is listed here, so local settings and credentials stay out of images.
+*
+
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!index.html
+!index.css
+!dancer-favicon.svg
+!*.ts
+!*.tsx
+!components
+!context
+!hooks
+!i18n
+!services
+!public
+
+!server/package.json
+!server/package-lock.json
+!server/tsconfig.json
+!server/src
+
+# Ignored by git and specific to one installation.
+public/og-image.jpg
+**/.env*
+**/*.env
+**/*-adminsdk-*.json
+**/*service-account*.json
+**/serviceAccount*.json
