@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-26
+
+### Added
+
+- The footer links to the source code of the library on GitHub.
+
 ## [0.10.0] - 2026-12-26
 
 Deployers, before you update: from this version on every approved user sees every event video, also one that carries a class level too. If a video should stay with its class, take the event off it first.
