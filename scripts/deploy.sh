@@ -1,78 +1,83 @@
 #!/usr/bin/env bash
+# Puts a released image on Cloud Run and points Firebase Hosting at it. Nothing is built or uploaded from here.
+# Usage: scripts/deploy.sh [version], by default the version in package.json.
 set -euo pipefail
-
 cd "$(dirname "$0")/.."
 
-# The steps below still expect the layout of 0.8.1 and would deploy a broken server.
-echo "This code cannot be deployed yet. Deploy 0.8.1 from the main branch."; exit 1
-
-TARGET=${1:-all}
-case "$TARGET" in
-  server|web|all) ;;
-  *) echo "Usage: scripts/deploy.sh [server|web|all]"; exit 1 ;;
-esac
+VERSION=${1:-$(node -p 'require("./package.json").version')}
+IMAGE=ghcr.io/luminoso/dance-library:$VERSION
 
 if [ -f scripts/deploy.env ]; then
   set -a; . scripts/deploy.env; set +a
 fi
 MISSING=
-for VAR in GCP_PROJECT GCP_REGION GCP_ACCOUNT RUN_SERVICE CLIENT_URL; do
+for VAR in GCP_PROJECT GCP_REGION GCP_ACCOUNT RUN_SERVICE CLIENT_URL \
+  FIREBASE_API_KEY FIREBASE_AUTH_DOMAIN FIREBASE_APP_ID; do
   [ -n "${!VAR:-}" ] || MISSING="$MISSING $VAR"
 done
 if [ -n "$MISSING" ]; then
   echo "Missing:$MISSING. Set them in scripts/deploy.env (copy scripts/deploy.env.example) or in the environment."
   exit 1
 fi
-PROJECT=$GCP_PROJECT
-REGION=$GCP_REGION
-SERVICE=$RUN_SERVICE
-ACCOUNT=$GCP_ACCOUNT
+CLIENT_URL=${CLIENT_URL%/}
 
-if [ -n "$(git status --porcelain)" ]; then
-  echo "Warning: the working tree has uncommitted changes."
-fi
-AHEAD=$(git rev-list --count origin/main..main 2>/dev/null || echo 0)
-if [ "$AHEAD" -gt 0 ]; then
-  echo "Warning: main is $AHEAD commit(s) ahead of origin/main."
-fi
+echo "Checking what the site does with a missing script"
+# Before 0.8.1 Hosting answered it with the home page, and browsers kept that for a year. A script they ask for while
+# the new version goes out would then stay broken for them. A site that was never deployed answers 404.
+ANSWER=$(curl -sS -o /dev/null --max-time 30 -w '%{http_code} %{content_type}' \
+  "$CLIENT_URL/assets/deploy-check-$(date +%s).js") ||
+  { echo "Cannot reach $CLIENT_URL. Nothing was deployed."; exit 1; }
+case "$ANSWER" in
+  404\ *) ;;
+  2??\ text/html*)
+    echo "The site still has the Hosting settings from before 0.8.1: it answers a missing script with the home page."
+    echo "Deploy 0.8.1 in full first, with the scripts/deploy.sh that came with it, then run this again."
+    echo "Nothing was deployed."
+    exit 1 ;;
+  *) echo "Expected a 404 from the site, got: $ANSWER. Nothing was deployed."; exit 1 ;;
+esac
 
 echo "Checking the gcloud account"
-if [ "$(gcloud auth list --filter=status:ACTIVE --format='value(account)')" != "$ACCOUNT" ]; then
-  gcloud auth login "$ACCOUNT"
-fi
-gcloud config set project "$PROJECT" --quiet >/dev/null
-
-if [ "$TARGET" != "server" ]; then
-  echo "Checking the Firebase login"
-  if ! npx --yes firebase-tools projects:list --project "$PROJECT" >/dev/null 2>&1; then
-    # A stale cached session makes plain login a no-op, so force a re-auth.
-    npx --yes firebase-tools login --reauth
-  fi
+if [ "$(gcloud auth list --filter=status:ACTIVE --format='value(account)')" != "$GCP_ACCOUNT" ]; then
+  gcloud auth login "$GCP_ACCOUNT"
 fi
 
-echo "Checking and building the site"
-npx tsc --noEmit
-npm run build
-npm test
-
-echo "Checking and building the server"
-(cd server && npx tsc --noEmit && npm run build && npm test)
-
-if [ "$TARGET" != "web" ]; then
-  echo "Deploying the server to Cloud Run"
-  # --set-env-vars would drop FIREBASE_PROJECT_ID, which the service already carries.
-  # One instance: each keeps its own video cache (docs/adr/0002).
-  gcloud run deploy "$SERVICE" \
-    --source server \
-    --region "$REGION" \
-    --project "$PROJECT" \
-    --max-instances 1 \
-    --update-env-vars "NODE_ENV=production,CLIENT_URL=$CLIENT_URL"
+FIREBASE=(npx --yes firebase-tools@16.0.1)
+echo "Checking the Firebase login"
+if ! "${FIREBASE[@]}" projects:list >/dev/null 2>&1; then
+  # A stale cached session makes plain login a no-op, so force a re-auth.
+  "${FIREBASE[@]}" login --reauth
 fi
 
-if [ "$TARGET" != "server" ]; then
-  echo "Deploying the site to Firebase Hosting"
-  npx --yes firebase-tools deploy --only hosting --project "$PROJECT"
+# ^|^ makes | the separator, because an address may hold a comma. An optional setting that deploy.env leaves out keeps
+# the value it has on the service; one that is there but empty is cleared.
+SETTINGS="^|^FIREBASE_PROJECT_ID=$GCP_PROJECT"
+for VAR in CLIENT_URL FIREBASE_API_KEY FIREBASE_AUTH_DOMAIN FIREBASE_APP_ID CONTACT_EMAIL OG_IMAGE ADMIN_EMAIL; do
+  [ -z "${!VAR+set}" ] || SETTINGS="$SETTINGS|$VAR=${!VAR}"
+done
+
+echo "Deploying $IMAGE to Cloud Run"
+# --set-env-vars would drop what somebody set on the service by hand.
+# One instance: each keeps its own copy of the videos (docs/adr/0002).
+gcloud run deploy "$RUN_SERVICE" \
+  --image "$IMAGE" \
+  --region "$GCP_REGION" \
+  --project "$GCP_PROJECT" \
+  --max-instances 1 \
+  --update-env-vars "$SETTINGS"
+
+echo "Checking the service"
+SERVICE_URL=$(gcloud run services describe "$RUN_SERVICE" \
+  --region "$GCP_REGION" --project "$GCP_PROJECT" --format='value(status.url)')
+curl -fsS --max-time 60 "$SERVICE_URL/health" >/dev/null
+RUNNING=$(curl -fsS --max-time 60 "$SERVICE_URL/api/config" |
+  node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version')
+if [ "$RUNNING" != "$VERSION" ]; then
+  echo "The service runs $RUNNING and not $VERSION. Hosting was left as it was."
+  exit 1
 fi
 
-echo "Done. The site is at $CLIENT_URL"
+echo "Deploying Firebase Hosting"
+"${FIREBASE[@]}" deploy --only hosting --project "$GCP_PROJECT"
+
+echo "Done. $CLIENT_URL runs $VERSION"
