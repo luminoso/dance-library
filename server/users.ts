@@ -10,12 +10,9 @@ import type {
 import type { Log } from "./audit.ts";
 import { approvedAdmins, type SignedIn } from "./auth.ts";
 import { fromDoc, type User } from "./firestore.ts";
-import { Name, notFound, readBody, readQuery, Refusal } from "./http.ts";
+import { Name, notFound, readBody, Refusal } from "./http.ts";
 import { transformUser } from "./transformers.ts";
 
-const UsersQuery = z.object({
-  status: z.enum(["all", "pending", "approved", "rejected"]).default("all"),
-});
 const Access = z.object({ allowedClasses: z.array(Name), hasEventAccess: z.boolean() });
 /** Firestore answers other IDs with an error instead of nothing. */
 const DocId = /^(?!\.\.?$|__.*__$)[^/]{1,500}$/s;
@@ -49,11 +46,9 @@ export function userRoutes(db: Firestore, log: Log) {
 
   return new Hono<SignedIn>()
     .get("/", async (c) => {
-      const { status } = readQuery(c, UsersQuery);
       const { docs } = await users.get();
       const data = docs
         .map((doc) => transformUser(fromDoc<User>(doc)))
-        .filter((user) => status === "all" || user.status === status)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       return c.json({ data, total: data.length } satisfies Page<WireUser>);
     })

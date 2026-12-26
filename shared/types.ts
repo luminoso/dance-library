@@ -83,8 +83,6 @@ export type VideoQuery = {
   perPage?: number;
 };
 
-export type LoginRequest = { name?: string };
-
 /** Body of both the create and the update: an update replaces every field, moves included. */
 export type VideoInput = {
   youtubeVideoId: string;

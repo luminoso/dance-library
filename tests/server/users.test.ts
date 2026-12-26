@@ -31,12 +31,6 @@ test("the list has everyone, newest first, and people without a date at the end"
     [carla.id, carla.createdAt, carla.allowedClasses, carla.hasEventAccess],
     ["old", "", [], false],
   );
-
-  const pending = await library.call("GET", "/api/users?status=pending", { as: ana });
-  assert.deepEqual(names(pending.body), ["Tiago", "Ines"]);
-  assert.equal(pending.body.total, 2);
-  const bad = await library.call("GET", "/api/users?status=nope", { as: ana });
-  assert.deepEqual([bad.status, bad.body.code], [400, "invalid"]);
 });
 
 test("approve, promote, access, demote and reject each change their own fields", async () => {

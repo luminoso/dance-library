@@ -34,10 +34,6 @@ export const hasCode = (error: unknown, code: ApiError["code"]): boolean =>
 export const errorKey = (error: unknown): string =>
   `errors.${error instanceof ApiError ? error.code : "failed"}`;
 
-/** The library itself could not be reached, which says nothing about what was asked for. */
-export const isOutage = (error: unknown): boolean =>
-  hasCode(error, "unreachable") || hasCode(error, "unavailable");
-
 /** An answer of 400 to 499 stays the same however often it is asked for. */
 export const shouldRetry = (failures: number, error: unknown): boolean =>
   failures < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500);

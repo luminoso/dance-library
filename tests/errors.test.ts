@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ERROR_CODES } from "../shared/types.ts";
-import { ApiError, errorKey, hasCode, isOutage, shouldRetry } from "../src/lib/errors.ts";
+import { ApiError, errorKey, hasCode, shouldRetry } from "../src/lib/errors.ts";
 import { translate } from "../src/lib/language.ts";
 import enUS from "../src/locales/en-US.json" with { type: "json" };
 import ptPT from "../src/locales/pt-PT.json" with { type: "json" };
@@ -34,10 +34,7 @@ test("the server's code wins over the status, and a status without a code finds 
   assert.equal(errorKey(new Error("bug")), "errors.failed");
 });
 
-test("not reaching the library is told from an answer that says no", () => {
-  assert.equal(isOutage(new ApiError(0)), true);
-  assert.equal(isOutage(new ApiError(503, { code: "unavailable" })), true);
-  assert.equal(isOutage(new ApiError(404)), false);
+test("only an answer of the library has a code to ask for", () => {
   assert.equal(hasCode(new ApiError(404), "not_found"), true);
   assert.equal(hasCode(new Error("bug"), "failed"), false);
 });
