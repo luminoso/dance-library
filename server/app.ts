@@ -54,8 +54,9 @@ export function createApp({ settings, db, verifyToken, readTitle, dist }: Deps) 
           "'self'",
           "https://identitytoolkit.googleapis.com",
           "https://securetoken.googleapis.com",
-          // Google's sign-in script reports there now and then how it is used.
+          // Google's sign-in script now and then reports its use to the first, which redirects to the second.
           "https://apis.google.com",
+          "https://www.google.com/images/cleardot.gif",
           ...(authEmulator ? [authEmulator] : []),
         ],
         frameSrc: [
