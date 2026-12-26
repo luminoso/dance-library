@@ -48,9 +48,9 @@ The library is at http://localhost:8080. If a setting is missing, the log names 
 
 Run one copy only. Each keeps the list of videos in memory, so a second one would show old data.
 
-People can sign in only on `https://` addresses and `localhost`. For anything else, put it behind a reverse proxy with a certificate.
+On a public address, put it behind a reverse proxy with a certificate.
 
-To update, run `docker compose pull` and `docker compose up -d`. To stay on one version, set `IMAGE` in `.env`, such as `IMAGE=ghcr.io/luminoso/dance-library:0.9`.
+To update, run `docker compose pull` and `docker compose up -d`. To stay on one version, set `IMAGE` in `.env`, such as `ghcr.io/luminoso/dance-library:0.9`.
 
 ## Set up Firebase
 
