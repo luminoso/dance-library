@@ -43,6 +43,10 @@ test("an English browser gets Portuguese until somebody chooses English", async 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
   await expect(html).toHaveAttribute("lang", "en-GB");
+  await expect(page.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/luminoso/dance-library",
+  );
 });
 
 test("a first sign-in with a second tab open signs in both", async ({ open, request }) => {
