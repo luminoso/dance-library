@@ -2,6 +2,7 @@
   "name": "dance-library",
   "version": "0.9.0",
   "description": "A members-only library of YouTube dance recordings, tagged by dance and by the moves taught.",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "repository": "github:luminoso/dance-library",

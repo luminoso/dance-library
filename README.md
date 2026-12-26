@@ -172,3 +172,7 @@ The server is TypeScript that Node runs directly, in `server/`. The website is R
 The tag starts the release. It stops if the tag, `package.json` and the changelog disagree, or if a test fails. It also stops if that version already has a release on GitHub, so running it again cannot move `latest` back. Then the image goes to `ghcr.io/luminoso/dance-library` for Intel and ARM computers, with the tags `1.2.0`, `1.2` and `latest`, and a GitHub release is made from the changelog. A release candidate gets only its own tag and is marked as a pre-release.
 
 GitHub may keep the first image private. If so, make the package public in its settings on GitHub, or nobody can download it, Cloud Run included.
+
+## Licence
+
+The library is under the [GNU Affero General Public License, version 3](LICENSE). Anyone may use, change and share it, also commercially. If you give a changed version to others, or let them use it over a network, you must offer them its source code under the same licence.
