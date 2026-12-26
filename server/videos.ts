@@ -14,7 +14,7 @@ import {
 import type { Log } from "./audit.ts";
 import { admin, type SignedIn } from "./auth.ts";
 import { fromDoc, type DanceMove, type DanceVideo } from "./firestore.ts";
-import { Name, notFound, readBody, readQuery } from "./http.ts";
+import { Name, notFound, readBody, readQuery, Refusal } from "./http.ts";
 import { transformVideo } from "./transformers.ts";
 import { cached } from "./ttl-cache.ts";
 import { diffVideo } from "./video-diff.ts";
@@ -95,6 +95,7 @@ const EditedVideo = z.object({
   event: Category,
   description: z.string().max(10_000).optional(),
   moves: z.array(z.object({ name: Name, timestamp: z.number().min(0) })).max(500),
+  updatedAt: z.string().optional(),
 }) satisfies z.ZodType<VideoInput>;
 const NewVideo = EditedVideo.extend({ videoLength: z.number().positive() });
 
@@ -193,10 +194,14 @@ export function videoRoutes(db: Firestore, store: VideoStore, readTitle: ReadTit
         const ref = videos.doc(known.id);
         const [doc, old] = await Promise.all([tx.get(ref), tx.get(ref.collection("moves"))]);
         if (!doc.exists) throw notFound("Video");
+        const stored = fromDoc<DanceVideo>(doc);
+        const { updatedAt } = input;
+        if (updatedAt !== undefined && updatedAt !== transformVideo(stored).updatedAt) {
+          throw new Refusal(409, "changed", "The video changed since this edit started");
+        }
         const changes = { ...toStored(input), ...title, updated_at: Timestamp.now() };
         tx.update(ref, changes);
         old.docs.forEach((move) => tx.delete(move.ref));
-        const stored = fromDoc<DanceVideo>(doc);
         return {
           before: { ...stored, moves: old.docs.map(fromDoc<DanceMove>) },
           after: { ...stored, ...changes, moves: addMoves(tx, known.id, input.moves) },

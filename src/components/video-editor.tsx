@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import type { UpdatedVideoResponse, Video, VideoInput } from "@shared/types";
 import { api } from "@/lib/api";
-import { errorKey } from "@/lib/errors";
+import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useWrite } from "@/lib/queries";
 import { useVideoDraft } from "@/lib/use-video-draft";
@@ -32,14 +32,21 @@ export function VideoEditor({
   video,
   player,
   onClose,
+  onLoadNewVersion,
+  isLoading,
 }: {
   video: Video;
   player: YouTubePlayer | null;
   onClose: () => void;
+  /** Starts over from the video as it is now. */
+  onLoadNewVersion: () => void;
+  isLoading: boolean;
 }) {
   const { t } = useI18n();
   const controls = useVideoDraft(() => draftFromVideo(video));
   const { draft, initial } = controls;
+  // The page may read the video again while the form is open, and the draft would still be of the old one.
+  const [{ updatedAt }] = useState(video);
   // Only a video whose link never worked gets a new one; the rest keep theirs with their moves' times.
   const hasLink = isYoutubeVideoId(video.youtubeVideoId);
   const [link, setLink] = useState("");
@@ -60,7 +67,7 @@ export function VideoEditor({
   const handleSave = () => {
     if (!youtubeVideoId) return;
     save.mutate(
-      { ...videoFromDraft(draft), youtubeVideoId, videoLength: video.videoLength || 0 },
+      { ...videoFromDraft(draft), youtubeVideoId, videoLength: video.videoLength || 0, updatedAt },
       {
         onSuccess: () => {
           isSaved.current = true;
@@ -121,6 +128,17 @@ export function VideoEditor({
           <p role="alert" className="text-small text-error">
             {t(errorKey(save.error))}
           </p>
+        )}
+        {hasCode(save.error, "changed") && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-2"
+            pending={isLoading}
+            onClick={onLoadNewVersion}
+          >
+            {t("videoPlayer.loadNewVersion")}
+          </Button>
         )}
         <div className="flex justify-end gap-4 pt-2">
           <Button

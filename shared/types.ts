@@ -94,6 +94,8 @@ export type VideoInput = {
   event?: string;
   description?: string;
   moves: { name: string; timestamp: number }[];
+  /** On an update, that of the version the edit started from. The server refuses the edit when it is no longer that. */
+  updatedAt?: string;
 };
 
 export type AccessInput = { allowedClasses: string[]; hasEventAccess: boolean };
@@ -136,6 +138,7 @@ export const ERROR_CODES = [
   "email_not_verified",
   "self_change",
   "last_admin",
+  "changed",
   "rate_limited",
   "unavailable",
   "failed",

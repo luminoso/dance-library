@@ -68,7 +68,8 @@ export function transformVideo(video: DanceVideo): Video {
     description: video.description,
     uploadedBy: video.uploaded_by,
     createdAt: toISOString(video.created_at),
-    updatedAt: toISOString(video.updated_at),
+    // Goes back with an edit and is compared, so a missing one must not read as now.
+    updatedAt: video.updated_at ? toISOString(video.updated_at) : "",
     moves: video.moves || [],
   };
 }

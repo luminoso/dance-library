@@ -39,7 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 - Two admins can no longer remove each other at the same moment and leave the library without one.
 - Manage users lists everybody, also accounts from before the library recorded when they were created.
 - Videos whose class date was stored in an old format now sort by that date instead of last.
-- Two people saving the same video at once no longer mix their moves.
+- Two people saving the same video at once no longer mix their moves. If somebody else changed a video while you were editing it, saving says so, keeps what you entered and offers the new version.
 
 ### Upgrading from 0.8
 

@@ -342,6 +342,50 @@ test("two updates at the same moment leave the moves of one of them", async () =
   assert.equal(new Set(moves).size, 1);
 });
 
+test("an edit that started from an older version changes nothing", async () => {
+  const library = openLibrary();
+  await addVideo(library, "v1", { moves: [["Copa", 5]] });
+  const as = await adminOf(library);
+  const put = (updatedAt: string, danceName: string) =>
+    library.call("PUT", "/api/videos/v1", { as, body: { ...input, danceName, updatedAt } });
+
+  const { updatedAt } = (await library.call("GET", "/api/videos/v1", { as })).body;
+  const first = await put(updatedAt, "First");
+  assert.equal(first.status, 200);
+  const late = await put(updatedAt, "Late");
+  assert.deepEqual([late.status, late.body.code], [409, "changed"]);
+  assert.equal((await library.db.doc("videos/v1").get()).get("dance_name"), "First");
+  assert.deepEqual(await storedMoves(library, "v1"), ["Dip", "Onda", "Onda"]);
+  assert.equal((await auditOf(library)).length, 1);
+
+  // A rename of a move touches the video too, and the edit would bring the old name back.
+  const rename = { tagType: "move", oldName: "Onda", newName: "Wave", dance: "First" };
+  await library.call("PUT", "/api/manage/tags/rename", { as, body: rename });
+  assert.equal((await put(first.body.updatedVideo.updatedAt, "Late")).status, 409);
+});
+
+test("two edits of one version at the same moment save one of them", async () => {
+  const library = openLibrary();
+  await addVideo(library, "v1");
+  const as = await adminOf(library);
+  const { updatedAt } = (await library.call("GET", "/api/videos/v1", { as })).body;
+  const answers = await Promise.all(
+    ["A", "B"].map((danceName) =>
+      library.call("PUT", "/api/videos/v1", { as, body: { ...input, danceName, updatedAt } }),
+    ),
+  );
+  assert.deepEqual(answers.map(({ status }) => status).sort(), [200, 409]);
+});
+
+test("a video stored without an update time can still be edited", async () => {
+  const library = openLibrary();
+  await addVideo(library, "v1", { updated_at: null });
+  const as = await adminOf(library);
+  const { updatedAt } = (await library.call("GET", "/api/videos/v1", { as })).body;
+  const answer = await library.call("PUT", "/api/videos/v1", { as, body: { ...input, updatedAt } });
+  assert.equal(answer.status, 200);
+});
+
 test("a delete takes the moves too, and an unknown video is 404", async () => {
   const library = openLibrary();
   await addVideo(library, "v1", { moves: [["Copa", 5]] });

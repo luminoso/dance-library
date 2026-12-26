@@ -94,6 +94,7 @@
     "removeMove": "Remove move {{number}}",
     "addMove": "Add move",
     "saveChanges": "Save changes",
+    "loadNewVersion": "Load the new version",
     "noMoves": "No moves were timestamped for this video.",
     "classLevel": "Class level",
     "event": "Event",
@@ -440,6 +441,7 @@
     "email_not_verified": "An account with this email address already exists. Sign in with the Google account that owns the address.",
     "self_change": "You cannot reject or demote your own account.",
     "last_admin": "The library needs at least one admin.",
+    "changed": "Somebody else changed this video in the meantime. What you entered is still here, but it was not saved. Loading the new version replaces it.",
     "rate_limited": "Too many attempts. Wait a minute and try again."
   },
   "toasts": {

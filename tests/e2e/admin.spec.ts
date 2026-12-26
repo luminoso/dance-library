@@ -48,6 +48,51 @@ test("editing a video keeps its class level and its event", async ({ open }) => 
   await expect(categories).toBeVisible();
 });
 
+test("an edit never undoes what another admin saved in the meantime", async ({ open }) => {
+  const [ana, joao] = [
+    await open("ana", { expected: /status of 409 .*demo-video-9$/ }),
+    await open("joao"),
+  ];
+  for (const page of [ana, joao]) {
+    await page.goto("/video/demo-video-9");
+    await page.getByRole("button", { name: "Edit video" }).click();
+  }
+  await joao.getByLabel("Description (optional)").fill("Do João");
+  await joao.getByRole("button", { name: "Save changes" }).click();
+  await expect(joao.getByText("Changes saved.")).toBeVisible();
+
+  const description = ana.getByLabel("Description (optional)");
+  await description.fill("Da Ana");
+  await ana.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    ana.getByText("Somebody else changed this video in the meantime.", { exact: false }),
+  ).toBeVisible();
+  await expect(description).toHaveValue("Da Ana");
+  await ana.getByRole("button", { name: "Load the new version" }).click();
+  await expect(description).toHaveValue("Do João");
+  await description.fill("Do João e da Ana");
+  await ana.getByRole("button", { name: "Save changes" }).click();
+  await expect(ana.getByText("Do João e da Ana")).toBeVisible();
+});
+
+test("a video opened from the library can be edited once its newest version is here", async ({
+  open,
+}) => {
+  const page = await open("ana");
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/api/videos/demo-video-28", async (route) => {
+    await released;
+    const response = await route.fetch();
+    await route.fulfill({ json: { ...(await response.json()), description: "Mais nova" } });
+  });
+  await page.getByRole("link", { name: "Kizomba: Festival de Primavera, sessão 6" }).click();
+  await expect(page.getByRole("button", { name: /^Go to.*Estrela$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit video" })).toBeDisabled();
+  release();
+  await page.getByRole("button", { name: "Edit video" }).click();
+  await expect(page.getByLabel("Description (optional)")).toHaveValue("Mais nova");
+});
+
 test("renaming a class level keeps the access of its students", async ({ open }) => {
   const student = await open("sofia");
   await student.goto("/video/demo-video-3");

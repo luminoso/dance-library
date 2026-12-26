@@ -10,10 +10,10 @@ import { Bar, Panel } from "@/components/ui/panel";
 import { tabClass } from "@/components/ui/looks";
 import { toast } from "@/lib/toast";
 import { formatDay } from "@/lib/dates";
-import { hasCode } from "@/lib/errors";
+import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useLastSearch } from "@/lib/last-search";
-import { useTitle } from "@/lib/page";
+import { focusHeading, useTitle } from "@/lib/page";
 import { videoQuery } from "@/lib/queries";
 import { sortMoves } from "@/lib/rail";
 import { videoSearch } from "@/lib/search";
@@ -60,8 +60,15 @@ function VideoPage() {
   const { t: opensAt = 0 } = Route.useSearch();
   const isAdmin = useUser().role === "admin";
   const queryClient = useQueryClient();
-  const { data: video, error, refetch, isFetching } = useQuery(videoQuery(id, queryClient));
+  const {
+    data: video,
+    error,
+    refetch,
+    isFetching,
+    isPlaceholderData,
+  } = useQuery(videoQuery(id, queryClient));
   const [isEditing, setIsEditing] = useState(false);
+  const [editRound, setEditRound] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const loopRangeId = useId();
 
@@ -85,6 +92,13 @@ function VideoPage() {
     } catch {
       toast.error(t("videoPlayer.linkFailed"));
     }
+  };
+
+  const loadNewVersion = async () => {
+    const { error } = await refetch();
+    if (error) return toast.error(t(errorKey(error)));
+    setEditRound((round) => round + 1);
+    focusHeading();
   };
 
   const isPlayerMissing = video && (hasFailed || !youtubeId);
@@ -152,6 +166,8 @@ function VideoPage() {
                         variant="secondary"
                         size="sm"
                         icon={<Pencil className="size-5" />}
+                        // The copy from the list can be older than the video, and saving puts back all of it.
+                        disabled={isPlaceholderData}
                         onClick={() => {
                           playback.stopLoop();
                           setIsEditing(true);
@@ -177,9 +193,12 @@ function VideoPage() {
                 {isEditing ? (
                   <Suspense fallback={<Bar className="h-60 w-full" />}>
                     <VideoEditor
+                      key={editRound}
                       video={video}
                       player={player}
                       onClose={() => setIsEditing(false)}
+                      onLoadNewVersion={() => void loadNewVersion()}
+                      isLoading={isFetching}
                     />
                   </Suspense>
                 ) : moves.length > 0 ? (

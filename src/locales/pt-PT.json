@@ -94,6 +94,7 @@
     "removeMove": "Remover movimento {{number}}",
     "addMove": "Adicionar movimento",
     "saveChanges": "Guardar alterações",
+    "loadNewVersion": "Carregar a nova versão",
     "noMoves": "Nenhum movimento foi marcado neste vídeo.",
     "classLevel": "Nível da aula",
     "event": "Evento",
@@ -440,6 +441,7 @@
     "email_not_verified": "Já existe uma conta com este endereço de email. Entre com a conta Google a que o endereço pertence.",
     "self_change": "Não pode rejeitar nem despromover a sua própria conta.",
     "last_admin": "A biblioteca precisa de pelo menos um admin.",
+    "changed": "Entretanto, outra pessoa alterou este vídeo. O que introduziu continua aqui, mas não foi guardado. Carregar a nova versão substitui o que introduziu.",
     "rate_limited": "Demasiadas tentativas. Espere um minuto e tente novamente."
   },
   "toasts": {
