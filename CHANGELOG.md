@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 - A video opened from the library is on screen at once, and a move tapped before YouTube has loaded plays as soon as it can.
 - A library that cannot be reached no longer looks like an empty one: the page gives the reason and a Try again button. When YouTube does not load a video, there is a link to open it on YouTube.
 - Teachers: the video form says who will see the video and asks before you leave with unsaved changes. It also takes links to YouTube Shorts and live videos, and Edit accepts a new link for a video whose old one never worked.
+- The playback speeds and Loop move are at the top of the moves list, so on a phone they are in reach while you watch. With a phone on its side, tapping a move brings the player back into view.
+- Teachers: approving an account opens its access settings, so a new student can see their classes right away. Merging starts with nothing chosen, and deleting a dance says how many videos go with it.
 - Teachers: on a computer, the form that edits a video is as tall as the player, and Save and Cancel stay in sight while you scroll it.
 - Search ignores accents: "balanco" finds "Balanço", and the other way round.
 - Clear filters shows only when there is something to clear, and on a phone the button that opens the other filters says Fewer filters while they are open.
@@ -34,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 ### Fixed
 
 - Reloading a page no longer shows the sign-in page for a moment. If you are signed out, the page says why, and after signing in you are on the page you asked for.
+- Move times marked before the moves had names were lost when saving. Now the form asks for the names first.
+- Loop move shows its range at once, also before the first move.
 - On tablets the header and the admin pages use the phone layout, so names and tabs are no longer cut off. On a phone, Manage users shows the email under the name and the audit log shows the whole sentence without scrolling sideways.
 - Pages can be used with the keyboard alone, and screen readers hear which page opened.
 - Two admins can no longer remove each other at the same moment and leave the library without one.

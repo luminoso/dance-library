@@ -13,13 +13,18 @@ test("somebody new waits, checks again, and gets in once an admin approves", asy
 
   const admin = await open("ana");
   await admin.getByRole("link", { name: /^Admin/ }).click();
-  await admin.getByRole("link", { name: /^Manage users/ }).click();
+  await admin.getByRole("link", { name: /^Users/ }).click();
   await admin.getByRole("button", { name: "Actions for Tiago Nunes" }).click();
   await admin.getByRole("menuitem", { name: "Approve" }).click();
   await expect(admin.getByText("Tiago Nunes can now open the library.")).toBeVisible();
+  const access = admin.getByRole("dialog", { name: "Manage access for Tiago Nunes" });
+  await access.getByLabel("Iniciação").check();
+  await access.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByText("Changes saved.")).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Manage users" })).toBeFocused();
 
   await page.getByRole("button", { name: "Check again" }).click();
-  await expect(page.getByLabel("Search anything")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lindy hop: Iniciação, sessão 5" })).toBeVisible();
 });
 
 test("the language is the browser's at first, and then the one that was picked", async ({

@@ -62,12 +62,15 @@ test("a loop repeats the move until it is turned off", async ({ open }) => {
   const page = await open("sofia");
   await page.goto(video);
   await expect.poll(() => playerTime(page)).toBe(0);
+  const loop = page.getByRole("button", { name: "Loop move" });
+  await loop.click();
+  await expect(page.getByText("00:31 to 03:09")).toBeVisible();
+  await loop.click();
+
   const move = page.getByRole("button", { name: /^Go to.*Saída$/ });
   const next = page.getByRole("button", { name: /^Go to.*Estrela$/ });
   await move.click();
   await expect(move).toHaveAttribute("aria-current", "true");
-
-  const loop = page.getByRole("button", { name: "Loop move" });
   await loop.click();
   await expect(page.getByText("05:46 to 08:24")).toBeVisible();
   for (let round = 0; round < 2; round++) {
@@ -147,7 +150,22 @@ test("on a phone everything fits, and the player stays in sight above the moves"
   await page.goto(video);
   await expect.poll(() => playerTime(page)).toBe(0);
   await fits();
-  await page.getByRole("button", { name: "1.25x" }).scrollIntoViewIfNeeded();
+  await page.getByText("Kizomba: Festival de Primavera, sessão 6").last().scrollIntoViewIfNeeded();
   await expect(page.getByText("Back to library")).not.toBeInViewport();
   await expect(page.getByTitle("YouTube video player")).toBeInViewport({ ratio: 1 });
+});
+
+test("with a phone on its side, a tap on a move brings the player back", async ({ open }) => {
+  const page = await open("sofia", {
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await page.goto(video);
+  const move = page.getByRole("button", { name: /^Go to.*Estrela$/ });
+  await move.scrollIntoViewIfNeeded();
+  const player = page.getByTitle("YouTube video player");
+  await expect(player).not.toBeInViewport();
+  await move.click();
+  await expect(player).toBeInViewport({ ratio: 0.99 });
 });

@@ -30,6 +30,32 @@ test("a video that an admin adds is there for students to find", async ({ open }
   await expect(student.getByRole("button", { name: /^Go to.*01:23.*Balanço$/ })).toBeVisible();
 });
 
+test("times marked before the moves have names are not lost", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/admin/upload");
+  await page.getByLabel("YouTube video link").fill("https://youtu.be/invented-id");
+  await expect.poll(() => playerTime(page)).toBe(0);
+  for (const seconds of [83, 130]) {
+    await skipTo(page, seconds);
+    await page.getByRole("button", { name: "Add move at current time" }).click();
+  }
+  await page.getByLabel("Dance", { exact: true }).selectOption("Salsa");
+  await expect(page.getByLabel("Time of move 2")).toHaveValue("01:23");
+  const add = page.getByRole("main").getByRole("button", { name: "Add video" });
+  await expect(add).toBeDisabled();
+  for (const [number, name] of [
+    [2, "Copa"],
+    [3, "Setenta"],
+  ] as const) {
+    await page.getByRole("button", { name: "Name for each move" }).click();
+    const select = page.getByRole("combobox", { name: `Move ${number}` });
+    await expect(select).toBeFocused();
+    await select.selectOption(name);
+  }
+  await expect(page.getByText("Still needed:")).toHaveCount(0);
+  await expect(add).toBeEnabled();
+});
+
 test("editing a video keeps its class level and its event", async ({ open }) => {
   const page = await open("ana");
   await page.goto("/video/demo-video-5");
@@ -125,6 +151,7 @@ test("deleting an event warns that videos become public, and merging avoids it",
 
   await deleting.getByRole("button", { name: "Merge instead" }).click();
   const merging = admin.getByRole("dialog", { name: 'Merge "Festival de Primavera"' });
+  await expect(merging.getByRole("button", { name: "Merge" })).toBeDisabled();
   await merging.getByLabel("Merge into this event").selectOption("Festa de Verão");
   await merging.getByRole("button", { name: "Merge" }).click();
   await expect(merging).toBeHidden();
