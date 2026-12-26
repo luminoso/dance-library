@@ -66,7 +66,18 @@ function ManageUsers() {
   const count = (status: Status) => users.filter((user) => user.status === status).length;
   const rejected = count("rejected");
 
-  const approve = useWrite((user: User) => api(`/users/${user.id}/approve`, { method: "PUT" }));
+  const approval = useWrite((user: User) => api(`/users/${user.id}/approve`, { method: "PUT" }));
+  // Awaited, because callbacks passed to mutate only run for the last of several quick approvals.
+  const approve = async (user: User) => {
+    try {
+      await approval.mutateAsync(user);
+      toast.success(t("toasts.approved", { name: user.name }));
+      // An approved account sees only public videos until somebody says which classes it is for.
+      setDialog((open) => open ?? { action: "access", user });
+    } catch (failure) {
+      toast.error(t(errorKey(failure)));
+    }
+  };
 
   const actionsFor = (user: User): MenuItem[] => {
     const ask = (action: Question, label: string, Icon: typeof X): MenuItem => ({
@@ -79,15 +90,7 @@ function ManageUsers() {
       const approveItem: MenuItem = {
         label: t("manageUsers.approve"),
         icon: <Check className="size-5" aria-hidden="true" />,
-        onSelect: () =>
-          approve.mutate(user, {
-            onSuccess: () => {
-              toast.success(t("toasts.approved", { name: user.name }));
-              // An approved account sees only public videos until somebody says which classes it is for.
-              setDialog({ action: "access", user });
-            },
-            onError: (failure) => toast.error(t(errorKey(failure))),
-          }),
+        onSelect: () => void approve(user),
       };
       return user.status === "pending"
         ? [approveItem, ask("reject", t("manageUsers.reject"), X)]
@@ -277,6 +280,7 @@ function ManageUsers() {
 
       {dialog?.action === "access" && (
         <AccessDialog
+          key={dialog.user.id}
           user={dialog.user}
           classLevels={taxonomy?.classLevels.map(({ name }) => name) ?? []}
           onClose={() => setDialog(null)}
