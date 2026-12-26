@@ -40,6 +40,11 @@ app.use('/api/manage', authenticateToken, requireApproved, manageRouter);
 // Page routes (for dynamic OG meta tags)
 app.use('/video', pagesRouter);
 
+// Hosting sends a script or stylesheet it does not have here, and nothing may cache the miss under that address.
+app.use('/assets', (req, res) => {
+    res.status(404).set('Cache-Control', 'no-store').json({ message: 'Not found' });
+});
+
 // Error handling middleware (must be last)
 app.use(errorHandler);
 

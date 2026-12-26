@@ -22,6 +22,13 @@
                 }
             },
             {
+                "source": "/assets/**",
+                "run": {
+                    "serviceId": "dance-movie-gallery-server",
+                    "region": "europe-west1"
+                }
+            },
+            {
                 "source": "**",
                 "destination": "/index.html"
             }
@@ -33,24 +40,6 @@
                     {
                         "key": "Content-Type",
                         "value": "application/json"
-                    }
-                ]
-            },
-            {
-                "source": "**/*.@(js|css)",
-                "headers": [
-                    {
-                        "key": "Cache-Control",
-                        "value": "max-age=31536000"
-                    }
-                ]
-            },
-            {
-                "source": "**/*.@(jpg|jpeg|gif|png|svg|webp)",
-                "headers": [
-                    {
-                        "key": "Cache-Control",
-                        "value": "max-age=31536000"
                     }
                 ]
             }
