@@ -45,9 +45,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 
 In this order:
 
-1. Deploy 0.8.1 in full with its own `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
+1. Deploy 0.8.1 in full, with its own script: `git checkout v0.8.1`, `npm install`, `npm install --prefix server`, then `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
 2. If you never ran the YouTube title backfill, run it now, still on 0.8.1: `cd server && npx tsx scripts/backfill-youtube-titles.ts`. It is gone in 0.9.0. A video without a title also gets one the next time you save it.
-3. Move to 0.9.0, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
+3. Come back with `git checkout main`, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
 4. Fill in the new variables in `scripts/deploy.env`; `scripts/deploy.env.example` lists them. The root `.env` is now for running the server yourself, and `server/.env` is not read any more. The values of your old `.env` go here:
    - `VITE_FIREBASE_API_KEY` is `FIREBASE_API_KEY`.
    - `VITE_FIREBASE_AUTH_DOMAIN` is `FIREBASE_AUTH_DOMAIN`.
@@ -60,7 +60,8 @@ In this order:
 5. If your Cloud Run service has another name or region, change both in `firebase.json`. There is one rewrite now.
 6. Run `scripts/deploy.sh`. It takes a version instead of `server`, `web` or `all`, and without one it deploys the version in `package.json`. Cloud Run downloads the released image, so nothing is built on your computer.
    The script also replaces the Firestore rules of your project with `firestore.rules`, which refuses everybody but the server. If another app reads the same database directly, move it to a project of its own first.
-7. If you do not use `scripts/deploy.sh`, publish `firestore.rules` yourself in the Firebase console, under Firestore Database, Rules.
+7. Open the site. If a page is blank right after the update, reload it.
+8. If you do not use `scripts/deploy.sh`, publish `firestore.rules` yourself in the Firebase console, under Firestore Database, Rules.
 
 ## 0.8.1
 
