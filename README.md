@@ -145,10 +145,10 @@ npm ci
 npm run dev:demo    # website on :3000 and server on :3001, on the emulators
 npm run check       # formatting, lint, types and unit tests
 npm run test:server # server tests, on emulators of their own
-npm run test:e2e    # browser tests, on the demo
+npm run test:e2e    # browser tests, on the built site
 ```
 
-`npm run test:e2e` starts the demo by itself, so stop yours first. Before its first run, download the browser with `npx playwright install chromium`.
+`npm run test:e2e` builds the site and serves it as the image does, under its real security headers, on port 3100. YouTube is replaced by a fake player. Before its first run, download the browser with `npx playwright install chromium`. The demo may keep running, but run the server tests and the browser tests one after the other: both use ports 8282 and 9199.
 
 `scripts/test-image.sh` builds the Docker image and checks it against the emulators. It needs Linux with Docker or Podman. To use your own build with Compose, run `docker compose -f compose.yaml -f compose.build.yaml up -d --build`.
 

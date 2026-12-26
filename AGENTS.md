@@ -7,7 +7,7 @@ Dance Move Library: a members-only library of YouTube dance recordings. One pack
 - `server/`: Hono server. Node runs the TypeScript directly, there is no build. Settings are read in `env.ts`.
 - `shared/types.ts`: every type that goes over the wire.
 - `src/`: React website. File routes in `pages/`, base components in `components/ui/`, texts in `locales/`, theme in `styles.css`.
-- `tests/`: unit tests, `tests/server/` on emulators, `tests/e2e/` in a browser.
+- `tests/`: unit tests, `tests/server/` on emulators, `tests/e2e/` in a browser, with a fake YouTube. A browser test fails on any error in the console.
 - `scripts/`: demo data, image check, deploy, release notes, billing kill switch.
 - `docs/adr/`: decisions. Read the ones on your subject before you change it, and add one when you overturn it.
 
@@ -16,7 +16,7 @@ Dance Move Library: a members-only library of YouTube dance recordings. One pack
 - `npm run dev:demo`: website on 3000 and server on 3001, with invented data.
 - `npm run check`: formatting, lint, types, unit tests. Run it before every commit.
 - `npm run test:server`: after a change in `server/` or `shared/`.
-- `npm run test:e2e`: after a change in what people see. It starts the demo, so ports 3000, 3001, 8181 and 9099 must be free.
+- `npm run test:e2e`: after a change in what people see, or in the server's headers. It builds the site and serves it as the image does, on port 3100 and the emulators of `test:server`, so run one of the two at a time.
 - `scripts/test-image.sh`: after a change in `Dockerfile`, `.dockerignore`, dependencies or settings.
 
 The emulators need Java 25 or newer.
