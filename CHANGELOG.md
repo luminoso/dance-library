@@ -42,6 +42,7 @@ In this order:
    - `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` and `VITE_API_BASE_URL` are not needed.
 5. If your Cloud Run service has another name or region, change both in `firebase.json`. There is one rewrite now.
 6. Run `scripts/deploy.sh`. It takes a version instead of `server`, `web` or `all`, and without one it deploys the version in `package.json`. Cloud Run downloads the released image, so nothing is built on your computer.
+7. Check the rules of your Firestore database. They have to refuse browsers, and the README now has the text to publish.
 
 ## 0.8.1
 
