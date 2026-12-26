@@ -39,7 +39,7 @@ export const loopStep = (
   return { time: justBefore ? bounds.start : time, restart: false };
 };
 
-/** A player that has not played yet reports 0, whatever second it is going to open at. */
+/** Before it first plays, a player can report 0 although it is going to open at another second. */
 export const clockTime = (time: number, state: number, opensAt: number): number =>
   state === PLAYER.unstarted || state === PLAYER.cued ? opensAt : time;
 
