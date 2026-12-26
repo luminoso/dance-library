@@ -1,6 +1,11 @@
 import admin from 'firebase-admin';
 import { Firestore } from 'firebase-admin/firestore';
 
+// Until 0.9.0 is done this code runs on emulators only. Without this, a missing setting would reach the real project.
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    throw new Error('Set FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST, or use npm run dev:demo');
+}
+
 // No credential: the SDK uses Application Default Credentials (the Cloud Run service account,
 // or `gcloud auth application-default login` locally). Verifying ID tokens needs only the project ID.
 if (!admin.apps.length) {
