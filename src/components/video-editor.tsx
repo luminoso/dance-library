@@ -72,46 +72,50 @@ export function VideoEditor({
   };
 
   return (
-    <div className="space-y-4 lg:max-h-[55vh] lg:overflow-y-auto lg:pr-2">
-      {hasLink ? (
-        <div>
-          <p className="text-small font-medium text-ink-muted">{t("uploadForm.youtubeUrlLabel")}</p>
-          <p className={READ_ONLY_CLASS}>{`https://www.youtube.com/watch?v=${youtubeVideoId}`}</p>
-        </div>
-      ) : (
-        <div>
-          <Label htmlFor="edit-link">{t("uploadForm.youtubeUrlLabel")}</Label>
-          <Input
-            type="url"
-            id="edit-link"
-            value={link}
-            onChange={(event) => setLink(event.target.value)}
-            placeholder={t("uploadForm.youtubeUrlPlaceholder")}
-            className="mt-1 w-full"
-          />
-          {link && !youtubeVideoId && (
-            <p role="alert" className="mt-2 text-small text-error">
-              {t("uploadForm.errors.invalidUrl")}
+    <div className="lg:flex lg:min-h-0 lg:flex-col">
+      <div className="space-y-4 lg:-mx-1 lg:min-h-0 lg:overflow-y-auto lg:px-1 lg:pb-4">
+        {hasLink ? (
+          <div>
+            <p className="text-small font-medium text-ink-muted">
+              {t("uploadForm.youtubeUrlLabel")}
             </p>
-          )}
-        </div>
-      )}
-      <VideoDraftFields
-        layout="edit"
-        controls={controls}
-        player={player}
-        afterDate={
-          <>
-            <p className="mt-4 text-small font-medium text-ink-muted">
-              {t("uploadForm.durationLabel")}
-            </p>
-            <p className={`${READ_ONLY_CLASS} tabular-nums`}>
-              {formatTimestamp(video.videoLength || 0)}
-            </p>
-          </>
-        }
-      />
-      <div className="sticky bottom-0 bg-surface py-2 pt-4">
+            <p className={READ_ONLY_CLASS}>{`https://www.youtube.com/watch?v=${youtubeVideoId}`}</p>
+          </div>
+        ) : (
+          <div>
+            <Label htmlFor="edit-link">{t("uploadForm.youtubeUrlLabel")}</Label>
+            <Input
+              type="url"
+              id="edit-link"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+              placeholder={t("uploadForm.youtubeUrlPlaceholder")}
+              className="mt-1 w-full"
+            />
+            {link && !youtubeVideoId && (
+              <p role="alert" className="mt-2 text-small text-error">
+                {t("uploadForm.errors.invalidUrl")}
+              </p>
+            )}
+          </div>
+        )}
+        <VideoDraftFields
+          layout="edit"
+          controls={controls}
+          player={player}
+          afterDate={
+            <>
+              <p className="mt-4 text-small font-medium text-ink-muted">
+                {t("uploadForm.durationLabel")}
+              </p>
+              <p className={`${READ_ONLY_CLASS} tabular-nums`}>
+                {formatTimestamp(video.videoLength || 0)}
+              </p>
+            </>
+          }
+        />
+      </div>
+      <div className="sticky bottom-0 bg-surface pt-4 pb-2 lg:static lg:border-t lg:border-hairline lg:pb-0">
         <MissingFields idPrefix="edit" controls={controls} missing={missing} />
         {save.error && (
           <p role="alert" className="text-small text-error">

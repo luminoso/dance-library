@@ -5,6 +5,16 @@ export const formatDay = (
   options?: Intl.DateTimeFormatOptions,
 ): string => new Date(date).toLocaleDateString(language, { ...options, timeZone: "UTC" });
 
+/** A moment to the minute, in the time zone of whoever reads it. */
+export const formatMoment = (date: string, language: string): string =>
+  new Date(date).toLocaleString(language, {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
 /** Today where the person is, as a date field wants it. */
 export const today = (now = new Date()): string =>
   [now.getFullYear(), now.getMonth() + 1, now.getDate()]

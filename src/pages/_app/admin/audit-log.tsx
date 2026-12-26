@@ -17,6 +17,7 @@ import {
   renderAuditChanges,
   renderAuditEvent,
 } from "@/lib/audit-event";
+import { formatMoment } from "@/lib/dates";
 import { useI18n } from "@/lib/i18n";
 import { useTitle } from "@/lib/page";
 import { auditQuery } from "@/lib/queries";
@@ -207,11 +208,13 @@ function AuditLog() {
                       .slice((page - 1) * PER_PAGE, page * PER_PAGE)
                       .map(({ event, text, changes, group }) => (
                         <tr key={event.id} className={`${ROW_CLASS} align-top text-small`}>
-                          <td className={`${CELL_CLASS} text-ink-muted tabular-nums`}>
-                            {new Date(event.timestamp).toLocaleString(language)}
+                          <td
+                            className={`${CELL_CLASS} text-ink-muted tabular-nums md:whitespace-nowrap`}
+                          >
+                            {formatMoment(event.timestamp, language)}
                             <span className="block text-ink md:hidden">{event.userName}</span>
                           </td>
-                          <td className={`${CELL_CLASS} text-ink max-md:hidden`}>
+                          <td className={`${CELL_CLASS} whitespace-nowrap text-ink max-md:hidden`}>
                             {event.userName}
                           </td>
                           <td className={`${CELL_CLASS} max-md:hidden`}>

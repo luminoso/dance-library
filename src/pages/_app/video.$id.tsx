@@ -44,6 +44,9 @@ const NO_MOVES: Move[] = [];
 const LAYOUT_CLASS =
   "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8";
 const SIDE_CLASS = "p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1";
+// As tall as the tallest player (PAGE_CLASS), so Save is on the screen from the start, and stays there when the page scrolls.
+const EDIT_CLASS =
+  "lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100svh-185px)] lg:flex-col lg:self-start";
 // 185px = header 73 + py-8 top 32 + back row 24 + mb-6 24 + bottom 32; 24rem = 22rem moves column + 2rem gap; 48px = wide's side padding
 const PAGE_CLASS = "wide py-8 lg:max-w-[min(1536px,calc((100svh-185px)*16/9+24rem+48px))]";
 // A library card's thumbnail morphs into this frame (view-transition-name: player). Below lg it runs edge to edge and
@@ -138,7 +141,7 @@ function VideoPage() {
           </div>
           {video ? (
             <>
-              <Panel className={SIDE_CLASS}>
+              <Panel className={`${SIDE_CLASS} ${isEditing ? EDIT_CLASS : ""}`}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
                   <h2 className="text-h3 text-ink">
                     {t(isEditing ? "videoPlayer.editingTitle" : "videoPlayer.movesTitle")}

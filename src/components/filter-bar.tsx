@@ -35,7 +35,7 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
 
   return (
     <search className="block border-b border-hairline bg-surface py-4">
-      <div className="wide">
+      <div className="relative wide">
         <div className="grid grid-cols-2 items-end gap-4 lg:grid-cols-6">
           <div className="col-span-2">
             <Label look="filter" htmlFor="filter-search">
@@ -156,7 +156,8 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
             </Select>
           </div>
         </div>
-        <div className="mt-4 flex justify-between gap-4 lg:justify-end">
+        {/* From lg, Clear filters sits on the line of the labels, so it takes no row and moves no field. */}
+        <div className="mt-4 flex justify-between gap-4 lg:absolute lg:-top-1 lg:right-6 lg:mt-0">
           <Button
             variant="secondary"
             size="sm"
@@ -164,17 +165,21 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
             aria-expanded={showsMore}
             onClick={() => setShowsMore(!showsMore)}
           >
-            {inUse > 0 ? `${t("filter.moreFilters")} (${inUse})` : t("filter.moreFilters")}
+            {showsMore
+              ? t("filter.fewerFilters")
+              : t("filter.moreFilters") + (inUse > 0 ? ` (${inUse})` : "")}
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className={isFiltered(search) || search.sort ? "" : "max-lg:hidden"}
-            icon={<RotateCcw className="size-5" />}
-            onClick={onReset}
-          >
-            {t("filter.reset")}
-          </Button>
+          {(isFiltered(search) || search.sort) && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="lg:h-6 lg:gap-1 lg:border-0 lg:p-0 lg:text-micro lg:font-medium lg:text-ink-muted lg:hover:text-ink lg:hover:underline"
+              icon={<RotateCcw className="size-5 lg:hidden xl:block xl:size-4" />}
+              onClick={onReset}
+            >
+              {t("filter.reset")}
+            </Button>
+          )}
         </div>
       </div>
     </search>
@@ -213,7 +218,7 @@ function SearchField({ q, onSearch }: { q: string; onSearch: (q: string | undefi
       <Input
         id="filter-search"
         look="filter"
-        className="w-full pl-12"
+        className="block w-full pl-12"
         active={Boolean(q)}
         placeholder={t("filter.searchPlaceholder")}
         autoComplete="off"
