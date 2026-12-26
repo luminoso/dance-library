@@ -1,0 +1,16 @@
+# The README says how to set it up. Never run two copies: each keeps its own list of the videos.
+name: dance-library
+
+services:
+  dance-library:
+    image: ${IMAGE:-ghcr.io/luminoso/dance-library:latest}
+    container_name: dance-library
+    env_file: .env
+    environment:
+      - PORT=8080
+      - GOOGLE_APPLICATION_CREDENTIALS=/run/google-credentials.json
+    volumes:
+      - ${GOOGLE_CREDENTIALS_FILE:?Set GOOGLE_CREDENTIALS_FILE in .env}:/run/google-credentials.json:ro
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    restart: unless-stopped
