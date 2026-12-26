@@ -63,20 +63,9 @@ In the [Firebase console](https://console.firebase.google.com):
 
 ### Close the database to browsers
 
-The web app's settings are public: every visitor's browser gets them. With them, anybody can sign in with Google and talk to Firestore without going through this server, so the database itself has to refuse. Only the server needs access, and these rules do not apply to it. In the console, under Firestore Database, Rules, publish exactly this:
+The web app's settings are public: every visitor's browser gets them. With them, anybody can sign in with Google and talk to Firestore without going through this server, so the database itself has to refuse. Only the server needs access, and rules do not apply to it. [`firestore.rules`](firestore.rules) refuses everything else.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-```
-
-Check this on an existing project too. With open rules, anybody can read every name and email address and make themselves an admin.
+`scripts/deploy.sh` publishes that file every time it runs. If you run the image on your own machine, do it once by hand: in the console, under Firestore Database, Rules, replace what is there with the file's content and press Publish. Check this on an existing project too. With open rules, anybody can read every name and email address and make themselves an admin.
 
 ### Give the server access
 
@@ -119,7 +108,7 @@ Before you invite people, read the privacy policy and the terms of service at `/
 
 ## Deploy to Cloud Run and Firebase Hosting
 
-`scripts/deploy.sh` puts the released image on Cloud Run and points Firebase Hosting at it. Nothing is built or uploaded from your computer. It needs the `gcloud` CLI, Node.js and a project on the Blaze plan, which Cloud Run requires.
+`scripts/deploy.sh` puts the released image on Cloud Run, points Firebase Hosting at it and publishes `firestore.rules`. Nothing is built on your computer. It needs the `gcloud` CLI, Node.js and a project on the Blaze plan, which Cloud Run requires.
 
 Once per project:
 
@@ -135,9 +124,11 @@ scripts/deploy.sh          # the version in package.json
 scripts/deploy.sh 0.9.0    # or another one
 ```
 
-It checks the live site and your logins, deploys the image, asks the new service for its version, and only then deploys Hosting. The first time, `gcloud` asks whether to allow unauthenticated invocations. Answer yes: Hosting calls the service without signing in, and the library checks who is there by itself.
+It checks the live site and your logins, deploys the image, asks the new service for its version, and only then deploys Hosting and the Firestore rules. The first time, `gcloud` asks whether to allow unauthenticated invocations. Answer yes: Hosting calls the service without signing in, and the library checks who is there by itself.
 
 The script keeps the service at one instance, for the same reason that you run one container.
+
+The rules it publishes replace the ones your Firebase project has, and they refuse every browser and phone. If another app reads the same Firestore database directly, that app stops working, so give the library a project of its own.
 
 ### Billing kill switch
 

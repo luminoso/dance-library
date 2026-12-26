@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Puts a released image on Cloud Run and points Firebase Hosting at it. Nothing is built or uploaded from here.
+# Puts a released image on Cloud Run, points Firebase Hosting at it and closes Firestore to browsers. Nothing is
+# built here, and only firebase.json, hosting/ and firestore.rules are uploaded.
 # Usage: scripts/deploy.sh [version], by default the version in package.json.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -78,7 +79,8 @@ if [ "$RUNNING" != "${VERSION%%-*}" ]; then
   exit 1
 fi
 
-echo "Deploying Firebase Hosting"
-"${FIREBASE[@]}" deploy --only hosting --project "$GCP_PROJECT"
+# Replaces the rules the project has. The service is not affected: rules do not apply to it.
+echo "Deploying Firebase Hosting and the Firestore rules"
+"${FIREBASE[@]}" deploy --only hosting,firestore:rules --project "$GCP_PROJECT"
 
 echo "Done. $CLIENT_URL runs $VERSION"

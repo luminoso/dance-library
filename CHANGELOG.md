@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 - When the database cannot be reached, the server says so within seconds and does not sign people out.
 - The audit log keeps the ID of whoever made a change, records a new date only when the day is another one, and no longer lists sign-outs of people who were never approved.
 - Every page carries a content security policy, and one account can sign in and out 30 times a minute at most.
+- Deployers: the rules that close Firestore to browsers are now a file, `firestore.rules`, and `scripts/deploy.sh` publishes it together with Hosting. It replaces the rules your project has.
 - Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
 
 ### Fixed
@@ -54,7 +55,8 @@ In this order:
    - `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` and `VITE_API_BASE_URL` are not needed.
 5. If your Cloud Run service has another name or region, change both in `firebase.json`. There is one rewrite now.
 6. Run `scripts/deploy.sh`. It takes a version instead of `server`, `web` or `all`, and without one it deploys the version in `package.json`. Cloud Run downloads the released image, so nothing is built on your computer.
-7. Check the rules of your Firestore database. They have to refuse browsers, and the README now has the text to publish.
+   The script also replaces the Firestore rules of your project with `firestore.rules`, which refuses everybody but the server. If another app reads the same database directly, move it to a project of its own first.
+7. If you do not use `scripts/deploy.sh`, publish `firestore.rules` yourself in the Firebase console, under Firestore Database, Rules.
 
 ## 0.8.1
 
