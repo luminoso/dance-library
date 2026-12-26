@@ -29,3 +29,13 @@ export function canView(viewer: Viewer | null | undefined, video: VideoAccess): 
 export function canRead(viewer: Viewer | null | undefined, video: VideoAccess): boolean {
     return viewer ? canView(viewer, video) : isPublic(video);
 }
+
+/** The Videos carrying a Category that are Public once it is replaced; an empty value deletes it. */
+export function becomePublic<T extends VideoAccess>(videos: T[], field: keyof VideoAccess, value: string): T[] {
+    return videos.filter(video => isPublic({ ...video, [field]: value }));
+}
+
+/** Follows a Class level that was renamed, merged or, with an empty value, deleted. */
+export function replaceClassLevel(allowed: string[], from: string, to: string): string[] {
+    return [...new Set(allowed.map(level => (level === from ? to : level)))].filter(Boolean);
+}

@@ -9,11 +9,11 @@ router.use(requireAdmin);
 
 /**
  * PUT /api/manage/tags/rename
- * Rename a tag (dance or move)
+ * Rename a tag (dance or move). A move takes an optional dance and then changes only that dance's videos.
  */
 router.put('/tags/rename', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { tagType, oldName, newName } = req.body;
+        const { tagType, oldName, newName, dance } = req.body;
         const adminUser = (req as any).user;
 
         if (!tagType || !oldName || !newName) {
@@ -25,7 +25,7 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
         if (tagType === 'dance') {
             affectedCount = await videoService.renameTag('dance', oldName, newName);
         } else if (tagType === 'move') {
-            affectedCount = await videoService.renameTag('move', oldName, newName);
+            affectedCount = await videoService.renameTag('move', oldName, newName, dance);
         } else {
             return res.status(400).json({ message: 'Invalid tag type' });
         }
@@ -33,7 +33,7 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
         await auditService.log({
             user_name: adminUser.name,
             kind: 'renamedTag',
-            operands: { tagType, oldName, newName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves' }
+            operands: { tagType, oldName, newName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves', ...(tagType === 'move' && dance && { dance }) }
         });
 
         res.json({ affectedCount });
@@ -44,11 +44,11 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
 
 /**
  * POST /api/manage/tags/merge
- * Merge one tag into another
+ * Merge one tag into another. A move takes an optional dance, as in rename.
  */
 router.post('/tags/merge', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { tagType, sourceName, targetName } = req.body;
+        const { tagType, sourceName, targetName, dance } = req.body;
         const adminUser = (req as any).user;
 
         if (!tagType || !sourceName || !targetName) {
@@ -60,7 +60,7 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
         if (tagType === 'dance') {
             affectedCount = await videoService.renameTag('dance', sourceName, targetName);
         } else if (tagType === 'move') {
-            affectedCount = await videoService.renameTag('move', sourceName, targetName);
+            affectedCount = await videoService.renameTag('move', sourceName, targetName, dance);
         } else {
             return res.status(400).json({ message: 'Invalid tag type' });
         }
@@ -68,7 +68,7 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
         await auditService.log({
             user_name: adminUser.name,
             kind: 'mergedTag',
-            operands: { tagType, sourceName, targetName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves' }
+            operands: { tagType, sourceName, targetName, affectedCount, affectedUnit: tagType === 'dance' ? 'videos' : 'moves', ...(tagType === 'move' && dance && { dance }) }
         });
 
         res.json({ affectedCount });
@@ -79,11 +79,12 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
 
 /**
  * DELETE /api/manage/tags/:type/:name
- * Delete a tag
+ * Delete a tag. A move takes an optional ?dance=, as in rename.
  */
 router.delete('/tags/:type/:name', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { type, name } = req.params;
+        const dance = req.query.dance as string | undefined;
         const adminUser = (req as any).user;
 
         let affectedCount = 0;
@@ -91,7 +92,7 @@ router.delete('/tags/:type/:name', async (req: Request, res: Response, next: Nex
         if (type === 'dance') {
             affectedCount = await videoService.deleteTag('dance', name);
         } else if (type === 'move') {
-            affectedCount = await videoService.deleteTag('move', name);
+            affectedCount = await videoService.deleteTag('move', name, dance);
         } else {
             return res.status(400).json({ message: 'Invalid tag type' });
         }
@@ -99,7 +100,7 @@ router.delete('/tags/:type/:name', async (req: Request, res: Response, next: Nex
         await auditService.log({
             user_name: adminUser.name,
             kind: 'deletedTag',
-            operands: { tagType: type, tagName: name, affectedCount, affectedUnit: type === 'dance' ? 'videos' : 'moves' }
+            operands: { tagType: type, tagName: name, affectedCount, affectedUnit: type === 'dance' ? 'videos' : 'moves', ...(type === 'move' && dance && { dance }) }
         });
 
         res.json({ affectedCount });
@@ -180,21 +181,23 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
 
 /**
  * DELETE /api/manage/categories/:type/:name
- * Delete a category (sets to empty string, doesn't delete videos)
+ * Delete a category (sets to empty string, doesn't delete videos). Answers 409 with the number of videos
+ * that would become public, unless ?makePublic=true.
  */
 router.delete('/categories/:type/:name', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { type, name } = req.params;
         const adminUser = (req as any).user;
 
-        let affectedCount = 0;
-
-        if (type === 'class') {
-            affectedCount = await videoService.deleteCategory('class', name);
-        } else if (type === 'event') {
-            affectedCount = await videoService.deleteCategory('event', name);
-        } else {
+        if (type !== 'class' && type !== 'event') {
             return res.status(400).json({ message: 'Invalid category type' });
+        }
+
+        const makePublic = req.query.makePublic === 'true';
+        const { affectedCount, becomesPublic } = await videoService.deleteCategory(type, name, makePublic);
+
+        if (becomesPublic > 0 && !makePublic) {
+            return res.status(409).json({ message: 'Deleting this category would make videos public', becomesPublic });
         }
 
         await auditService.log({

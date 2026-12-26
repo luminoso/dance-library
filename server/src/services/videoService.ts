@@ -1,5 +1,6 @@
-import { db, collections, generateId, serverTimestamp, getBatch } from '../db/firestore';
+import { db, collections, generateId, serverTimestamp, getBatch, runTransaction } from '../db/firestore';
 import { cached } from '../utils/ttlCache';
+import { becomePublic, replaceClassLevel } from './visibility';
 
 // Type definitions
 export interface DanceMove {
@@ -178,137 +179,104 @@ export class VideoService {
         );
     }, 15 * 60 * 1000);
 
-    /**
-     * Rename a tag (dance name or move name) across all videos
-     */
-    async renameTag(tagType: 'dance' | 'move', oldName: string, newName: string): Promise<number> {
+    // One transaction, so a change that fails part way leaves every Video as it was.
+    // shortcut: Firestore caps a request at 10 MiB, tens of thousands of writes; split it when a school gets near that.
+    private async write<T>(change: (tx: FirebaseFirestore.Transaction) => Promise<T>): Promise<T> {
         try {
-            let count = 0;
-
-            if (tagType === 'dance') {
-                const snapshot = await this.collection.where('dance_name', '==', oldName).get();
-                const batch = getBatch();
-
-                snapshot.docs.forEach(doc => {
-                    batch.update(doc.ref, { dance_name: newName, updated_at: serverTimestamp() });
-                    count++;
-                });
-
-                if (count > 0) await batch.commit();
-            } else {
-                // For moves, we need to iterate through all videos
-                const snapshot = await this.collection.get();
-
-                for (const doc of snapshot.docs) {
-                    const movesSnapshot = await doc.ref.collection('moves').where('name', '==', oldName).get();
-
-                    if (!movesSnapshot.empty) {
-                        const batch = getBatch();
-                        movesSnapshot.docs.forEach(moveDoc => {
-                            batch.update(moveDoc.ref, { name: newName });
-                            count++;
-                        });
-                        batch.update(doc.ref, { updated_at: serverTimestamp() });
-                        await batch.commit();
-                    }
-                }
-            }
-
-            return count;
+            return await runTransaction(change);
         } finally {
             this.cache.clear();
         }
     }
 
     /**
-     * Delete a tag
+     * Find the videos a move is tagged in, in one dance or in all of them
      */
-    async deleteTag(tagType: 'dance' | 'move', name: string): Promise<number> {
-        try {
-            let count = 0;
-
-            if (tagType === 'dance') {
-                // Delete all videos with this dance name
-                const snapshot = await this.collection.where('dance_name', '==', name).get();
-
-                for (const doc of snapshot.docs) {
-                    await this.delete(doc.id);
-                    count++;
-                }
-            } else {
-                // Remove move from all videos
-                const snapshot = await this.collection.get();
-
-                for (const doc of snapshot.docs) {
-                    const movesSnapshot = await doc.ref.collection('moves').where('name', '==', name).get();
-
-                    if (!movesSnapshot.empty) {
-                        const batch = getBatch();
-                        movesSnapshot.docs.forEach(moveDoc => {
-                            batch.delete(moveDoc.ref);
-                            count++;
-                        });
-
-                        // Update video's move count
-                        const remainingCount = (await doc.ref.collection('moves').get()).size - movesSnapshot.size;
-                        batch.update(doc.ref, {
-                            number_of_moves: remainingCount,
-                            updated_at: serverTimestamp()
-                        });
-
-                        await batch.commit();
-                    }
-                }
-            }
-
-            return count;
-        } finally {
-            this.cache.clear();
-        }
+    // Asked per Video, because a collection group query needs an index this project does not deploy.
+    private async findMove(tx: FirebaseFirestore.Transaction, name: string, dance?: string) {
+        const videos = await tx.get(dance === undefined ? this.collection : this.collection.where('dance_name', '==', dance));
+        const found = await Promise.all(videos.docs.map(async ({ ref }) => ({
+            ref,
+            moves: (await tx.get(ref.collection('moves').where('name', '==', name))).docs,
+        })));
+        return found.filter(({ moves }) => moves.length > 0);
     }
 
     /**
-     * Rename a category
+     * Rename a tag (dance name or move name) across all videos; a move can be limited to one dance
+     */
+    async renameTag(tagType: 'dance' | 'move', oldName: string, newName: string, dance?: string): Promise<number> {
+        return this.write(async tx => {
+            if (tagType === 'dance') {
+                const videos = await tx.get(this.collection.where('dance_name', '==', oldName));
+                videos.docs.forEach(({ ref }) => tx.update(ref, { dance_name: newName, updated_at: serverTimestamp() }));
+                return videos.size;
+            }
+
+            const found = await this.findMove(tx, oldName, dance);
+            for (const { ref, moves } of found) {
+                moves.forEach(move => tx.update(move.ref, { name: newName }));
+                tx.update(ref, { updated_at: serverTimestamp() });
+            }
+            return found.reduce((count, { moves }) => count + moves.length, 0);
+        });
+    }
+
+    /**
+     * Delete a tag: a dance takes its videos with it, a move leaves them and can be limited to one dance
+     */
+    async deleteTag(tagType: 'dance' | 'move', name: string, dance?: string): Promise<number> {
+        return this.write(async tx => {
+            if (tagType === 'dance') {
+                const videos = await tx.get(this.collection.where('dance_name', '==', name));
+                const moves = await Promise.all(videos.docs.map(({ ref }) => tx.get(ref.collection('moves'))));
+                for (const { ref } of [...moves.flatMap(({ docs }) => docs), ...videos.docs]) tx.delete(ref);
+                return videos.size;
+            }
+
+            const found = await this.findMove(tx, name, dance);
+            const totals = await Promise.all(found.map(async ({ ref }) => (await tx.get(ref.collection('moves'))).size));
+            found.forEach(({ ref, moves }, index) => {
+                moves.forEach(move => tx.delete(move.ref));
+                tx.update(ref, { number_of_moves: totals[index] - moves.length, updated_at: serverTimestamp() });
+            });
+            return found.reduce((count, { moves }) => count + moves.length, 0);
+        });
+    }
+
+    /**
+     * Rename a category, or merge it into an existing one
      */
     async renameCategory(categoryType: 'class' | 'event', oldName: string, newName: string): Promise<number> {
-        try {
-            const field = categoryType === 'class' ? 'class_level' : 'event';
-            const snapshot = await this.collection.where(field, '==', oldName).get();
-
-            if (snapshot.empty) return 0;
-
-            const batch = getBatch();
-            snapshot.docs.forEach(doc => {
-                batch.update(doc.ref, { [field]: newName, updated_at: serverTimestamp() });
-            });
-
-            await batch.commit();
-            return snapshot.size;
-        } finally {
-            this.cache.clear();
-        }
+        return (await this.replaceCategory(categoryType, oldName, newName, false)).affectedCount;
     }
 
     /**
-     * Delete a category
+     * Delete a category. Changes nothing when that would make videos public, unless makePublic is set.
      */
-    async deleteCategory(categoryType: 'class' | 'event', name: string): Promise<number> {
-        try {
+    async deleteCategory(categoryType: 'class' | 'event', name: string, makePublic: boolean) {
+        return this.replaceCategory(categoryType, name, '', makePublic);
+    }
+
+    // A Class level is also a name in each User's Access, so both change in the same write.
+    private async replaceCategory(categoryType: 'class' | 'event', from: string, to: string, makePublic: boolean) {
+        return this.write(async tx => {
             const field = categoryType === 'class' ? 'class_level' : 'event';
-            const snapshot = await this.collection.where(field, '==', name).get();
+            const videos = await tx.get(this.collection.where(field, '==', from));
+            const users = categoryType === 'class'
+                ? (await tx.get(db.collection(collections.users).where('allowed_classes', 'array-contains', from))).docs
+                : [];
 
-            if (snapshot.empty) return 0;
+            const becomesPublic = becomePublic(videos.docs.map(doc => doc.data()), field, to).length;
+            if (becomesPublic > 0 && !makePublic) return { affectedCount: 0, becomesPublic };
 
-            const batch = getBatch();
-            snapshot.docs.forEach(doc => {
-                batch.update(doc.ref, { [field]: '', updated_at: serverTimestamp() });
-            });
-
-            await batch.commit();
-            return snapshot.size;
-        } finally {
-            this.cache.clear();
-        }
+            videos.docs.forEach(({ ref }) => tx.update(ref, { [field]: to, updated_at: serverTimestamp() }));
+            users.forEach(user => tx.update(user.ref, {
+                allowed_classes: replaceClassLevel(user.get('allowed_classes'), from, to),
+                updated_at: serverTimestamp(),
+            }));
+            return { affectedCount: videos.size, becomesPublic };
+        });
     }
 }
 
