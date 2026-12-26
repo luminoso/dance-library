@@ -1,0 +1,72 @@
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+} from "@playwright/test";
+import { fakeYouTube } from "./youtube.ts";
+
+export { expect };
+
+type Person = "ana" | "joao" | "rui" | "sofia" | "tiago" | "ines" | "marta";
+type OpenOptions = BrowserContextOptions & {
+  /** What the browser reports because the test makes it happen, such as a refused request. */
+  expected?: RegExp;
+};
+
+/** Picks a person in the emulator's Google window. */
+export async function signInWithGoogle(page: Page, person: Person) {
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  const popup = await opened;
+  // A click that comes before both windows finish loading is lost.
+  await Promise.all([page.waitForLoadState("networkidle"), popup.waitForLoadState("networkidle")]);
+  await popup.getByText(`${person}@example.com`).click();
+}
+
+type State = Awaited<ReturnType<BrowserContext["storageState"]>>;
+const signedIn = new Map<Person, State>();
+
+export const test = base.extend<{
+  /** A browser of its own for one person, or for a guest, on the library's home page. */
+  open: (person: Person | "guest", options?: OpenOptions) => Promise<Page>;
+}>({
+  open: async ({ browser }, provide) => {
+    const contexts: BrowserContext[] = [];
+    const problems: string[] = [];
+
+    const newPage = async ({ expected, ...options }: OpenOptions = {}) => {
+      const context = await browser.newContext(options);
+      contexts.push(context);
+      await fakeYouTube(context);
+      const page = await context.newPage();
+      // Chromium also writes what the content security policy blocks to the console.
+      page.on("console", (message) => {
+        const line = `${message.text()} ${message.location().url}`;
+        if (["error", "warning"].includes(message.type()) && !expected?.test(line)) {
+          problems.push(line);
+        }
+      });
+      page.on("pageerror", (error) => void problems.push(String(error)));
+      return page;
+    };
+
+    await provide(async (person, options) => {
+      if (person !== "guest" && !signedIn.has(person)) {
+        const page = await newPage();
+        await page.goto("/");
+        await signInWithGoogle(page, person);
+        await expect(page.getByRole("heading", { name: "Sign in to the library" })).toBeHidden();
+        signedIn.set(person, await page.context().storageState({ indexedDB: true }));
+      }
+      const storageState = person === "guest" ? undefined : signedIn.get(person);
+      const page = await newPage({ storageState, ...options });
+      await page.goto("/");
+      return page;
+    });
+
+    await Promise.all(contexts.map((context) => context.close()));
+    expect(problems, "errors and warnings in the browser's console").toEqual([]);
+  },
+});

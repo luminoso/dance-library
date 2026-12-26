@@ -1,16 +1,40 @@
-import { expect, test } from "@playwright/test";
+import { expect, signInWithGoogle, test } from "./library.ts";
 
-test("a demo user signs in through the Google popup and sees the library", async ({ page }) => {
-  await page.route(/youtube\.com|ytimg\.com/, (route) => route.abort());
-  await page.goto("/");
+test("somebody new waits, checks again, and gets in once an admin approves", async ({ open }) => {
+  const page = await open("guest");
+  await expect(page.getByRole("heading", { name: "Sign in to the library" })).toBeVisible();
+  await signInWithGoogle(page, "tiago");
+  await expect(
+    page.getByRole("heading", { name: "Your account is waiting for approval" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText("Your account is still waiting for approval.")).toBeVisible();
 
-  const opened = page.waitForEvent("popup");
-  await page.getByRole("button", { name: /Google/ }).click();
-  const popup = await opened;
-  // A click that comes before both windows finish loading is lost.
-  await Promise.all([page.waitForLoadState("networkidle"), popup.waitForLoadState("networkidle")]);
-  await popup.getByText("ana@example.com").click();
+  const admin = await open("ana");
+  await admin.getByRole("link", { name: /^Admin/ }).click();
+  await admin.getByRole("link", { name: /^Manage users/ }).click();
+  await admin.getByRole("button", { name: "Actions for Tiago Nunes" }).click();
+  await admin.getByRole("menuitem", { name: "Approve" }).click();
+  await expect(admin.getByText("Tiago Nunes can now open the library.")).toBeVisible();
 
-  await expect(page.getByText("Ana Duarte").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /Lindy hop/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByLabel("Search anything")).toBeVisible();
+});
+
+test("the language is the browser's at first, and then the one that was picked", async ({
+  open,
+}) => {
+  const portuguese = await open("guest", { locale: "pt-PT" });
+  await expect(
+    portuguese.getByRole("heading", { name: "Inicie sessão na biblioteca" }),
+  ).toBeVisible();
+
+  const page = await open("guest");
+  await expect(page.getByRole("heading", { name: "Sign in to the library" })).toBeVisible();
+  await page.getByRole("button", { name: "PT" }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Inicie sessão na biblioteca" })).toBeVisible();
+  await page.getByRole("link", { name: "Política de privacidade" }).click();
+  await expect(page.getByRole("heading", { name: "Política de privacidade" })).toBeVisible();
+  await expect(page).toHaveTitle(/^Política de privacidade/);
 });

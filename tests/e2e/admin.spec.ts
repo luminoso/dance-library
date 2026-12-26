@@ -1,0 +1,92 @@
+import { expect, test } from "./library.ts";
+import { playerTime, skipTo } from "./youtube.ts";
+
+test("a video that an admin adds is there for students to find", async ({ open }) => {
+  const admin = await open("ana");
+  await admin.getByRole("link", { name: "Add video" }).click();
+  await expect(admin.getByText("Still needed:")).toContainText("YouTube video link");
+  // YouTube has no video with this ID, so the title is the dance, with and without a network.
+  await admin.getByLabel("YouTube video link").fill("https://youtube.com/shorts/invented-id");
+  await expect(admin.getByText("10:00")).toBeVisible();
+  await admin.getByLabel("Dance", { exact: true }).selectOption("Add a new dance");
+  await admin.getByLabel("Name of the new dance").fill("Forró");
+  await expect(admin.getByText(/^Every approved user will see this video/)).toBeVisible();
+  await admin.getByRole("combobox", { name: "Move 1" }).selectOption("Add a new move");
+  await admin.getByLabel("Name of new move 1").fill("Balanço");
+  await expect.poll(() => playerTime(admin)).toBe(0);
+  await skipTo(admin, 83);
+  await admin.getByRole("button", { name: /^Now: .* move 1$/ }).click();
+  await expect(admin.getByLabel("Time of move 1")).toHaveValue("01:23");
+  await admin.getByRole("main").getByRole("button", { name: "Add video" }).click();
+  await expect(admin.getByText("Video added.")).toBeVisible();
+  await expect(admin.getByRole("button", { name: /^Go to.*01:23.*Balanço$/ })).toBeVisible();
+
+  const student = await open("rui");
+  await student.getByLabel("Search anything").fill("balanço");
+  await expect(student.getByRole("article")).toHaveCount(1);
+  await student.getByRole("link", { name: "Forró" }).click();
+  await expect(student.getByRole("heading", { level: 1, name: "Forró" })).toBeAttached();
+  await expect(student.getByRole("button", { name: /^Go to.*01:23.*Balanço$/ })).toBeVisible();
+});
+
+test("editing a video keeps its class level and its event", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/video/demo-video-5");
+  const categories = page.getByText("Class level: Iniciação · Event: Festa de Verão");
+  await expect(categories).toBeVisible();
+  await page.getByRole("button", { name: "Edit video" }).click();
+  await expect(page.getByLabel("Class level")).toHaveValue("Iniciação");
+  await expect(page.getByLabel("Event")).toHaveValue("Festa de Verão");
+  await page.getByLabel("Description (optional)").fill("Levar sapatos de sola lisa.");
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("Levar sapatos de sola lisa.")).toBeVisible();
+  await expect(categories).toBeVisible();
+});
+
+test("renaming a class level keeps the access of its students", async ({ open }) => {
+  const student = await open("sofia");
+  await student.goto("/video/demo-video-3");
+  await expect(student.getByText("Class level: Avançado", { exact: false })).toBeVisible();
+
+  const admin = await open("ana");
+  await admin.goto("/admin/manage-categories");
+  await admin.getByRole("button", { name: "Rename: Avançado" }).click();
+  const dialog = admin.getByRole("dialog", { name: 'Rename "Avançado"' });
+  await dialog.getByLabel("New class level name").fill("Terceiro ano");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(admin.getByRole("button", { name: "Rename: Terceiro ano" })).toBeVisible();
+
+  await student.reload();
+  await expect(student.getByText("Class level: Terceiro ano", { exact: false })).toBeVisible();
+});
+
+test("deleting an event warns that videos become public, and merging avoids it", async ({
+  open,
+}) => {
+  const admin = await open("ana", { expected: /status of 409 .*\/api\/manage\/categories\/event/ });
+  await admin.goto("/admin/manage-categories");
+  await admin.getByRole("tab", { name: "Events" }).click();
+  await admin.getByRole("button", { name: "Delete: Festival de Primavera" }).click();
+  const deleting = admin.getByRole("dialog", { name: 'Delete "Festival de Primavera"?' });
+  await deleting.getByRole("button", { name: "Delete" }).click();
+  await expect(deleting.getByText(/^5 videos have no other category/)).toBeVisible();
+  await expect(deleting.getByRole("button", { name: "Delete" })).toBeDisabled();
+
+  await deleting.getByRole("button", { name: "Merge instead" }).click();
+  const merging = admin.getByRole("dialog", { name: 'Merge "Festival de Primavera"' });
+  await merging.getByLabel("Merge into this event").selectOption("Festa de Verão");
+  await merging.getByRole("button", { name: "Merge" }).click();
+  await expect(merging).toBeHidden();
+  await expect(admin.getByText("Festa de Verão")).toBeVisible();
+  await expect(admin.getByText("Festival de Primavera")).toHaveCount(0);
+
+  // One of the five. Rui has no access to events.
+  const student = await open("rui", { expected: /status of 404 .*demo-video-4$/ });
+  await student.goto("/video/demo-video-4");
+  await expect(student.getByRole("heading", { name: "Video not found" })).toBeVisible();
+});
