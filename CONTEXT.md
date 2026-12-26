@@ -73,7 +73,7 @@ The Videos a Viewer may see, narrowed by their Filter and shown a page at a time
 _Avoid_: gallery, list, feed
 
 **Filter**:
-The Viewer's current query over the Library: free text, Dance, Move, date window, Category and sort order.
+The Viewer's current query over the Library: free text, Dance, Move, Category and sort order.
 
 **Facets**:
 The Taxonomy with a count per option, computed under every part of the Filter except the option's own dimension.

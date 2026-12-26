@@ -1,20 +1,32 @@
 # Changelog
 
-## 0.9.0
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
-- `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
-- Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
+## [0.9.0] - 2026-12-26
+
+### Added
+
 - The library is one Docker image, `ghcr.io/luminoso/dance-library`, that serves both the website and its API. It reads every setting when it starts and stops with a list of names if one is missing. `compose.yaml` and `.env.example` run it on your own machine; `compose.build.yaml` builds it from the source.
+- `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
 - A new installation can name its first admin: set `ADMIN_EMAIL`, and whoever signs in with that Google address becomes an admin while the library has none.
+
+### Changed
+
+- When the database cannot be reached, the server says so within seconds and does not sign people out.
+- The audit log keeps the ID of whoever made a change, records a new date only when the day is another one, and no longer lists sign-outs of people who were never approved.
+- Every page carries a content security policy, and one account can sign in and out 30 times a minute at most.
+- Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
+
+### Fixed
+
 - Two admins can no longer remove each other at the same moment and leave the library without one.
 - Manage users lists everybody, also accounts from before the library recorded when they were created.
-- When the database cannot be reached, the server says so within seconds and does not sign people out.
 - Videos whose class date was stored in an old format now sort by that date instead of last.
-- The audit log keeps the ID of whoever made a change, records a new date only when the day is another one, and no longer lists sign-outs of people who were never approved.
 - Two people saving the same video at once no longer mix their moves.
-- Every page carries a content security policy, and one account can sign in and out 30 times a minute at most.
 
-To move from 0.8.x, in this order:
+### Upgrading from 0.8
+
+In this order:
 
 1. Deploy 0.8.1 in full with its own `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
 2. If you never ran the YouTube title backfill, run it now, still on 0.8.1: `cd server && npx tsx scripts/backfill-youtube-titles.ts`. It is gone in 0.9.0. A video without a title also gets one the next time you save it.
@@ -30,6 +42,7 @@ To move from 0.8.x, in this order:
    - `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` and `VITE_API_BASE_URL` are not needed.
 5. If your Cloud Run service has another name or region, change both in `firebase.json`. There is one rewrite now.
 6. Run `scripts/deploy.sh`. It takes a version instead of `server`, `web` or `all`, and without one it deploys the version in `package.json`. Cloud Run downloads the released image, so nothing is built on your computer.
+7. Check the rules of your Firestore database. They have to refuse browsers, and the README now has the text to publish.
 
 ## 0.8.1
 
