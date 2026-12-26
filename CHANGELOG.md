@@ -2,13 +2,12 @@
 
 ## 0.8.1
 
-- Deleting a class level or event no longer opens restricted videos without warning. If some videos have no other category, the dialog says how many would become visible to every approved user and in link previews, asks for the name to be typed, and offers to merge instead.
-- Renaming or merging a class level keeps students' access to its videos, and deleting one removes it from every user's access. Students who lost videos to an earlier rename do not get them back by themselves: open Manage users and set their class levels again.
-- The merge dialog for class levels says that people allowed either level will see the videos of both.
+- Deleting a class level or event now warns before it opens restricted videos. The dialog says how many videos every approved user would then see, also in link previews, and you type the name to go ahead or merge instead.
+- Renaming or merging a class level keeps students' access to its videos, and deleting one removes it from every user's access. After a merge, people allowed either level see the videos of both, and the dialog says so. Students who lost videos to an earlier rename do not get them back by themselves: open Manage users and set their class levels again.
 - Manage moves lists each move with its dance, and renaming, merging or deleting a move changes only that dance. The audit log names the dance.
-- Renaming, merging or deleting a dance, move or category changes every video or none, so an error can no longer leave the change half done.
-- The video form has separate Class level and Event fields, so a video can have both, and editing a video that has both no longer drops the event. Saving waits until a new class level or event has a name and every move time is valid, and the form names what is missing.
-- An existing account can be taken over by a new sign-in with the same email address only when that sign-in is with Google and the address is verified.
+- An error while renaming, merging or deleting a dance, move or category no longer leaves some videos changed and others not.
+- The video form has separate Class level and Event fields, so a video can have both, and editing a video that has both no longer drops the event. The form names what still blocks saving, such as a new event without a name or a move time it cannot read.
+- A new sign-in gets the existing account with the same email address only when it comes from Google and the address is verified.
 - Admins can no longer reject their own account.
 - Deployers: the site no longer sets a one-year browser cache on scripts, styles and images, and a script the site does not have now gets a "not found" answer instead of the home page. Deploy 0.8.1 in full (`scripts/deploy.sh`, server and web) before moving to 0.9.0.
 

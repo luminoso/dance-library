@@ -221,7 +221,7 @@
       "title": "Merge \"{{category}}\"",
       "inputLabel": "Merge into existing {{categoryType}}",
       "description": "This will reassign all videos from \"{{category}}\" to the selected category. This action cannot be undone.",
-      "access": "People allowed \"{{category}}\" will also see the videos of the class level you choose, and the other way round."
+      "access": "People allowed \"{{category}}\" will also see the videos of the class level you choose, and people allowed that one will see these."
     },
     "deleteModal": {
       "title": "Delete \"{{category}}\"?",

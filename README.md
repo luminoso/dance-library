@@ -12,7 +12,7 @@ This project is 100% vibe coded: AI coding agents wrote all of it, with a person
 - Video page with the moves listed beside the player. Choosing a move plays the video from its timestamp.
 - Add video form for teachers: paste a YouTube link, pick the dance and category, and tag moves while the video plays with Now, which takes the player's current time.
 - Sign-in with Google. New accounts wait until an admin approves them, and each approved user gets a list of allowed class levels and, optionally, event access.
-- Admin tables for users and for the dance, move and category names, which can be renamed, merged or deleted across every video at once.
+- Admin tables for users and for the dance, move and category names, which can be renamed, merged or deleted across every video at once. A move changes only in the videos of its dance.
 - Audit log of approvals, access changes and every edit to videos and tags, shown in the reader's language.
 - Link previews for shared links to public videos.
 

@@ -221,7 +221,7 @@
       "title": "Juntar \"{{category}}\"",
       "inputLabel": "Juntar em {{categoryType}} existente",
       "description": "Isto irá reatribuir todos os vídeos de \"{{category}}\" para a categoria selecionada. Esta ação não pode ser desfeita.",
-      "access": "Quem tem acesso a \"{{category}}\" passa a ver também os vídeos do nível que escolher, e vice-versa."
+      "access": "Quem tem acesso a \"{{category}}\" passa a ver também os vídeos do nível que escolher, e quem tem acesso a esse nível passa a ver estes."
     },
     "deleteModal": {
       "title": "Apagar \"{{category}}\"?",
