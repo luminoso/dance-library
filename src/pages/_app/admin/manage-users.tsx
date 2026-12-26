@@ -104,8 +104,9 @@ function ManageUsers() {
     ];
   };
 
-  const sortHeader = (key: UserSort["key"]) => (
+  const sortHeader = (key: UserSort["key"], className?: string) => (
     <SortHeader
+      className={className}
       direction={sort.key === key ? (sort.ascending ? "ascending" : "descending") : undefined}
       onSort={() => setSort({ key, ascending: sort.key === key ? !sort.ascending : true })}
     >
@@ -181,7 +182,7 @@ function ManageUsers() {
                   <thead>
                     <tr>
                       {sortHeader("name")}
-                      {sortHeader("email")}
+                      {sortHeader("email", "max-md:hidden")}
                       {sortHeader("status")}
                       <th scope="col" className={`${TH_CLASS} ${CELL_CLASS}`}>
                         {t("manageUsers.columns.role")}
@@ -201,9 +202,14 @@ function ManageUsers() {
                         const actions = actionsFor(user);
                         return (
                           <tr key={user.id} className={`${ROW_CLASS} text-small text-ink-muted`}>
-                            <td className={`${CELL_CLASS} text-ink`}>{user.name}</td>
+                            <td className={`${CELL_CLASS} text-ink max-md:min-w-40`}>
+                              {user.name}
+                              <span className="block wrap-anywhere text-ink-muted md:hidden">
+                                {user.email}
+                              </span>
+                            </td>
                             <td
-                              className={`${CELL_CLASS} wrap-anywhere whitespace-nowrap lg:whitespace-normal`}
+                              className={`${CELL_CLASS} wrap-anywhere whitespace-nowrap max-md:hidden lg:whitespace-normal`}
                             >
                               {user.email}
                             </td>

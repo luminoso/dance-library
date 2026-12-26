@@ -2,6 +2,18 @@
 
 ## 0.9.0
 
+- The address of the library holds its search, filters, order and page. Reloading keeps them, the browser's Back button undoes them, and you can send a filtered list to someone.
+- Every move of a video has a button that copies a link to its second. With a Move filter on, a video opens where that move is taught.
+- A video opened from the library is on screen at once, and a move tapped before YouTube has loaded plays as soon as it can.
+- Reloading a page no longer shows the sign-in page for a moment. If you are signed out, the page says why, and after signing in you are on the page you asked for.
+- The language you choose is kept. On a first visit the site follows the browser: English if the browser prefers it, Portuguese otherwise.
+- The site tells apart a library it cannot reach, a video that does not exist and a list with nothing in it. When the library does not answer, Try again repeats the request, and when YouTube does not load a video there is a link to open it there.
+- On tablets the header and the admin pages use the phone layout, so names and tabs are no longer cut off. On a phone, Manage users shows the email under the name and the audit log shows the whole sentence without scrolling sideways.
+- Teachers: the video form says who will be able to see the video, takes links to YouTube Shorts and live videos, starts with today's local date, and asks before you leave with unsaved changes. A video whose YouTube link never worked can get a new one in Edit.
+- Teachers: renaming starts from the current name, Enter confirms, and if a change fails the dialog stays open with what you typed and says why.
+- Teachers: Delete all rejected is now in the Rejected tab. A class level someone has access to stays in their access list even after its last video is gone.
+- The privacy policy says what the library stores, what Google and YouTube receive, and that the library does no tracking.
+- Pages can be used with the keyboard alone, and screen readers hear which page opened.
 - `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
 - Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
 

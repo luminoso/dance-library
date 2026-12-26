@@ -54,8 +54,8 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
           {!hasVideo && isAdmin && (
             // On the page's own ground: a tint over a thumbnail well would lose its contrast.
             <span className="mr-auto rounded-full bg-surface">
-              <Badge tone="error" className="flex items-center gap-2">
-                <CircleAlert className="size-3" aria-hidden="true" />
+              <Badge tone="error">
+                <CircleAlert className="mr-2 inline size-3" aria-hidden="true" />
                 {t("library.needsFix")}
               </Badge>
             </span>

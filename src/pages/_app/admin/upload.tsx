@@ -142,6 +142,7 @@ function Upload() {
           <div className="flex justify-end gap-4 pt-4">
             <Button
               variant="secondary"
+              className="max-sm:px-4"
               onClick={() => void navigate({ to: "/" })}
               disabled={add.isPending}
             >
@@ -149,6 +150,7 @@ function Upload() {
             </Button>
             <Button
               type="submit"
+              className="max-sm:px-4"
               icon={<Plus className="size-5" />}
               pending={add.isPending}
               disabled={missing.length > 0}

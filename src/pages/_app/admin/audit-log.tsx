@@ -170,7 +170,8 @@ function AuditLog() {
           </output>
 
           {(!data || shown.length > 0) && (
-            // The focus goes here when the page changes.
+            // The focus goes here when the page changes. On a phone the name sits under the time, so the
+            // sentence is in sight.
             <div
               ref={scrollBox}
               tabIndex={-1}
@@ -193,7 +194,7 @@ function AuditLog() {
                       <th
                         key={column}
                         scope="col"
-                        className={`${TH_CLASS} ${HEAD_CLASS} ${CELL_CLASS} ${column === "what" ? "min-w-64" : ""}`}
+                        className={`${TH_CLASS} ${HEAD_CLASS} ${CELL_CLASS} ${column === "what" ? "" : "max-md:hidden"}`}
                       >
                         {t(`auditLog.columns.${column}`)}
                       </th>
@@ -208,9 +209,12 @@ function AuditLog() {
                         <tr key={event.id} className={`${ROW_CLASS} align-top text-small`}>
                           <td className={`${CELL_CLASS} text-ink-muted tabular-nums`}>
                             {new Date(event.timestamp).toLocaleString(language)}
+                            <span className="block text-ink md:hidden">{event.userName}</span>
                           </td>
-                          <td className={`${CELL_CLASS} text-ink`}>{event.userName}</td>
-                          <td className={CELL_CLASS}>
+                          <td className={`${CELL_CLASS} text-ink max-md:hidden`}>
+                            {event.userName}
+                          </td>
+                          <td className={`${CELL_CLASS} max-md:hidden`}>
                             <Badge className="whitespace-nowrap">
                               {t(`auditLog.groups.${group}`)}
                             </Badge>

@@ -3,14 +3,14 @@ import type { ComponentProps } from "react";
 
 /** Every field takes its look from here. On a phone or tablet each stands 44px tall. */
 export const fieldClass = cva(
-  "min-h-11 rounded-control border transition disabled:text-ink-disabled lg:min-h-0",
+  "min-h-11 rounded-control border transition disabled:text-ink-disabled",
   {
     variants: {
       look: {
-        form: "bg-base px-4 py-2 text-body",
+        form: "bg-base px-4 py-2 text-body lg:min-h-10",
         /** Rows of the moves list, which have little room. */
-        compact: "bg-base px-2 py-2 text-small",
-        filter: "bg-raised px-4 py-2 text-body text-ink lg:h-10",
+        compact: "bg-base px-2 py-2 text-small lg:min-h-9",
+        filter: "bg-raised px-4 py-2 text-body text-ink lg:min-h-10",
       },
       /** An applied filter. */
       active: { true: "border-signal", false: "border-hairline" },
