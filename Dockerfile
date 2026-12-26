@@ -9,10 +9,11 @@ RUN npm run build && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 FROM docker.io/library/node:26-alpine
 LABEL org.opencontainers.image.title="Dance library" \
       org.opencontainers.image.description="A members-only library of YouTube dance recordings, tagged by dance and by the moves taught" \
-      org.opencontainers.image.source="https://github.com/luminoso/dance-library"
+      org.opencontainers.image.source="https://github.com/luminoso/dance-library" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
-COPY --from=build /app/package.json ./
+COPY --from=build /app/package.json /app/LICENSE ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
