@@ -81,7 +81,11 @@ function ManageUsers() {
         icon: <Check className="size-5" aria-hidden="true" />,
         onSelect: () =>
           approve.mutate(user, {
-            onSuccess: () => toast.success(t("toasts.approved", { name: user.name })),
+            onSuccess: () => {
+              toast.success(t("toasts.approved", { name: user.name }));
+              // An approved account sees only public videos until somebody says which classes it is for.
+              setDialog({ action: "access", user });
+            },
             onError: (failure) => toast.error(t(errorKey(failure))),
           }),
       };

@@ -162,6 +162,8 @@ const Row = ({ as: Tag = "div", children }: { as?: "div" | "li"; children: React
   </Tag>
 );
 
+const focusOnOpen = (field: HTMLInputElement | null) => field?.focus();
+
 type DialogProps = {
   kind: NameKind;
   item: Name;
@@ -231,7 +233,7 @@ function RenameDialog({ kind, item, onClose }: DialogProps) {
 function MergeDialog({ kind, item, others, onClose }: DialogProps) {
   const { t } = useI18n();
   const text = useTexts(kind, item);
-  const [target, setTarget] = useState(others[0] ?? "");
+  const [target, setTarget] = useState("");
   const merge = useWrite(() => mergeName(kind, item, target));
   return (
     <ConfirmDialog
@@ -260,6 +262,9 @@ function MergeDialog({ kind, item, others, onClose }: DialogProps) {
             onChange={(event) => setTarget(event.target.value)}
             className="mt-1 w-full"
           >
+            <option value="" disabled>
+              {t("common.chooseName")}
+            </option>
             {others.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -311,7 +316,12 @@ function DeleteDialog({ kind, item, others, onMerge, onClose }: DialogProps) {
       }}
     >
       <p className="text-body text-ink-muted">
-        {text(isTag(kind) ? `deleteModal.description_${kind}` : "deleteModal.description")}
+        {text(
+          isTag(kind)
+            ? `deleteModal.description_${kind}${kind === "dance" && item.count === 1 ? "One" : ""}`
+            : "deleteModal.description",
+          { count: item.count },
+        )}
         {kind === "class" && ` ${text("deleteModal.access")}`}
       </p>
       <DanceScope item={item} />
@@ -333,6 +343,8 @@ function DeleteDialog({ kind, item, others, onMerge, onClose }: DialogProps) {
           </Label>
           <Input
             id="typed-name"
+            // It can appear after Delete was pressed, which it then switches off.
+            ref={focusOnOpen}
             value={typed}
             autoComplete="off"
             onChange={(event) => setTyped(event.target.value)}

@@ -1,7 +1,8 @@
 import { Dialog as Base } from "@base-ui/react/dialog";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { errorKey } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
+import { focusHeading } from "@/lib/page";
 import { Button } from "./button";
 
 /**
@@ -30,6 +31,15 @@ export function ConfirmDialog({
   const { t } = useI18n();
   const [isPending, setIsPending] = useState(false);
   const [failure, setFailure] = useState<string>();
+
+  // The focus goes back to what opened the dialog, which can be gone by then, as the row of an approved user is.
+  useEffect(
+    () => () =>
+      void requestAnimationFrame(() => {
+        if (document.activeElement === document.body) focusHeading();
+      }),
+    [],
+  );
 
   const confirm = async (event: FormEvent) => {
     event.preventDefault();
