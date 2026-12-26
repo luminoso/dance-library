@@ -136,7 +136,7 @@ The rules it publishes replace the ones your Firebase project has, and they refu
 
 ## Upgrade from 0.8
 
-The settings have new names and the deploy script works in another way, so do not go straight to 0.9.0. First deploy 0.8.1 from its own tag, with `git checkout v0.8.1`, and come back with `git checkout main`. The [changelog](CHANGELOG.md) has all the steps under 0.9.0, in order. The data stays as it is.
+The settings have new names and the deploy script works in another way, so do not go straight to 0.9.0. First deploy 0.8.1 from its own tag, with `git fetch --tags` and `git checkout v0.8.1`, and come back with `git checkout main`. The [changelog](CHANGELOG.md) has all the steps under 0.9.0, in order. The data stays as it is.
 
 ## Development
 

@@ -45,9 +45,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 
 In this order:
 
-1. Deploy 0.8.1 in full, with its own script: `git checkout v0.8.1`, `npm install`, `npm install --prefix server`, then `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
+1. Deploy 0.8.1 in full, with its own script: `git fetch --tags`, `git checkout v0.8.1`, `npm install`, `npm install --prefix server`, then `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
 2. If you never ran the YouTube title backfill, run it now, still on 0.8.1: `cd server && npx tsx scripts/backfill-youtube-titles.ts`. It is gone in 0.9.0. A video without a title also gets one the next time you save it.
-3. Come back with `git checkout main`, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
+3. Come back with `git checkout main` and `git pull`, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
 4. Fill in the new variables in `scripts/deploy.env`; `scripts/deploy.env.example` lists them. The root `.env` is now for running the server yourself, and `server/.env` is not read any more. The values of your old `.env` go here:
    - `VITE_FIREBASE_API_KEY` is `FIREBASE_API_KEY`.
    - `VITE_FIREBASE_AUTH_DOMAIN` is `FIREBASE_AUTH_DOMAIN`.
