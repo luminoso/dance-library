@@ -39,8 +39,11 @@ test("times marked before the moves have names are not lost", async ({ open }) =
     await skipTo(page, seconds);
     await page.getByRole("button", { name: "Add move at current time" }).click();
   }
+  await expect(page.getByText("Still needed:")).toHaveText("Still needed: Dance");
+  await page.getByLabel("Dance", { exact: true }).selectOption("Bachata");
   await page.getByLabel("Dance", { exact: true }).selectOption("Salsa");
   await expect(page.getByLabel("Time of move 2")).toHaveValue("01:23");
+  await expect(page.getByLabel("Time of move 3")).toHaveValue("02:10");
   const add = page.getByRole("main").getByRole("button", { name: "Add video" });
   await expect(add).toBeDisabled();
   for (const [number, name] of [
@@ -117,6 +120,42 @@ test("a video opened from the library can be edited once its newest version is h
   release();
   await page.getByRole("button", { name: "Edit video" }).click();
   await expect(page.getByLabel("Description (optional)")).toHaveValue("Mais nova");
+});
+
+test("an approval that ends late leaves the open dialog and its person alone", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/admin/manage-users");
+  // Nobody is really approved, because other tests need them waiting.
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/approve", async (route) => {
+    await released;
+    await route.fulfill({ json: { updatedUser: {} } });
+  });
+  for (const name of ["Inês Prata", "Tiago Nunes"]) {
+    await page.getByRole("button", { name: `Actions for ${name}` }).click();
+    await page.getByRole("menuitem", { name: "Approve" }).click();
+  }
+
+  await page.getByRole("tab", { name: /^Approved/ }).click();
+  await page.getByRole("button", { name: "Actions for Rui Matos" }).click();
+  await page.getByRole("menuitem", { name: "Manage access" }).click();
+  const dialog = page.getByRole("dialog", { name: "Manage access for Rui Matos" });
+  await dialog.getByLabel("Intermédio").check();
+  release();
+  await expect(page.getByText("Inês Prata can now open the library.")).toBeVisible();
+  await expect(page.getByText("Tiago Nunes can now open the library.")).toBeVisible();
+
+  await expect(dialog.getByLabel("Iniciação")).toBeChecked();
+  await expect(dialog.getByLabel("Intermédio")).toBeChecked();
+  const saved = page.waitForRequest((request) => request.url().endsWith("/access"));
+  await dialog.getByRole("button", { name: "Save" }).click();
+  expect((await saved).url()).toContain("/users/demo-rui/");
+  expect((await saved).postDataJSON()).toEqual({
+    allowedClasses: ["Iniciação", "Intermédio"],
+    hasEventAccess: false,
+  });
+  await expect(page.getByRole("row", { name: /Rui Matos/ })).toContainText("Intermédio");
+  await expect(page.getByRole("heading", { name: /^Manage access/ })).toHaveCount(0);
 });
 
 test("renaming a class level keeps the access of its students", async ({ open }) => {
