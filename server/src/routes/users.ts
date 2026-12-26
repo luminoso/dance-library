@@ -76,6 +76,11 @@ router.put('/:id/reject', async (req: Request, res: Response, next: NextFunction
         const { id } = req.params;
         const adminUser = (req as any).user;
 
+        // Prevent self-rejection
+        if (id === adminUser.id) {
+            return res.status(400).json({ message: 'You cannot reject yourself' });
+        }
+
         // Get user info
         const user = await userService.findById(id);
 
