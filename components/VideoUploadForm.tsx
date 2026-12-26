@@ -3,11 +3,11 @@ import PlusIcon from './icons/PlusIcon';
 import ApproveIcon from './icons/ApproveIcon';
 import Button from './common/Button';
 import Modal from './common/Modal';
+import MissingFields from './common/MissingFields';
 import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
 import {
-  TIMESTAMP_PATTERN, emptyDraft, formatTimestamp, getYoutubeVideoId, missingForUpload, moveProblem, uploadLength,
-  videoFromDraft, type MissingField,
+  TIMESTAMP_PATTERN, emptyDraft, formatTimestamp, getYoutubeVideoId, missingForUpload, uploadLength, videoFromDraft,
 } from '../services/videoDraft';
 import { useLibrary } from '../context/LibraryContext';
 import { useVideoDraft } from '../hooks/useVideoDraft';
@@ -95,23 +95,6 @@ const VideoUploadForm: React.FC = () => {
   const videoLength = uploadLength(videoDuration, manualLength);
   const missing = missingForUpload({ draft, youtubeVideoId, durationLoading: isLoadingDuration, videoLength });
 
-  const fieldId = (field: MissingField): string => {
-    switch (field) {
-      case 'youtubeLink': return 'youtubeUrl';
-      case 'durationLoading':
-      case 'duration': return `${UPLOAD_ID_PREFIX}-duration`;
-      case 'dance': return `${UPLOAD_ID_PREFIX}-dance${draftControls.isAddingNewDance ? '-new' : ''}`;
-      case 'date': return `${UPLOAD_ID_PREFIX}-date`;
-      case 'classLevel': return `${UPLOAD_ID_PREFIX}-class${draftControls.isAddingNewClassLevel ? '-new' : ''}`;
-      case 'event': return `${UPLOAD_ID_PREFIX}-event${draftControls.isAddingNewEvent ? '-new' : ''}`;
-      case 'moveName':
-      case 'moveTime': {
-        const index = draft.moves.findIndex(move => moveProblem(move) === field);
-        return `${UPLOAD_ID_PREFIX}-move-${index}-${field === 'moveName' ? 'new' : 'time'}`;
-      }
-    }
-  };
-
   const handleCancel = () => {
     if (youtubeUrl || draft !== initialDraft) setIsConfirmingCancel(true);
     else navigate('/');
@@ -168,7 +151,7 @@ const VideoUploadForm: React.FC = () => {
             descriptionLabel={t('uploadForm.descriptionLabel')}
             descriptionPlaceholder={t('uploadForm.descriptionPlaceholder')}
             descriptionRows={3}
-            danceDateClass="grid grid-cols-1 md:grid-cols-2 gap-8"
+            pairClass="grid grid-cols-1 md:grid-cols-2 gap-8"
             movesTitle={t('uploadForm.movesTitle')}
             currentTime={player ? () => player.getCurrentTime() : undefined}
             requireDanceForMoves
@@ -205,25 +188,7 @@ const VideoUploadForm: React.FC = () => {
         {(urlError || error) && <p className="text-small text-error">{urlError || error}</p>}
 
         <div>
-          <div aria-live="polite">
-            {missing.length > 0 && (
-              <p className="text-small text-ink-muted">
-                {t('uploadForm.missing.label')}{' '}
-                {missing.map((field, index) => (
-                  <React.Fragment key={field}>
-                    {index > 0 && <span aria-hidden="true"> · </span>}
-                    <button
-                      type="button"
-                      onClick={() => document.getElementById(fieldId(field))?.focus()}
-                      className="text-ink hover:underline"
-                    >
-                      {t(`uploadForm.missing.${field}`)}
-                    </button>
-                  </React.Fragment>
-                ))}
-              </p>
-            )}
-          </div>
+          <MissingFields idPrefix={UPLOAD_ID_PREFIX} controls={draftControls} missing={missing} />
           <div className="flex justify-end gap-4 pt-4">
             <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting}>{t('common.cancel')}</Button>
             <Button

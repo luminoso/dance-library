@@ -137,13 +137,8 @@
     "durationLabel": "Duração do vídeo",
     "descriptionLabel": "Descrição (opcional)",
     "descriptionPlaceholder": "Adicione notas sobre a aula, evento, ou vídeo...",
-    "categoryLabel": "Categoria",
-    "categoryClass": "Aula",
-    "categoryEvent": "Evento",
-    "selectClassLevel": "Selecione um nível",
     "addNewClassLevel": "Adicionar um nível novo",
     "newClassLevelPlaceholder": "Introduza o novo nível",
-    "selectEvent": "Selecione um evento",
     "addNewEvent": "Adicionar um evento novo",
     "newEventPlaceholder": "Introduza o novo evento",
     "movesTitle": "Movimentos e tempos",
@@ -155,7 +150,6 @@
     "submitting": "A adicionar...",
     "errors": {
       "invalidUrl": "Por favor, introduza um URL de vídeo do YouTube válido.",
-      "requiredFields": "Por favor, preencha todos os campos obrigatórios: um URL do YouTube válido, uma dança e uma data.",
       "uploadFailed": "Falha ao adicionar o vídeo. Por favor, tente novamente."
     },
     "loadingDuration": "A obter a duração do YouTube.",

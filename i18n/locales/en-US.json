@@ -137,13 +137,8 @@
     "durationLabel": "Video length",
     "descriptionLabel": "Description (optional)",
     "descriptionPlaceholder": "Add any notes about the class, event, or video...",
-    "categoryLabel": "Category",
-    "categoryClass": "Class",
-    "categoryEvent": "Event",
-    "selectClassLevel": "Select a class level",
     "addNewClassLevel": "Add a new class level",
     "newClassLevelPlaceholder": "Enter the new class level",
-    "selectEvent": "Select an event",
     "addNewEvent": "Add a new event",
     "newEventPlaceholder": "Enter the new event",
     "movesTitle": "Moves and timestamps",
@@ -155,7 +150,6 @@
     "submitting": "Adding...",
     "errors": {
       "invalidUrl": "Please enter a valid YouTube video URL.",
-      "requiredFields": "Please fill all required fields: a valid YouTube URL, a dance and a date.",
       "uploadFailed": "Failed to add video. Please try again."
     },
     "loadingDuration": "Reading the length from YouTube.",

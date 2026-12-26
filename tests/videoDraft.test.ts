@@ -5,6 +5,7 @@ import {
   draftFromVideo,
   formatTimestamp,
   getYoutubeVideoId,
+  missingInDraft,
   missingForUpload,
   moveLoopBounds,
   moveProblem,
@@ -21,7 +22,6 @@ const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
   danceName: 'Salsa',
   date: '2026-01-01',
   description: '',
-  category: null,
   selectedClassLevel: '',
   newClassLevel: '',
   selectedEvent: '',
@@ -66,26 +66,26 @@ test('the youtube id is read from every link form the app accepts', () => {
   }
 });
 
-test('a class draft with no level chosen saves no class level', () => {
-  const video = videoFromDraft(draft({ category: 'class' }));
+test('a new class level left blank saves no class level', () => {
+  const video = videoFromDraft(draft({ selectedClassLevel: ADD_NEW_TAG_VALUE, newClassLevel: ' ' }));
   assert.equal(video.classLevel, undefined);
   assert.equal(video.event, undefined);
 });
 
 test('a class draft saves the chosen level', () => {
-  const video = videoFromDraft(draft({ category: 'class', selectedClassLevel: 'Beginner' }));
+  const video = videoFromDraft(draft({ selectedClassLevel: 'Beginner' }));
   assert.equal(video.classLevel, 'Beginner');
   assert.equal(video.event, undefined);
 });
 
 test('an event draft saves the new event name without the surrounding spaces', () => {
-  const video = videoFromDraft(draft({ category: 'event', selectedEvent: ADD_NEW_TAG_VALUE, newEvent: '  Summer Congress  ' }));
+  const video = videoFromDraft(draft({ selectedEvent: ADD_NEW_TAG_VALUE, newEvent: '  Summer Congress  ' }));
   assert.equal(video.event, 'Summer Congress');
   assert.equal(video.classLevel, undefined);
 });
 
 test('a draft with no category saves neither', () => {
-  const video = videoFromDraft(draft({ selectedClassLevel: 'Beginner', selectedEvent: 'Summer Congress' }));
+  const video = videoFromDraft(draft());
   assert.equal(video.classLevel, undefined);
   assert.equal(video.event, undefined);
 });
@@ -104,7 +104,7 @@ test('moves are named, timed and sorted, and the unnamed ones are dropped', () =
   ]);
 });
 
-test('a draft from a video keeps the move ids and shows the category it has', () => {
+test('a draft from a video keeps the move ids and the category it has', () => {
   const video: DanceVideo = {
     id: 'v1',
     youtubeVideoId: 'dQw4w9WgXcQ',
@@ -122,7 +122,6 @@ test('a draft from a video keeps the move ids and shows the category it has', ()
     updatedAt: '2026-01-02T00:00:00.000Z',
   };
   const result = draftFromVideo(video);
-  assert.equal(result.category, 'event');
   assert.equal(result.selectedEvent, 'Summer Congress');
   assert.equal(result.date, '2026-01-01');
   assert.deepEqual(result.moves.map(move => [move.id, move.timestamp]), [['m1', '05:30'], ['m2', '01:02:03']]);
@@ -151,6 +150,25 @@ test('a draft round trips a video back to the same category and moves', () => {
   assert.deepEqual(result.moves, original.moves);
 });
 
+test('a video with a class level and an event keeps both through an edit', () => {
+  const original: DanceVideo = {
+    id: 'v1',
+    youtubeVideoId: 'dQw4w9WgXcQ',
+    danceName: 'Salsa',
+    videoLength: 600,
+    numberOfMoves: 0,
+    moves: [],
+    classLevel: 'Beginner',
+    event: 'Summer Congress',
+    uploadedBy: 'Ana',
+    createdAt: '2026-01-02T00:00:00.000Z',
+    updatedAt: '2026-01-02T00:00:00.000Z',
+  };
+  const result = videoFromDraft(draftFromVideo(original));
+  assert.equal(result.classLevel, 'Beginner');
+  assert.equal(result.event, 'Summer Congress');
+});
+
 const ID = 'dQw4w9WgXcQ';
 const move = (overrides: Partial<DraftMove> = {}): DraftMove => ({
   id: 'm', selectedMove: 'Copa', newMoveName: '', timestamp: '01:30', ...overrides,
@@ -170,8 +188,8 @@ test('each missing field is reported in its own case', () => {
     [{ draft: draft({ selectedDanceType: '', danceName: '' }) }, ['dance']],
     [{ draft: draft({ selectedDanceType: ADD_NEW_TAG_VALUE, danceName: '  ' }) }, ['dance']],
     [{ draft: draft({ date: '' }) }, ['date']],
-    [{ draft: draft({ category: 'class' }) }, ['classLevel']],
-    [{ draft: draft({ category: 'event', selectedEvent: ADD_NEW_TAG_VALUE, newEvent: ' ' }) }, ['event']],
+    [{ draft: draft({ selectedClassLevel: ADD_NEW_TAG_VALUE }) }, ['classLevel']],
+    [{ draft: draft({ selectedEvent: ADD_NEW_TAG_VALUE, newEvent: ' ' }) }, ['event']],
     [{ draft: draft({ moves: [move({ selectedMove: ADD_NEW_TAG_VALUE })] }) }, ['moveName']],
     [{ draft: draft({ moves: [move({ timestamp: '' })] }) }, ['moveTime']],
     [{ draft: draft({ moves: [move({ timestamp: 'soon' })] }) }, ['moveTime']],
@@ -183,8 +201,16 @@ test('each missing field is reported in its own case', () => {
 
 test('the missing fields come in form order', () => {
   assert.deepEqual(
-    missing({ youtubeVideoId: null, draft: draft({ date: '', category: 'class', moves: [move({ timestamp: 'x' })] }) }),
+    missing({ youtubeVideoId: null, draft: draft({ date: '', selectedClassLevel: ADD_NEW_TAG_VALUE, moves: [move({ timestamp: 'x' })] }) }),
     ['youtubeLink', 'date', 'classLevel', 'moveTime'],
+  );
+});
+
+test('an edit is held back by its own fields only, in form order', () => {
+  assert.deepEqual(missingInDraft(draft({ moves: [move()] })), []);
+  assert.deepEqual(
+    missingInDraft(draft({ selectedEvent: ADD_NEW_TAG_VALUE, moves: [move({ timestamp: '1:2:3:4' })] })),
+    ['event', 'moveTime'],
   );
 });
 

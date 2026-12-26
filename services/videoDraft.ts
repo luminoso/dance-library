@@ -13,7 +13,6 @@ export type VideoDraft = {
   danceName: string;
   date: string;
   description: string;
-  category: 'class' | 'event' | null;
   selectedClassLevel: string;
   newClassLevel: string;
   selectedEvent: string;
@@ -72,7 +71,6 @@ export const emptyDraft = (): VideoDraft => ({
   danceName: '',
   date: new Date().toISOString().split('T')[0],
   description: '',
-  category: null,
   selectedClassLevel: '',
   newClassLevel: '',
   selectedEvent: '',
@@ -90,7 +88,6 @@ export const draftFromVideo = (video: DanceVideo): VideoDraft => ({
   danceName: video.danceName,
   date: toDateInput(video.date),
   description: video.description || '',
-  category: video.classLevel ? 'class' : video.event ? 'event' : null,
   selectedClassLevel: video.classLevel || '',
   newClassLevel: '',
   selectedEvent: video.event || '',
@@ -122,8 +119,8 @@ export const videoFromDraft = (draft: VideoDraft): {
     }))
     .filter(move => move.name !== '')
     .sort((a, b) => a.timestamp - b.timestamp),
-  classLevel: draft.category === 'class' ? resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined : undefined,
-  event: draft.category === 'event' ? resolveTag(draft.selectedEvent, draft.newEvent) || undefined : undefined,
+  classLevel: resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined,
+  event: resolveTag(draft.selectedEvent, draft.newEvent) || undefined,
 });
 
 /** null for a row with no move selected, because videoFromDraft drops it. */
@@ -137,25 +134,34 @@ export type MissingField =
   | 'youtubeLink' | 'durationLoading' | 'duration' | 'dance' | 'date'
   | 'classLevel' | 'event' | 'moveName' | 'moveTime';
 
+const failing = (checks: [MissingField, boolean][]): MissingField[] =>
+  checks.filter(([, missing]) => missing).map(([field]) => field);
+
+/** What still blocks saving a draft, in form order. */
+export const missingInDraft = (draft: VideoDraft): MissingField[] => {
+  const video = videoFromDraft(draft);
+  const moveProblems = draft.moves.map(moveProblem);
+  return failing([
+    ['dance', !video.danceName],
+    ['date', !draft.date],
+    ['classLevel', draft.selectedClassLevel !== '' && !video.classLevel],
+    ['event', draft.selectedEvent !== '' && !video.event],
+    ['moveName', moveProblems.includes('moveName')],
+    ['moveTime', moveProblems.includes('moveTime')],
+  ]);
+};
+
 /** What still blocks an upload, in form order. */
 export const missingForUpload = ({ draft, youtubeVideoId, durationLoading, videoLength }: {
   draft: VideoDraft;
   youtubeVideoId: string | null;
   durationLoading: boolean;
   videoLength: number;
-}): MissingField[] => {
-  const video = videoFromDraft(draft);
-  const moveProblems = draft.moves.map(moveProblem);
-  const checks: [MissingField, boolean][] = [
+}): MissingField[] => [
+  ...failing([
     ['youtubeLink', !youtubeVideoId],
     ['durationLoading', !!youtubeVideoId && durationLoading && videoLength === 0],
     ['duration', !!youtubeVideoId && !durationLoading && videoLength === 0],
-    ['dance', !video.danceName],
-    ['date', !draft.date],
-    ['classLevel', draft.category === 'class' && !video.classLevel],
-    ['event', draft.category === 'event' && !video.event],
-    ['moveName', moveProblems.includes('moveName')],
-    ['moveTime', moveProblems.includes('moveTime')],
-  ];
-  return checks.filter(([, missing]) => missing).map(([field]) => field);
-};
+  ]),
+  ...missingInDraft(draft),
+];

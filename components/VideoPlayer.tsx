@@ -6,10 +6,11 @@ import DeleteIcon from './icons/DeleteIcon';
 import SearchIcon from './icons/SearchIcon';
 import Button from './common/Button';
 import Modal from './common/Modal';
+import MissingFields from './common/MissingFields';
 import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
 import { DEFAULT_PLAYBACK_RATES, INITIAL_FILTERS } from '../services/constants';
-import { draftFromVideo, emptyDraft, formatTimestamp, moveLoopBounds, videoFromDraft } from '../services/videoDraft';
+import { draftFromVideo, emptyDraft, formatTimestamp, missingInDraft, moveLoopBounds, videoFromDraft } from '../services/videoDraft';
 import { useAppContext } from '../context/AppContext';
 import { useLibrary } from '../context/LibraryContext';
 import { apiBackendService as backendService } from '../services/apiBackend';
@@ -263,20 +264,15 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
     setIsEditing(!isEditing);
   };
 
+  const missing = missingInDraft(draft);
+
   const handleSaveChanges = async () => {
     setEditError(null);
-
-    const edited = videoFromDraft(draft);
-    if (!edited.danceName) {
-      setEditError(t('uploadForm.errors.requiredFields'));
-      return;
-    }
-
     setIsSaving(true);
     const result = await updateVideo({
       ...video,
-      ...edited,
-      date: draft.date ? new Date(draft.date).toISOString() : video.date,
+      ...videoFromDraft(draft),
+      date: new Date(draft.date).toISOString(),
     });
     if (result.success) {
       setVideo(await backendService.getVideo(videoId));
@@ -346,7 +342,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                   descriptionLabel={t('videoPlayer.descriptionLabel')}
                   descriptionPlaceholder={t('videoPlayer.descriptionPlaceholder')}
                   descriptionRows={4}
-                  danceDateClass="space-y-4"
+                  pairClass="space-y-4"
                   sectionClass="border-t border-hairline pt-4"
                   currentTime={player ? () => player.getCurrentTime() : undefined}
                   afterDate={
@@ -358,12 +354,15 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
                     </>
                   }
                 />
-                {editError && (
-                  <p className="text-small text-error">{editError}</p>
-                )}
-                <div className="flex justify-end gap-4 pt-4 sticky bottom-0 bg-surface py-2">
-                  <Button variant="secondary" size="sm" onClick={handleToggleEdit}>{t('common.cancel')}</Button>
-                  <Button size="sm" onClick={handleSaveChanges} pending={isSaving}>{t('videoPlayer.saveChanges')}</Button>
+                <div className="pt-4 sticky bottom-0 bg-surface py-2">
+                  <MissingFields idPrefix="edit" controls={draftControls} missing={missing} />
+                  {editError && (
+                    <p className="text-small text-error">{editError}</p>
+                  )}
+                  <div className="flex justify-end gap-4 pt-2">
+                    <Button variant="secondary" size="sm" onClick={handleToggleEdit}>{t('common.cancel')}</Button>
+                    <Button size="sm" onClick={handleSaveChanges} pending={isSaving} disabled={missing.length > 0}>{t('videoPlayer.saveChanges')}</Button>
+                  </div>
                 </div>
               </div>
             ) : (

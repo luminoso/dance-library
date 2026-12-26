@@ -282,10 +282,10 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Loading:** Skeletons copy the card's exact layout in Rosin Haze bars with the 6px radius.
 
 ### Inputs / Fields
-- **Style:** Form fields are Lights-Off Umber with a hairline border, 6px radius, 8px by 16px padding and body text, with a small 500-weight Worn Canvas label above; below 768px they stand at least 44px tall, as do the radio labels and the table's sort headers. Filter bar fields are Barre Walnut, 40px tall (44px below 1024px), with micro labels; the search field carries a Worn Canvas magnifier inset 12px from the left. Read-only fields are Lights-Off Umber with Worn Canvas small text.
+- **Style:** Form fields are Lights-Off Umber with a hairline border, 6px radius, 8px by 16px padding and body text, with a small 500-weight Worn Canvas label above; below 768px they stand at least 44px tall, as do the table's sort headers. Filter bar fields are Barre Walnut, 40px tall (44px below 1024px), with micro labels; the search field carries a Worn Canvas magnifier inset 12px from the left. Read-only fields are Lights-Off Umber with Worn Canvas small text.
 - **Focus:** The global 2px amber outline at 2px offset; the border does not change.
 - **Applied filter:** While a filter differs from its default, its border turns Stage-Light Amber. This is the applied-filter role of the One Lamp Rule.
-- **Error / Disabled:** Errors appear as small Exit-Sign Red text below the form, not as a red field border. Radios and checkboxes use the native control tinted amber.
+- **Error / Disabled:** Errors appear as small Exit-Sign Red text below the form, not as a red field border. Checkboxes use the native control tinted amber.
 - **Counts in selects:** Facet counts stay inside the native option text, and the select uses tabular figures so they align.
 
 ### Navigation

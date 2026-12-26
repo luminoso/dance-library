@@ -3,7 +3,6 @@ import type { FilterOptions } from '../../types';
 import DeleteIcon from '../icons/DeleteIcon';
 import PlusIcon from '../icons/PlusIcon';
 import Button from './Button';
-import RadioOption from './RadioOption';
 import { useTranslation } from '../../i18n';
 import { ADD_NEW_TAG_VALUE } from '../../services/constants';
 import { TIMESTAMP_PATTERN, formatTimestamp } from '../../services/videoDraft';
@@ -16,15 +15,15 @@ const MOVE_FIELD_CLASS = 'min-h-11 md:min-h-0 bg-base border border-hairline rou
 const ADD_MOVE_CLASS = 'grow min-h-11 md:min-h-0 flex items-center justify-center gap-2 text-small text-ink-muted hover:text-ink p-2 rounded-control transition';
 
 interface VideoDraftFieldsProps {
-  /** Keeps ids and the category radio group unique when both screens render on one page. */
+  /** Keeps ids unique when both screens render on one page. */
   idPrefix: string;
   controls: VideoDraftControls;
   taxonomy: FilterOptions;
   descriptionLabel: string;
   descriptionPlaceholder: string;
   descriptionRows: number;
-  /** Wraps the dance and date fields; the upload form puts them side by side. */
-  danceDateClass: string;
+  /** Wraps the dance and date fields, and the class level and event fields; the upload form puts each pair side by side. */
+  pairClass: string;
   /** Applied to each field block; the edit panel rules a line between them. */
   sectionClass?: string;
   /** Rendered under the date field: the duration hint on upload, the duration on edit. */
@@ -43,7 +42,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
   descriptionLabel,
   descriptionPlaceholder,
   descriptionRows,
-  danceDateClass,
+  pairClass,
   sectionClass = '',
   afterDate,
   movesTitle,
@@ -66,7 +65,7 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
 
   return (
     <>
-      <div className={danceDateClass}>
+      <div className={pairClass}>
         <div className={sectionClass}>
           <label htmlFor={`${idPrefix}-dance`} className={LABEL_CLASS}>{t('uploadForm.danceNameLabel')}</label>
           <select
@@ -123,63 +122,58 @@ const VideoDraftFields: React.FC<VideoDraftFieldsProps> = ({
         />
       </div>
 
-      <div className={sectionClass}>
-        <label className={`${LABEL_CLASS} mb-2`}>{t('uploadForm.categoryLabel')}</label>
-        <div className="flex items-center gap-4 mb-2 border border-hairline md:py-2 px-4 rounded-control">
-          <RadioOption id={`${idPrefix}-cat-none`} name={`${idPrefix}-category`} label={t('common.none')} checked={draft.category === null} onChange={() => updateDraft({ category: null })} />
-          <RadioOption id={`${idPrefix}-cat-class`} name={`${idPrefix}-category`} label={t('uploadForm.categoryClass')} checked={draft.category === 'class'} onChange={() => updateDraft({ category: 'class' })} />
-          <RadioOption id={`${idPrefix}-cat-event`} name={`${idPrefix}-category`} label={t('uploadForm.categoryEvent')} checked={draft.category === 'event'} onChange={() => updateDraft({ category: 'event' })} />
+      <div className={pairClass}>
+        <div className={sectionClass}>
+          <label htmlFor={`${idPrefix}-class`} className={LABEL_CLASS}>{t('videoPlayer.classLevel')}</label>
+          <select
+            id={`${idPrefix}-class`}
+            value={draft.selectedClassLevel}
+            onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
+            className={FIELD_CLASS}
+          >
+            <option value="">{t('common.none')}</option>
+            {taxonomy.classLevels.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+            <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewClassLevel')}</option>
+          </select>
+          {isAddingNewClassLevel && (
+            <input
+              type="text"
+              id={`${idPrefix}-class-new`}
+              placeholder={t('uploadForm.newClassLevelPlaceholder')}
+              value={draft.newClassLevel}
+              onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
+              className={NEW_NAME_CLASS}
+              required
+              autoFocus
+            />
+          )}
         </div>
-        {draft.category === 'class' && (
-          <div>
-            <select
-              id={`${idPrefix}-class`}
-              value={draft.selectedClassLevel}
-              onChange={(e) => updateDraft({ selectedClassLevel: e.target.value })}
-              className={FIELD_CLASS}
-            >
-              <option value="" disabled>{t('uploadForm.selectClassLevel')}</option>
-              {taxonomy.classLevels.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-              <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewClassLevel')}</option>
-            </select>
-            {isAddingNewClassLevel && (
-              <input
-                type="text"
-                id={`${idPrefix}-class-new`}
-                placeholder={t('uploadForm.newClassLevelPlaceholder')}
-                value={draft.newClassLevel}
-                onChange={(e) => updateDraft({ newClassLevel: e.target.value })}
-                className={NEW_NAME_CLASS}
-                required autoFocus
-              />
-            )}
-          </div>
-        )}
-        {draft.category === 'event' && (
-          <div>
-            <select
-              id={`${idPrefix}-event`}
-              value={draft.selectedEvent}
-              onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
-              className={FIELD_CLASS}
-            >
-              <option value="" disabled>{t('uploadForm.selectEvent')}</option>
-              {taxonomy.events.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-              <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewEvent')}</option>
-            </select>
-            {isAddingNewEvent && (
-              <input
-                type="text"
-                id={`${idPrefix}-event-new`}
-                placeholder={t('uploadForm.newEventPlaceholder')}
-                value={draft.newEvent}
-                onChange={(e) => updateDraft({ newEvent: e.target.value })}
-                className={NEW_NAME_CLASS}
-                required autoFocus
-              />
-            )}
-          </div>
-        )}
+
+        <div className={sectionClass}>
+          <label htmlFor={`${idPrefix}-event`} className={LABEL_CLASS}>{t('videoPlayer.event')}</label>
+          <select
+            id={`${idPrefix}-event`}
+            value={draft.selectedEvent}
+            onChange={(e) => updateDraft({ selectedEvent: e.target.value })}
+            className={FIELD_CLASS}
+          >
+            <option value="">{t('common.none')}</option>
+            {taxonomy.events.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+            <option value={ADD_NEW_TAG_VALUE}>{t('uploadForm.addNewEvent')}</option>
+          </select>
+          {isAddingNewEvent && (
+            <input
+              type="text"
+              id={`${idPrefix}-event-new`}
+              placeholder={t('uploadForm.newEventPlaceholder')}
+              value={draft.newEvent}
+              onChange={(e) => updateDraft({ newEvent: e.target.value })}
+              className={NEW_NAME_CLASS}
+              required
+              autoFocus
+            />
+          )}
+        </div>
       </div>
 
       <div className={sectionClass}>
