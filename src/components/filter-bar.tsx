@@ -2,7 +2,13 @@ import { RotateCcw, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { VIDEO_SORTS, type Count, type Facets } from "@shared/types";
 import { useI18n } from "@/lib/i18n";
-import { DEFAULT_SORT, isFiltered, type LibrarySearch } from "@/lib/search";
+import {
+  DEFAULT_SORT,
+  isFiltered,
+  libraryPage,
+  splitCategory,
+  type LibrarySearch,
+} from "@/lib/search";
 import { Button } from "./ui/button";
 import { Input, Label } from "./ui/field";
 import { Select } from "./ui/select";
@@ -26,7 +32,7 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
   const more = showsMore ? "transition duration-entrance starting:opacity-0" : "max-lg:hidden";
 
   const movesByDance = Map.groupBy(moves, ({ dance }) => dance);
-  const [categoryType, categoryName = ""] = search.category?.split(/:(.*)/s) ?? [];
+  const [categoryType, categoryName = ""] = splitCategory(search.category);
   const missing = (counts: Count[], name: string | undefined) =>
     // Before the counts arrive, and for a name in the address that no video has.
     name && !counts.some((count) => count.name === name) ? (
@@ -87,19 +93,19 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
                 !(categoryType === "class" ? classLevels : events).some(
                   ({ name }) => name === categoryName,
                 ) && <option value={search.category}>{categoryName}</option>}
-              {classLevels.length > 0 && (
-                <optgroup label={t("filter.classes")}>
-                  {classLevels.map(({ name, count }) => (
-                    <option key={name} value={`class:${name}`}>
+              {events.length > 0 && (
+                <optgroup label={t("filter.events")}>
+                  {events.map(({ name, count }) => (
+                    <option key={name} value={`event:${name}`}>
                       {name} ({count})
                     </option>
                   ))}
                 </optgroup>
               )}
-              {events.length > 0 && (
-                <optgroup label={t("filter.events")}>
-                  {events.map(({ name, count }) => (
-                    <option key={name} value={`event:${name}`}>
+              {classLevels.length > 0 && (
+                <optgroup label={t("filter.classes")}>
+                  {classLevels.map(({ name, count }) => (
+                    <option key={name} value={`class:${name}`}>
                       {name} ({count})
                     </option>
                   ))}
@@ -134,27 +140,34 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
             </Select>
           </div>
 
-          <div className={more}>
-            <Label look="filter" htmlFor="filter-sort">
-              {t("filter.sortByLabel")}
-            </Label>
-            <Select
-              id="filter-sort"
-              look="filter"
-              className="w-full"
-              active={Boolean(search.sort)}
-              value={search.sort ?? DEFAULT_SORT}
-              onChange={(event) =>
-                onChange({ sort: VIDEO_SORTS.find((sort) => sort === event.target.value) })
-              }
-            >
-              {VIDEO_SORTS.map((sort) => (
-                <option key={sort} value={sort}>
-                  {t(`filter.sortOptions.${sort}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
+          {/* It orders videos. Its place stays empty on the event cards, so no field moves. */}
+          {libraryPage(search).shows !== "events" && (
+            <div className={more}>
+              <Label look="filter" htmlFor="filter-sort">
+                {t("filter.sortByLabel")}
+              </Label>
+              <Select
+                id="filter-sort"
+                look="filter"
+                className="w-full"
+                active={Boolean(search.sort)}
+                value={search.sort ?? DEFAULT_SORT}
+                onChange={(event) =>
+                  onChange({
+                    sort: VIDEO_SORTS.find((sort) => sort === event.target.value),
+                    // Without it, going back to the default order would leave the videos for the event cards.
+                    view: search.view ?? "all",
+                  })
+                }
+              >
+                {VIDEO_SORTS.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {t(`filter.sortOptions.${sort}`)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
         </div>
         {/* From lg, Clear filters sits on the line of the labels, so it takes no row and moves no field. */}
         <div className="mt-4 flex justify-between gap-4 lg:absolute lg:-top-1 lg:right-6 lg:mt-0">

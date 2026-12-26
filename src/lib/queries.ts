@@ -1,13 +1,8 @@
-import {
-  keepPreviousData,
-  queryOptions,
-  useMutation,
-  useQueryClient,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type {
   AuditEvent,
   CategoryType,
+  EventsResponse,
   Facets,
   Page,
   TagType,
@@ -21,12 +16,22 @@ import { stringifySearch, toVideoQuery, type LibrarySearch } from "./search";
 export const videosQuery = (search: LibrarySearch) => {
   const query = toVideoQuery(search);
   return queryOptions({
-    queryKey: ["videos", query],
+    queryKey: ["videos", query] as const,
     queryFn: ({ signal }) => api<VideosResponse>(`/videos${stringifySearch(query)}`, { signal }),
-    // The grid and the filter options stay while the next filter loads.
-    placeholderData: keepPreviousData,
+    // The grid stays while the next filter loads, unless its videos are of another event, level or tab.
+    placeholderData: (previous, last) => {
+      const before = last?.queryKey[1];
+      return before?.context === query.context && before?.scope === query.scope
+        ? previous
+        : undefined;
+    },
   });
 };
+
+export const eventsQuery = queryOptions({
+  queryKey: ["events"],
+  queryFn: ({ signal }) => api<EventsResponse>("/events", { signal }),
+});
 
 export const videoQuery = (id: string, queryClient: QueryClient) =>
   queryOptions({

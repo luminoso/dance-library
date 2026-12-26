@@ -72,7 +72,7 @@ function ManageUsers() {
     try {
       await approval.mutateAsync(user);
       toast.success(t("toasts.approved", { name: user.name }));
-      // An approved account sees only public videos until somebody says which classes it is for.
+      // An approved account sees no class videos until somebody says which classes it is for.
       setDialog((open) => open ?? { action: "access", user });
     } catch (failure) {
       toast.error(t(errorKey(failure)));
@@ -148,7 +148,6 @@ function ManageUsers() {
         >
           <option value="all">{t("manageUsers.filters.allPermissions")}</option>
           <option value="admin">{t("manageUsers.filters.adminOnly")}</option>
-          <option value="events">{t("manageUsers.filters.hasEventAccess")}</option>
           {taxonomy?.classLevels.map(({ name }) => (
             <option key={name} value={`class:${name}`}>
               {name}
@@ -305,7 +304,6 @@ function AccessBadges({ user }: { user: User }) {
   const hidden = user.allowedClasses.length - MAX_VISIBLE_CLASSES;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {user.hasEventAccess && <Badge>{t("manageUsers.tags.events")}</Badge>}
       {user.allowedClasses.slice(0, MAX_VISIBLE_CLASSES).map((level) => (
         <Badge key={level} className="whitespace-nowrap">
           {level}
@@ -390,11 +388,13 @@ function AccessDialog({
   onClose: () => void;
 }) {
   const { t } = useI18n();
-  const [access, setAccess] = useState<AccessInput>({
-    allowedClasses: user.allowedClasses,
-    hasEventAccess: user.hasEventAccess,
-  });
-  const save = useWrite(() => api(`/users/${user.id}/access`, { method: "PUT", body: access }));
+  const [allowedClasses, setAllowedClasses] = useState(user.allowedClasses);
+  const save = useWrite(() =>
+    api(`/users/${user.id}/access`, {
+      method: "PUT",
+      body: { allowedClasses } satisfies AccessInput,
+    }),
+  );
   // A level the user has stays on the list after its last video is gone, or it could never be taken away.
   const levels = [...new Set([...classLevels, ...user.allowedClasses])];
 
@@ -408,16 +408,7 @@ function AccessDialog({
         toast.success(t("toasts.saved"));
       }}
     >
-      <label className={`${CHECK_ROW_CLASS} text-body`}>
-        <input
-          type="checkbox"
-          checked={access.hasEventAccess}
-          onChange={(event) => setAccess({ ...access, hasEventAccess: event.target.checked })}
-          className={CHECKBOX_CLASS}
-        />
-        {t("manageUsers.accessModal.hasEventAccess")}
-      </label>
-      <fieldset className="mt-4">
+      <fieldset>
         <legend className="mb-2 text-small font-medium text-ink-muted">
           {t("manageUsers.accessModal.allowedClasses")}
         </legend>
@@ -427,14 +418,13 @@ function AccessDialog({
               <label key={level} className={`${CHECK_ROW_CLASS} text-small`}>
                 <input
                   type="checkbox"
-                  checked={access.allowedClasses.includes(level)}
+                  checked={allowedClasses.includes(level)}
                   onChange={(event) =>
-                    setAccess({
-                      ...access,
-                      allowedClasses: event.target.checked
-                        ? [...access.allowedClasses, level]
-                        : access.allowedClasses.filter((name) => name !== level),
-                    })
+                    setAllowedClasses(
+                      event.target.checked
+                        ? [...allowedClasses, level]
+                        : allowedClasses.filter((name) => name !== level),
+                    )
                   }
                   className={CHECKBOX_CLASS}
                 />

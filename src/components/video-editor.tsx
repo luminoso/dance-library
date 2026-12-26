@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import type { UpdatedVideoResponse, Video, VideoInput } from "@shared/types";
+import { isYoutubeVideoId } from "@shared/youtube-id";
 import { api } from "@/lib/api";
 import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
@@ -11,7 +12,6 @@ import {
   formatTimestamp,
   getYoutubeVideoId,
   isDraftChanged,
-  isYoutubeVideoId,
   missingInDraft,
   videoFromDraft,
 } from "@/lib/video-draft";

@@ -22,10 +22,10 @@ test("a first sign-in makes a pending user stored under the uid, and repeating i
     status: "pending",
     role: "user",
     allowedClasses: [],
-    hasEventAccess: false,
   });
   assert.equal(createdAt, updatedAt);
   const stored = await library.db.doc(`users/${rui.uid}`).get();
+  assert.equal(stored.get("has_event_access"), undefined);
   assert.ok(stored.get("created_at") instanceof Timestamp);
 
   const again = await library.call("POST", login, { as: rui, body: { name: "Other" } });

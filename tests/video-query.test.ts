@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { DanceVideo } from "../server/firestore.ts";
-import { queryVideos, type Filter } from "../server/video-query.ts";
+import { listEvents, queryVideos, type Filter } from "../server/video-query.ts";
 import type { Viewer } from "../server/visibility.ts";
 
 const video = (
@@ -50,7 +50,6 @@ const beginner: Viewer = {
   role: "user",
   status: "approved",
   allowed_classes: ["Beginner"],
-  has_event_access: false,
 };
 
 const ids = (viewer: Viewer | null, filter: Filter, page = 1, perPage = 10) =>
@@ -122,7 +121,7 @@ for (const [sortBy, expected] of sortRows) {
   });
 }
 
-test("a class date sorts the same in every shape it was stored in", () => {
+test("a date sorts the same in every shape it was stored in", () => {
   const seconds = (iso: string) => Date.parse(iso) / 1000;
   const mixed = [
     { ...library[0]!, id: "string", date: "2026-02-01" },
@@ -136,7 +135,7 @@ test("a class date sorts the same in every shape it was stored in", () => {
   );
 });
 
-test("videos without a class date sort last in both directions", () => {
+test("videos without a date sort last in both directions", () => {
   const undated = [
     video("u1", "Salsa", "", 300, []),
     ...library.slice(0, 2),
@@ -162,15 +161,16 @@ test("total is independent of the page", () => {
   );
 });
 
-test("a viewer with one class level and no event access sees only their subset", () => {
-  assert.deepEqual(ids(beginner, { sortBy: "date_asc" }), ["v1", "v2", "v5", "v6"]);
+test("a viewer with one class level sees it, the events and the public videos", () => {
+  assert.deepEqual(ids(beginner, { sortBy: "date_asc" }), ["v1", "v2", "v4", "v5", "v6"]);
 });
 
 test("facets are computed over what the viewer may see", () => {
   const { facets } = queryVideos(library, beginner, {}, 1, 10);
-  assert.deepEqual(names(facets.dances), ["Kizomba:1", "Salsa:3"]);
+  assert.deepEqual(names(facets.dances), ["Bachata:1", "Kizomba:1", "Salsa:3"]);
+  // v3 is of another class level, and counts nowhere.
   assert.deepEqual(names(facets.classLevels), ["Beginner:2"]);
-  assert.deepEqual(names(facets.events), ["Congress:1"]);
+  assert.deepEqual(names(facets.events), ["Congress:2"]);
 });
 
 test("every facet is cross-filtered by the other dimensions", () => {
@@ -191,4 +191,75 @@ test("an anonymous viewer gets an empty page and empty facets", () => {
   assert.deepEqual(result.videos, []);
   assert.equal(result.total, 0);
   assert.deepEqual(result.facets, { dances: [], moves: [], classLevels: [], events: [] });
+});
+
+test("the classes scope keeps class and public videos, and leaves the facets alone", () => {
+  assert.deepEqual(ids(admin, { scope: "classes" }), ["v1", "v2", "v3", "v5", "v6"]);
+  assert.deepEqual(ids(beginner, { scope: "classes" }), ["v1", "v2", "v5", "v6"]);
+  const [scoped, whole] = [{ scope: "classes" } as const, {}].map((filter) =>
+    queryVideos(library, admin, filter, 1, 10),
+  );
+  assert.equal(scoped!.total, 5);
+  assert.deepEqual(scoped!.facets, whole!.facets);
+});
+
+const atEvent = (id: string, event: string, date: string, extra: Partial<DanceVideo> = {}) =>
+  video(id, "Salsa", date, 60, [], { event, youtube_video_id: id.padStart(11, "x"), ...extra });
+
+test("an event is summed up from the videos it has", () => {
+  const stamp = { toDate: () => new Date("2026-04-02T00:00:00.000Z") };
+  const videos = [
+    atEvent("video1", "Congress", "2026-04-01", { dance_name: "Kizomba" }),
+    atEvent("broken", "Congress", "", { date: stamp, youtube_video_id: "gone" }),
+    atEvent("video3", "Congress", ""),
+    video("class", "Tango", "2026-05-01", 60, [], { class_level: "Beginner" }),
+  ];
+  assert.deepEqual(listEvents(videos, beginner), [
+    {
+      name: "Congress",
+      count: 3,
+      date: "2026-04-02T00:00:00.000Z",
+      // The newest video with a valid one.
+      youtubeVideoId: "xxxxxvideo1",
+      dances: ["Kizomba", "Salsa"],
+    },
+  ]);
+  const [bare] = listEvents([atEvent("x", "Gala", "no date", { youtube_video_id: "" })], admin);
+  assert.deepEqual([bare!.date, bare!.youtubeVideoId], [undefined, undefined]);
+});
+
+test("events go newest first, and those without a date last, by name", () => {
+  const videos = [
+    atEvent("a", "Zouk night", ""),
+    atEvent("b", "Spring", "2025-04-01"),
+    atEvent("c", "Autumn", "2025-10-01"),
+    atEvent("d", "Álbum", ""),
+    // Its oldest video does not count.
+    atEvent("e", "Spring", "2026-04-01"),
+  ];
+  assert.deepEqual(
+    listEvents(videos, admin).map(({ name }) => name),
+    ["Spring", "Autumn", "Álbum", "Zouk night"],
+  );
+});
+
+test("an event's count is what the category filter finds, whatever the case", () => {
+  const videos = [
+    atEvent("a", "congress", "2026-01-01"),
+    atEvent("b", "CONGRESS", "2026-02-01"),
+    atEvent("c", "Congress ", "2026-03-01"),
+    atEvent("d", "Còngress", "2026-04-01"),
+  ];
+  const events = listEvents(videos, admin);
+  assert.deepEqual(names(events), ["Còngress:1", "Congress :1", "CONGRESS:2"]);
+  for (const { name, count } of events) {
+    const { total } = queryVideos(videos, admin, { context: `event:${name}` }, 1, 10);
+    assert.equal(total, count, name);
+  }
+});
+
+test("somebody who may see nothing gets no events", () => {
+  for (const viewer of [null, { role: "admin", status: "pending" }]) {
+    assert.deepEqual(listEvents(library, viewer), []);
+  }
 });

@@ -1,13 +1,13 @@
 # Dance video gallery
 
-A members-only gallery of YouTube dance class and event recordings, tagged by dance and by the moves taught, with per-user access to restricted content.
+A members-only gallery of YouTube dance event and class recordings, tagged by dance and by the moves taught, with per-user access to restricted content.
 
 ## Language
 
 ### Content
 
 **Video**:
-A YouTube recording of one dance class or event, tagged with one Dance and any number of Moves.
+A YouTube recording of one dance event or class, tagged with one Dance and any number of Moves.
 _Avoid_: movie, clip, item
 
 **Title**:
@@ -26,14 +26,14 @@ _Avoid_: step, figure
 A Dance or Move name shared across Videos. A Dance can be renamed, merged and deleted for every Video at once, a Move for every Video of its Dance.
 
 **Category**:
-A Video's context: its Class level, its Event, or both. A Video with neither is Public.
+A Video's context: its Event or its Class level, rarely both. A Video with neither is Public.
 _Avoid_: context, type
 
 **Class level**:
 The teaching level of a class Video (for example Beginner).
 
 **Event**:
-The named event a Video was recorded at.
+The named event a Video was recorded at. Open to every approved User. Its date is that of its newest dated Video, and it belongs to that year.
 
 **Taxonomy**:
 Every Tag and Category currently used by at least one Video.
@@ -54,7 +54,7 @@ Where a User sits in approval: pending, approved or rejected. Only approved User
 What an approved User may administer: user or admin.
 
 **Access**:
-An approved User's list of allowed Class levels plus whether they have Event access.
+An approved User's list of allowed Class levels.
 _Avoid_: permissions
 
 **Viewer**:
@@ -64,7 +64,7 @@ Whoever is looking at content right now: an approved User with their Access, or 
 A Video with no Category. Visible to every approved User and described to anonymous Viewers.
 
 **Restricted video**:
-A Video with a Class level or an Event. Visible when the Viewer's Access covers the Class level or grants Event access; a Video with both is visible when either does.
+A Video with a Class level or an Event, described to no anonymous Viewer. With an Event it is visible to every approved User, whatever its Class level. With only a Class level it is visible when the Viewer's Access covers that level.
 
 ### Library
 

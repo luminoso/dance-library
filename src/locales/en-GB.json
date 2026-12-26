@@ -45,8 +45,8 @@
     "events": "Events",
     "sortByLabel": "Sort by",
     "sortOptions": {
-      "date_desc": "Class date (newest)",
-      "date_asc": "Class date (oldest)",
+      "date_desc": "Date (newest)",
+      "date_asc": "Date (oldest)",
       "videoLength_desc": "Duration (longest)",
       "videoLength_asc": "Duration (shortest)",
       "numberOfMoves_desc": "Moves (most)",
@@ -55,19 +55,28 @@
   },
   "library": {
     "noVideosFound": "No videos found",
-    "emptyAdmin": "The library has no videos yet. Add the first one.",
+    "emptyAdmin": "There are no videos here yet. Add the first one.",
     "emptyPublic": "There are no videos for your classes yet. Teachers add the recordings after each class.",
     "adjustFilters": "Clear the filters or search for another dance or move.",
-    "addFirstVideo": "Add first video",
     "moves": "Moves",
     "noMovesRecorded": "No moves recorded",
-    "moreMoves": "+{{count}} more",
+    "more": "+{{count}} more",
     "missingVideoId": "Missing video ID",
     "videoUnavailable": "Video unavailable",
     "clickToFix": "Open it to fix the link",
     "needsFix": "Needs fix",
-    "heading": "Video library",
+    "tabs": "Events and classes",
+    "results": "Results",
+    "all": "All videos",
+    "allEvents": "All events",
+    "years": "Jump to a year",
+    "undated": "No date",
     "emptyTitle": "Nothing here yet",
+    "noEvents": "No events yet",
+    "noEventsBody": "Each event shows up here once it has a video. Until then, watch the class recordings.",
+    "goToClasses": "Go to classes",
+    "eventCountOne": "1 event",
+    "eventCount": "{{count}} events",
     "countOne": "1 video",
     "count": "{{count}} videos"
   },
@@ -101,7 +110,7 @@
     "event": "Event",
     "loading": "Loading video...",
     "notFound": "Video not found",
-    "notFoundBody": "It may have been deleted, or it may be for a class or event your account has no access to.",
+    "notFoundBody": "It may have been deleted, or it may be for a class level your account has no access to.",
     "copyLink": "Copy link to {{time}}, {{move}}",
     "linkCopied": "Link copied. It opens the video at {{time}}.",
     "linkFailed": "The browser did not allow copying the link.",
@@ -158,10 +167,10 @@
     "danceNameLabel": "Dance",
     "selectDanceStyle": "Select a dance",
     "addNewDance": "Add a new dance",
-    "dateLabel": "Class date",
+    "dateLabel": "Date",
     "durationLabel": "Video length",
     "descriptionLabel": "Description (optional)",
-    "descriptionPlaceholder": "Add any notes about the class, event, or video...",
+    "descriptionPlaceholder": "Add any notes about the event, class, or video...",
     "addNewClassLevel": "Add a new class level",
     "addNewEvent": "Add a new event",
     "movesTitle": "Moves and timestamps",
@@ -181,7 +190,7 @@
       "durationLoading": "Video length, reading from YouTube",
       "duration": "Video length",
       "dance": "Dance",
-      "date": "Class date",
+      "date": "Date",
       "classLevel": "Class level",
       "event": "Event",
       "moveName": "Name for each move",
@@ -205,8 +214,7 @@
     "audience": {
       "everyone": "Every approved user will see this video, and anyone with its link sees a preview.",
       "class": "Admins and people allowed {{classLevel}} will see this video.",
-      "event": "Admins and people with event access will see this video.",
-      "both": "Admins, people allowed {{classLevel}} and people with event access will see this video."
+      "event": "Every approved user will see this video, because it is from an event."
     }
   },
   "manageTags": {
@@ -262,16 +270,18 @@
       "title": "Delete \"{{category}}\"?",
       "description": "\"{{category}}\" is removed from every video. The videos stay in the library.",
       "access": "The class level is also removed from the access of every user who has it.",
-      "becomesPublicOne": "1 video has no other category. After this, every approved user will see it, and link previews will show its title, description and image to anyone with the link.",
-      "becomesPublic": "{{count}} videos have no other category. After this, every approved user will see them, and link previews will show their titles, descriptions and images to anyone with the link.",
+      "becomesPublicOne_event": "1 video has no other category. Approved users already see it. After this, link previews will also show its title, description and image to anyone with the link.",
+      "becomesPublic_event": "{{count}} videos have no other category. Approved users already see them. After this, link previews will also show their titles, descriptions and images to anyone with the link.",
+      "becomesPublicOne_class": "1 video has no other category. After this, every approved user will see it, and link previews will show its title, description and image to anyone with the link.",
+      "becomesPublic_class": "{{count}} videos have no other category. After this, every approved user will see them, and link previews will show their titles, descriptions and images to anyone with the link.",
       "typeToConfirm": "Type \"{{category}}\" to confirm",
       "mergeInstead": "Merge instead",
       "mergeHint_class": "To keep access restricted, merge this class level into another one.",
-      "mergeHint_event": "To keep access restricted, merge this event into another one."
+      "mergeHint_event": "To show nothing in link previews, merge this event into another one."
     },
     "filter_class": "Filter class levels",
     "filter_event": "Filter events",
-    "empty": "Class levels and events show up here once a video uses them."
+    "empty": "Events and class levels show up here once a video uses them."
   },
   "manageUsers": {
     "title": "Manage users",
@@ -291,8 +301,7 @@
       "all": "All",
       "searchNameEmail": "Search name or email",
       "allPermissions": "All permissions",
-      "adminOnly": "Admins only",
-      "hasEventAccess": "Has event access"
+      "adminOnly": "Admins only"
     },
     "deleteAllRejected": "Delete all rejected",
     "deleteAllRejectedModal": {
@@ -327,12 +336,10 @@
     "access": "Manage access",
     "accessModal": {
       "title": "Manage access for {{userName}}",
-      "hasEventAccess": "Has event access",
       "allowedClasses": "Allowed class levels",
       "noClasses": "No class levels available"
     },
     "tags": {
-      "events": "Events",
       "moreClasses": "+{{count}} more"
     },
     "rejectModal": {
@@ -416,7 +423,8 @@
     "rejectedUser": "Rejected the account of '{{userName}}' ({{email}}).",
     "promotedUser": "Promoted user '{{userName}}' to admin.",
     "demotedUser": "Demoted admin '{{userName}}' to user.",
-    "updatedUserAccess": "Updated access for '{{userName}}'. Class levels: {{allowedClasses}}. Event access: {{hasEventAccess}}.",
+    "updatedUserAccess": "Updated access for '{{userName}}'. Class levels: {{allowedClasses}}.",
+    "eventAccess": "Event access: {{hasEventAccess}}.",
     "deletedRejectedUsers": "Deleted {{count}} rejected user accounts.",
     "newUser": "New user '{{userName}}' ({{email}}) registered and is pending approval.",
     "inDance": "Dance: {{dance}}.",
@@ -440,7 +448,7 @@
     "signed_out": "You were signed out. Sign in again to continue.",
     "not_approved": "This account cannot open the library at the moment.",
     "not_admin": "Only admins can do this.",
-    "would_publish": "This would let every approved user see videos that are restricted now.",
+    "would_publish": "This would make restricted videos public, and anyone with a link would see a preview.",
     "email_not_verified": "An account with this email address already exists. Sign in with the Google account that owns the address.",
     "self_change": "You cannot reject or demote your own account.",
     "last_admin": "The library needs at least one admin.",

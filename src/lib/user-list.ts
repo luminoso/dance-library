@@ -5,7 +5,7 @@ export type UserSort = { key: "name" | "email" | "status" | "joined"; ascending:
 export type UserFilter = {
   status: Status | "all";
   search: string;
-  /** `all`, `admin`, `events` or `class:<class level>`. */
+  /** `all`, `admin` or `class:<class level>`. */
   access: string;
 };
 
@@ -20,7 +20,6 @@ const compare = (a: User, b: User, key: UserSort["key"], language: string): numb
 const hasAccess = (user: User, access: string): boolean => {
   if (access === "all") return true;
   if (access === "admin") return user.role === "admin";
-  if (access === "events") return user.hasEventAccess;
   return user.allowedClasses.includes(access.slice("class:".length));
 };
 

@@ -6,6 +6,10 @@ export const tabClass = (isActive: boolean, box = "") =>
     isActive ? "border-signal text-signal" : "border-transparent text-ink-muted hover:text-ink"
   }`;
 
+/** The link above a page's heading that leads to where it was opened from. */
+export const BACK_LINK_CLASS =
+  "flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted transition hover:text-ink lg:min-h-0";
+
 /** The hairline is painted inside the row, so the active tab's rule sits on it without overflowing. */
 export const TAB_ROW_CLASS = "shadow-[inset_0_-1px_0_var(--color-hairline)]";
 

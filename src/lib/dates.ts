@@ -1,4 +1,4 @@
-/** A class date is a day, kept as the start of that day in UTC, so it reads the same in every time zone. */
+/** The date of a video is a day, kept as the start of that day in UTC, so it reads the same in every time zone. */
 export const formatDay = (
   date: string,
   language: string,

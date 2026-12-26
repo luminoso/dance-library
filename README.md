@@ -1,15 +1,16 @@
 # Dance Move Library
 
-A private, members-only library of YouTube dance class and event recordings. Each video is tagged with its dance and with the moves taught, each move at its timestamp, and each user sees only the class levels and events their access allows. Teachers run it from an admin area. The interface is in European Portuguese, and in English for whoever chooses it.
+A private, members-only library of YouTube dance event and class recordings. Each video is tagged with its dance and with the moves taught, each move at its timestamp. Every approved user sees the events, and of the classes only the levels they are allowed. Teachers run it from an admin area. The interface is in European Portuguese, and in English for whoever chooses it.
 
 This project is 100% vibe coded: AI coding agents wrote all of it, with a person directing the work. Treat it as unreviewed code. Read it and test it against your own needs before you trust it in production or with other people's data.
 
-![The library on a computer: search and filters above a grid of video cards, each showing its title, dance, class date, length and moves](docs/screenshots/library.png)
+![The library on a computer: search and filters above the events of 2026, each a card with a picture, its name, month, number of videos and dances](docs/screenshots/library.png)
 
-- The library has free-text search and filters for category, dance and move, each option with the number of videos it would match.
+- The library opens on its events, year by year, with the classes on a tab beside them.
+- It has free-text search and filters for category, dance and move, each option with the number of videos it would match.
 - On a video's page the moves are listed beside the player. Choosing one plays the video from its timestamp, and it can loop.
 - Teachers add a video from its YouTube link and tag the moves while it plays.
-- People sign in with Google. A new account waits until an admin approves it and chooses its class levels and event access.
+- People sign in with Google. A new account waits until an admin approves it and chooses its class levels.
 - Admins rename, merge and delete dances, moves and categories across every video at once. An audit log keeps every change.
 - A shared link shows a preview of the video, for public videos only.
 
@@ -26,7 +27,7 @@ npm ci
 npm run dev:demo
 ```
 
-Open http://localhost:3000, press the Google button and pick a person. Ana Duarte is an admin, Rui Matos sees one class level, and Tiago Nunes is still waiting for approval. Everything is forgotten when you stop it.
+Open http://localhost:3000, press the Google button and pick a person. Ana Duarte is an admin, Rui Matos sees the events and one class level, and Tiago Nunes is still waiting for approval. Everything is forgotten when you stop it.
 
 ## Run it with Docker
 

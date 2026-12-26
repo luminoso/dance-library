@@ -177,7 +177,10 @@ test("deleting a category asks first when videos would become public", async () 
   assert.deepEqual([status, body], [200, { affectedCount: 3 }]);
   assert.deepEqual(await allowed(library, rui), ["Advanced"]);
   assert.equal((await library.call("GET", "/api/videos/v1", { as: nobody })).status, 200);
-  assert.equal((await library.call("GET", "/api/videos/v3", { as: nobody })).status, 404);
+  // Its event keeps this one from becoming public, so its link describes nothing.
+  assert.equal((await library.call("GET", "/api/videos/v3", { as: nobody })).status, 200);
+  assert.doesNotMatch(await (await library.request("/video/v3")).text(), /Title v3/);
+  assert.match(await (await library.request("/video/v1")).text(), /Title v1/);
   assert.deepEqual(await events(library), [
     [
       "deletedCategory",

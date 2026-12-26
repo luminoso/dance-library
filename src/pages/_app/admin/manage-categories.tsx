@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/admin/manage-categories")({
 
 function ManageCategories() {
   const { t } = useI18n();
-  const [type, setType] = useState<CategoryType>("class");
+  const [type, setType] = useState<CategoryType>("event");
   useTitle(t("manageCategories.title"));
   return (
     <Panel>
@@ -23,8 +23,8 @@ function ManageCategories() {
         value={type}
         onChange={setType}
         tabs={[
-          { value: "class", label: t("manageCategories.classLevelsTab") },
           { value: "event", label: t("manageCategories.eventsTab") },
+          { value: "class", label: t("manageCategories.classLevelsTab") },
         ]}
       >
         <NameManager key={type} kind={type} />

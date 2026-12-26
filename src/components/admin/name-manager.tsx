@@ -328,7 +328,7 @@ function DeleteDialog({ kind, item, others, onMerge, onClose }: DialogProps) {
       {becomesPublic > 0 && (
         <p role="alert" className="mt-2 text-body text-ink">
           {text(
-            becomesPublic === 1 ? "deleteModal.becomesPublicOne" : "deleteModal.becomesPublic",
+            `deleteModal.${becomesPublic === 1 ? "becomesPublicOne" : "becomesPublic"}_${kind}`,
             {
               count: becomesPublic,
             },

@@ -62,7 +62,17 @@ for (const [device, viewport] of Object.entries({
     };
 
     await expect(page.getByRole("article").first()).toBeVisible();
-    await check(page, "library");
+    await check(page, "library, events");
+    for (const [path, heading] of [
+      ["/?category=event:Encontro de Outono", "Encontro de Outono"],
+      ["/?view=classes", "Classes"],
+      ["/?view=all", "All videos"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+      await expect(page.getByRole("article").first()).toBeVisible();
+      await check(page, path);
+    }
     await page.goto("/?q=nothing-like-this");
     await expect(page.getByRole("heading", { name: "No videos found" })).toBeVisible();
     await check(page, "library, nothing found");
@@ -85,6 +95,10 @@ for (const [device, viewport] of Object.entries({
       await check(page, path);
       for (const action of ["Rename:", "Merge:", "Delete:"]) await checkDialog(action);
     }
+    await page.getByRole("tab", { name: "Class levels" }).click();
+    await expect(page.getByRole("button", { name: "Rename: Iniciação" })).toBeVisible();
+    await check(page, "manage-categories, class levels");
+    for (const action of ["Rename:", "Merge:", "Delete:"]) await checkDialog(action);
 
     await page.goto("/admin/manage-users");
     await page.getByRole("tab", { name: /^Approved/ }).click();

@@ -2,7 +2,6 @@ export interface Viewer {
   role?: string;
   status?: string;
   allowed_classes?: string[];
-  has_event_access?: boolean;
 }
 
 export interface VideoAccess {
@@ -15,14 +14,13 @@ function isPublic(video: VideoAccess): boolean {
   return !video.class_level && !video.event;
 }
 
-/** A Video with both a Class level and an Event is visible when either matches. */
+/** An Event is for every approved User (ADR-0008), so only a Class level on its own limits a Video. */
 export function canView(viewer: Viewer | null | undefined, video: VideoAccess): boolean {
   if (!viewer || viewer.status !== "approved") return false;
   if (viewer.role === "admin") return true;
-  if (isPublic(video)) return true;
+  if (video.event || !video.class_level) return true;
 
-  if (video.class_level && (viewer.allowed_classes || []).includes(video.class_level)) return true;
-  return Boolean(video.event && viewer.has_event_access);
+  return (viewer.allowed_classes || []).includes(video.class_level);
 }
 
 /** An anonymous Viewer is a link-preview crawler and reads Public videos only (ADR-0004). */

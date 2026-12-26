@@ -28,7 +28,7 @@ test("the list has everyone, newest first, and people without a date at the end"
   assert.equal(everyone.body.total, 5);
   const carla = everyone.body.data.at(-1);
   assert.deepEqual(
-    [carla.id, carla.createdAt, carla.allowedClasses, carla.hasEventAccess],
+    [carla.id, carla.createdAt, carla.allowedClasses, "hasEventAccess" in carla],
     ["old", "", [], false],
   );
 });
@@ -37,30 +37,28 @@ test("approve, promote, access, demote and reject each change their own fields",
   const library = openLibrary();
   const ana = await adminOf(library);
   const rui = await member(library, "Rui", { status: "pending", allowed_classes: ["Beginner"] });
+  await library.db.doc(`users/${rui.id}`).update({ has_event_access: true });
   const put = async (action: string, body?: unknown) => {
     const answer = await library.call("PUT", `/api/users/${rui.id}/${action}`, { as: ana, body });
     assert.equal(answer.status, 200, action);
-    const { status, role, allowedClasses, hasEventAccess, id } = answer.body.updatedUser;
+    const { status, role, allowedClasses, id } = answer.body.updatedUser;
     assert.equal(id, rui.id);
     const now = await stored(library, rui.id);
-    assert.deepEqual(
-      [now.status, now.role, now.allowed_classes, now.has_event_access],
-      [status, role, allowedClasses, hasEventAccess],
-    );
-    return [status, role, allowedClasses, hasEventAccess];
+    assert.deepEqual([now.status, now.role, now.allowed_classes], [status, role, allowedClasses]);
+    // From 0.9, and still there for somebody who goes back to it.
+    assert.equal(now.has_event_access, true);
+    return [status, role, allowedClasses];
   };
 
-  assert.deepEqual(await put("approve"), ["approved", "user", ["Beginner"], false]);
-  assert.deepEqual(await put("promote"), ["approved", "admin", ["Beginner"], false]);
-  const access = { allowedClasses: [" Advanced ", "Beginner"], hasEventAccess: true };
-  assert.deepEqual(await put("access", access), [
-    "approved",
-    "admin",
-    [" Advanced ", "Beginner"],
-    true,
-  ]);
-  assert.deepEqual(await put("demote"), ["approved", "user", [" Advanced ", "Beginner"], true]);
-  assert.deepEqual(await put("reject"), ["rejected", "user", [" Advanced ", "Beginner"], true]);
+  assert.deepEqual(await put("approve"), ["approved", "user", ["Beginner"]]);
+  assert.deepEqual(await put("promote"), ["approved", "admin", ["Beginner"]]);
+  const access = { allowedClasses: [" Advanced ", "Beginner"] };
+  const both = ["approved", "admin", [" Advanced ", "Beginner"]];
+  assert.deepEqual(await put("access", access), both);
+  // As a page left open from 0.9 sends it.
+  assert.deepEqual(await put("access", { ...access, hasEventAccess: false }), both);
+  assert.deepEqual(await put("demote"), ["approved", "user", [" Advanced ", "Beginner"]]);
+  assert.deepEqual(await put("reject"), ["rejected", "user", [" Advanced ", "Beginner"]]);
 
   const { email } = rui;
   assert.deepEqual(
@@ -71,27 +69,24 @@ test("approve, promote, access, demote and reject each change their own fields",
     [
       ["approvedUser", { userName: "Rui", email, fromStatus: "pending" }],
       ["promotedUser", { userName: "Rui" }],
-      [
-        "updatedUserAccess",
-        { userName: "Rui", allowedClasses: [" Advanced ", "Beginner"], hasEventAccess: true },
-      ],
+      ["updatedUserAccess", { userName: "Rui", allowedClasses: [" Advanced ", "Beginner"] }],
+      ["updatedUserAccess", { userName: "Rui", allowedClasses: [" Advanced ", "Beginner"] }],
       ["demotedUser", { userName: "Rui" }],
       ["rejectedUser", { userName: "Rui", email }],
     ],
   );
 });
 
-test("access needs both fields", async () => {
+test("access needs a list of class levels", async () => {
   const library = openLibrary();
   const ana = await adminOf(library);
   const rui = await member(library, "Rui", { allowed_classes: ["Beginner"] });
   for (const body of [
     {},
-    { allowedClasses: [] },
     { hasEventAccess: true },
+    { allowedClasses: "Beginner" },
     { allowedClasses: "Beginner", hasEventAccess: true },
     { allowedClasses: [" "], hasEventAccess: true },
-    { allowedClasses: [], hasEventAccess: "yes" },
   ]) {
     const answer = await library.call("PUT", `/api/users/${rui.id}/access`, { as: ana, body });
     assert.deepEqual([answer.status, answer.body.code], [400, "invalid"], JSON.stringify(body));
@@ -160,7 +155,7 @@ test("an unknown user is 404, whatever the address holds", async () => {
       assert.deepEqual([answer.status, answer.body.code], [404, "not_found"], `${action} ${id}`);
     }
   }
-  const body = { allowedClasses: [], hasEventAccess: false };
+  const body = { allowedClasses: [] };
   assert.equal(
     (await library.call("PUT", "/api/users/nope/access", { as: ana, body })).status,
     404,

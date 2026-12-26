@@ -17,7 +17,7 @@ initializeApp({ projectId });
 const db = getFirestore();
 const day = (n: number) => new Date(Date.UTC(2026, 0, 10 + n, 18));
 
-const approved = { status: "approved", role: "user", allowed_classes: [], has_event_access: false };
+const approved = { status: "approved", role: "user", allowed_classes: [] };
 const users = [
   { uid: "demo-ana", name: "Ana Duarte", ...approved, role: "admin" },
   { uid: "demo-joao", name: "João Vale", ...approved, role: "admin" },
@@ -27,7 +27,6 @@ const users = [
     name: "Sofia Leal",
     ...approved,
     allowed_classes: ["Intermédio", "Avançado"],
-    has_event_access: true,
   },
   { uid: "demo-tiago", name: "Tiago Nunes", ...approved, status: "pending" },
   { uid: "demo-ines", name: "Inês Prata", ...approved, status: "pending" },
@@ -62,37 +61,73 @@ const categories = [
   { class_level: "Iniciação", event: "Festa de Verão" },
   { class_level: "", event: "" },
 ];
+/** The day in 2026 on which each of them started. */
+const eventDays: Record<string, number> = { "Festival de Primavera": 91, "Festa de Verão": 189 };
 
-const videos = Array.from({ length: 30 }, (_, i) => {
-  const dance = dances[i % dances.length]!;
-  const category = categories[i % categories.length]!;
+/** Events of their own, each with the dance of every video. */
+const events: [name: string, date: string, dances: number[]][] = [
+  ["Noite de Salsa", "2026-09-26", [0, 0]],
+  ["Maratona de Lindy Hop", "2026-03-14", [4, 4, 4]],
+  ["Baile de Carnaval", "2026-02-14", [3, 0, 1]],
+  ["Gala de Natal", "2025-12-13", [1]],
+  ["Encontro de Outono", "2025-10-04", [0, 1, 3, 4]],
+  ["Noite na Praia", "2025-07-19", [1, 0]],
+  ["Encontro da Escola", "2024-05-25", [0, 4]],
+  ["Festa de Aniversário", "", [3]],
+];
+
+const videoOf = (
+  i: number,
+  dance: (typeof dances)[number],
+  category: (typeof categories)[number],
+  date: Date,
+  session: number,
+) => {
   const film = films[(i * 2) % films.length]!;
   const taught = 2 + (i % 5);
   const context = category.event || category.class_level || "Demonstração";
+  const nextDay = Timestamp.fromMillis(date.getTime() + 86_400_000);
   return {
     id: `demo-video-${i + 1}`,
     data: {
       youtube_video_id: film.id,
-      youtube_title: `${dance.name}: ${context}, sessão ${Math.floor(i / 5) + 1}`,
+      youtube_title: `${dance.name}: ${context}, sessão ${session}`,
       dance_name: dance.name,
-      date: day(i * 9).toISOString(),
+      date: date.toISOString(),
       video_length: film.length,
       ...category,
       description: i % 3 === 0 ? "Repetimos cada passo devagar e depois com música." : "",
       uploaded_by: "demo-ana",
-      created_at: Timestamp.fromDate(day(i * 9 + 1)),
-      updated_at: Timestamp.fromDate(day(i * 9 + 1)),
+      created_at: nextDay,
+      updated_at: nextDay,
     } as Record<string, unknown>,
     moves: Array.from({ length: taught }, (_, m) => ({
       name: dance.moves[(i + m) % dance.moves.length]!,
       timestamp: Math.floor((film.length * (m + 0.2)) / taught),
     })),
   };
+};
+
+const videos = Array.from({ length: 30 }, (_, i) => {
+  const category = categories[i % categories.length]!;
+  const eventDay = eventDays[category.event];
+  const date = day(eventDay === undefined ? i * 9 : eventDay + (i % 2));
+  return videoOf(i, dances[i % dances.length]!, category, date, Math.floor(i / 5) + 1);
 });
+for (const [event, date, danced] of events) {
+  danced.forEach((dance, session) => {
+    const recorded = date ? new Date(`${date}T21:00:00Z`) : day(0);
+    const category = { class_level: "", event };
+    videos.push(videoOf(videos.length, dances[dance]!, category, recorded, session + 1));
+  });
+}
 // Shapes that older versions left behind and every reader still has to accept.
-videos[28]!.data.date = Timestamp.fromDate(day(252));
+videos[28]!.data.date = Timestamp.fromDate(day(189));
 delete videos[29]!.data.date;
 delete videos[29]!.data.youtube_title;
+const undated = videos.at(-1)!.data;
+delete undated.date;
+undated.youtube_video_id = "";
 
 const event = <K extends AuditKind>(user_name: string, kind: K, operands: AuditOperands[K]) => ({
   user_name,
@@ -110,7 +145,6 @@ const audit = [
   event("Ana Duarte", "updatedUserAccess", {
     userName: "Rui Matos",
     allowedClasses: ["Iniciação"],
-    hasEventAccess: false,
   }),
   event("Ana Duarte", "uploadedVideo", { danceName: "Lindy hop" }),
   event("João Vale", "updatedVideo", {
@@ -185,5 +219,5 @@ await batch.commit();
 await db.terminate();
 
 console.log(
-  "Demo data is in. Sign in as Ana Duarte (admin), Rui Matos (first class level only), Sofia Leal (other levels and events), Tiago Nunes (pending) or Marta Reis (rejected).",
+  "Demo data is in. Sign in as Ana Duarte (admin), Rui Matos (first class level), Sofia Leal (the other levels), Tiago Nunes (pending) or Marta Reis (rejected).",
 );

@@ -7,6 +7,8 @@ import {
   renderAuditChanges,
   renderAuditEvent,
 } from "../src/lib/audit-event.ts";
+import { translate } from "../src/lib/language.ts";
+import ptPT from "../src/locales/pt-PT.json" with { type: "json" };
 import type { AuditEvent } from "../shared/types.ts";
 
 const known = new Set([
@@ -77,16 +79,16 @@ const operandRows: [string, string, Record<string, unknown>, string][] = [
     '{"userName":"Rui","email":"rui@example.com","fromStatus":"manageUsers.status.pending"}',
   ],
   [
-    "an array and a boolean",
+    "an array",
     "updatedUserAccess",
-    { userName: "Rui", allowedClasses: ["Beginner", "Advanced"], hasEventAccess: true },
-    '{"userName":"Rui","allowedClasses":"Beginner, Advanced","hasEventAccess":"auditLog.yesNo.true"}',
+    { userName: "Rui", allowedClasses: ["Beginner", "Advanced"] },
+    '{"userName":"Rui","allowedClasses":"Beginner, Advanced"}',
   ],
   [
     "an empty array",
     "updatedUserAccess",
-    { userName: "Rui", allowedClasses: [], hasEventAccess: false },
-    '{"userName":"Rui","allowedClasses":"auditLog.none","hasEventAccess":"auditLog.yesNo.false"}',
+    { userName: "Rui", allowedClasses: [] },
+    '{"userName":"Rui","allowedClasses":"auditLog.none"}',
   ],
 ];
 
@@ -95,6 +97,24 @@ for (const [name, kind, operands, expected] of operandRows) {
     assert.equal(renderAuditEvent(entry({ kind, operands }), t), `auditLog.${kind}(${expected})`);
   });
 }
+
+test("an access change says event access only when it was stored with it", () => {
+  const operands = { userName: "Rui", allowedClasses: ["Iniciação"] };
+  const inPortuguese = (stored: Record<string, unknown>) =>
+    renderAuditEvent(entry({ kind: "updatedUserAccess", operands: stored }), (key, values) =>
+      translate(ptPT, key, values),
+    );
+  const text = "Atualizou o acesso de 'Rui'. Níveis de aula: Iniciação.";
+  assert.equal(inPortuguese(operands), text);
+  assert.equal(
+    inPortuguese({ ...operands, hasEventAccess: true }),
+    `${text} Acesso a eventos: sim.`,
+  );
+  assert.equal(
+    inPortuguese({ ...operands, hasEventAccess: false }),
+    `${text} Acesso a eventos: não.`,
+  );
+});
 
 test("updatedVideo appends the changes prefix and every change", () => {
   const rendered = renderAuditEvent(

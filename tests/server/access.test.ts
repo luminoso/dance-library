@@ -6,6 +6,7 @@ const approved = [
   ["GET", "/api/videos"],
   ["GET", "/api/videos/taxonomy"],
   ["GET", "/api/videos/v1"],
+  ["GET", "/api/events"],
 ] as const;
 const admins = [
   ["POST", "/api/videos"],

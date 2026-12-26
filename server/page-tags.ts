@@ -2,7 +2,7 @@ import type { Video } from "../shared/types.ts";
 
 export const SITE_TITLE = "Dance Move Library";
 export const SITE_DESCRIPTION =
-  "A biblioteca de vídeos da escola de dança. Gravações de aulas e de eventos, com pesquisa por dança e por movimento, e cada movimento marcado com o seu tempo.";
+  "A biblioteca de vídeos da escola de dança. Gravações de eventos e de aulas, com pesquisa por dança e por movimento, e cada movimento marcado com o seu tempo.";
 
 export type PageTags = {
   title: string;

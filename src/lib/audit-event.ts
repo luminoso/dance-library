@@ -83,6 +83,10 @@ export function renderAuditEvent(entry: AuditEvent, t: Translate): string {
   const key = `auditLog.${entry.kind}`;
   let text = t(key, params);
   if (text === key) return `${entry.kind} ${JSON.stringify(operands)}`;
+  // Only on events from before 0.10, when access to events was a setting of each user.
+  if (params.hasEventAccess) {
+    text += ` ${t("auditLog.eventAccess", { hasEventAccess: params.hasEventAccess })}`;
+  }
   if (params.dance) text += ` ${t("auditLog.inDance", { dance: params.dance })}`;
 
   const changes = renderAuditChanges(entry, t);

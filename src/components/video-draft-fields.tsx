@@ -148,18 +148,6 @@ export function VideoDraftFields({ layout, controls, player, afterDate }: VideoD
       <div>
         <div className={pairClass}>
           {nameField({
-            id: "class",
-            label: t("videoPlayer.classLevel"),
-            names: taxonomy?.classLevels,
-            selected: draft.selectedClassLevel,
-            onSelect: (selectedClassLevel) => updateDraft({ selectedClassLevel }),
-            empty: <option value="">{t("common.none")}</option>,
-            addNew: t("uploadForm.addNewClassLevel"),
-            newLabel: t("uploadForm.newClassLevelLabel"),
-            newName: draft.newClassLevel,
-            onRename: (newClassLevel) => updateDraft({ newClassLevel }),
-          })}
-          {nameField({
             id: "event",
             label: t("videoPlayer.event"),
             names: taxonomy?.events,
@@ -170,6 +158,18 @@ export function VideoDraftFields({ layout, controls, player, afterDate }: VideoD
             newLabel: t("uploadForm.newEventLabel"),
             newName: draft.newEvent,
             onRename: (newEvent) => updateDraft({ newEvent }),
+          })}
+          {nameField({
+            id: "class",
+            label: t("videoPlayer.classLevel"),
+            names: taxonomy?.classLevels,
+            selected: draft.selectedClassLevel,
+            onSelect: (selectedClassLevel) => updateDraft({ selectedClassLevel }),
+            empty: <option value="">{t("common.none")}</option>,
+            addNew: t("uploadForm.addNewClassLevel"),
+            newLabel: t("uploadForm.newClassLevelLabel"),
+            newName: draft.newClassLevel,
+            onRename: (newClassLevel) => updateDraft({ newClassLevel }),
           })}
         </div>
         <output className="mt-2 block text-small text-ink-muted">

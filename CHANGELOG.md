@@ -2,6 +2,26 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-26
+
+Deployers, before you update: from this version on every approved user sees every event video, also one that carries a class level too. If a video should stay with its class, take the event off it first.
+
+### Added
+
+- The library opens on its events, year by year, with the newest first. Each card has the event's picture, its month, its number of videos and its dances, and opens the videos of that event. From two years on, a row of years jumps to each one, and on a computer the year stays in sight while you scroll. Events whose videos have no date come last.
+- Two tabs, Events and Classes, lead to the event cards and to the class videos. Search and filters still cover everything, whichever tab you start from.
+- The page of a video links to its event.
+
+### Changed
+
+- Everybody who is approved can watch the videos of every event. Class videos stay limited to the class levels a person is allowed.
+- Teachers: event access is no longer a setting. It is gone from the access dialog, the users table and its filter, and approving somebody is enough for them to see the events. An event video still gets no link preview, and the video form says who will see the video.
+- Teachers: events come before class levels in the filters, the video form, Manage categories and on the video cards. "Class date" now reads "Date".
+- Link previews and the site's description name the events before the classes.
+- The privacy policy says that the library keeps your class levels, and that an older account may still hold the event setting it no longer uses.
+- In Portuguese the audit log calls its rows "registos", so they are not taken for dance events.
+- Deployers: `has_event_access` stays on the accounts that have it, and nothing reads or writes it. If you go back to 0.9.1, the old accounts have the access they had, and accounts made since then need event access from an admin.
+
 ## [0.9.1] - 2026-12-26
 
 ### Added

@@ -10,21 +10,21 @@ web
 
 Students and teachers of a dance school, in equal measure.
 
-- Students rewatch class and event recordings to practise the moves they were taught. They mostly watch on a phone, at home or in the practice room, often with the phone propped up while they dance.
+- Students look for the events first: the recordings of the festivals and parties they went to or missed. They also rewatch their classes to practise the moves they were taught. They mostly watch on a phone, at home or in the practice room, often with the phone propped up while they dance.
 - Teachers are the admins. They upload YouTube recordings, tag each one with its dance, moves and timestamps, decide who sees which class level, and use the library as their own archive of what was taught at each level.
 
 ## Product Purpose
 
-Dance Move Library turns the school's YouTube recordings into a searchable archive of what was taught. A student finds the class or event, filters by dance or move, and jumps to the timestamp where a move is shown. Success is a student finding the move they need in a few taps and practising from it, and a teacher being able to upload and tag a recording without help.
+Dance Move Library turns the school's YouTube recordings into a searchable archive of what was taught. A student opens an event or the classes, filters by dance or move, and jumps to the timestamp where a move is shown. Success is a student finding the move they need in a few taps and practising from it, and a teacher being able to upload and tag a recording without help.
 
 ## Positioning
 
-Private to the school. YouTube holds the videos; this library adds what YouTube lacks for a dance class: dance and move tags, timestamped moves, and access per class level, so each student sees the recordings for the classes they attend.
+Private to the school. YouTube holds the videos; this library adds what YouTube lacks for a dance class: one page per event, dance and move tags, timestamped moves, and access per class level, so each student sees every event and the classes they attend.
 
 ## Operating Context
 
 - Sign in with Google. New accounts wait for an admin to approve them.
-- Access: an approved user sees public videos plus the class levels they are allowed and, if granted, event videos. Admins see everything.
+- Access: an approved user sees every event video, public videos and the class levels they are allowed. Admins see everything.
 - Admin work: uploading and tagging videos, keeping dance, move and category names tidy (rename, merge, delete), approving users and setting their access, and reading the audit log.
 - Shared video links show a preview only for public videos.
 
@@ -48,7 +48,8 @@ Private to the school. YouTube holds the videos; this library adds what YouTube 
 
 ## Product Principles
 
-1. The moment that matters is a student, phone in hand, finding a move and seeing it at the right second.
-2. Teachers' time is short: uploading and tagging must never leave them guessing what is missing.
-3. Access is part of the product: a student sees exactly what their classes allow, nothing more and nothing less.
-4. Portuguese first; English must never lag behind it.
+1. Events come first: the library opens on them, and every approved user can watch all of them.
+2. The moment that matters is a student, phone in hand, finding a move and seeing it at the right second.
+3. Teachers' time is short: uploading and tagging must never leave them guessing what is missing.
+4. Access is part of the product: of the classes, a student sees exactly the levels they are allowed, nothing more and nothing less.
+5. Portuguese first; English must never lag behind it.

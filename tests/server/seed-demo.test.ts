@@ -18,7 +18,7 @@ test("the demo data is whole, and a second run leaves it the same", async () => 
   assert.equal(stored.get("role"), "admin");
 
   const videos = await db.collection("videos").get();
-  assert.equal(videos.size, 30);
+  assert.equal(videos.size, 48);
   for (const video of videos.docs) {
     const moves = await video.ref.collection("moves").get();
     assert.equal(video.get("number_of_moves"), moves.size);

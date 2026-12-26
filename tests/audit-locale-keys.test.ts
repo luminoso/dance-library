@@ -43,6 +43,7 @@ const required = [
   "auditLog.changes_prefix",
   "auditLog.none",
   "auditLog.inDance",
+  "auditLog.eventAccess",
   "uploadForm.dateLabel",
   ...[...Object.keys(AUDIT_GROUPS), "other"].map((group) => `auditLog.groups.${group}`),
 ];

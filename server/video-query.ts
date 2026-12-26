@@ -1,5 +1,6 @@
 import { fold } from "../shared/fold.ts";
-import type { Facets } from "../shared/types.ts";
+import type { EventSummary, Facets } from "../shared/types.ts";
+import { isYoutubeVideoId } from "../shared/youtube-id.ts";
 import type { DanceVideo } from "./firestore.ts";
 import { toISOString } from "./transformers.ts";
 import { canView, type Viewer } from "./visibility.ts";
@@ -9,6 +10,8 @@ export interface Filter {
   danceType?: string;
   move?: string;
   context?: string;
+  /** Narrows the videos but not the Facets, which count the whole Library. */
+  scope?: "classes";
   sortBy?: string;
 }
 
@@ -18,11 +21,21 @@ export interface QueryResult {
   facets: Facets;
 }
 
+const dateOf = (video: DanceVideo) => (video.date ? Date.parse(toISOString(video.date)) : NaN);
+
 const SORT_KEYS = new Map<string, (video: DanceVideo) => number>([
-  ["date", (video) => (video.date ? Date.parse(toISOString(video.date)) : NaN)],
+  ["date", dateOf],
   ["videoLength", (video) => video.video_length],
   ["numberOfMoves", (video) => video.number_of_moves],
 ]);
+
+/** A missing value (a video without a date) is NaN and sorts last in both directions. */
+const by =
+  (value: (video: DanceVideo) => number, sign: 1 | -1) => (a: DanceVideo, b: DanceVideo) => {
+    const [x, y] = [value(a), value(b)];
+    if (isNaN(x) || isNaN(y)) return Number(isNaN(x)) - Number(isNaN(y));
+    return sign * (x - y);
+  };
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
@@ -95,20 +108,13 @@ export function queryVideos(
   const apply = (override: Partial<Filter>) =>
     visible.filter((video) => matches(video, { ...filter, ...override }));
 
-  const matched = apply({});
+  const matched = apply({}).filter(
+    ({ class_level, event }) => filter.scope !== "classes" || class_level || !event,
+  );
 
   const [sortKey = "", direction] = (filter.sortBy || "").split("_");
   const sortValue = SORT_KEYS.get(sortKey);
-  if (sortValue) {
-    const sign = direction === "asc" ? 1 : -1;
-    // A missing value (a video without a class date) is NaN and sorts last in both directions.
-    matched.sort((a, b) => {
-      const x = sortValue(a),
-        y = sortValue(b);
-      if (isNaN(x) || isNaN(y)) return Number(isNaN(x)) - Number(isNaN(y));
-      return sign * (x - y);
-    });
-  }
+  if (sortValue) matched.sort(by(sortValue, direction === "asc" ? 1 : -1));
 
   const forCategories = apply({ context: "" });
 
@@ -122,4 +128,24 @@ export function queryVideos(
       events: countBy(forCategories, (video) => video.event),
     },
   };
+}
+
+/** Every Event with a Video the viewer may see: newest first, those without a date last, by name. */
+export function listEvents(allVideos: DanceVideo[], viewer: Viewer | null): EventSummary[] {
+  const newestFirst = by(dateOf, -1);
+  const videos = allVideos
+    .filter((video) => video.event && canView(viewer, video))
+    .sort((a, b) => newestFirst(a, b) || a.event!.localeCompare(b.event!));
+  // Upper and lower case are the same to the category filter. Groups keep the order of their first video.
+  const groups = Map.groupBy(videos, (video) => video.event!.toLowerCase());
+  return Array.from(groups.values(), (group) => {
+    const newest = group[0]!;
+    return {
+      name: newest.event!,
+      count: group.length,
+      date: isNaN(dateOf(newest)) ? undefined : toISOString(newest.date),
+      youtubeVideoId: group.map((v) => v.youtube_video_id).find(isYoutubeVideoId),
+      dances: countBy(group, (video) => video.dance_name).map(({ name }) => name),
+    };
+  });
 }

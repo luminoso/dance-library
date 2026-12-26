@@ -7,15 +7,17 @@ const beginner: Viewer = {
   role: "user",
   status: "approved",
   allowed_classes: ["Beginner"],
-  has_event_access: false,
 };
 
 const publicVideo: VideoAccess = { class_level: "", event: "" };
 const advancedClass: VideoAccess = { class_level: "Advanced", event: "" };
+const congress: VideoAccess = { class_level: "", event: "Congress" };
 
 const rows: [string, Viewer | null, VideoAccess, boolean][] = [
   ["an anonymous crawler reads a public video", null, publicVideo, true],
   ["an anonymous crawler is refused a restricted video", null, advancedClass, false],
+  ["an anonymous crawler is refused an event video", null, congress, false],
+  ["an approved viewer reads an event video", beginner, congress, true],
   ["an approved viewer without the class level is refused", beginner, advancedClass, false],
   [
     "an approved viewer with the class level reads it",

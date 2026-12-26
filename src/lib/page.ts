@@ -10,6 +10,12 @@ export function useTitle(title?: string) {
   }, [title, site]);
 }
 
+/** Brings the top of something into view, at once for whoever wants less motion. */
+export const scrollToTopOf = (element: Element | null | undefined) =>
+  element?.scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+
 /** Tells screen readers which page opened, and starts the keyboard from its top. */
 export function focusHeading() {
   const heading = document.querySelector<HTMLElement>("h1");

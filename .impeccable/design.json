@@ -203,15 +203,15 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The one page title: video title, admin view titles, login and legal headings."
+        "purpose": "The one page title: the library's heading, video title, admin view titles, login and legal headings."
       },
       "h1": {
         "displayName": "H1",
-        "purpose": "The product name in the header (H2 size below 1024px) and the video title below 1024px."
+        "purpose": "The product name in the header (H2 size below 1024px) the library's heading and the video title below 1024px, and the years beside the event cards from 1024px."
       },
       "h2": {
         "displayName": "H2",
-        "purpose": "Card titles, modal titles and empty-state headings."
+        "purpose": "Card titles, the years above the event cards on a phone, modal titles and empty-state headings."
       },
       "h3": {
         "displayName": "H3",
@@ -351,7 +351,7 @@
       "name": "Tab Row",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Admin view tabs, the public and admin switch, playback speeds, the Loop move toggle (hidden for videos without moves and while editing) and the admin views on a phone: amber rule and label on the active tab.",
+      "description": "Admin view tabs, the public and admin switch, the Events and Classes tabs of the library, playback speeds, the Loop move toggle (hidden for videos without moves and while editing) and the admin views on a phone: amber rule and label on the active tab.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Pending (3)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Approved (41)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">All (46)</button></div>",
       "css": ".ds-tabs { display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 var(--color-hairline); } .ds-tab { padding: 8px 16px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--color-ink-muted); font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-tab:hover { color: var(--color-ink); } .ds-tab[aria-selected=\"true\"] { border-bottom-color: var(--color-signal); color: var(--color-signal); } .ds-tab:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }"
     },
@@ -367,7 +367,7 @@
       "name": "Video Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "One library entry: 16:9 thumbnail, title link stretched over the card, tabular metadata, up to four move chips and a \"+N more\" chip.",
+      "description": "One library entry, a video or an event: 16:9 thumbnail, title link stretched over the card, tabular metadata, up to four move chips (dances on an event) and a \"+N more\" chip.",
       "html": "<article class=\"ds-card\"><div class=\"ds-card-thumb\"><span class=\"ds-card-level\">Level 2</span></div><div class=\"ds-card-body\"><h2 class=\"ds-card-title\"><a href=\"#\" class=\"ds-card-link\">Kizomba basics, week 4</a></h2><p class=\"ds-card-meta\">Kizomba · 12/03/2026 · 42:10</p><p class=\"ds-card-label\">Moves</p><div class=\"ds-card-chips\"><span class=\"ds-card-chip\">Saída</span><span class=\"ds-card-chip\">Virgula</span><span class=\"ds-card-chip\">Básico</span><span class=\"ds-card-chip\">Giro</span><span class=\"ds-card-chip ds-card-chip-more\">+2 more</span></div></div></article>",
       "css": ".ds-card { position: relative; display: flex; flex-direction: column; width: 300px; padding: 0; text-align: left; background: var(--color-surface); border: 1px solid var(--color-hairline); border-radius: var(--radius-control); overflow: hidden; font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif; transition-property: color, background-color, border-color; transition-duration: var(--duration-state); transition-timing-function: cubic-bezier(.2, 0, 0, 1); } .ds-card:hover { border-color: var(--color-ink-muted); } .ds-card:has(a:focus-visible) { outline: 2px solid var(--color-signal); outline-offset: 2px; } .ds-card-link { color: inherit; text-decoration: none; } .ds-card-link::after { content: ''; position: absolute; inset: 0; } .ds-card-link:focus-visible { outline: none; } .ds-card-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--color-base); } .ds-card-level { position: absolute; top: 8px; right: 8px; padding: 4px 12px; border-radius: 9999px; background: var(--color-raised); color: var(--color-ink-muted); font-size: 0.75rem; line-height: 1.3; font-weight: 500; } .ds-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px; } .ds-card-title { margin: 0; font-size: 1.25rem; line-height: 1.3; font-weight: 600; color: var(--color-ink); } .ds-card-meta { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--color-ink-muted); font-variant-numeric: tabular-nums; } .ds-card-label { margin: 0; font-size: 0.75rem; line-height: 1.3; font-weight: 500; color: var(--color-ink-muted); } .ds-card-chip-more { color: var(--color-ink-muted); font-variant-numeric: tabular-nums; } .ds-card-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-card-chip { padding: 4px 12px; border-radius: 9999px; background: var(--color-raised); color: var(--color-ink); font-size: 0.75rem; line-height: 1.3; font-weight: 500; }"
     },

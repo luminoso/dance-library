@@ -11,7 +11,6 @@ const user = (name: string, overrides: Partial<User> = {}): User => ({
   status: "approved",
   role: "user",
   allowedClasses: [],
-  hasEventAccess: false,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
   ...overrides,
@@ -21,7 +20,7 @@ const users = [
   user("Rui", { allowedClasses: ["Beginner"], createdAt: "2026-02-01T00:00:00.000Z" }),
   user("Inês", { status: "pending", email: "prata@example.com" }),
   user("Ana", { role: "admin" }),
-  user("Carla", { hasEventAccess: true, createdAt: "" }),
+  user("Carla", { createdAt: "" }),
   user("Marta", { status: "rejected" }),
 ];
 const names = (filter: Partial<UserFilter> = {}, sort: Partial<UserSort> = {}) =>
@@ -41,7 +40,6 @@ test("users are found by name or email, whatever the accents", () => {
 test("status and access narrow the list together", () => {
   assert.deepEqual(names({ status: "pending" }), ["Inês"]);
   assert.deepEqual(names({ access: "admin" }), ["Ana"]);
-  assert.deepEqual(names({ access: "events" }), ["Carla"]);
   assert.deepEqual(names({ access: "class:Beginner" }), ["Rui"]);
   assert.deepEqual(names({ access: "class:Beginner", status: "rejected" }), []);
 });
