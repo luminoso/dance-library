@@ -1,10 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "react",
-    "jsx-a11y"
-  ],
+  "plugins": ["typescript", "react", "jsx-a11y"],
   "categories": {
     "correctness": "error"
   },
@@ -20,18 +16,14 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/**"
-      ],
+      "files": ["src/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/server/**"
-                ],
+                "group": ["**/server/**"],
                 "message": "The website never imports the server."
               }
             ]
@@ -40,19 +32,14 @@
       }
     },
     {
-      "files": [
-        "server/**"
-      ],
+      "files": ["server/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/src/**",
-                  "@/**"
-                ],
+                "group": ["**/src/**", "@/**"],
                 "message": "The server never imports the website."
               }
             ]
@@ -61,20 +48,14 @@
       }
     },
     {
-      "files": [
-        "shared/**"
-      ],
+      "files": ["shared/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/server/**",
-                  "**/src/**",
-                  "@/**"
-                ],
+                "group": ["**/server/**", "**/src/**", "@/**"],
                 "message": "Shared code imports neither side."
               }
             ]
@@ -83,16 +64,11 @@
       }
     },
     {
-      "files": [
-        "tests/**"
-      ],
+      "files": ["tests/**"],
       "rules": {
         "typescript/no-explicit-any": "off"
       }
     }
   ],
-  "ignorePatterns": [
-    "**/legacy/**",
-    "src/routeTree.gen.ts"
-  ]
+  "ignorePatterns": ["**/legacy/**", "src/routeTree.gen.ts"]
 }

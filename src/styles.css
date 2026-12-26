@@ -4,25 +4,25 @@
 @import "@fontsource-variable/archivo/wght.css";
 
 @theme {
-  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Anything outside this palette now emits no CSS at all (ADR-0005). Black
      is kept for the modal scrims and the letterbox behind the YouTube player. */
   --color-*: initial;
   --color-black: #000;
 
-  --color-base: #12100E;
-  --color-surface: #1A1714;
-  --color-raised: #211D19;
-  --color-hairline: #332D26;
-  --color-skeleton: #2A241F;
-  --color-ink: #EDEAE6;
-  --color-ink-muted: #A9A29A;
-  --color-ink-disabled: #736C64;
-  --color-signal: #FFB020;
-  --color-signal-pressed: #E09200;
-  --color-ok: #4ADE80;
-  --color-error: #F2635B;
+  --color-base: #12100e;
+  --color-surface: #1a1714;
+  --color-raised: #211d19;
+  --color-hairline: #332d26;
+  --color-skeleton: #2a241f;
+  --color-ink: #edeae6;
+  --color-ink-muted: #a9a29a;
+  --color-ink-disabled: #736c64;
+  --color-signal: #ffb020;
+  --color-signal-pressed: #e09200;
+  --color-ok: #4ade80;
+  --color-error: #f2635b;
 
   --text-display: 2rem;
   --text-display--line-height: 1.1;
@@ -58,7 +58,7 @@
   --duration-entrance: 180ms;
   --duration-layout: 320ms;
   --default-transition-duration: var(--duration-state);
-  --default-transition-timing-function: cubic-bezier(.2, 0, 0, 1);
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @utility wide {

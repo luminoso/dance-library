@@ -1,7 +1,7 @@
-export const DEFAULT_LANGUAGE = 'pt-PT';
+export const DEFAULT_LANGUAGE = "pt-PT";
 
 // App-wide constants
-export const ADD_NEW_TAG_VALUE = '__ADD_NEW__';
+export const ADD_NEW_TAG_VALUE = "__ADD_NEW__";
 
 // Pagination constants
 export const VIDEOS_PER_PAGE = 24;
@@ -9,9 +9,9 @@ export const VIDEOS_PER_PAGE = 24;
 // Component-specific constants
 export const DEFAULT_PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25];
 export const INITIAL_FILTERS = {
-  generalSearch: '',
-  danceType: '',
-  move: '',
-  context: '',
-  sortBy: 'date_desc',
+  generalSearch: "",
+  danceType: "",
+  move: "",
+  context: "",
+  sortBy: "date_desc",
 };

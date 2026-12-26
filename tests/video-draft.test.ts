@@ -1,6 +1,6 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { ADD_NEW_TAG_VALUE } from '../src/lib/constants.ts';
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ADD_NEW_TAG_VALUE } from "../src/lib/constants.ts";
 import {
   draftFromVideo,
   formatTimestamp,
@@ -14,247 +14,297 @@ import {
   videoFromDraft,
   type DraftMove,
   type VideoDraft,
-} from '../src/lib/video-draft.ts';
-import type { Video } from '../shared/types.ts';
+} from "../src/lib/video-draft.ts";
+import type { Video } from "../shared/types.ts";
 
 const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
-  selectedDanceType: 'Salsa',
-  danceName: 'Salsa',
-  date: '2026-01-01',
-  description: '',
-  selectedClassLevel: '',
-  newClassLevel: '',
-  selectedEvent: '',
-  newEvent: '',
+  selectedDanceType: "Salsa",
+  danceName: "Salsa",
+  date: "2026-01-01",
+  description: "",
+  selectedClassLevel: "",
+  newClassLevel: "",
+  selectedEvent: "",
+  newEvent: "",
   moves: [],
   ...overrides,
 });
 
-test('a timestamp survives the round trip through display', () => {
+test("a timestamp survives the round trip through display", () => {
   for (const seconds of [0, 330, 3599, 3600, 3723]) {
     assert.equal(parseTimestamp(formatTimestamp(seconds)), seconds);
   }
 });
 
-test('timestamps show hours only from one hour', () => {
-  const rows: [number, string][] = [[0, '00:00'], [330, '05:30'], [3599, '59:59'], [3600, '01:00:00'], [3723, '01:02:03']];
+test("timestamps show hours only from one hour", () => {
+  const rows: [number, string][] = [
+    [0, "00:00"],
+    [330, "05:30"],
+    [3599, "59:59"],
+    [3600, "01:00:00"],
+    [3723, "01:02:03"],
+  ];
   for (const [seconds, expected] of rows) {
     assert.equal(formatTimestamp(seconds), expected);
   }
 });
 
-test('the parser accepts hours, minutes and bare seconds', () => {
-  const rows: [string, number][] = [['05:30', 330], ['1:02:03', 3723], ['90', 90], ['nonsense', 0]];
+test("the parser accepts hours, minutes and bare seconds", () => {
+  const rows: [string, number][] = [
+    ["05:30", 330],
+    ["1:02:03", 3723],
+    ["90", 90],
+    ["nonsense", 0],
+  ];
   for (const [text, expected] of rows) {
     assert.equal(parseTimestamp(text), expected);
   }
 });
 
-test('the youtube id is read from every link form the app accepts', () => {
+test("the youtube id is read from every link form the app accepts", () => {
   const rows: [string, string | null][] = [
-    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-    ['https://www.youtube.com/watch?list=PL123&v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-    ['https://youtu.be/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-    ['https://www.youtube.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-    ['https://www.youtube.com/v/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-    ['https://www.youtube.com/u/w/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-    ['dQw4w9WgXcQ', null],
-    ['https://www.youtube.com/shorts/dQw4w9WgXcQ', null],
+    ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/watch?list=PL123&v=dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/v/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/u/w/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["dQw4w9WgXcQ", null],
+    ["https://www.youtube.com/shorts/dQw4w9WgXcQ", null],
   ];
   for (const [url, expected] of rows) {
     assert.equal(getYoutubeVideoId(url), expected);
   }
 });
 
-test('a new class level left blank saves no class level', () => {
-  const video = videoFromDraft(draft({ selectedClassLevel: ADD_NEW_TAG_VALUE, newClassLevel: ' ' }));
+test("a new class level left blank saves no class level", () => {
+  const video = videoFromDraft(
+    draft({ selectedClassLevel: ADD_NEW_TAG_VALUE, newClassLevel: " " }),
+  );
   assert.equal(video.classLevel, undefined);
   assert.equal(video.event, undefined);
 });
 
-test('a class draft saves the chosen level', () => {
-  const video = videoFromDraft(draft({ selectedClassLevel: 'Beginner' }));
-  assert.equal(video.classLevel, 'Beginner');
+test("a class draft saves the chosen level", () => {
+  const video = videoFromDraft(draft({ selectedClassLevel: "Beginner" }));
+  assert.equal(video.classLevel, "Beginner");
   assert.equal(video.event, undefined);
 });
 
-test('an event draft saves the new event name without the surrounding spaces', () => {
-  const video = videoFromDraft(draft({ selectedEvent: ADD_NEW_TAG_VALUE, newEvent: '  Summer Congress  ' }));
-  assert.equal(video.event, 'Summer Congress');
+test("an event draft saves the new event name without the surrounding spaces", () => {
+  const video = videoFromDraft(
+    draft({ selectedEvent: ADD_NEW_TAG_VALUE, newEvent: "  Summer Congress  " }),
+  );
+  assert.equal(video.event, "Summer Congress");
   assert.equal(video.classLevel, undefined);
 });
 
-test('a draft with no category saves neither', () => {
+test("a draft with no category saves neither", () => {
   const video = videoFromDraft(draft());
   assert.equal(video.classLevel, undefined);
   assert.equal(video.event, undefined);
 });
 
-test('moves are named, timed and sorted, and the unnamed ones are dropped', () => {
-  const video = videoFromDraft(draft({
-    moves: [
-      { id: 'a', selectedMove: 'Copa', newMoveName: '', timestamp: '01:02:03' },
-      { id: 'b', selectedMove: '', newMoveName: '', timestamp: '00:10' },
-      { id: 'c', selectedMove: ADD_NEW_TAG_VALUE, newMoveName: ' Dile Que No ', timestamp: '05:30' },
-    ],
-  }));
+test("moves are named, timed and sorted, and the unnamed ones are dropped", () => {
+  const video = videoFromDraft(
+    draft({
+      moves: [
+        { id: "a", selectedMove: "Copa", newMoveName: "", timestamp: "01:02:03" },
+        { id: "b", selectedMove: "", newMoveName: "", timestamp: "00:10" },
+        {
+          id: "c",
+          selectedMove: ADD_NEW_TAG_VALUE,
+          newMoveName: " Dile Que No ",
+          timestamp: "05:30",
+        },
+      ],
+    }),
+  );
   assert.deepEqual(video.moves, [
-    { id: 'c', name: 'Dile Que No', timestamp: 330 },
-    { id: 'a', name: 'Copa', timestamp: 3723 },
+    { id: "c", name: "Dile Que No", timestamp: 330 },
+    { id: "a", name: "Copa", timestamp: 3723 },
   ]);
 });
 
-test('a draft from a video keeps the move ids and the category it has', () => {
+test("a draft from a video keeps the move ids and the category it has", () => {
   const video: Video = {
-    id: 'v1',
-    youtubeVideoId: 'dQw4w9WgXcQ',
-    danceName: 'Salsa',
-    date: '2026-01-01T00:00:00.000Z',
+    id: "v1",
+    youtubeVideoId: "dQw4w9WgXcQ",
+    danceName: "Salsa",
+    date: "2026-01-01T00:00:00.000Z",
     videoLength: 3723,
     numberOfMoves: 2,
     moves: [
-      { id: 'm2', name: 'Copa', timestamp: 3723 },
-      { id: 'm1', name: 'Dile Que No', timestamp: 330 },
+      { id: "m2", name: "Copa", timestamp: 3723 },
+      { id: "m1", name: "Dile Que No", timestamp: 330 },
     ],
-    event: 'Summer Congress',
-    uploadedBy: 'Ana',
-    createdAt: '2026-01-02T00:00:00.000Z',
-    updatedAt: '2026-01-02T00:00:00.000Z',
+    event: "Summer Congress",
+    uploadedBy: "Ana",
+    createdAt: "2026-01-02T00:00:00.000Z",
+    updatedAt: "2026-01-02T00:00:00.000Z",
   };
   const result = draftFromVideo(video);
-  assert.equal(result.selectedEvent, 'Summer Congress');
-  assert.equal(result.date, '2026-01-01');
-  assert.deepEqual(result.moves.map(move => [move.id, move.timestamp]), [['m1', '05:30'], ['m2', '01:02:03']]);
+  assert.equal(result.selectedEvent, "Summer Congress");
+  assert.equal(result.date, "2026-01-01");
+  assert.deepEqual(
+    result.moves.map((move) => [move.id, move.timestamp]),
+    [
+      ["m1", "05:30"],
+      ["m2", "01:02:03"],
+    ],
+  );
 });
 
-test('a draft round trips a video back to the same category and moves', () => {
+test("a draft round trips a video back to the same category and moves", () => {
   const original: Video = {
-    id: 'v1',
-    youtubeVideoId: 'dQw4w9WgXcQ',
-    danceName: 'Salsa',
-    date: '2026-01-01T00:00:00.000Z',
+    id: "v1",
+    youtubeVideoId: "dQw4w9WgXcQ",
+    danceName: "Salsa",
+    date: "2026-01-01T00:00:00.000Z",
     videoLength: 600,
     numberOfMoves: 1,
-    moves: [{ id: 'm1', name: 'Copa', timestamp: 330 }],
-    classLevel: 'Beginner',
-    description: 'A class',
-    uploadedBy: 'Ana',
-    createdAt: '2026-01-02T00:00:00.000Z',
-    updatedAt: '2026-01-02T00:00:00.000Z',
+    moves: [{ id: "m1", name: "Copa", timestamp: 330 }],
+    classLevel: "Beginner",
+    description: "A class",
+    uploadedBy: "Ana",
+    createdAt: "2026-01-02T00:00:00.000Z",
+    updatedAt: "2026-01-02T00:00:00.000Z",
   };
   const result = videoFromDraft(draftFromVideo(original));
-  assert.equal(result.danceName, 'Salsa');
-  assert.equal(result.classLevel, 'Beginner');
+  assert.equal(result.danceName, "Salsa");
+  assert.equal(result.classLevel, "Beginner");
   assert.equal(result.event, undefined);
-  assert.equal(result.description, 'A class');
+  assert.equal(result.description, "A class");
   assert.deepEqual(result.moves, original.moves);
 });
 
-test('a video with a class level and an event keeps both through an edit', () => {
+test("a video with a class level and an event keeps both through an edit", () => {
   const original: Video = {
-    id: 'v1',
-    youtubeVideoId: 'dQw4w9WgXcQ',
-    danceName: 'Salsa',
+    id: "v1",
+    youtubeVideoId: "dQw4w9WgXcQ",
+    danceName: "Salsa",
     videoLength: 600,
     numberOfMoves: 0,
     moves: [],
-    classLevel: 'Beginner',
-    event: 'Summer Congress',
-    uploadedBy: 'Ana',
-    createdAt: '2026-01-02T00:00:00.000Z',
-    updatedAt: '2026-01-02T00:00:00.000Z',
+    classLevel: "Beginner",
+    event: "Summer Congress",
+    uploadedBy: "Ana",
+    createdAt: "2026-01-02T00:00:00.000Z",
+    updatedAt: "2026-01-02T00:00:00.000Z",
   };
   const result = videoFromDraft(draftFromVideo(original));
-  assert.equal(result.classLevel, 'Beginner');
-  assert.equal(result.event, 'Summer Congress');
+  assert.equal(result.classLevel, "Beginner");
+  assert.equal(result.event, "Summer Congress");
 });
 
-const ID = 'dQw4w9WgXcQ';
+const ID = "dQw4w9WgXcQ";
 const move = (overrides: Partial<DraftMove> = {}): DraftMove => ({
-  id: 'm', selectedMove: 'Copa', newMoveName: '', timestamp: '01:30', ...overrides,
+  id: "m",
+  selectedMove: "Copa",
+  newMoveName: "",
+  timestamp: "01:30",
+  ...overrides,
 });
 const missing = (overrides: Partial<Parameters<typeof missingForUpload>[0]> = {}) =>
-  missingForUpload({ draft: draft({ moves: [move()] }), youtubeVideoId: ID, durationLoading: false, videoLength: 600, ...overrides });
+  missingForUpload({
+    draft: draft({ moves: [move()] }),
+    youtubeVideoId: ID,
+    durationLoading: false,
+    videoLength: 600,
+    ...overrides,
+  });
 
-test('a complete upload is missing nothing', () => {
+test("a complete upload is missing nothing", () => {
   assert.deepEqual(missing(), []);
 });
 
-test('each missing field is reported in its own case', () => {
+test("each missing field is reported in its own case", () => {
   const rows: [Partial<Parameters<typeof missingForUpload>[0]>, string[]][] = [
-    [{ youtubeVideoId: null, videoLength: 0 }, ['youtubeLink']],
-    [{ durationLoading: true, videoLength: 0 }, ['durationLoading']],
-    [{ videoLength: 0 }, ['duration']],
-    [{ draft: draft({ selectedDanceType: '', danceName: '' }) }, ['dance']],
-    [{ draft: draft({ selectedDanceType: ADD_NEW_TAG_VALUE, danceName: '  ' }) }, ['dance']],
-    [{ draft: draft({ date: '' }) }, ['date']],
-    [{ draft: draft({ selectedClassLevel: ADD_NEW_TAG_VALUE }) }, ['classLevel']],
-    [{ draft: draft({ selectedEvent: ADD_NEW_TAG_VALUE, newEvent: ' ' }) }, ['event']],
-    [{ draft: draft({ moves: [move({ selectedMove: ADD_NEW_TAG_VALUE })] }) }, ['moveName']],
-    [{ draft: draft({ moves: [move({ timestamp: '' })] }) }, ['moveTime']],
-    [{ draft: draft({ moves: [move({ timestamp: 'soon' })] }) }, ['moveTime']],
+    [{ youtubeVideoId: null, videoLength: 0 }, ["youtubeLink"]],
+    [{ durationLoading: true, videoLength: 0 }, ["durationLoading"]],
+    [{ videoLength: 0 }, ["duration"]],
+    [{ draft: draft({ selectedDanceType: "", danceName: "" }) }, ["dance"]],
+    [{ draft: draft({ selectedDanceType: ADD_NEW_TAG_VALUE, danceName: "  " }) }, ["dance"]],
+    [{ draft: draft({ date: "" }) }, ["date"]],
+    [{ draft: draft({ selectedClassLevel: ADD_NEW_TAG_VALUE }) }, ["classLevel"]],
+    [{ draft: draft({ selectedEvent: ADD_NEW_TAG_VALUE, newEvent: " " }) }, ["event"]],
+    [{ draft: draft({ moves: [move({ selectedMove: ADD_NEW_TAG_VALUE })] }) }, ["moveName"]],
+    [{ draft: draft({ moves: [move({ timestamp: "" })] }) }, ["moveTime"]],
+    [{ draft: draft({ moves: [move({ timestamp: "soon" })] }) }, ["moveTime"]],
   ];
   for (const [overrides, expected] of rows) {
     assert.deepEqual(missing(overrides), expected);
   }
 });
 
-test('the missing fields come in form order', () => {
+test("the missing fields come in form order", () => {
   assert.deepEqual(
-    missing({ youtubeVideoId: null, draft: draft({ date: '', selectedClassLevel: ADD_NEW_TAG_VALUE, moves: [move({ timestamp: 'x' })] }) }),
-    ['youtubeLink', 'date', 'classLevel', 'moveTime'],
+    missing({
+      youtubeVideoId: null,
+      draft: draft({
+        date: "",
+        selectedClassLevel: ADD_NEW_TAG_VALUE,
+        moves: [move({ timestamp: "x" })],
+      }),
+    }),
+    ["youtubeLink", "date", "classLevel", "moveTime"],
   );
 });
 
-test('an edit is held back by its own fields only, in form order', () => {
+test("an edit is held back by its own fields only, in form order", () => {
   assert.deepEqual(missingInDraft(draft({ moves: [move()] })), []);
   assert.deepEqual(
-    missingInDraft(draft({ selectedEvent: ADD_NEW_TAG_VALUE, moves: [move({ timestamp: '1:2:3:4' })] })),
-    ['event', 'moveTime'],
+    missingInDraft(
+      draft({ selectedEvent: ADD_NEW_TAG_VALUE, moves: [move({ timestamp: "1:2:3:4" })] }),
+    ),
+    ["event", "moveTime"],
   );
 });
 
-test('a row with no move selected is ignored whatever its time says', () => {
-  assert.deepEqual(missing({ draft: draft({ moves: [move({ selectedMove: '', timestamp: 'garbage' })] }) }), []);
-  assert.equal(moveProblem(move({ selectedMove: '', timestamp: 'garbage' })), null);
+test("a row with no move selected is ignored whatever its time says", () => {
+  assert.deepEqual(
+    missing({ draft: draft({ moves: [move({ selectedMove: "", timestamp: "garbage" })] }) }),
+    [],
+  );
+  assert.equal(moveProblem(move({ selectedMove: "", timestamp: "garbage" })), null);
 });
 
-test('the upload length prefers the reported one and accepts only a valid typed timestamp', () => {
-  assert.equal(uploadLength(0, '1:30'), 90);
-  assert.equal(uploadLength(0, '0:00'), 0);
-  assert.equal(uploadLength(0, '1.5'), 0);
-  assert.equal(uploadLength(0, ' 90'), 0);
-  assert.equal(uploadLength(600, '1:30'), 600);
+test("the upload length prefers the reported one and accepts only a valid typed timestamp", () => {
+  assert.equal(uploadLength(0, "1:30"), 90);
+  assert.equal(uploadLength(0, "0:00"), 0);
+  assert.equal(uploadLength(0, "1.5"), 0);
+  assert.equal(uploadLength(0, " 90"), 0);
+  assert.equal(uploadLength(600, "1:30"), 600);
 });
 
 const moves = [
-  { id: 'a', name: 'Basic', timestamp: 10 },
-  { id: 'b', name: 'Copa', timestamp: 40 },
-  { id: 'c', name: 'Dip', timestamp: 40 },
-  { id: 'd', name: 'Shine', timestamp: 70 },
+  { id: "a", name: "Basic", timestamp: 10 },
+  { id: "b", name: "Copa", timestamp: 40 },
+  { id: "c", name: "Dip", timestamp: 40 },
+  { id: "d", name: "Shine", timestamp: 70 },
 ];
 
-test('a loop runs from the playing move to the next later one', () => {
+test("a loop runs from the playing move to the next later one", () => {
   assert.deepEqual(moveLoopBounds(moves, 25, 100), { start: 10, end: 40 });
   assert.deepEqual(moveLoopBounds(moves, 10, 100), { start: 10, end: 40 });
 });
 
-test('moves on the same second share one loop up to the next later move', () => {
+test("moves on the same second share one loop up to the next later move", () => {
   assert.deepEqual(moveLoopBounds(moves, 40, 100), { start: 40, end: 70 });
   assert.deepEqual(moveLoopBounds(moves, 55, 100), { start: 40, end: 70 });
 });
 
-test('the last move loops to the end of the video', () => {
+test("the last move loops to the end of the video", () => {
   assert.deepEqual(moveLoopBounds(moves, 80, 120), { start: 70, end: 120 });
 });
 
-test('the last move loops for 30 seconds when the length is unknown or too short', () => {
+test("the last move loops for 30 seconds when the length is unknown or too short", () => {
   assert.deepEqual(moveLoopBounds(moves, 80, 0), { start: 70, end: 100 });
   assert.deepEqual(moveLoopBounds(moves, 80, 70), { start: 70, end: 100 });
   assert.deepEqual(moveLoopBounds(moves, 80, 60), { start: 70, end: 100 });
 });
 
-test('there is no loop before the first move or without moves', () => {
+test("there is no loop before the first move or without moves", () => {
   assert.equal(moveLoopBounds(moves, 5, 100), null);
   assert.equal(moveLoopBounds([], 50, 100), null);
 });

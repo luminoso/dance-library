@@ -1,5 +1,5 @@
-import type { Move, Video } from '../../shared/types.ts';
-import { ADD_NEW_TAG_VALUE } from './constants.ts';
+import type { Move, Video } from "../../shared/types.ts";
+import { ADD_NEW_TAG_VALUE } from "./constants.ts";
 
 export type DraftMove = {
   id: string;
@@ -21,13 +21,13 @@ export type VideoDraft = {
 };
 
 /** Source for both the inputs' `pattern` attribute, which the browser anchors itself, and the checks below. */
-export const TIMESTAMP_PATTERN = '(\\d+:)?\\d{1,2}:\\d{1,2}|\\d+';
+export const TIMESTAMP_PATTERN = "(\\d+:)?\\d{1,2}:\\d{1,2}|\\d+";
 const TIMESTAMP = new RegExp(`^(?:${TIMESTAMP_PATTERN})$`);
 
 export const isTimestamp = (text: string): boolean => TIMESTAMP.test(text);
 
 export const parseTimestamp = (timestamp: string): number => {
-  const parts = timestamp.split(':').map(Number);
+  const parts = timestamp.split(":").map(Number);
   if (parts.length > 3 || parts.some(Number.isNaN)) return 0;
   return parts.reduce((total, part) => total * 60 + part, 0);
 };
@@ -39,14 +39,18 @@ export const uploadLength = (reported: number, manual: string): number =>
 export const formatTimestamp = (seconds: number): string => {
   const parts = [Math.floor(seconds / 60) % 60, Math.floor(seconds % 60)];
   if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));
-  return parts.map(part => String(part).padStart(2, '0')).join(':');
+  return parts.map((part) => String(part).padStart(2, "0")).join(":");
 };
 
 /** The playing Move's span by the rail's rule: to the next later Move, else the video's end, else 30 seconds. */
-export const moveLoopBounds = (sortedMoves: Move[], time: number, duration: number): { start: number; end: number } | null => {
-  const start = sortedMoves.filter(move => move.timestamp <= time).at(-1)?.timestamp;
+export const moveLoopBounds = (
+  sortedMoves: Move[],
+  time: number,
+  duration: number,
+): { start: number; end: number } | null => {
+  const start = sortedMoves.filter((move) => move.timestamp <= time).at(-1)?.timestamp;
   if (start === undefined) return null;
-  const next = sortedMoves.find(move => move.timestamp > start)?.timestamp;
+  const next = sortedMoves.find((move) => move.timestamp > start)?.timestamp;
   return { start, end: next ?? (duration > start ? duration : start + 30) };
 };
 
@@ -61,48 +65,50 @@ const resolveTag = (selected: string, newName: string): string =>
 
 export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
   id: crypto.randomUUID(),
-  selectedMove: '',
-  newMoveName: '',
+  selectedMove: "",
+  newMoveName: "",
   timestamp,
 });
 
 export const emptyDraft = (): VideoDraft => ({
-  selectedDanceType: '',
-  danceName: '',
+  selectedDanceType: "",
+  danceName: "",
   date: new Date().toISOString().slice(0, 10),
-  description: '',
-  selectedClassLevel: '',
-  newClassLevel: '',
-  selectedEvent: '',
-  newEvent: '',
+  description: "",
+  selectedClassLevel: "",
+  newClassLevel: "",
+  selectedEvent: "",
+  newEvent: "",
   moves: [newDraftMove()],
 });
 
 const toDateInput = (value?: string): string => {
   const parsed = value ? new Date(value) : null;
-  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : '';
+  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : "";
 };
 
 export const draftFromVideo = (video: Video): VideoDraft => ({
   selectedDanceType: video.danceName,
   danceName: video.danceName,
   date: toDateInput(video.date),
-  description: video.description || '',
-  selectedClassLevel: video.classLevel || '',
-  newClassLevel: '',
-  selectedEvent: video.event || '',
-  newEvent: '',
+  description: video.description || "",
+  selectedClassLevel: video.classLevel || "",
+  newClassLevel: "",
+  selectedEvent: video.event || "",
+  newEvent: "",
   moves: [...video.moves]
     .sort((a, b) => a.timestamp - b.timestamp)
-    .map(move => ({
+    .map((move) => ({
       id: move.id,
       selectedMove: move.name,
-      newMoveName: '',
+      newMoveName: "",
       timestamp: formatTimestamp(move.timestamp),
     })),
 });
 
-export const videoFromDraft = (draft: VideoDraft): {
+export const videoFromDraft = (
+  draft: VideoDraft,
+): {
   danceName: string;
   description?: string;
   moves: Move[];
@@ -112,27 +118,34 @@ export const videoFromDraft = (draft: VideoDraft): {
   danceName: resolveTag(draft.selectedDanceType, draft.danceName),
   description: draft.description.trim() || undefined,
   moves: draft.moves
-    .map(move => ({
+    .map((move) => ({
       id: move.id,
       name: resolveTag(move.selectedMove, move.newMoveName),
       timestamp: parseTimestamp(move.timestamp),
     }))
-    .filter(move => move.name !== '')
+    .filter((move) => move.name !== "")
     .sort((a, b) => a.timestamp - b.timestamp),
   classLevel: resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined,
   event: resolveTag(draft.selectedEvent, draft.newEvent) || undefined,
 });
 
 /** null for a row with no move selected, because videoFromDraft drops it. */
-export const moveProblem = (move: DraftMove): 'moveName' | 'moveTime' | null => {
-  if (move.selectedMove === '') return null;
-  if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return 'moveName';
-  return isTimestamp(move.timestamp) ? null : 'moveTime';
+export const moveProblem = (move: DraftMove): "moveName" | "moveTime" | null => {
+  if (move.selectedMove === "") return null;
+  if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return "moveName";
+  return isTimestamp(move.timestamp) ? null : "moveTime";
 };
 
 export type MissingField =
-  | 'youtubeLink' | 'durationLoading' | 'duration' | 'dance' | 'date'
-  | 'classLevel' | 'event' | 'moveName' | 'moveTime';
+  | "youtubeLink"
+  | "durationLoading"
+  | "duration"
+  | "dance"
+  | "date"
+  | "classLevel"
+  | "event"
+  | "moveName"
+  | "moveTime";
 
 const failing = (checks: [MissingField, boolean][]): MissingField[] =>
   checks.filter(([, missing]) => missing).map(([field]) => field);
@@ -142,26 +155,31 @@ export const missingInDraft = (draft: VideoDraft): MissingField[] => {
   const video = videoFromDraft(draft);
   const moveProblems = draft.moves.map(moveProblem);
   return failing([
-    ['dance', !video.danceName],
-    ['date', !draft.date],
-    ['classLevel', draft.selectedClassLevel !== '' && !video.classLevel],
-    ['event', draft.selectedEvent !== '' && !video.event],
-    ['moveName', moveProblems.includes('moveName')],
-    ['moveTime', moveProblems.includes('moveTime')],
+    ["dance", !video.danceName],
+    ["date", !draft.date],
+    ["classLevel", draft.selectedClassLevel !== "" && !video.classLevel],
+    ["event", draft.selectedEvent !== "" && !video.event],
+    ["moveName", moveProblems.includes("moveName")],
+    ["moveTime", moveProblems.includes("moveTime")],
   ]);
 };
 
 /** What still blocks an upload, in form order. */
-export const missingForUpload = ({ draft, youtubeVideoId, durationLoading, videoLength }: {
+export const missingForUpload = ({
+  draft,
+  youtubeVideoId,
+  durationLoading,
+  videoLength,
+}: {
   draft: VideoDraft;
   youtubeVideoId: string | null;
   durationLoading: boolean;
   videoLength: number;
 }): MissingField[] => [
   ...failing([
-    ['youtubeLink', !youtubeVideoId],
-    ['durationLoading', !!youtubeVideoId && durationLoading && videoLength === 0],
-    ['duration', !!youtubeVideoId && !durationLoading && videoLength === 0],
+    ["youtubeLink", !youtubeVideoId],
+    ["durationLoading", !!youtubeVideoId && durationLoading && videoLength === 0],
+    ["duration", !!youtubeVideoId && !durationLoading && videoLength === 0],
   ]),
   ...missingInDraft(draft),
 ];
