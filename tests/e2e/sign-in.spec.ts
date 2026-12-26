@@ -9,7 +9,7 @@ test("a demo user signs in through the Google popup and sees the library", async
   const popup = await opened;
   // A click that comes before both windows finish loading is lost.
   await Promise.all([page.waitForLoadState("networkidle"), popup.waitForLoadState("networkidle")]);
-  await popup.getByText("Ana Duarte").click();
+  await popup.getByText("ana@example.com").click();
 
   await expect(page.getByText("Ana Duarte").first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Lindy hop/ }).first()).toBeVisible();
