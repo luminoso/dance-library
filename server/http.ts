@@ -57,8 +57,11 @@ export function answerError(error: Error, c: Context) {
   return answer(500, { message: "The server failed. Its log has the details", code: "failed" });
 }
 
-/** Dance, move, class level and event names. */
-export const Name = z.string().trim().min(1).max(200);
+/**
+ * Dance, move, class level and event names, kept exactly as sent. Stored names may have outer spaces, and access
+ * matches the exact spelling, so trimming one here would take videos away from students.
+ */
+export const Name = z.string().max(200).regex(/\S/, "Invalid name");
 
 export function parse<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {
   const parsed = schema.safeParse(value);

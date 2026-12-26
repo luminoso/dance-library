@@ -62,11 +62,11 @@ test("approve, promote, access, demote and reject each change their own fields",
   assert.deepEqual(await put("access", access), [
     "approved",
     "admin",
-    ["Advanced", "Beginner"],
+    [" Advanced ", "Beginner"],
     true,
   ]);
-  assert.deepEqual(await put("demote"), ["approved", "user", ["Advanced", "Beginner"], true]);
-  assert.deepEqual(await put("reject"), ["rejected", "user", ["Advanced", "Beginner"], true]);
+  assert.deepEqual(await put("demote"), ["approved", "user", [" Advanced ", "Beginner"], true]);
+  assert.deepEqual(await put("reject"), ["rejected", "user", [" Advanced ", "Beginner"], true]);
 
   const { email } = rui;
   assert.deepEqual(
@@ -79,7 +79,7 @@ test("approve, promote, access, demote and reject each change their own fields",
       ["promotedUser", { userName: "Rui" }],
       [
         "updatedUserAccess",
-        { userName: "Rui", allowedClasses: ["Advanced", "Beginner"], hasEventAccess: true },
+        { userName: "Rui", allowedClasses: [" Advanced ", "Beginner"], hasEventAccess: true },
       ],
       ["demotedUser", { userName: "Rui" }],
       ["rejectedUser", { userName: "Rui", email }],
@@ -96,7 +96,7 @@ test("access needs both fields", async () => {
     { allowedClasses: [] },
     { hasEventAccess: true },
     { allowedClasses: "Beginner", hasEventAccess: true },
-    { allowedClasses: [""], hasEventAccess: true },
+    { allowedClasses: [" "], hasEventAccess: true },
     { allowedClasses: [], hasEventAccess: "yes" },
   ]) {
     const answer = await library.call("PUT", `/api/users/${rui.id}/access`, { as: ana, body });

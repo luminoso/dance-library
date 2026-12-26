@@ -23,7 +23,7 @@ import { becomePublic, replaceClassLevel } from "./visibility.ts";
 
 const TagTypeName = z.enum(["dance", "move"]);
 const CategoryTypeName = z.enum(["class", "event"]);
-const Tag = { tagType: TagTypeName, dance: z.string().trim().optional() };
+const Tag = { tagType: TagTypeName, dance: z.string().optional() };
 const Category = { categoryType: CategoryTypeName };
 const Rename = { oldName: Name, newName: Name };
 const Merge = { sourceName: Name, targetName: Name };

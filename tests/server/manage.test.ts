@@ -214,3 +214,25 @@ test("types and names are checked", async () => {
   assert.equal((await video(library, "v1"))!.dance_name, "Salsa");
   assert.deepEqual(await events(library), []);
 });
+
+test("names stored with outer spaces can be managed, apart from the same name without them", async () => {
+  const { library, send } = await sample({
+    v1: { class_level: "Level 1 ", dance_name: "Salsa ", moves: [[" Copa", 1]] },
+    v2: { class_level: "Level 1", moves: [["Copa", 1]] },
+    v3: { class_level: " Level 2", event: "Congress" },
+  });
+  const rui = await member(library, "Rui", { allowed_classes: ["Level 1 ", " Level 2"] });
+
+  const rename = { categoryType: "class", oldName: "Level 1 ", newName: "Start" };
+  assert.deepEqual((await send("PUT", "categories/rename", rename)).body, { affectedCount: 1 });
+  assert.equal((await video(library, "v2"))!.class_level, "Level 1");
+  const path = `categories/class/${encodeURIComponent(" Level 2")}`;
+  assert.deepEqual((await send("DELETE", path)).body, { affectedCount: 1 });
+  assert.deepEqual(await allowed(library, rui), ["Start"]);
+
+  const move = { tagType: "move", dance: "Salsa ", oldName: " Copa", newName: "Copa" };
+  assert.deepEqual((await send("PUT", "tags/rename", move)).body, { affectedCount: 1 });
+  assert.deepEqual(await storedMoves(library, "v1"), ["Copa"]);
+  const merge = { tagType: "dance", sourceName: "Salsa ", targetName: "Salsa" };
+  assert.deepEqual((await send("POST", "tags/merge", merge)).body, { affectedCount: 1 });
+});

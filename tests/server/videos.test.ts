@@ -176,7 +176,7 @@ test("a new video is stored whole, shown at once, and only new names are recorde
 
   const { status, body } = await library.call("POST", "/api/videos", {
     as,
-    body: { ...input, danceName: "  Bachata ", moves: input.moves.map((m) => ({ ...m, id: "x" })) },
+    body: { ...input, moves: input.moves.map((m) => ({ ...m, id: "x" })) },
   });
   assert.equal(status, 200);
   const { id, createdAt, updatedAt, moves, ...video } = body.newVideo;
@@ -360,4 +360,24 @@ test("a delete takes the moves too, and an unknown video is 404", async () => {
     (await auditOf(library)).map(({ kind, operands }) => [kind, operands]),
     [["deletedVideo", { danceName: "Salsa" }]],
   );
+});
+
+test("a class level with outer spaces survives an edit, and so does the access to it", async () => {
+  const library = openLibrary();
+  await addVideo(library, "v1", { class_level: "Level 1 " });
+  const as = await adminOf(library);
+  const rui = await member(library, "Rui", { allowed_classes: ["Level 1 "] });
+  const { body: read } = await library.call("GET", "/api/videos/v1", { as });
+  assert.equal(read.classLevel, "Level 1 ");
+
+  const body = { ...input, danceName: " Salsa", classLevel: read.classLevel, event: "  " };
+  const { updatedVideo } = (await library.call("PUT", "/api/videos/v1", { as, body })).body;
+  assert.deepEqual([updatedVideo.danceName, updatedVideo.classLevel], [" Salsa", "Level 1 "]);
+  // Blank means none.
+  assert.equal((await library.db.doc("videos/v1").get()).get("event"), "");
+  assert.equal((await library.call("GET", "/api/videos/v1", { as: rui })).status, 200);
+
+  const access = { allowedClasses: ["Level 1 "], hasEventAccess: false };
+  await library.call("PUT", `/api/users/${rui.id}/access`, { as, body: access });
+  assert.equal((await library.call("GET", "/api/videos/v1", { as: rui })).status, 200);
 });

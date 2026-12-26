@@ -81,7 +81,11 @@ const LibraryQuery = z.object({
     .transform((n) => Math.min(n, 100)),
 });
 
-const Category = z.union([Name, z.string().trim().length(0)]).optional();
+const Category = z
+  .string()
+  .max(200)
+  .transform((name) => (name.trim() ? name : ""))
+  .optional();
 const EditedVideo = z.object({
   youtubeVideoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
   danceName: Name,
