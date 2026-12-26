@@ -18,7 +18,8 @@ test("a video that an admin adds is there for students to find", async ({ open }
   await admin.getByRole("button", { name: /^Now: .* move 1$/ }).click();
   await expect(admin.getByLabel("Time of move 1")).toHaveValue("01:23");
   await admin.getByRole("main").getByRole("button", { name: "Add video" }).click();
-  await expect(admin.getByText("Video added.")).toBeVisible();
+  // The server gives YouTube 3 seconds to say the title.
+  await expect(admin.getByText("Video added.")).toBeVisible({ timeout: 10_000 });
   await expect(admin.getByRole("button", { name: /^Go to.*01:23.*Balanço$/ })).toBeVisible();
 
   const student = await open("rui");

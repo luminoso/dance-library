@@ -55,7 +55,11 @@ function Library() {
       replace: isTyping,
       resetScroll: false,
     });
-  const reset = () => void navigate({ search: {}, resetScroll: false });
+  // The button that clears goes away with the filters, and focus would fall back to the top of the page.
+  const reset = async () => {
+    await navigate({ search: {}, resetScroll: false });
+    focusHeading();
+  };
 
   return (
     <>

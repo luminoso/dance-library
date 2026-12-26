@@ -31,6 +31,7 @@ test("filters survive a reload, and Back steps through them", async ({ open }) =
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.getByLabel("Dance", { exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Video library" })).toBeFocused();
 });
 
 test("a link with a time opens the video at the move of that time", async ({ open }) => {
