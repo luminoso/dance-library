@@ -2,7 +2,7 @@ import type { Video } from "../shared/types.ts";
 
 export const SITE_TITLE = "Dance Move Library";
 export const SITE_DESCRIPTION =
-  "The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped.";
+  "A biblioteca de vídeos da escola de dança. Gravações de aulas e de eventos, com pesquisa por dança e por movimento, e cada movimento marcado com o seu tempo.";
 
 export type PageTags = {
   title: string;
@@ -21,7 +21,7 @@ export const escapeHtml = (text: string): string =>
     .replace(/'/g, "&#039;");
 
 export const describeVideo = (video: Video, siteUrl: string): PageTags => {
-  const description = video.description || `Dance video from the ${SITE_TITLE}`;
+  const description = video.description || `Vídeo de dança da ${SITE_TITLE}`;
 
   return {
     title: `${video.title || video.danceName} - ${SITE_TITLE}`,
@@ -41,6 +41,7 @@ export const renderTags = ({ title, description, image, url, youtubeVideoId }: P
     tag("name", "description", description),
     tag("property", "og:type", youtubeVideoId ? "video.other" : "website"),
     tag("property", "og:site_name", SITE_TITLE),
+    tag("property", "og:locale", "pt_PT"),
     tag("property", "og:url", url),
     tag("property", "og:title", title),
     tag("property", "og:description", description),

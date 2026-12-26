@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { describeVideo, escapeHtml, fillPage } from "../server/page-tags.ts";
+import { describeVideo, escapeHtml, fillPage, SITE_DESCRIPTION } from "../server/page-tags.ts";
 import type { Video } from "../shared/types.ts";
 
 const video = (overrides: Partial<Video> = {}): Video => ({
@@ -54,7 +54,7 @@ test("a description of exactly 200 characters is kept whole", () => {
 test("a video with no description falls back to the site sentence", () => {
   assert.equal(
     describeVideo(video({ description: "" }), "https://example.test").description,
-    "Dance video from the Dance Move Library",
+    "Vídeo de dança da Dance Move Library",
   );
 });
 
@@ -89,6 +89,13 @@ test("the tags fill the space between the comments and nothing else", () => {
     ),
   );
   assert.ok(!page.includes("<script>"));
+  assert.ok(page.includes('<meta property="og:locale" content="pt_PT" />'));
+});
+
+test("index.html is in Portuguese and describes the site as the server does", () => {
+  const html = readFileSync("index.html", "utf8");
+  assert.match(html, /<html lang="pt-PT">/);
+  assert.ok(html.includes(`content="${SITE_DESCRIPTION}"`));
 });
 
 test("a page can be filled again", () => {
