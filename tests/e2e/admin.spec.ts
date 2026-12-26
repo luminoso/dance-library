@@ -133,7 +133,9 @@ test("an approval that ends late leaves the open dialog and its person alone", a
   });
   for (const name of ["Inês Prata", "Tiago Nunes"]) {
     await page.getByRole("button", { name: `Actions for ${name}` }).click();
-    await page.getByRole("menuitem", { name: "Approve" }).click();
+    // By its menu, because the one before may still be fading out.
+    const menu = page.getByRole("menu", { name: `Actions for ${name}` });
+    await menu.getByRole("menuitem", { name: "Approve" }).click();
   }
 
   await page.getByRole("tab", { name: /^Approved/ }).click();
