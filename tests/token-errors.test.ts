@@ -29,8 +29,8 @@ const token = (header: object, payload: object) =>
     }),
     "c2ln",
   ].join(".");
-const verify = (idToken: string) =>
-  auth.verifyIdToken(idToken).then(
+const verify = (idToken: string, by = auth) =>
+  by.verifyIdToken(idToken).then(
     () => assert.fail("accepted"),
     (error: unknown) => error,
   );
@@ -55,3 +55,14 @@ for (const [name, bad] of [
     assert.ok(!keysUnreachable(error), String(error));
   });
 }
+
+test("an Auth emulator out of reach is not a bad token", async () => {
+  process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:1";
+  try {
+    const emulated = getAuth(initializeApp({ projectId: "demo-x", httpAgent }, "emulated"));
+    const error = await verify(token({ alg: "none" }, {}).replace(/c2ln$/, ""), emulated);
+    assert.ok(keysUnreachable(error), String(error));
+  } finally {
+    delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  }
+});

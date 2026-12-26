@@ -19,10 +19,11 @@ export type SignedIn = { Variables: { user: User } };
 
 /**
  * firebase-admin gives a token it refuses and a key service it cannot reach the same code. Only a refusal
- * names the token.
+ * names the token. The Auth emulator is asked about each token, and has its own code for being out of reach.
  */
 export const keysUnreachable = (error: unknown): boolean => {
   const { code, message } = error as { code?: unknown; message?: string };
+  if (code === "app/network-error" || code === "app/network-timeout") return true;
   return code === "auth/argument-error" && !message?.includes("ID token");
 };
 
