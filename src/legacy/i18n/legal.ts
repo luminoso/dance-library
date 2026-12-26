@@ -1,3 +1,4 @@
+import { appConfig } from '../services/firebaseConfig';
 import type { SupportedLanguage } from './index';
 
 export interface LegalPage {
@@ -5,7 +6,7 @@ export interface LegalPage {
   sections: { heading: string; body: string }[];
 }
 
-export const DELETION_REQUEST_EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
+export const DELETION_REQUEST_EMAIL = appConfig.contactEmail;
 
 export const privacy: Record<SupportedLanguage, LegalPage> = {
   'en-US': {

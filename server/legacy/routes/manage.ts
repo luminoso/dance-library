@@ -1,7 +1,7 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import { requireAdmin } from '../middleware/auth';
-import { videoService } from '../services/videoService';
-import { auditService } from '../services/auditService';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { requireAdmin } from '../middleware/auth.ts';
+import { videoService } from '../services/videoService.ts';
+import { auditService } from '../services/auditService.ts';
 
 const router = Router();
 
@@ -17,7 +17,7 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
         const adminUser = (req as any).user;
 
         if (!tagType || !oldName || !newName) {
-            return res.status(400).json({ message: 'Missing required fields' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required fields' });
         }
 
         let affectedCount = 0;
@@ -27,7 +27,7 @@ router.put('/tags/rename', async (req: Request, res: Response, next: NextFunctio
         } else if (tagType === 'move') {
             affectedCount = await videoService.renameTag('move', oldName, newName, dance);
         } else {
-            return res.status(400).json({ message: 'Invalid tag type' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid tag type' });
         }
 
         await auditService.log({
@@ -52,7 +52,7 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
         const adminUser = (req as any).user;
 
         if (!tagType || !sourceName || !targetName) {
-            return res.status(400).json({ message: 'Missing required fields' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required fields' });
         }
 
         let affectedCount = 0;
@@ -62,7 +62,7 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
         } else if (tagType === 'move') {
             affectedCount = await videoService.renameTag('move', sourceName, targetName, dance);
         } else {
-            return res.status(400).json({ message: 'Invalid tag type' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid tag type' });
         }
 
         await auditService.log({
@@ -83,7 +83,7 @@ router.post('/tags/merge', async (req: Request, res: Response, next: NextFunctio
  */
 router.delete('/tags/:type/:name', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { type, name } = req.params;
+        const type = req.params.type!, name = req.params.name!;
         const dance = req.query.dance as string | undefined;
         const adminUser = (req as any).user;
 
@@ -94,7 +94,7 @@ router.delete('/tags/:type/:name', async (req: Request, res: Response, next: Nex
         } else if (type === 'move') {
             affectedCount = await videoService.deleteTag('move', name, dance);
         } else {
-            return res.status(400).json({ message: 'Invalid tag type' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid tag type' });
         }
 
         await auditService.log({
@@ -119,7 +119,7 @@ router.put('/categories/rename', async (req: Request, res: Response, next: NextF
         const adminUser = (req as any).user;
 
         if (!categoryType || !oldName || !newName) {
-            return res.status(400).json({ message: 'Missing required fields' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required fields' });
         }
 
         let affectedCount = 0;
@@ -129,7 +129,7 @@ router.put('/categories/rename', async (req: Request, res: Response, next: NextF
         } else if (categoryType === 'event') {
             affectedCount = await videoService.renameCategory('event', oldName, newName);
         } else {
-            return res.status(400).json({ message: 'Invalid category type' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid category type' });
         }
 
         await auditService.log({
@@ -154,7 +154,7 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
         const adminUser = (req as any).user;
 
         if (!categoryType || !sourceName || !targetName) {
-            return res.status(400).json({ message: 'Missing required fields' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required fields' });
         }
 
         let affectedCount = 0;
@@ -164,7 +164,7 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
         } else if (categoryType === 'event') {
             affectedCount = await videoService.renameCategory('event', sourceName, targetName);
         } else {
-            return res.status(400).json({ message: 'Invalid category type' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid category type' });
         }
 
         await auditService.log({
@@ -186,18 +186,18 @@ router.post('/categories/merge', async (req: Request, res: Response, next: NextF
  */
 router.delete('/categories/:type/:name', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { type, name } = req.params;
+        const type = req.params.type!, name = req.params.name!;
         const adminUser = (req as any).user;
 
         if (type !== 'class' && type !== 'event') {
-            return res.status(400).json({ message: 'Invalid category type' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid category type' });
         }
 
         const makePublic = req.query.makePublic === 'true';
         const { affectedCount, becomesPublic } = await videoService.deleteCategory(type, name, makePublic);
 
         if (becomesPublic > 0 && !makePublic) {
-            return res.status(409).json({ message: 'Deleting this category would make videos public', becomesPublic });
+            return res.status(409).json({ code: 'would_publish', message: 'Deleting this category would make videos public', becomesPublic });
         }
 
         await auditService.log({

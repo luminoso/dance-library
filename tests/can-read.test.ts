@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canRead, Viewer, VideoAccess } from '../src/services/visibility';
+import { canRead, type Viewer, type VideoAccess } from '../server/visibility.ts';
 
 const admin: Viewer = { role: 'admin', status: 'approved' };
 const beginner: Viewer = { role: 'user', status: 'approved', allowed_classes: ['Beginner'], has_event_access: false };

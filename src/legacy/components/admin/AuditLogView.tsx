@@ -3,7 +3,7 @@ import type { AuditLogEntry } from '../../types';
 import { useTranslation } from '../../i18n';
 import { useAppContext } from '../../context/AppContext';
 import { apiBackendService as backendService } from '../../services/apiBackend';
-import { AUDIT_GROUPS, EMPTY_AUDIT_FILTERS, auditGroup, auditMatcher, renderAuditChanges, renderAuditEvent } from '../../i18n/renderAuditEvent';
+import { AUDIT_GROUPS, EMPTY_AUDIT_FILTERS, auditGroup, auditMatcher, renderAuditChanges, renderAuditEvent } from '@/lib/audit-event';
 import Button from '../common/Button';
 import Pagination from '../common/Pagination';
 import { CELL_CLASS, ROW_CLASS, SORT_BUTTON_CLASS, TH_CLASS } from '../common/table';

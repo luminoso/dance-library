@@ -1,7 +1,7 @@
 import { DanceVideo, AuditLogEntry, User, Filters, PaginatedResponse, FilterOptions } from '../types';
 import { loginBackendService } from './login_backend';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const API_BASE_URL = '/api';
 
 // ponytail: the user list and the audit log each load as one page and are filtered in the browser;
 // page or filter on the server when either outgrows its limit.

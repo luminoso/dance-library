@@ -3,7 +3,7 @@ import SearchIcon from './icons/SearchIcon';
 import ClearIcon from './icons/ClearIcon';
 import { useTranslation } from '../i18n';
 import Button from './common/Button';
-import { INITIAL_FILTERS } from '../services/constants';
+import { INITIAL_FILTERS } from '@/lib/constants';
 import { useLibrary } from '../context/LibraryContext';
 import type { FilterOptions, Filters } from '../types';
 

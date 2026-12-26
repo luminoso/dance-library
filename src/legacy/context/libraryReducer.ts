@@ -1,5 +1,5 @@
-import type { DanceVideo, FilterOptions, Filters } from '../types';
-import { INITIAL_FILTERS } from '../services/constants';
+import type { DanceVideo, FilterOptions, Filters } from '../types.ts';
+import { INITIAL_FILTERS } from '../../lib/constants.ts';
 
 export interface LibraryState {
   videos: DanceVideo[];

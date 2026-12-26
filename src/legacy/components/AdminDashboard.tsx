@@ -10,6 +10,7 @@ import MoveIcon from './icons/MoveIcon';
 import FolderIcon from './icons/FolderIcon';
 import LogIcon from './icons/LogIcon';
 import UserCheckIcon from './icons/UserCheckIcon';
+import { appConfig } from '../services/firebaseConfig';
 import { useTranslation } from '../i18n';
 import { useAdmin } from '../context/AdminContext';
 import { useRouteMatch } from '../hooks/useRouteMatch';
@@ -112,7 +113,7 @@ const AdminDashboard: React.FC = () => {
         </main>
       </div>
       <p className="text-micro text-ink-muted tabular-nums mt-8">
-        {t('admin.footer.version', { version: __APP_VERSION__ })}
+        {t('admin.footer.version', { version: appConfig.version })}
       </p>
     </div>
   );

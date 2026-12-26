@@ -4,8 +4,8 @@ import DeleteIcon from '../icons/DeleteIcon';
 import PlusIcon from '../icons/PlusIcon';
 import Button from './Button';
 import { useTranslation } from '../../i18n';
-import { ADD_NEW_TAG_VALUE } from '../../services/constants';
-import { TIMESTAMP_PATTERN, formatTimestamp } from '../../services/videoDraft';
+import { ADD_NEW_TAG_VALUE } from '@/lib/constants';
+import { TIMESTAMP_PATTERN, formatTimestamp } from '@/lib/video-draft';
 import type { VideoDraftControls } from '../../hooks/useVideoDraft';
 
 const FIELD_CLASS = 'mt-1 block w-full min-h-11 md:min-h-0 bg-base border border-hairline rounded-control py-2 px-4 text-body';

@@ -1,5 +1,5 @@
-import { AuditLogEntry } from '../types';
-import { fold } from '../services/fold';
+import type { AuditEvent } from '../../shared/types.ts';
+import { fold } from './fold.ts';
 
 type Translate = (key: string, options?: Record<string, string | number>) => string;
 
@@ -13,7 +13,7 @@ export const AUDIT_GROUPS: Record<AuditGroup, string[]> = {
     sessions: ['loggedOut'],
 };
 
-export function auditGroup(entry: AuditLogEntry): AuditGroup | 'other' {
+export function auditGroup(entry: AuditEvent): AuditGroup | 'other' {
     const groups = Object.keys(AUDIT_GROUPS) as AuditGroup[];
     return groups.find(group => entry.kind && AUDIT_GROUPS[group].includes(entry.kind)) ?? 'other';
 }
@@ -28,7 +28,7 @@ const localDay = (day: string, offset = 0): number => {
 };
 
 /** From and To are inclusive local days; the search covers the rendered text and the user name. */
-export function auditMatcher(filters: AuditFilters): (entry: AuditLogEntry, text: string) => boolean {
+export function auditMatcher(filters: AuditFilters): (entry: AuditEvent, text: string) => boolean {
     const search = fold(filters.search.trim());
     const from = filters.from ? localDay(filters.from) : -Infinity;
     const toExclusive = filters.to ? localDay(filters.to, 1) : Infinity;
@@ -41,7 +41,7 @@ export function auditMatcher(filters: AuditFilters): (entry: AuditLogEntry, text
     };
 }
 
-export function renderAuditChanges(entry: AuditLogEntry, t: Translate): string[] {
+export function renderAuditChanges(entry: AuditEvent, t: Translate): string[] {
     const changes = (entry.operands?.changes || []) as { field: string; from: string; to: string }[];
     return changes.map(change => t('auditLog.change', {
         field: t(`auditLog.fields.${change.field}`),
@@ -50,7 +50,7 @@ export function renderAuditChanges(entry: AuditLogEntry, t: Translate): string[]
     }));
 }
 
-export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
+export function renderAuditEvent(entry: AuditEvent, t: Translate): string {
     if (!entry.kind) return entry.action || '';
 
     const operands = entry.operands || {};
@@ -70,7 +70,7 @@ export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     const key = `auditLog.${entry.kind}`;
     let text = t(key, params);
     if (text === key) return `${entry.kind} ${JSON.stringify(operands)}`;
-    if (operands.dance) text += ` ${t('auditLog.inDance', { dance: params.dance })}`;
+    if (params.dance) text += ` ${t('auditLog.inDance', { dance: params.dance })}`;
 
     const changes = renderAuditChanges(entry, t);
     if (changes.length === 0) return text;

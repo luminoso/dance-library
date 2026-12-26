@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { diffVideo, VideoChange } from '../src/services/videoDiff';
-import type { DanceMove, DanceVideo } from '../src/services/videoService';
+import type { VideoChange } from '../shared/types.ts';
+import { diffVideo } from '../server/video-diff.ts';
+import type { DanceMove, DanceVideo } from '../server/legacy/services/videoService.ts';
 
 const ISO = '2026-03-04T10:15:00.000Z';
 

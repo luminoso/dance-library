@@ -16,7 +16,7 @@ import { useAppContext } from '../../context/AppContext';
 import { useLibrary } from '../../context/LibraryContext';
 import { useAdmin } from '../../context/AdminContext';
 import { CELL_CLASS, ROW_CLASS, SORT_BUTTON_CLASS, TH_CLASS } from '../common/table';
-import { fold } from '../../services/fold';
+import { fold } from '@/lib/fold';
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PermissionFilter = 'all' | 'admin' | 'events' | string;

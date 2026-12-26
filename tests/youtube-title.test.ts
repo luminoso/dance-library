@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import test, { TestContext } from 'node:test';
-import { fetchYoutubeTitle, needsTitle } from '../src/services/youtubeTitle';
+import test, { type TestContext } from 'node:test';
+import { fetchYoutubeTitle, needsTitle } from '../server/youtube-title.ts';
 
 const stubFetch = (t: TestContext, respond: () => Promise<Response>) => {
     t.mock.method(console, 'debug', () => {});
@@ -10,7 +10,7 @@ const stubFetch = (t: TestContext, respond: () => Promise<Response>) => {
 test('the title comes from the oEmbed response, trimmed', async t => {
     const fetch = stubFetch(t, async () => Response.json({ title: '  Samba class, week 3 ' }));
     assert.equal(await fetchYoutubeTitle('abcdefghijk'), 'Samba class, week 3');
-    const url = new URL(String(fetch.mock.calls[0].arguments[0]));
+    const url = new URL(String(fetch.mock.calls[0]!.arguments[0]));
     assert.equal(url.origin + url.pathname, 'https://www.youtube.com/oembed');
     assert.equal(url.searchParams.get('url'), 'https://www.youtube.com/watch?v=abcdefghijk');
     assert.equal(url.searchParams.get('format'), 'json');

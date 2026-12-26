@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { transformUser, transformVideo } from '../src/utils/transformers';
-import type { DanceVideo } from '../src/services/videoService';
-import type { User } from '../src/services/userService';
+import { transformUser, transformVideo } from '../server/transformers.ts';
+import type { DanceVideo } from '../server/legacy/services/videoService.ts';
+import type { User } from '../server/legacy/services/userService.ts';
 
 const ISO = '2026-03-04T10:15:00.000Z';
 const EPOCH_SECONDS = Date.parse(ISO) / 1000;

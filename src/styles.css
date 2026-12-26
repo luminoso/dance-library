@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Named folders, so nothing outside the website adds classes to the build. */
+@import "tailwindcss" source("./");
+@source "../index.html";
 @import "@fontsource-variable/archivo/wght.css";
 
 @theme {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { becomePublic, replaceClassLevel, VideoAccess } from '../src/services/visibility';
+import { becomePublic, replaceClassLevel, type VideoAccess } from '../server/visibility.ts';
 
 const beginner: VideoAccess = { class_level: 'Beginner', event: '' };
 const beginnerWithoutEventField: VideoAccess = { class_level: 'Beginner' };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchRoute } from '../hooks/useRouteMatch';
+import { matchRoute } from '../src/legacy/hooks/matchRoute.ts';
 
 test('a path matches its pattern and captures the params', () => {
   const rows: [string, string, Record<string, string>][] = [

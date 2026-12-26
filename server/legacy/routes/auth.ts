@@ -1,9 +1,9 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import { userService } from '../services/userService';
-import { provesEmail } from '../services/provesEmail';
-import { auditService } from '../services/auditService';
-import { authenticateToken } from '../middleware/auth';
-import { transformUser } from '../utils/transformers';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { userService } from '../services/userService.ts';
+import { provesEmail } from '../../proves-email.ts';
+import { auditService } from '../services/auditService.ts';
+import { authenticateToken } from '../middleware/auth.ts';
+import { transformUser } from '../../transformers.ts';
 
 const router = Router();
 
@@ -25,14 +25,14 @@ router.post('/login', authenticateToken, async (req: Request, res: Response, nex
         }
 
         // User authenticated with Firebase but not in our DB -> Registration
-        const { name, email } = req.body; // Name might come from body if not in token
+        const { name } = req.body; // Name might come from body if not in token
 
         // Double check if user exists by email to prevent duplicates if firebase_uid mismatch
         // (Optional, but good practice if migrating legacy users)
         const existingUser = await userService.findByEmail(firebaseUser.email);
         if (existingUser) {
             if (!provesEmail(firebaseUser)) {
-                return res.status(403).json({ message: 'Sign in with the Google account that owns this email address' });
+                return res.status(403).json({ code: 'email_not_verified', message: 'Sign in with the Google account that owns this email address' });
             }
 
             // authenticateToken looked this account up by firebase_uid and missed, so the stored uid is stale.
@@ -76,7 +76,7 @@ router.post('/logout', authenticateToken, async (req: Request, res: Response, ne
         const user = (req as any).user;
 
         if (!user) {
-            return res.status(401).json({ message: 'Not authenticated' });
+            return res.status(401).json({ code: 'signed_out', message: 'Not authenticated' });
         }
 
         await auditService.log({
@@ -103,7 +103,7 @@ router.get('/me', authenticateToken, async (req: Request, res: Response, next: N
         const user = (req as any).user;
 
         if (!user) {
-            return res.status(401).json({ message: 'Not authenticated' });
+            return res.status(401).json({ code: 'signed_out', message: 'Not authenticated' });
         }
 
         res.json({ user: transformUser(user) });

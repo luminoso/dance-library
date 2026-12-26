@@ -1,12 +1,12 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import { requireAdmin } from '../middleware/auth';
-import { videoService } from '../services/videoService';
-import { queryVideos, Filter } from '../services/videoQuery';
-import { readVideo } from '../services/videoRead';
-import { auditService } from '../services/auditService';
-import { diffVideo } from '../services/videoDiff';
-import { fetchYoutubeTitle, needsTitle } from '../services/youtubeTitle';
-import { transformVideo } from '../utils/transformers';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { requireAdmin } from '../middleware/auth.ts';
+import { videoService } from '../services/videoService.ts';
+import { queryVideos, type Filter } from '../../video-query.ts';
+import { readVideo } from '../services/videoRead.ts';
+import { auditService } from '../services/auditService.ts';
+import { diffVideo } from '../../video-diff.ts';
+import { fetchYoutubeTitle, needsTitle } from '../../youtube-title.ts';
+import { transformVideo } from '../../transformers.ts';
 
 const router = Router();
 
@@ -42,10 +42,10 @@ router.get('/taxonomy', async (req: Request, res: Response, next: NextFunction) 
 router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
     try {
         // A forbidden Video is reported as missing so the response does not confirm it exists.
-        const video = await readVideo((req as any).user, req.params.id);
+        const video = await readVideo((req as any).user, req.params.id!);
 
         if (!video) {
-            return res.status(404).json({ message: 'Video not found' });
+            return res.status(404).json({ code: 'not_found', message: 'Video not found' });
         }
 
         res.json(video);
@@ -103,23 +103,23 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
         // Validate required fields
         if (!youtubeVideoId) {
             console.error('[POST /api/videos] Missing YouTube Video ID');
-            return res.status(400).json({ message: 'Missing required field: YouTube Video ID' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: YouTube Video ID' });
         }
         if (!isValidYoutubeVideoId(youtubeVideoId)) {
             console.error('[POST /api/videos] Invalid YouTube Video ID:', youtubeVideoId);
-            return res.status(400).json({ message: 'Invalid YouTube Video ID format. Must be exactly 11 characters.' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid YouTube Video ID format. Must be exactly 11 characters.' });
         }
         if (!danceName) {
             console.error('[POST /api/videos] Missing Dance Name');
-            return res.status(400).json({ message: 'Missing required field: Dance Name' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: Dance Name' });
         }
         if (!date) {
             console.error('[POST /api/videos] Missing Date');
-            return res.status(400).json({ message: 'Missing required field: Date' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: Date' });
         }
         if (videoLength === undefined || videoLength === null || videoLength === 0) {
             console.error('[POST /api/videos] Invalid or missing Video Length:', videoLength);
-            return res.status(400).json({ message: 'Missing or invalid Video Length.' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing or invalid Video Length.' });
         }
 
         try {
@@ -200,7 +200,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response, next: NextFun
             res.json({ newVideo: transformVideo(newVideo) });
         } catch (dbError: any) {
             console.error('[POST /api/videos] Failed to create video:', dbError);
-            return res.status(500).json({
+            return res.status(500).json({ code: 'failed',
                 message: `Failed to save video to database: ${dbError.message || 'Unknown database error'}`
             });
         }
@@ -218,30 +218,30 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
     try {
         const user = (req as any).user;
 
-        const { id } = req.params;
+        const id = req.params.id!;
         const { youtubeVideoId, danceName, date, videoLength, moves, classLevel, event, description } = req.body;
 
         // Validate required fields
         if (!youtubeVideoId) {
-            return res.status(400).json({ message: 'Missing required field: YouTube Video ID' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: YouTube Video ID' });
         }
         if (!isValidYoutubeVideoId(youtubeVideoId)) {
-            return res.status(400).json({ message: 'Invalid YouTube Video ID format. Must be exactly 11 characters.' });
+            return res.status(400).json({ code: 'invalid', message: 'Invalid YouTube Video ID format. Must be exactly 11 characters.' });
         }
         if (!danceName) {
-            return res.status(400).json({ message: 'Missing required field: Dance Name' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: Dance Name' });
         }
         if (!date) {
-            return res.status(400).json({ message: 'Missing required field: Date' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: Date' });
         }
         if (videoLength === undefined || videoLength === null) {
-            return res.status(400).json({ message: 'Missing required field: Video Length' });
+            return res.status(400).json({ code: 'invalid', message: 'Missing required field: Video Length' });
         }
 
         // Get existing video data for comparison
         const existingVideo = await videoService.getById(id);
         if (!existingVideo) {
-            return res.status(404).json({ message: 'Video not found' });
+            return res.status(404).json({ code: 'not_found', message: 'Video not found' });
         }
 
         try {
@@ -270,7 +270,7 @@ router.put('/:id', requireAdmin, async (req: Request, res: Response, next: NextF
             res.json({ updatedVideo: transformVideo(updatedVideo) });
         } catch (dbError: any) {
             console.error('[PUT /api/videos] Failed to update video:', dbError);
-            return res.status(500).json({
+            return res.status(500).json({ code: 'failed',
                 message: `Failed to update video in database: ${dbError.message || 'Unknown database error'}`
             });
         }
@@ -288,13 +288,13 @@ router.delete('/:id', requireAdmin, async (req: Request, res: Response, next: Ne
     try {
         const user = (req as any).user;
 
-        const { id } = req.params;
+        const id = req.params.id!;
 
         // Get video info before deleting
         const video = await videoService.getById(id);
 
         if (!video) {
-            return res.status(404).json({ message: 'Video not found' });
+            return res.status(404).json({ code: 'not_found', message: 'Video not found' });
         }
 
         try {
@@ -310,7 +310,7 @@ router.delete('/:id', requireAdmin, async (req: Request, res: Response, next: Ne
             res.json({ success: true });
         } catch (dbError: any) {
             console.error('[DELETE /api/videos] Failed to delete video:', dbError);
-            return res.status(500).json({
+            return res.status(500).json({ code: 'failed',
                 message: `Failed to delete video from database: ${dbError.message || 'Unknown database error'}`
             });
         }

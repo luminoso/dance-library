@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ADD_NEW_TAG_VALUE } from '../services/constants';
-import { newDraftMove, type DraftMove, type VideoDraft } from '../services/videoDraft';
+import { ADD_NEW_TAG_VALUE } from '@/lib/constants';
+import { newDraftMove, type DraftMove, type VideoDraft } from '@/lib/video-draft';
 
 export interface VideoDraftControls {
   draft: VideoDraft;

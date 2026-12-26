@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DanceVideo, FilterOptions, Filters } from '../types';
-import { VIDEOS_PER_PAGE } from '../services/constants';
+import { VIDEOS_PER_PAGE } from '@/lib/constants';
 import { apiBackendService as backendService } from '../services/apiBackend';
 import { useTranslation } from '../i18n';
 import { useAppContext } from './AppContext';

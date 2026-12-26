@@ -1,5 +1,5 @@
-import type { DanceMove, DanceVideo } from '../types';
-import { ADD_NEW_TAG_VALUE } from './constants';
+import type { Move, Video } from '../../shared/types.ts';
+import { ADD_NEW_TAG_VALUE } from './constants.ts';
 
 export type DraftMove = {
   id: string;
@@ -43,7 +43,7 @@ export const formatTimestamp = (seconds: number): string => {
 };
 
 /** The playing Move's span by the rail's rule: to the next later Move, else the video's end, else 30 seconds. */
-export const moveLoopBounds = (sortedMoves: DanceMove[], time: number, duration: number): { start: number; end: number } | null => {
+export const moveLoopBounds = (sortedMoves: Move[], time: number, duration: number): { start: number; end: number } | null => {
   const start = sortedMoves.filter(move => move.timestamp <= time).at(-1)?.timestamp;
   if (start === undefined) return null;
   const next = sortedMoves.find(move => move.timestamp > start)?.timestamp;
@@ -52,8 +52,8 @@ export const moveLoopBounds = (sortedMoves: DanceMove[], time: number, duration:
 
 export const getYoutubeVideoId = (url: string): string | null => {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  return (match && match[2].length === 11) ? match[2] : null;
+  const id = url.match(regExp)?.[2];
+  return id?.length === 11 ? id : null;
 };
 
 const resolveTag = (selected: string, newName: string): string =>
@@ -69,7 +69,7 @@ export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
 export const emptyDraft = (): VideoDraft => ({
   selectedDanceType: '',
   danceName: '',
-  date: new Date().toISOString().split('T')[0],
+  date: new Date().toISOString().slice(0, 10),
   description: '',
   selectedClassLevel: '',
   newClassLevel: '',
@@ -80,10 +80,10 @@ export const emptyDraft = (): VideoDraft => ({
 
 const toDateInput = (value?: string): string => {
   const parsed = value ? new Date(value) : null;
-  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().split('T')[0] : '';
+  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : '';
 };
 
-export const draftFromVideo = (video: DanceVideo): VideoDraft => ({
+export const draftFromVideo = (video: Video): VideoDraft => ({
   selectedDanceType: video.danceName,
   danceName: video.danceName,
   date: toDateInput(video.date),
@@ -105,7 +105,7 @@ export const draftFromVideo = (video: DanceVideo): VideoDraft => ({
 export const videoFromDraft = (draft: VideoDraft): {
   danceName: string;
   description?: string;
-  moves: DanceMove[];
+  moves: Move[];
   classLevel?: string;
   event?: string;
 } => ({

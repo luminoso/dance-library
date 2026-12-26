@@ -1,8 +1,8 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import { userService } from '../services/userService';
-import { auditService } from '../services/auditService';
-import { requireAdmin } from '../middleware/auth';
-import { transformUser } from '../utils/transformers';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { userService } from '../services/userService.ts';
+import { auditService } from '../services/auditService.ts';
+import { requireAdmin } from '../middleware/auth.ts';
+import { transformUser } from '../../transformers.ts';
 
 const router = Router();
 
@@ -42,14 +42,14 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
  */
 router.put('/:id/approve', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id!;
         const adminUser = (req as any).user;
 
         // Get user info
         const user = await userService.findById(id);
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ code: 'not_found', message: 'User not found' });
         }
 
         // Update user status
@@ -73,19 +73,19 @@ router.put('/:id/approve', async (req: Request, res: Response, next: NextFunctio
  */
 router.put('/:id/reject', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id!;
         const adminUser = (req as any).user;
 
         // Prevent self-rejection
         if (id === adminUser.id) {
-            return res.status(400).json({ message: 'You cannot reject yourself' });
+            return res.status(400).json({ code: 'self_change', message: 'You cannot reject yourself' });
         }
 
         // Get user info
         const user = await userService.findById(id);
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ code: 'not_found', message: 'User not found' });
         }
 
         // Update user status
@@ -109,14 +109,14 @@ router.put('/:id/reject', async (req: Request, res: Response, next: NextFunction
  */
 router.put('/:id/promote', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id!;
         const adminUser = (req as any).user;
 
         // Get user info
         const user = await userService.findById(id);
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ code: 'not_found', message: 'User not found' });
         }
 
         // Update user role
@@ -140,19 +140,19 @@ router.put('/:id/promote', async (req: Request, res: Response, next: NextFunctio
  */
 router.put('/:id/demote', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id!;
         const adminUser = (req as any).user;
 
         // Prevent self-demotion
         if (id === adminUser.id) {
-            return res.status(400).json({ message: 'You cannot demote yourself' });
+            return res.status(400).json({ code: 'self_change', message: 'You cannot demote yourself' });
         }
 
         // Get user info
         const user = await userService.findById(id);
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ code: 'not_found', message: 'User not found' });
         }
 
         // Update user role
@@ -176,25 +176,25 @@ router.put('/:id/demote', async (req: Request, res: Response, next: NextFunction
  */
 router.put('/:id/access', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id!;
         const { allowedClasses, hasEventAccess } = req.body;
         const adminUser = (req as any).user;
 
         // Validate allowedClasses is an array
         if (allowedClasses !== undefined && !Array.isArray(allowedClasses)) {
-            return res.status(400).json({ message: 'allowedClasses must be an array' });
+            return res.status(400).json({ code: 'invalid', message: 'allowedClasses must be an array' });
         }
 
         // Validate hasEventAccess is a boolean
         if (hasEventAccess !== undefined && typeof hasEventAccess !== 'boolean') {
-            return res.status(400).json({ message: 'hasEventAccess must be a boolean' });
+            return res.status(400).json({ code: 'invalid', message: 'hasEventAccess must be a boolean' });
         }
 
         // Get user info
         const user = await userService.findById(id);
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ code: 'not_found', message: 'User not found' });
         }
 
         // Update user access

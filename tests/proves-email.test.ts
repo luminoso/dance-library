@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { provesEmail } from '../src/services/provesEmail';
+import { provesEmail } from '../server/proves-email.ts';
 
 const rows: [string, Parameters<typeof provesEmail>[0], boolean][] = [
     ['a verified Google sign-in', { email_verified: true, firebase: { sign_in_provider: 'google.com' } }, true],

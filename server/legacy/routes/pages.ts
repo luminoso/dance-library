@@ -1,6 +1,6 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import { readVideo } from '../services/videoRead';
-import { describeVideo, generateVideoPageHTML, requestBaseUrl, SITE_DESCRIPTION, SITE_TITLE } from '../utils/pageTags';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { readVideo } from '../services/videoRead.ts';
+import { describeVideo, generateVideoPageHTML, requestBaseUrl, SITE_DESCRIPTION, SITE_TITLE } from '../../page-tags.ts';
 
 const router = Router();
 
@@ -10,7 +10,7 @@ const router = Router();
  */
 router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id!;
 
         const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
         const baseUrl = requestBaseUrl(protocol, req.headers['x-forwarded-host'] || req.headers.host);

@@ -1,10 +1,10 @@
-import type { WireVideo } from './transformers';
-import { DEFAULT_CLIENT_URL } from '../constants';
+import type { Video } from '../shared/types.ts';
+import { DEFAULT_CLIENT_URL } from './legacy/constants.ts';
 
 export const SITE_TITLE = 'Dance Move Library';
 export const SITE_DESCRIPTION = "The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped.";
 
-// App.tsx declares the same key and consumes it after the bounce below (ADR-0001).
+// src/legacy/App.tsx declares the same key and consumes it after the bounce below (ADR-0001).
 const PENDING_VIDEO_PATH_KEY = 'pendingVideoPath';
 
 export const escapeHtml = (text: string): string =>
@@ -18,7 +18,7 @@ export const escapeHtml = (text: string): string =>
 export const requestBaseUrl = (protocol: string | string[], host: string | string[] | undefined): string =>
     host ? `${protocol}://${host}` : (process.env.CLIENT_URL || DEFAULT_CLIENT_URL).replace(/\/$/, '');
 
-export const describeVideo = (video: WireVideo, baseUrl: string) => {
+export const describeVideo = (video: Video, baseUrl: string) => {
     const description = video.description || `Dance video from the ${SITE_TITLE}`;
 
     return {

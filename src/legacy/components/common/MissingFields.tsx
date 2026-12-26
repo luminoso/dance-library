@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '../../i18n';
-import { moveProblem, type MissingField } from '../../services/videoDraft';
+import { moveProblem, type MissingField } from '@/lib/video-draft';
 import type { VideoDraftControls } from '../../hooks/useVideoDraft';
 
 /** Names what still blocks saving; each name moves focus to its field in VideoDraftFields. */

@@ -1,6 +1,6 @@
-import { db, collections, generateId, serverTimestamp, getBatch, runTransaction } from '../db/firestore';
-import { cached } from '../utils/ttlCache';
-import { becomePublic, replaceClassLevel } from './visibility';
+import { db, collections, generateId, serverTimestamp, getBatch, runTransaction } from '../db/firestore.ts';
+import { cached } from '../../ttl-cache.ts';
+import { becomePublic, replaceClassLevel } from '../../visibility.ts';
 
 // Type definitions
 export interface DanceMove {
@@ -238,7 +238,7 @@ export class VideoService {
             const totals = await Promise.all(found.map(async ({ ref }) => (await tx.get(ref.collection('moves'))).size));
             found.forEach(({ ref, moves }, index) => {
                 moves.forEach(move => tx.delete(move.ref));
-                tx.update(ref, { number_of_moves: totals[index] - moves.length, updated_at: serverTimestamp() });
+                tx.update(ref, { number_of_moves: totals[index]! - moves.length, updated_at: serverTimestamp() });
             });
             return found.reduce((count, { moves }) => count + moves.length, 0);
         });

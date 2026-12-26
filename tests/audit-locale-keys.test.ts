@@ -1,28 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import enUS from '../i18n/locales/en-US.json';
-import ptPT from '../i18n/locales/pt-PT.json';
-import { AUDIT_GROUPS } from '../i18n/renderAuditEvent';
+import enUS from '../src/locales/en-US.json' with { type: 'json' };
+import ptPT from '../src/locales/pt-PT.json' with { type: 'json' };
+import { AUDIT_KINDS } from '../shared/types.ts';
+import { AUDIT_GROUPS } from '../src/lib/audit-event.ts';
 
-/** Every kind the server logs; keep in step with `kind:` in server/src/routes. */
-const KINDS = [
-  'addedCategory', 'addedTag', 'approvedUser', 'deletedCategory', 'deletedRejectedUsers', 'deletedTag',
-  'deletedVideo', 'demotedUser', 'loggedOut', 'mergedCategory', 'mergedTag', 'newUser', 'promotedUser',
-  'rejectedUser', 'renamedCategory', 'renamedTag', 'updatedUserAccess', 'updatedVideo', 'uploadedVideo',
-];
-
-/** Every field videoDiff reports; keep in step with server/src/services/videoDiff.ts. dateAdded is no longer compared, but stored events can still name it. */
+/** Every field videoDiff reports; keep in step with VideoChange in shared/types.ts. dateAdded is no longer compared, but stored events can still name it. */
 const FIELDS = [
   'youtubeVideoId', 'danceName', 'date', 'dateAdded', 'videoLength', 'classLevel', 'event', 'description',
   'moveAdded', 'moveRemoved', 'moveRenamed', 'moveRetimed',
 ];
 
 test('every kind belongs to exactly one audit group', () => {
-  assert.deepEqual(Object.values(AUDIT_GROUPS).flat().sort(), [...KINDS].sort());
+  assert.deepEqual(Object.values(AUDIT_GROUPS).flat().sort(), [...AUDIT_KINDS].sort());
 });
 
 const required = [
-  ...KINDS.map(kind => `auditLog.${kind}`),
+  ...AUDIT_KINDS.map(kind => `auditLog.${kind}`),
   ...FIELDS.map(field => `auditLog.fields.${field}`),
   'auditLog.tagTypes.dance',
   'auditLog.tagTypes.move',

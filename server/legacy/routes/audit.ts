@@ -1,7 +1,7 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import { auditService } from '../services/auditService';
-import { requireAdmin } from '../middleware/auth';
-import { transformAuditEntry } from '../utils/transformers';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import { auditService } from '../services/auditService.ts';
+import { requireAdmin } from '../middleware/auth.ts';
+import { transformAuditEntry } from '../../transformers.ts';
 
 const router = Router();
 

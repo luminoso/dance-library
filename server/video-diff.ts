@@ -1,17 +1,12 @@
-import type { DanceMove, DanceVideo } from './videoService';
-import { toISOString } from '../utils/transformers';
-
-export interface VideoChange {
-    field: string;
-    from: string;
-    to: string;
-}
+import type { VideoChange } from '../shared/types.ts';
+import type { DanceMove, DanceVideo } from './legacy/services/videoService.ts';
+import { toISOString } from './transformers.ts';
 
 const asDate = (value: unknown): string => (value ? toISOString(value) : '');
 
 const label = (move: DanceMove): string => `${move.name} (${move.timestamp}s)`;
 
-const scalars: [string, (video: DanceVideo) => string][] = [
+const scalars: [VideoChange['field'], (video: DanceVideo) => string][] = [
     ['youtubeVideoId', v => v.youtube_video_id || ''],
     ['danceName', v => v.dance_name || ''],
     ['date', v => asDate(v.date)],

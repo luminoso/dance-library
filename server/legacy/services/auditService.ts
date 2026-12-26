@@ -1,4 +1,4 @@
-import { db, collections, generateId, serverTimestamp, paginateQuery, PaginatedResult } from '../db/firestore';
+import { db, collections, generateId, serverTimestamp, paginateQuery, type PaginatedResult } from '../db/firestore.ts';
 
 // Audit log type definition
 export interface AuditLogEntry {

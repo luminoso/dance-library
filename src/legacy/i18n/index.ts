@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { DEFAULT_LANGUAGE } from '../services/constants';
-import enUS from './locales/en-US.json';
-import ptPT from './locales/pt-PT.json';
+import { DEFAULT_LANGUAGE } from '@/lib/constants';
+import enUS from '@/locales/en-US.json';
+import ptPT from '@/locales/pt-PT.json';
 
 export type SupportedLanguage = 'en-US' | 'pt-PT';
 

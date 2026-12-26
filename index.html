@@ -1,40 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/dancer-favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The server replaces everything between the two page-tags comments for each page it sends. -->
+    <!--page-tags-->
+    <title>Dance Move Library</title>
+    <meta
+      name="description"
+      content="The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped."
+    />
+    <!--/page-tags-->
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/dancer-favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dance Move Library</title>
-
-  <!-- Primary Meta Tags -->
-  <meta name="title" content="Dance Move Library" />
-  <meta name="description"
-    content="The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped." />
-
-  <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="%SITE_URL%/" />
-  <meta property="og:title" content="Dance Move Library" />
-  <meta property="og:description"
-    content="The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped." />
-  <meta property="og:image" content="%OG_IMAGE%" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:site_name" content="Dance Move Library" />
-
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="%SITE_URL%/" />
-  <meta property="twitter:title" content="Dance Move Library" />
-  <meta property="twitter:description"
-    content="The dance school's video library. Class and event recordings, searchable by dance and move, with every move timestamped." />
-  <meta property="twitter:image" content="%OG_IMAGE%" />
-</head>
-
-<body class="bg-base text-ink text-body">
-  <div id="root"></div>
-  <script type="module" src="/index.tsx"></script>
-</body>
-
+  <body class="bg-base text-body text-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/legacy/main.tsx"></script>
+  </body>
 </html>

@@ -1,0 +1,18 @@
+# Only what is listed here is formatted, so notes and folders outside the project stay as they are.
+/*
+!/.github
+!/scripts
+!/server
+!/shared
+!/src
+!/tests
+!/*.html
+!/*.json
+!/*.ts
+!/*.yaml
+!/.*.json
+package-lock.json
+src/routeTree.gen.ts
+
+# Replaced in 0.9.0.
+**/legacy

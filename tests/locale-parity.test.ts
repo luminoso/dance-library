@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import enUS from '../i18n/locales/en-US.json';
-import ptPT from '../i18n/locales/pt-PT.json';
+import enUS from '../src/locales/en-US.json' with { type: 'json' };
+import ptPT from '../src/locales/pt-PT.json' with { type: 'json' };
 
 const keys = (node: object, prefix = ''): string[] =>
   Object.entries(node).flatMap(([key, value]) =>

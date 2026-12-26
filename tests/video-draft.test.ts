@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ADD_NEW_TAG_VALUE } from '../services/constants';
+import { ADD_NEW_TAG_VALUE } from '../src/lib/constants.ts';
 import {
   draftFromVideo,
   formatTimestamp,
@@ -14,8 +14,8 @@ import {
   videoFromDraft,
   type DraftMove,
   type VideoDraft,
-} from '../services/videoDraft';
-import type { DanceVideo } from '../types';
+} from '../src/lib/video-draft.ts';
+import type { Video } from '../shared/types.ts';
 
 const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
   selectedDanceType: 'Salsa',
@@ -105,7 +105,7 @@ test('moves are named, timed and sorted, and the unnamed ones are dropped', () =
 });
 
 test('a draft from a video keeps the move ids and the category it has', () => {
-  const video: DanceVideo = {
+  const video: Video = {
     id: 'v1',
     youtubeVideoId: 'dQw4w9WgXcQ',
     danceName: 'Salsa',
@@ -128,7 +128,7 @@ test('a draft from a video keeps the move ids and the category it has', () => {
 });
 
 test('a draft round trips a video back to the same category and moves', () => {
-  const original: DanceVideo = {
+  const original: Video = {
     id: 'v1',
     youtubeVideoId: 'dQw4w9WgXcQ',
     danceName: 'Salsa',
@@ -151,7 +151,7 @@ test('a draft round trips a video back to the same category and moves', () => {
 });
 
 test('a video with a class level and an event keeps both through an edit', () => {
-  const original: DanceVideo = {
+  const original: Video = {
     id: 'v1',
     youtubeVideoId: 'dQw4w9WgXcQ',
     danceName: 'Salsa',

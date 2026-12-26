@@ -1,7 +1,5 @@
-// Must precede ../src/db/firestore, which reads FIREBASE_PROJECT_ID at import time.
-import 'dotenv/config';
-import { db, collections } from '../src/db/firestore';
-import { fetchYoutubeTitle } from '../src/services/youtubeTitle';
+import { db, collections } from './db/firestore.ts';
+import { fetchYoutubeTitle } from '../youtube-title.ts';
 
 /** One-time migration: stores the YouTube title on every Video saved before titles were read. */
 async function backfill(): Promise<number> {

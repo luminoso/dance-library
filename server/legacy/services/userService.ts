@@ -1,4 +1,4 @@
-import { db, collections, generateId, serverTimestamp, paginateQuery, PaginatedResult } from '../db/firestore';
+import { db, collections, generateId, serverTimestamp, paginateQuery, type PaginatedResult } from '../db/firestore.ts';
 
 // User type definition for Firestore
 export interface User {
@@ -28,7 +28,7 @@ export class UserService {
 
         if (snapshot.empty) return null;
 
-        const doc = snapshot.docs[0];
+        const doc = snapshot.docs[0]!;
         return { id: doc.id, ...doc.data() } as User;
     }
 

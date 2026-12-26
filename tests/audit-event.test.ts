@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EMPTY_AUDIT_FILTERS, auditGroup, auditMatcher, renderAuditChanges, renderAuditEvent } from '../i18n/renderAuditEvent';
-import type { AuditLogEntry } from '../types';
+import { EMPTY_AUDIT_FILTERS, auditGroup, auditMatcher, renderAuditChanges, renderAuditEvent } from '../src/lib/audit-event.ts';
+import type { AuditEvent } from '../shared/types.ts';
 
 const known = new Set(['auditLog.deletedTag', 'auditLog.renamedCategory', 'auditLog.updatedVideo', 'auditLog.updatedUserAccess', 'auditLog.approvedUser']);
 
@@ -9,7 +9,7 @@ const known = new Set(['auditLog.deletedTag', 'auditLog.renamedCategory', 'audit
 const t = (key: string, options?: Record<string, string | number>): string =>
     known.has(key) ? `${key}(${JSON.stringify(options ?? {})})` : key;
 
-const entry = (overrides: Partial<AuditLogEntry>): AuditLogEntry => ({
+const entry = (overrides: Partial<AuditEvent>): AuditEvent => ({
     id: 'a1',
     timestamp: '2026-03-04T10:15:00.000Z',
     userName: 'Ana',
@@ -118,7 +118,7 @@ test('renderAuditChanges gives one line per change and none without changes', ()
 });
 
 const local = (time: string) => new Date(time).toISOString();
-const matches = (filters: Partial<typeof EMPTY_AUDIT_FILTERS>, overrides: Partial<AuditLogEntry>, text = 'Renamed Copa'): boolean =>
+const matches = (filters: Partial<typeof EMPTY_AUDIT_FILTERS>, overrides: Partial<AuditEvent>, text = 'Renamed Copa'): boolean =>
     auditMatcher({ ...EMPTY_AUDIT_FILTERS, ...filters })(entry(overrides), text);
 
 test('the audit search covers the rendered text and the user name, ignoring accents', () => {

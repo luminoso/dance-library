@@ -1,10 +1,8 @@
-// Must precede ./db/firestore, which reads FIREBASE_PROJECT_ID at import time.
-import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { initializeFirestore } from './db/firestore';
-import { errorHandler } from './middleware/errorHandler';
-import { DEFAULT_PORT, DEFAULT_CLIENT_URL } from './constants';
+import { initializeFirestore } from './db/firestore.ts';
+import { errorHandler } from './middleware/errorHandler.ts';
+import { DEFAULT_PORT, DEFAULT_CLIENT_URL } from './constants.ts';
 
 const app = express();
 const PORT = process.env.PORT || DEFAULT_PORT;
@@ -17,18 +15,21 @@ app.use(cors({
 app.use(express.json());
 
 // Health check endpoint
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
     res.json({ status: 'ok', message: 'Server is running' });
 });
 
 // Import routes
-import authRouter from './routes/auth';
-import videosRouter from './routes/videos';
-import usersRouter from './routes/users';
-import auditRouter from './routes/audit';
-import manageRouter from './routes/manage';
-import pagesRouter from './routes/pages';
-import { authenticateToken, requireApproved } from './middleware/auth';
+import configRouter from './routes/config.ts';
+import authRouter from './routes/auth.ts';
+import videosRouter from './routes/videos.ts';
+import usersRouter from './routes/users.ts';
+import auditRouter from './routes/audit.ts';
+import manageRouter from './routes/manage.ts';
+import pagesRouter from './routes/pages.ts';
+import { authenticateToken, requireApproved } from './middleware/auth.ts';
+
+app.use('/api/config', configRouter);
 
 // API routes. Only /api/auth is reachable before approval, so pending users can read their own status.
 app.use('/api/auth', authRouter);
@@ -41,8 +42,8 @@ app.use('/api/manage', authenticateToken, requireApproved, manageRouter);
 app.use('/video', pagesRouter);
 
 // Hosting sends a script or stylesheet it does not have here, and nothing may cache the miss under that address.
-app.use('/assets', (req, res) => {
-    res.status(404).set('Cache-Control', 'no-store').json({ message: 'Not found' });
+app.use('/assets', (_req, res) => {
+    res.status(404).set('Cache-Control', 'no-store').json({ code: 'not_found', message: 'Not found' });
 });
 
 // Error handling middleware (must be last)

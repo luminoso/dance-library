@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { Toast } from '../../types';
 import { useTranslation } from '../../i18n';
 
-// Matches --duration-state in index.css, the default for a bare `transition`:
+// Matches --duration-state in src/styles.css, the default for a bare `transition`:
 // the toast is unmounted once its exit has finished.
 const EXIT_MS = 120;
 

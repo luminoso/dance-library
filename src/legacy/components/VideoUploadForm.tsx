@@ -8,7 +8,7 @@ import VideoDraftFields from './common/VideoDraftFields';
 import { useTranslation } from '../i18n';
 import {
   TIMESTAMP_PATTERN, emptyDraft, formatTimestamp, getYoutubeVideoId, missingForUpload, uploadLength, videoFromDraft,
-} from '../services/videoDraft';
+} from '@/lib/video-draft';
 import { useLibrary } from '../context/LibraryContext';
 import { useVideoDraft } from '../hooks/useVideoDraft';
 import { useYouTubeApi } from '../hooks/useYouTubeApi';

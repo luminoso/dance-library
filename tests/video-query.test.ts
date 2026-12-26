@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DanceVideo } from '../src/services/videoService';
-import { queryVideos, Filter } from '../src/services/videoQuery';
-import { Viewer } from '../src/services/visibility';
+import type { DanceVideo } from '../server/legacy/services/videoService.ts';
+import { queryVideos, type Filter } from '../server/video-query.ts';
+import type { Viewer } from '../server/visibility.ts';
 
 const video = (
     id: string,

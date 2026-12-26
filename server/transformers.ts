@@ -1,11 +1,12 @@
-import type { User } from '../services/userService';
-import type { AuditLogEntry } from '../services/auditService';
-import type { DanceMove, DanceVideo } from '../services/videoService';
+import type { AuditEvent, User as WireUser, Video } from '../shared/types.ts';
+import type { User } from './legacy/services/userService.ts';
+import type { AuditLogEntry } from './legacy/services/auditService.ts';
+import type { DanceVideo } from './legacy/services/videoService.ts';
 
 /**
  * Transform User from database snake_case to frontend camelCase
  */
-export function transformUser(user: User): any {
+export function transformUser(user: User): WireUser {
     return {
         id: user.id,
         firebaseUid: user.firebase_uid,
@@ -23,35 +24,23 @@ export function transformUser(user: User): any {
 /**
  * Helper to convert Firestore Timestamp to ISO string
  */
-export function toISOString(timestamp: any): string {
+export function toISOString(timestamp: unknown): string {
     if (!timestamp) return new Date().toISOString();
-
-    // If it's already a string, return it
     if (typeof timestamp === 'string') return timestamp;
 
-    // If it's a Firestore Timestamp object with toDate()
-    if (timestamp.toDate && typeof timestamp.toDate === 'function') {
-        return timestamp.toDate().toISOString();
-    }
+    const stamp = timestamp as { toDate?: () => Date; _seconds?: number; seconds?: number };
+    if (typeof stamp.toDate === 'function') return stamp.toDate().toISOString();
 
-    // If it's a Firestore Timestamp object with _seconds
-    if (timestamp._seconds !== undefined) {
-        return new Date(timestamp._seconds * 1000).toISOString();
-    }
+    const seconds = stamp._seconds ?? stamp.seconds;
+    if (seconds !== undefined) return new Date(seconds * 1000).toISOString();
 
-    // If it has seconds property
-    if (timestamp.seconds !== undefined) {
-        return new Date(timestamp.seconds * 1000).toISOString();
-    }
-
-    // Fallback: try to create a Date from it
-    return new Date(timestamp).toISOString();
+    return new Date(timestamp as number | Date).toISOString();
 }
 
 /**
  * Transform AuditLogEntry from database snake_case to frontend camelCase
  */
-export function transformAuditEntry(entry: AuditLogEntry): any {
+export function transformAuditEntry(entry: AuditLogEntry): AuditEvent {
     return {
         id: entry.id,
         timestamp: toISOString(entry.timestamp),
@@ -62,28 +51,10 @@ export function transformAuditEntry(entry: AuditLogEntry): any {
     };
 }
 
-/** Mirrors the DanceVideo interface the client declares in types.ts at the repo root. */
-export interface WireVideo {
-    id: string;
-    youtubeVideoId: string;
-    title?: string;
-    danceName: string;
-    date?: string;
-    videoLength: number;
-    numberOfMoves: number;
-    moves: DanceMove[];
-    classLevel?: string;
-    event?: string;
-    description?: string;
-    uploadedBy: string;
-    createdAt: string;
-    updatedAt: string;
-}
-
 /**
  * Transform DanceVideo from database snake_case to frontend camelCase
  */
-export function transformVideo(video: DanceVideo): WireVideo {
+export function transformVideo(video: DanceVideo): Video {
     return {
         id: video.id,
         youtubeVideoId: video.youtube_video_id,

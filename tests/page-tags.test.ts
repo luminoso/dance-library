@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeVideo, escapeHtml, requestBaseUrl } from '../src/utils/pageTags';
-import type { WireVideo } from '../src/utils/transformers';
+import { describeVideo, escapeHtml, requestBaseUrl } from '../server/page-tags.ts';
+import type { Video } from '../shared/types.ts';
 
-const video = (overrides: Partial<WireVideo> = {}): WireVideo => ({
+const video = (overrides: Partial<Video> = {}): Video => ({
     id: 'v1',
     youtubeVideoId: 'abcdefghijk',
     danceName: 'Salsa',

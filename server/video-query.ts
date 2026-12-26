@@ -1,5 +1,6 @@
-import type { DanceVideo } from './videoService';
-import { canView, Viewer } from './visibility';
+import type { DanceVideo } from './legacy/services/videoService.ts';
+import type { Facets } from '../shared/types.ts';
+import { canView, type Viewer } from './visibility.ts';
 
 export interface Filter {
     generalSearch?: string;
@@ -7,13 +8,6 @@ export interface Filter {
     move?: string;
     context?: string;
     sortBy?: string;
-}
-
-export interface Facets {
-    dances: { name: string; count: number }[];
-    moves: { name: string; dance: string; count: number }[];
-    classLevels: { name: string; count: number }[];
-    events: { name: string; count: number }[];
 }
 
 export interface QueryResult {
@@ -97,7 +91,7 @@ export function queryVideos(
 
     const matched = apply({});
 
-    const [sortKey, direction] = (filter.sortBy || '').split('_');
+    const [sortKey = '', direction] = (filter.sortBy || '').split('_');
     const sortValue = SORT_KEYS.get(sortKey);
     if (sortValue) {
         const sign = direction === 'asc' ? 1 : -1;

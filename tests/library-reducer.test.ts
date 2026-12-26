@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { DanceVideo, FilterOptions } from '../types';
-import { initialLibraryState, libraryReducer, type LibraryState } from '../context/libraryReducer';
+import type { DanceVideo, FilterOptions } from '../src/legacy/types.ts';
+import { initialLibraryState, libraryReducer, type LibraryState } from '../src/legacy/context/libraryReducer.ts';
 
 const video = (id: string): DanceVideo => ({
   id,
