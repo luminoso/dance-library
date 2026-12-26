@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 - Teachers: approving an account opens its access settings, so a new student can see their classes right away. Merging starts with nothing chosen, and deleting a dance says how many videos go with it.
 - Teachers: on a computer, the form that edits a video is as tall as the player, and Save and Cancel stay in sight while you scroll it.
 - Search ignores accents: "balanco" finds "Balanço", and the other way round.
+- Dance now comes right after the search, before Category, and English dates put the day first.
 - Clear filters shows only when there is something to clear, and on a phone the button that opens the other filters says Fewer filters while they are open.
 - The audit log gives times to the minute and keeps each on one line on a computer.
 - Teachers: renaming starts from the current name, Enter confirms, and if a change fails the dialog stays open with what you typed and says why.
