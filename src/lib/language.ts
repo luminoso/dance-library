@@ -3,13 +3,9 @@ export type Language = (typeof LANGUAGES)[number];
 
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
-/** The saved language, else English when the browser puts it before Portuguese, else Portuguese. */
-export function pickLanguage(saved: string | null, preferred: readonly string[]): Language {
-  const known = LANGUAGES.find((language) => language === saved);
-  if (known) return known;
-  const first = preferred.find((language) => /^(pt|en)\b/i.test(language));
-  return first?.toLowerCase().startsWith("en") ? "en-GB" : "pt-PT";
-}
+/** The saved language, else Portuguese, whatever the browser prefers. */
+export const pickLanguage = (saved: string | null): Language =>
+  LANGUAGES.find((language) => language === saved) ?? "pt-PT";
 
 type Texts = { [key: string]: string | Texts };
 

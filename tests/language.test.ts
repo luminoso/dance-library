@@ -3,20 +3,11 @@ import test from "node:test";
 import { formatDay, today } from "../src/lib/dates.ts";
 import { pickLanguage, translate } from "../src/lib/language.ts";
 
-test("the saved language wins, then the browser's order, then Portuguese", () => {
-  const rows: [string | null, string[], string][] = [
-    ["en-GB", ["pt-PT"], "en-GB"],
-    ["pt-PT", ["en-GB"], "pt-PT"],
-    [null, ["en-GB", "pt-PT"], "en-GB"],
-    [null, ["pt-BR", "en-GB"], "pt-PT"],
-    [null, ["fr-FR", "en-US"], "en-GB"],
-    [null, ["fr-FR"], "pt-PT"],
-    [null, [], "pt-PT"],
-    ["klingon", ["en"], "en-GB"],
-  ];
-  for (const [saved, preferred, language] of rows) {
-    assert.equal(pickLanguage(saved, preferred), language, `${saved} and ${preferred.join()}`);
-  }
+test("the saved language wins, then Portuguese", () => {
+  assert.equal(pickLanguage("en-GB"), "en-GB");
+  assert.equal(pickLanguage("pt-PT"), "pt-PT");
+  assert.equal(pickLanguage(null), "pt-PT");
+  assert.equal(pickLanguage("klingon"), "pt-PT");
 });
 
 test("a text takes its values as they are", () => {

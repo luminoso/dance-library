@@ -1,6 +1,6 @@
 # Dance Move Library
 
-A private, members-only library of YouTube dance class and event recordings. Each video is tagged with its dance and with the moves taught, each move at its timestamp, and each user sees only the class levels and events their access allows. Teachers run it from an admin area. The interface is in European Portuguese and English.
+A private, members-only library of YouTube dance class and event recordings. Each video is tagged with its dance and with the moves taught, each move at its timestamp, and each user sees only the class levels and events their access allows. Teachers run it from an admin area. The interface is in European Portuguese, and in English for whoever chooses it.
 
 This project is 100% vibe coded: AI coding agents wrote all of it, with a person directing the work. Treat it as unreviewed code. Read it and test it against your own needs before you trust it in production or with other people's data.
 

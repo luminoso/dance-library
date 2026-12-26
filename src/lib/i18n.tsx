@@ -27,9 +27,7 @@ function saveLanguage(language: Language) {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState(() =>
-    pickLanguage(savedLanguage(), navigator.languages),
-  );
+  const [language, setLanguage] = useState(() => pickLanguage(savedLanguage()));
 
   useEffect(() => {
     document.documentElement.lang = language;
