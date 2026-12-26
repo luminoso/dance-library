@@ -6,8 +6,8 @@ import { adminOf, openLibrary, type Library, type Person } from "./library.ts";
 const emulator = `http://${process.env.FIRESTORE_EMULATOR_HOST}`;
 
 /** What Firestore itself answers to the token a browser holds, without the library's server. */
-async function asBrowser({ db }: Library, person: Person) {
-  const users = `${emulator}/v1/projects/${db.projectId}/databases/(default)/documents/users`;
+async function asBrowser({ projectId }: Library, person: Person) {
+  const users = `${emulator}/v1/projects/${projectId}/databases/(default)/documents/users`;
   const ask = async (path: string, init?: RequestInit) => {
     const headers = { Authorization: `Bearer ${person.token}`, "Content-Type": "application/json" };
     return (await fetch(users + path, { ...init, headers })).status;
@@ -22,8 +22,8 @@ async function asBrowser({ db }: Library, person: Person) {
   };
 }
 
-const useRules = async ({ db }: Library, content: string) => {
-  const response = await fetch(`${emulator}/emulator/v1/projects/${db.projectId}:securityRules`, {
+const useRules = async ({ projectId }: Library, content: string) => {
+  const response = await fetch(`${emulator}/emulator/v1/projects/${projectId}:securityRules`, {
     method: "PUT",
     body: JSON.stringify({ rules: { files: [{ name: "firestore.rules", content }] } }),
   });

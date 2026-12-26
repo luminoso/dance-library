@@ -54,6 +54,7 @@ export function openLibrary({ env = {}, broken = (db) => db, ...deps }: Options 
   let app = start();
 
   return {
+    projectId,
     db,
     /** A second start, with nothing remembered. */
     restart: () => void (app = start()),
