@@ -136,7 +136,7 @@ The rules it publishes replace the ones your Firebase project has, and they refu
 
 ## Upgrade from 0.8
 
-The settings have new names and the deploy script works in another way, so do not go straight to 0.9.0. The [changelog](CHANGELOG.md) has the steps under 0.9.0, in order. The data stays as it is.
+The settings have new names and the deploy script works in another way, so do not go straight to 0.9.0. First deploy 0.8.1 from its own tag, with `git checkout v0.8.1`, and come back with `git checkout main`. The [changelog](CHANGELOG.md) has all the steps under 0.9.0, in order. The data stays as it is.
 
 ## Development
 
@@ -148,9 +148,9 @@ npm run test:server # server tests, on emulators of their own
 npm run test:e2e    # browser tests, on the built site
 ```
 
-`npm run test:e2e` builds the site and serves it as the image does, under its real security headers, on port 3100. YouTube is replaced by a fake player. Before its first run, download the browser with `npx playwright install chromium`. The demo may keep running, but run the server tests and the browser tests one after the other: both use ports 8282 and 9199.
+`npm run test:e2e` builds the site and serves it as the image does, under its real security headers, on port 3100. YouTube is replaced by a fake player. Before its first run, download the browser with `npx playwright install chromium`.
 
-`scripts/test-image.sh` builds the Docker image and checks it against the emulators. It needs Linux with Docker or Podman. To use your own build with Compose, run `docker compose -f compose.yaml -f compose.build.yaml up -d --build`.
+`scripts/test-image.sh` builds the Docker image and checks it against the emulators. It needs Linux with Docker or Podman. The demo and these tests use different ports, so they can all run at the same time. To use your own build with Compose, run `docker compose -f compose.yaml -f compose.build.yaml up -d --build`.
 
 To work with a real Firebase project, use a separate one for development. Fill in `.env`, run `gcloud auth application-default login`, then `npm run dev`. `npm run build` and `npm start` run the built site on http://localhost:3001.
 
@@ -167,6 +167,6 @@ The server is TypeScript that Node runs directly, in `server/`. The website is R
 2. To try it first, tag a release candidate on `main`: `git tag v1.2.0-rc.1` and `git push origin v1.2.0-rc.1`. `package.json` keeps saying `1.2.0`.
 3. Tag the version: `git tag v1.2.0` and `git push origin v1.2.0`.
 
-The tag starts the release. It stops if the tag, `package.json` and the changelog disagree, or if a test fails. Then the image goes to `ghcr.io/luminoso/dance-library` for Intel and ARM computers, with the tags `1.2.0`, `1.2` and `latest`, and a GitHub release is made from the changelog. A release candidate gets only its own tag and is marked as a pre-release.
+The tag starts the release. It stops if the tag, `package.json` and the changelog disagree, or if a test fails. It also stops if that version already has a release on GitHub, so running it again cannot move `latest` back. Then the image goes to `ghcr.io/luminoso/dance-library` for Intel and ARM computers, with the tags `1.2.0`, `1.2` and `latest`, and a GitHub release is made from the changelog. A release candidate gets only its own tag and is marked as a pre-release.
 
 GitHub may keep the first image private. If so, make the package public in its settings on GitHub, or nobody can download it, Cloud Run included.

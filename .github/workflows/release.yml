@@ -23,6 +23,16 @@ jobs:
           test "$(node -p 'require("./package.json").version')" = "$final" ||
             { echo "::error::package.json does not say $final"; exit 1; }
           node scripts/release-notes.mjs "$final"
+      - name: The version has no release yet
+        # Running an old release again would move the tag latest back to it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          released=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF -- "$GITHUB_REF_NAME" <<<"$released"; then
+            echo "::error::$GITHUB_REF_NAME is already released"
+            exit 1
+          fi
 
   test:
     needs: version
