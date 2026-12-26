@@ -59,6 +59,10 @@ const resolveTag = (selected: string, newName: string): string =>
 // Not crypto.randomUUID(), which a site without HTTPS does not have.
 let lastNewMove = 0;
 
+/** What stays when the dance changes: names belong to a dance, but a marked time without one does not. */
+export const unnamedMoves = (moves: DraftMove[]): DraftMove[] =>
+  moves.filter((move) => !resolveTag(move.selectedMove, move.newMoveName));
+
 export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
   id: `new-${++lastNewMove}`,
   selectedMove: "",
@@ -164,7 +168,8 @@ export const missingInDraft = (draft: VideoDraft): MissingField[] => {
     ["date", !draft.date],
     ["classLevel", draft.selectedClassLevel !== "" && !video.classLevel],
     ["event", draft.selectedEvent !== "" && !video.event],
-    ["moveName", moveProblems.includes("moveName")],
+    // Without a dance there are no names to choose from.
+    ["moveName", Boolean(video.danceName) && moveProblems.includes("moveName")],
     ["moveTime", moveProblems.includes("moveTime")],
   ]);
 };

@@ -13,6 +13,7 @@ import {
   missingForUpload,
   moveProblem,
   parseTimestamp,
+  unnamedMoves,
   uploadLength,
   videoFromDraft,
   type DraftMove,
@@ -302,6 +303,22 @@ test("a row with a time needs a name, and one that nobody touched does not", () 
   }
   const marked = draft({ moves: [move(), move({ selectedMove: "", timestamp: "02:10" })] });
   assert.deepEqual(missing({ draft: marked }), ["moveName"]);
+  // There is nothing to choose from before the dance.
+  const early = draft({ ...marked, selectedDanceType: "", danceName: "" });
+  assert.deepEqual(missing({ draft: early }), ["dance"]);
+});
+
+test("another dance takes the named moves away and leaves the times without a name", () => {
+  const rows = [
+    move({ id: "named" }),
+    move({ id: "new", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "Dip" }),
+    move({ id: "marked", selectedMove: "" }),
+    move({ id: "unnamed", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: " " }),
+  ];
+  assert.deepEqual(
+    unnamedMoves(rows).map(({ id }) => id),
+    ["marked", "unnamed"],
+  );
 });
 
 test("the upload length prefers the reported one and accepts only a valid typed timestamp", () => {

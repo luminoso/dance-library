@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ADD_NEW_TAG_VALUE, newDraftMove, type DraftMove, type VideoDraft } from "./video-draft";
+import {
+  ADD_NEW_TAG_VALUE,
+  newDraftMove,
+  unnamedMoves,
+  type DraftMove,
+  type VideoDraft,
+} from "./video-draft";
 
 export type VideoDraftControls = ReturnType<typeof useVideoDraft>;
 
@@ -22,14 +28,15 @@ export function useVideoDraft(from: () => VideoDraft) {
       setDraft((current) => ({ ...current, moves: [...current.moves, newDraftMove(timestamp)] })),
     removeMove: (index: number) =>
       setDraft((current) => ({ ...current, moves: current.moves.filter((_, i) => i !== index) })),
-    // Moves belong to a dance, so the list starts over whenever the dance changes. Times marked before the
-    // first choice have no names yet, and stay.
     changeDance: (dance: string) =>
-      setDraft((current) => ({
-        ...current,
-        selectedDanceType: dance,
-        danceName: dance === ADD_NEW_TAG_VALUE ? "" : dance,
-        moves: current.selectedDanceType ? [newDraftMove()] : current.moves,
-      })),
+      setDraft((current) => {
+        const kept = unnamedMoves(current.moves);
+        return {
+          ...current,
+          selectedDanceType: dance,
+          danceName: dance === ADD_NEW_TAG_VALUE ? "" : dance,
+          moves: kept.length > 0 ? kept : [newDraftMove()],
+        };
+      }),
   };
 }
