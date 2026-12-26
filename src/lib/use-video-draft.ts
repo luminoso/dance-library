@@ -22,12 +22,14 @@ export function useVideoDraft(from: () => VideoDraft) {
       setDraft((current) => ({ ...current, moves: [...current.moves, newDraftMove(timestamp)] })),
     removeMove: (index: number) =>
       setDraft((current) => ({ ...current, moves: current.moves.filter((_, i) => i !== index) })),
-    // Moves belong to a dance, so the list starts over whenever the dance changes.
+    // Moves belong to a dance, so the list starts over whenever the dance changes. Times marked before the
+    // first choice have no names yet, and stay.
     changeDance: (dance: string) =>
-      updateDraft({
+      setDraft((current) => ({
+        ...current,
         selectedDanceType: dance,
         danceName: dance === ADD_NEW_TAG_VALUE ? "" : dance,
-        moves: [newDraftMove()],
-      }),
+        moves: current.selectedDanceType ? [newDraftMove()] : current.moves,
+      })),
   };
 }

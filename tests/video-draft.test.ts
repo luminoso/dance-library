@@ -293,12 +293,15 @@ test("an edit is held back by its own fields only, in form order", () => {
   );
 });
 
-test("a row with no move selected is ignored whatever its time says", () => {
-  assert.deepEqual(
-    missing({ draft: draft({ moves: [move({ selectedMove: "", timestamp: "garbage" })] }) }),
-    [],
-  );
-  assert.equal(moveProblem(move({ selectedMove: "", timestamp: "garbage" })), null);
+test("a row with a time needs a name, and one that nobody touched does not", () => {
+  for (const timestamp of ["00:00", "", " "]) {
+    assert.equal(moveProblem(move({ selectedMove: "", timestamp })), null, timestamp);
+  }
+  for (const timestamp of ["01:23", "7", "garbage"]) {
+    assert.equal(moveProblem(move({ selectedMove: "", timestamp })), "moveName", timestamp);
+  }
+  const marked = draft({ moves: [move(), move({ selectedMove: "", timestamp: "02:10" })] });
+  assert.deepEqual(missing({ draft: marked }), ["moveName"]);
 });
 
 test("the upload length prefers the reported one and accepts only a valid typed timestamp", () => {

@@ -132,9 +132,11 @@ export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event"
   return event ? "event" : "everyone";
 };
 
-/** null for a row with no move selected, because videoFromDraft drops it. */
+/** videoFromDraft drops a row without a name, so one with a time still needs it. A new row has 00:00. */
 export const moveProblem = (move: DraftMove): "moveName" | "moveTime" | null => {
-  if (move.selectedMove === "") return null;
+  if (move.selectedMove === "") {
+    return ["", formatTimestamp(0)].includes(move.timestamp.trim()) ? null : "moveName";
+  }
   if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return "moveName";
   return isTimestamp(move.timestamp) ? null : "moveTime";
 };

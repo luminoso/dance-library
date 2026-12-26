@@ -30,11 +30,13 @@ export function MissingFields({
         return `${idPrefix}-class-new`;
       case "event":
         return `${idPrefix}-event-new`;
-      case "moveName":
-      case "moveTime": {
+      case "moveName": {
         const index = draft.moves.findIndex((move) => moveProblem(move) === field);
-        return `${idPrefix}-move-${index}-${field === "moveName" ? "new" : "time"}`;
+        const isNew = draft.moves[index]?.selectedMove === ADD_NEW_TAG_VALUE;
+        return `${idPrefix}-move-${index}${isNew ? "-new" : ""}`;
       }
+      case "moveTime":
+        return `${idPrefix}-move-${draft.moves.findIndex((move) => moveProblem(move) === field)}-time`;
     }
   };
 
