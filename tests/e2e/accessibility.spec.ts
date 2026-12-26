@@ -52,11 +52,13 @@ for (const [device, viewport] of Object.entries({
     const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading") });
     /** Opens a dialog, checks it and leaves it. */
     const checkDialog = async (button: string) => {
-      await page.getByRole("button", { name: button }).first().click();
+      const opener = page.getByRole("button", { name: button }).first();
+      await opener.click();
       await expect(dialog).toBeVisible();
       await check(page, button);
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
     };
 
     await expect(page.getByRole("article").first()).toBeVisible();
@@ -94,9 +96,14 @@ for (const [device, viewport] of Object.entries({
     await page.getByRole("menuitem", { name: "Manage access" }).click();
     await expect(dialog).toBeVisible();
     await check(page, "access of a user");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Actions for Rui Matos" })).toBeFocused();
 
     await page.goto("/admin/audit-log");
     await expect(page.getByText("Uploaded video for dance: Salsa.")).toBeVisible();
+    // The changes of the edited video fit in two lines on a computer.
+    const showChanges = page.getByRole("button", { name: "Show changes" });
+    await expect(showChanges).toHaveCount(device === "phone" ? 1 : 0);
     await check(page, "audit-log");
   });
 }

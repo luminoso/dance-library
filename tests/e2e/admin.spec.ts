@@ -148,6 +148,7 @@ test("deleting an event warns that videos become public, and merging avoids it",
   await deleting.getByRole("button", { name: "Delete" }).click();
   await expect(deleting.getByText(/^5 videos have no other category/)).toBeVisible();
   await expect(deleting.getByRole("button", { name: "Delete" })).toBeDisabled();
+  await expect(deleting.getByLabel(/^Type/)).toBeFocused();
 
   await deleting.getByRole("button", { name: "Merge instead" }).click();
   const merging = admin.getByRole("dialog", { name: 'Merge "Festival de Primavera"' });

@@ -343,8 +343,9 @@ function DeleteDialog({ kind, item, others, onMerge, onClose }: DialogProps) {
           </Label>
           <Input
             id="typed-name"
-            // It can appear after Delete was pressed, which it then switches off.
-            ref={focusOnOpen}
+            // Here it appears after Delete was pressed, which it then switches off. In a dialog that opens with it,
+            // the dialog moves the focus itself, or it would not know where to put it back.
+            ref={becomesPublic > 0 ? focusOnOpen : undefined}
             value={typed}
             autoComplete="off"
             onChange={(event) => setTyped(event.target.value)}
