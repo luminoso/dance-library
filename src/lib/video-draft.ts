@@ -147,8 +147,8 @@ export type MissingField =
   | "duration"
   | "dance"
   | "date"
-  | "classLevel"
   | "event"
+  | "classLevel"
   | "moveName"
   | "moveTime";
 
@@ -162,8 +162,8 @@ export const missingInDraft = (draft: VideoDraft): MissingField[] => {
   return failing([
     ["dance", !video.danceName],
     ["date", !draft.date],
-    ["classLevel", draft.selectedClassLevel !== "" && !video.classLevel],
     ["event", draft.selectedEvent !== "" && !video.event],
+    ["classLevel", draft.selectedClassLevel !== "" && !video.classLevel],
     // Without a dance there are no names to choose from.
     ["moveName", Boolean(video.danceName) && moveProblems.includes("moveName")],
     ["moveTime", moveProblems.includes("moveTime")],

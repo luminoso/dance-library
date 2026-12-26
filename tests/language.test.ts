@@ -18,7 +18,7 @@ test("a text takes its values as they are", () => {
   assert.equal(translate(texts, "a.b.c.d"), "a.b.c.d");
 });
 
-test("a class date is the same day everywhere", () => {
+test("the date of a video is the same day everywhere", () => {
   const options = { day: "numeric", month: "numeric", year: "numeric" } as const;
   assert.equal(formatDay("2026-01-10", "en-GB", options), "10/01/2026");
   assert.equal(formatDay("2026-01-10T00:00:00.000Z", "en-GB", options), "10/01/2026");

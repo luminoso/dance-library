@@ -24,6 +24,7 @@ test("somebody new waits, checks again, and gets in once an admin approves", asy
   await expect(admin.getByRole("heading", { name: "Manage users" })).toBeFocused();
 
   await page.getByRole("button", { name: "Check again" }).click();
+  await page.getByRole("link", { name: "Classes" }).click();
   await expect(page.getByRole("link", { name: "Lindy hop: Iniciação, sessão 5" })).toBeVisible();
 });
 
@@ -84,6 +85,8 @@ test("a tab shows nothing of the person before when another tab signs in somebod
 
   await signInWithGoogle(page, "sofia");
   await expect(page.getByText("Sofia Leal", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Classes" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Classes" })).toBeVisible();
   await expect(page.getByRole("article").first()).toBeVisible();
   // For a class level that Sofia has no access to.
   const video = page.getByRole("link", { name: "Lindy hop: Iniciação, sessão 5" });

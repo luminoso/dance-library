@@ -10,7 +10,7 @@ test("filters survive a reload, and Back steps through them", async ({ open }) =
   const cards = page.getByRole("article");
   await page.getByLabel("Dance", { exact: true }).selectOption("Kizomba");
   await expect(cards).toHaveCount(5);
-  await page.getByLabel("Sort by").selectOption("Class date (oldest)");
+  await page.getByLabel("Sort by").selectOption("Date (oldest)");
   await page.getByLabel("Search anything").fill("festival");
 
   const isFiltered = async () => {
@@ -31,7 +31,7 @@ test("filters survive a reload, and Back steps through them", async ({ open }) =
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.getByLabel("Dance", { exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Video library" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: "Events" })).toBeFocused();
 });
 
 test("a link with a time opens the video at the move of that time", async ({ open }) => {
@@ -86,7 +86,8 @@ test("a loop repeats the move until it is turned off", async ({ open }) => {
 });
 
 test("an outage offers to try again, and does not say that the video is gone", async ({ open }) => {
-  const page = await open("sofia", { expected: /status of 503 .*\/api\/videos/ });
+  const page = await open("sofia", { expected: /status of 503 .*\/api\/(videos|events)/ });
+  await page.route("**/api/events", (route) => route.fulfill(outage));
   await page.route("**/api/videos*/**", (route) => route.fulfill(outage));
   await page.route("**/api/videos?*", (route) => route.fulfill(outage));
 
@@ -98,6 +99,10 @@ test("an outage offers to try again, and does not say that the video is gone", a
   await page.getByRole("link", { name: "Back to library" }).click();
   await expect(page.getByLabel("Search anything")).toBeVisible();
   await expect(notice).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/No events yet/)).toHaveCount(0);
+  await page.getByRole("link", { name: "Classes" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Classes" })).toBeVisible();
+  await expect(notice).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/No videos found|Nothing here yet/)).toHaveCount(0);
 
   await page.unrouteAll();
@@ -106,8 +111,9 @@ test("an outage offers to try again, and does not say that the video is gone", a
 });
 
 test("a video that the person may not see is not found", async ({ open }) => {
-  const page = await open("rui", { expected: /status of 404 .*demo-video-28$/ });
-  await page.goto(video);
+  // For a class level that Rui is not allowed.
+  const page = await open("rui", { expected: /status of 404 .*demo-video-3$/ });
+  await page.goto("/video/demo-video-3");
   await expect(page.getByRole("heading", { name: "Video not found" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
 });
@@ -126,6 +132,10 @@ test("on a phone everything fits, and the player stays in sight above the moves"
       page.url(),
     ).toBeLessThanOrEqual(0);
 
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await fits();
+  await page.goto("/?view=all");
+  await expect(page.getByRole("heading", { level: 1, name: "All videos" })).toBeVisible();
   await expect(page.getByRole("article").first()).toBeVisible();
   await fits();
   await expect(page.getByLabel("Category")).toBeHidden();

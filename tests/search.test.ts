@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   clampPage,
   isFiltered,
+  libraryPage,
   librarySearch,
   parseSearch,
   stringifySearch,
@@ -73,8 +74,49 @@ test("the server gets its own names, and always a page", () => {
     danceType: undefined,
     move: undefined,
     context: "event:Festa",
+    scope: undefined,
     sortBy: undefined,
     page: 1,
     perPage: 24,
   });
+  assert.equal(toVideoQuery({ view: "classes" }).scope, "classes");
+  assert.equal(toVideoQuery({ view: "all" }).scope, undefined);
+});
+
+test("the view stays with an order and a page, and goes with a filter", () => {
+  const kept = { view: "classes", sort: "date_asc", page: 2 };
+  assert.deepEqual(librarySearch(parseSearch(stringifySearch(kept))), kept);
+  for (const filter of [
+    { q: "a" },
+    { dance: "Salsa" },
+    { move: "Copa" },
+    { category: "class:A" },
+  ]) {
+    assert.deepEqual(librarySearch({ view: "classes", ...filter }), filter);
+  }
+  assert.deepEqual(librarySearch({ view: "classes", q: " " }), { view: "classes" });
+  assert.deepEqual(librarySearch({ view: "events" }), {});
+});
+
+test("every address of the library has its page and its tab", () => {
+  const pages: [string, ReturnType<typeof libraryPage>][] = [
+    ["", { shows: "events", tab: "events" }],
+    ["?view=classes", { shows: "classes", tab: "classes" }],
+    ["?view=classes&sort=date_asc&page=2", { shows: "classes", tab: "classes" }],
+    ["?category=event:A: B", { shows: "event", tab: "events", name: "A: B" }],
+    [
+      "?category=event:Festa&q=copa&sort=date_asc",
+      { shows: "event", tab: "events", name: "Festa" },
+    ],
+    ["?category=class:Festa&dance=Salsa", { shows: "class", tab: "classes", name: "Festa" }],
+    ["?q=copa&view=classes", { shows: "results" }],
+    ["?dance=Salsa&page=2", { shows: "results" }],
+    ["?move=Copa", { shows: "results" }],
+    ["?sort=date_asc", { shows: "all" }],
+    ["?page=2", { shows: "all" }],
+    ["?view=all", { shows: "all" }],
+  ];
+  for (const [address, page] of pages) {
+    assert.deepEqual(libraryPage(librarySearch(parseSearch(address))), page, address);
+  }
 });

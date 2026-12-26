@@ -11,7 +11,20 @@ import { formatTimestamp } from "@/lib/video-draft";
 import { Badge, Bar } from "./ui/panel";
 
 export const GRID_CLASS = "grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-const MAX_MOVE_CHIPS = 4;
+/** The one link in a card covers it, and the card takes its focus ring. */
+export const CARD_CLASS =
+  "relative flex flex-col overflow-hidden rounded-control border border-hairline bg-surface transition hover:border-ink-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-signal";
+export const CARD_LINK_CLASS = "after:absolute after:inset-0 focus-visible:outline-hidden";
+export const MAX_CHIPS = 4;
+
+export const Thumbnail = ({ youtubeVideoId }: { youtubeVideoId: string }) => (
+  <img
+    src={`https://img.youtube.com/vi/${youtubeVideoId}/hqdefault.jpg`}
+    alt=""
+    loading="lazy"
+    className="size-full object-cover"
+  />
+);
 
 /** `move` is the Move the library is filtered by: the card opens the video where it is taught. */
 export function VideoCard({ video, move }: { video: Video; move?: string }) {
@@ -19,13 +32,13 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
   const isAdmin = useUser().role === "admin";
   const thumbnail = useRef<HTMLDivElement>(null);
   const hasVideo = isYoutubeVideoId(video.youtubeVideoId);
-  const hiddenMoves = video.moves.length - MAX_MOVE_CHIPS;
+  const hiddenMoves = video.moves.length - MAX_CHIPS;
   const meta = [
     video.title && video.danceName,
     video.date && formatDay(video.date, language),
     video.videoLength > 0 && formatTimestamp(video.videoLength),
   ].filter(Boolean);
-  const categories = [video.classLevel, video.event].filter(Boolean);
+  const categories = [video.event, video.classLevel].filter(Boolean);
 
   // Named on click only: the player frame takes the same name, and a name must be unique on the page.
   const nameThumbnail = (event: MouseEvent) => {
@@ -33,17 +46,11 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
     if (!opensElsewhere) thumbnail.current?.style.setProperty("view-transition-name", "player");
   };
 
-  // The link covers the card, and the card takes its focus ring.
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-control border border-hairline bg-surface transition hover:border-ink-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-signal">
+    <article className={CARD_CLASS}>
       <div ref={thumbnail} className="relative aspect-video w-full overflow-hidden bg-base">
         {hasVideo ? (
-          <img
-            src={`https://img.youtube.com/vi/${video.youtubeVideoId}/hqdefault.jpg`}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
+          <Thumbnail youtubeVideoId={video.youtubeVideoId} />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-2 bg-raised p-4 text-center text-small text-ink-muted">
             <TriangleAlert className="size-12" aria-hidden="true" />
@@ -74,7 +81,7 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
             search={{ t: moveStart(video.moves, move) }}
             viewTransition
             onClick={nameThumbnail}
-            className="after:absolute after:inset-0 focus-visible:outline-hidden"
+            className={CARD_LINK_CLASS}
           >
             {video.title || video.danceName}
           </Link>
@@ -89,15 +96,13 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
           <>
             <p className="text-micro text-ink-muted">{t("library.moves")}</p>
             <div className="flex flex-wrap gap-2">
-              {video.moves.slice(0, MAX_MOVE_CHIPS).map(({ id, name }) => (
+              {video.moves.slice(0, MAX_CHIPS).map(({ id, name }) => (
                 <Badge key={id} tone="strong">
                   {name}
                 </Badge>
               ))}
               {hiddenMoves > 0 && (
-                <Badge className="tabular-nums">
-                  {t("library.moreMoves", { count: hiddenMoves })}
-                </Badge>
+                <Badge className="tabular-nums">{t("library.more", { count: hiddenMoves })}</Badge>
               )}
             </div>
           </>
@@ -110,16 +115,15 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
 }
 
 /** Two title bars because a YouTube title can wrap to two lines; the rest match the card. */
-export const CardSkeleton = () => (
+const VIDEO_BARS = ["h-6 w-full", "h-6 w-2/3", "h-5 w-1/2", "h-9 w-full", "h-4 w-1/4", "h-6 w-3/4"];
+
+export const CardSkeleton = ({ bars = VIDEO_BARS }: { bars?: string[] }) => (
   <div className="overflow-hidden rounded-control border border-hairline bg-surface">
     <div className="aspect-video w-full bg-skeleton" />
     <div className="flex flex-col gap-2 p-4">
-      <Bar className="h-6 w-full" />
-      <Bar className="h-6 w-2/3" />
-      <Bar className="h-5 w-1/2" />
-      <Bar className="h-9 w-full" />
-      <Bar className="h-4 w-1/4" />
-      <Bar className="h-6 w-3/4" />
+      {bars.map((bar) => (
+        <Bar key={bar} className={bar} />
+      ))}
     </div>
   </div>
 );

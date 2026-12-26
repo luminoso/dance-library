@@ -1,20 +1,20 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2, TriangleAlert } from "lucide-react";
-import { lazy, Suspense, useId, useMemo, useState } from "react";
+import { Fragment, lazy, Suspense, useId, useMemo, useState } from "react";
 import type { Move, Video } from "@shared/types";
 import { isYoutubeVideoId } from "@shared/youtube-id";
 import { LoadError } from "@/components/load-error";
 import { MoveRail } from "@/components/move-rail";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Bar, Panel } from "@/components/ui/panel";
-import { tabClass } from "@/components/ui/looks";
+import { BACK_LINK_CLASS, tabClass } from "@/components/ui/looks";
 import { toast } from "@/lib/toast";
 import { formatDay } from "@/lib/dates";
 import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useLastSearch } from "@/lib/last-search";
-import { focusHeading, useTitle } from "@/lib/page";
+import { focusHeading, scrollToTopOf, useTitle } from "@/lib/page";
 import { videoQuery } from "@/lib/queries";
 import { sortMoves } from "@/lib/rail";
 import { videoSearch } from "@/lib/search";
@@ -115,7 +115,7 @@ function VideoPage() {
         to="/"
         search={useLastSearch()}
         viewTransition
-        className="mb-6 flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted transition hover:text-ink lg:min-h-0 max-lg:landscape:mb-2"
+        className={`mb-6 max-lg:landscape:mb-2 ${BACK_LINK_CLASS}`}
       >
         <ArrowLeft className="size-6" aria-hidden="true" />
         {t("videoPlayer.backToLibrary")}
@@ -256,11 +256,7 @@ function VideoPage() {
                     onSeek={(seconds) => {
                       playback.seek(seconds);
                       if (matchMedia(LANDSCAPE_PHONE).matches) {
-                        hostRef.current?.scrollIntoView({
-                          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                            ? "auto"
-                            : "smooth",
-                        });
+                        scrollToTopOf(hostRef.current);
                       }
                     }}
                     onCopyLink={(move) => void copyLink(move)}
@@ -301,13 +297,31 @@ function About({ video, language }: { video: Video; language: string }) {
   const { t } = useI18n();
   const context = [
     video.title && video.danceName,
+    video.event && (
+      <>
+        {t("videoPlayer.event")}:{" "}
+        <Link
+          to="/"
+          search={{ category: `event:${video.event}` }}
+          className="text-ink underline decoration-hairline underline-offset-4 transition hover:decoration-ink"
+        >
+          {video.event}
+        </Link>
+      </>
+    ),
     video.classLevel && `${t("videoPlayer.classLevel")}: ${video.classLevel}`,
-    video.event && `${t("videoPlayer.event")}: ${video.event}`,
   ].filter(Boolean);
   return (
     <>
       {context.length > 0 && (
-        <p className="mt-1 text-small text-ink-muted">{context.join(" · ")}</p>
+        <p className="mt-1 text-small text-ink-muted">
+          {context.map((part, index) => (
+            <Fragment key={index}>
+              {index > 0 && " · "}
+              {part}
+            </Fragment>
+          ))}
+        </p>
       )}
       {video.date && (
         <p className="mt-1 text-small text-ink-muted tabular-nums">
