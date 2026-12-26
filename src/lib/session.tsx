@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User as GoogleAccount } from "firebase/auth";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { LoginResponse, MeResponse, User } from "@shared/types";
 import { toast } from "./toast";
 import { api } from "./api";
@@ -33,6 +33,10 @@ const POPUP_TEXT: Record<string, string> = {
   "auth/network-request-failed": "errors.unreachable",
 };
 
+/** Makes the user on a first sign-in, and is safe to repeat. */
+const enter = (name: string | null | undefined, signal?: AbortSignal) =>
+  api<LoginResponse>("/auth/login", { method: "POST", body: { name: name ?? undefined }, signal });
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -41,20 +45,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [signingIn, setSigningIn] = useState<"google" | "library">();
   const [isExpired, setIsExpired] = useState(false);
 
+  const lastUid = useRef<string>(undefined);
   useEffect(
     () =>
       watchAccount((next) => {
+        // Nothing one person loaded may show to the next, who can also come straight from another tab.
+        if (next?.uid !== lastUid.current) queryClient.clear();
+        lastUid.current = next?.uid;
         setAccount(next);
-        // Nothing one person loaded may show to the next.
-        if (!next) queryClient.clear();
       }),
     [queryClient],
   );
 
-  // The library answers 401 until the first sign-in has made the user, so nobody asks before that.
   const me = useQuery({
     queryKey: ["me", account?.uid],
-    queryFn: ({ signal }) => api<MeResponse>("/auth/me", { signal }),
+    queryFn: async ({ signal }) => {
+      try {
+        return await api<MeResponse>("/auth/me", { signal });
+      } catch (error) {
+        // Somebody new whose first sign-in is still on its way, in another tab. Leaving would sign that one out too.
+        if (!hasCode(error, "signed_out")) throw error;
+        return await enter(account?.displayName, signal);
+      }
+    },
     enabled: Boolean(account) && !signingIn,
   });
 
@@ -84,10 +97,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const chosen = await openGoogle();
       setSigningIn("library");
-      const { user } = await api<LoginResponse>("/auth/login", {
-        method: "POST",
-        body: { name: chosen.displayName ?? undefined },
-      });
+      const { user } = await enter(chosen.displayName);
       queryClient.setQueryData<MeResponse>(["me", chosen.uid], { user });
       if (user.status === "approved") toast.success(t("login.success", { name: user.name }));
       setIsExpired(false);

@@ -13,17 +13,25 @@ type Person = "ana" | "joao" | "rui" | "sofia" | "tiago" | "ines" | "marta";
 type OpenOptions = BrowserContextOptions & {
   /** What the browser reports because the test makes it happen, such as a refused request. */
   expected?: RegExp;
+  /** Another tab of the browser that has this page, whoever is signed in there. */
+  beside?: Page;
 };
 
-/** Picks a person in the emulator's Google window. */
-export async function signInWithGoogle(page: Page, person: Person) {
+/** Opens the emulator's Google window, and answers what picks a person in it. */
+export async function openGoogle(page: Page) {
   const opened = page.waitForEvent("popup");
   await page.getByRole("button", { name: "Sign in with Google" }).click();
   const popup = await opened;
-  // A click that comes before both windows finish loading is lost.
-  await Promise.all([page.waitForLoadState("networkidle"), popup.waitForLoadState("networkidle")]);
-  await popup.getByText(`${person}@example.com`).click();
+  // The window hands its answer to this frame, and the first click is lost when it comes earlier.
+  await page
+    .frameLocator("iframe[src*='/emulator/auth/iframe']")
+    .locator("html")
+    .waitFor({ state: "attached" });
+  await popup.waitForLoadState("load");
+  return (name: string) => popup.getByText(`${name}@example.com`).click();
 }
+
+export const signInWithGoogle = async (page: Page, name: string) => (await openGoogle(page))(name);
 
 type State = Awaited<ReturnType<BrowserContext["storageState"]>>;
 const signedIn = new Map<Person, State>();
@@ -36,10 +44,12 @@ export const test = base.extend<{
     const contexts: BrowserContext[] = [];
     const problems: string[] = [];
 
-    const newPage = async ({ expected, ...options }: OpenOptions = {}) => {
-      const context = await browser.newContext(options);
-      contexts.push(context);
-      await fakeYouTube(context);
+    const newPage = async ({ expected, beside, ...options }: OpenOptions = {}) => {
+      const context = beside?.context() ?? (await browser.newContext(options));
+      if (!beside) {
+        contexts.push(context);
+        await fakeYouTube(context);
+      }
       const page = await context.newPage();
       // Chromium also writes what the content security policy blocks to the console.
       page.on("console", (message) => {

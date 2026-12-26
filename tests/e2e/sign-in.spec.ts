@@ -1,4 +1,5 @@
-import { expect, signInWithGoogle, test } from "./library.ts";
+import { expect, openGoogle, signInWithGoogle, test } from "./library.ts";
+import firebase from "./firebase.json" with { type: "json" };
 
 test("somebody new waits, checks again, and gets in once an admin approves", async ({ open }) => {
   const page = await open("guest");
@@ -37,4 +38,54 @@ test("the language is the browser's at first, and then the one that was picked",
   await page.getByRole("link", { name: "Política de privacidade" }).click();
   await expect(page.getByRole("heading", { name: "Política de privacidade" })).toBeVisible();
   await expect(page).toHaveTitle(/^Política de privacidade/);
+});
+
+test("a first sign-in with a second tab open signs in both", async ({ open, request }) => {
+  const google = {
+    sub: "nuno",
+    email: "nuno@example.com",
+    email_verified: true,
+    name: "Nuno Reis",
+  };
+  await request.post(
+    `http://127.0.0.1:${firebase.emulators.auth.port}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo`,
+    {
+      data: {
+        postBody: `id_token=${JSON.stringify(google)}&providerId=google.com`,
+        requestUri: "http://localhost",
+      },
+    },
+  );
+  const waiting = { name: "Your account is waiting for approval" };
+  const first = await open("guest");
+  const second = await open("guest", { beside: first, expected: /status of 401 .*\/auth\/me$/ });
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await first.route("**/api/auth/login", async (route) => {
+    await released;
+    await route.continue();
+  });
+
+  await signInWithGoogle(first, "nuno");
+  await expect(second.getByRole("heading", waiting)).toBeVisible();
+  release();
+  await expect(first.getByRole("heading", waiting)).toBeVisible();
+});
+
+test("a tab shows nothing of the person before when another tab signs in somebody else", async ({
+  open,
+}) => {
+  const page = await open("guest");
+  const other = await open("guest", { beside: page });
+  const pickInOther = await openGoogle(other);
+
+  await signInWithGoogle(page, "sofia");
+  await expect(page.getByText("Sofia Leal", { exact: true })).toBeVisible();
+  await expect(page.getByRole("article").first()).toBeVisible();
+  // For a class level that Sofia has no access to.
+  const video = page.getByRole("link", { name: "Lindy hop: Iniciação, sessão 5" });
+  await expect(video).toHaveCount(0);
+
+  await pickInOther("ana");
+  await expect(page.getByText("Ana Duarte", { exact: true })).toBeVisible();
+  await expect(video).toBeVisible();
 });

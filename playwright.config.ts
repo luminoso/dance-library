@@ -11,7 +11,7 @@ export default defineConfig({
   use: { baseURL: site, locale: "en-GB", trace: "retain-on-failure" },
   webServer: {
     command:
-      'npm run build && npx --yes firebase-tools@16.0.1 emulators:exec --config tests/server/firebase.json --project demo-dance-library "node scripts/seed-demo.ts && node server/index.ts"',
+      'npm run build && npx --yes firebase-tools@16.0.1 emulators:exec --config tests/e2e/firebase.json --project demo-dance-library "node scripts/seed-demo.ts && node server/index.ts"',
     env: {
       NODE_ENV: "production",
       PORT: new URL(site).port,
