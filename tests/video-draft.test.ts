@@ -8,7 +8,6 @@ import {
   formatTimestamp,
   getYoutubeVideoId,
   isDraftChanged,
-  isYoutubeVideoId,
   missingInDraft,
   missingForUpload,
   moveProblem,
@@ -20,6 +19,7 @@ import {
   type VideoDraft,
 } from "../src/lib/video-draft.ts";
 import type { Video } from "../shared/types.ts";
+import { isYoutubeVideoId } from "../shared/youtube-id.ts";
 
 const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
   selectedDanceType: "Salsa",
@@ -337,13 +337,13 @@ test("a draft counts as changed only when a field differs from where it started"
   assert.equal(isDraftChanged({ ...initial, moves: [move()] }, initial), true);
 });
 
-test("the audience line follows both categories", () => {
+test("the audience line follows the event before the class level", () => {
   assert.equal(draftAudience(draft()), "everyone");
   assert.equal(draftAudience(draft({ selectedClassLevel: "Beginner" })), "class");
   assert.equal(draftAudience(draft({ selectedEvent: "Congress" })), "event");
   assert.equal(
     draftAudience(draft({ selectedClassLevel: "Beginner", selectedEvent: "Congress" })),
-    "both",
+    "event",
   );
   // Named only once the new name is typed.
   assert.equal(draftAudience(draft({ selectedClassLevel: ADD_NEW_TAG_VALUE })), "everyone");

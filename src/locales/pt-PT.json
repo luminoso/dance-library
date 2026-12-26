@@ -101,7 +101,7 @@
     "event": "Evento",
     "loading": "A carregar o vídeo...",
     "notFound": "Vídeo não encontrado",
-    "notFoundBody": "Pode ter sido apagado, ou ser de uma aula ou evento a que a sua conta não tem acesso.",
+    "notFoundBody": "Pode ter sido apagado, ou ser de um nível de aula a que a sua conta não tem acesso.",
     "copyLink": "Copiar link para {{time}}, {{move}}",
     "linkCopied": "Link copiado. Abre o vídeo em {{time}}.",
     "linkFailed": "O browser não deixou copiar o link.",
@@ -205,8 +205,7 @@
     "audience": {
       "everyone": "Todos os utilizadores aprovados vão ver este vídeo, e quem tiver o link vê uma pré-visualização.",
       "class": "Vão ver este vídeo os admins e quem tem acesso a {{classLevel}}.",
-      "event": "Vão ver este vídeo os admins e quem tem acesso a eventos.",
-      "both": "Vão ver este vídeo os admins, quem tem acesso a {{classLevel}} e quem tem acesso a eventos."
+      "event": "Todos os utilizadores aprovados vão ver este vídeo, porque é de um evento."
     }
   },
   "manageTags": {
@@ -262,12 +261,14 @@
       "title": "Apagar \"{{category}}\"?",
       "description": "\"{{category}}\" é retirado de todos os vídeos. Os vídeos ficam na biblioteca.",
       "access": "O nível também é retirado do acesso de todos os utilizadores que o têm.",
-      "becomesPublicOne": "1 vídeo não tem outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-lo, e as pré-visualizações de links mostram o título, a descrição e a imagem a qualquer pessoa com o link.",
-      "becomesPublic": "{{count}} vídeos não têm outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-los, e as pré-visualizações de links mostram os títulos, as descrições e as imagens a qualquer pessoa com o link.",
+      "becomesPublicOne_event": "1 vídeo não tem outra categoria. Os utilizadores aprovados já o veem. Depois disto, as pré-visualizações de links mostram também o título, a descrição e a imagem a qualquer pessoa com o link.",
+      "becomesPublic_event": "{{count}} vídeos não têm outra categoria. Os utilizadores aprovados já os veem. Depois disto, as pré-visualizações de links mostram também os títulos, as descrições e as imagens a qualquer pessoa com o link.",
+      "becomesPublicOne_class": "1 vídeo não tem outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-lo, e as pré-visualizações de links mostram o título, a descrição e a imagem a qualquer pessoa com o link.",
+      "becomesPublic_class": "{{count}} vídeos não têm outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-los, e as pré-visualizações de links mostram os títulos, as descrições e as imagens a qualquer pessoa com o link.",
       "typeToConfirm": "Escreva \"{{category}}\" para confirmar",
       "mergeInstead": "Juntar em vez de apagar",
       "mergeHint_class": "Para manter o acesso restrito, junte este nível de aula a outro.",
-      "mergeHint_event": "Para manter o acesso restrito, junte este evento a outro."
+      "mergeHint_event": "Para nada aparecer nas pré-visualizações de links, junte este evento a outro."
     },
     "filter_class": "Filtrar níveis de aula",
     "filter_event": "Filtrar eventos",
@@ -291,8 +292,7 @@
       "all": "Todos",
       "searchNameEmail": "Pesquisar nome ou email",
       "allPermissions": "Todas as permissões",
-      "adminOnly": "Apenas admins",
-      "hasEventAccess": "Com acesso a eventos"
+      "adminOnly": "Apenas admins"
     },
     "status": {
       "pending": "pendente",
@@ -320,12 +320,10 @@
     "access": "Gerir acesso",
     "accessModal": {
       "title": "Gerir acesso de {{userName}}",
-      "hasEventAccess": "Tem acesso a eventos",
       "allowedClasses": "Níveis de aula permitidos",
       "noClasses": "Nenhum nível de aula disponível"
     },
     "tags": {
-      "events": "Eventos",
       "moreClasses": "+{{count}} mais"
     },
     "deleteAllRejected": "Apagar todos os rejeitados",
@@ -416,7 +414,8 @@
     "rejectedUser": "Rejeitou a conta de '{{userName}}' ({{email}}).",
     "promotedUser": "Promoveu o utilizador '{{userName}}' a admin.",
     "demotedUser": "Despromoveu o admin '{{userName}}' a utilizador.",
-    "updatedUserAccess": "Atualizou o acesso de '{{userName}}'. Níveis de aula: {{allowedClasses}}. Acesso a eventos: {{hasEventAccess}}.",
+    "updatedUserAccess": "Atualizou o acesso de '{{userName}}'. Níveis de aula: {{allowedClasses}}.",
+    "eventAccess": "Acesso a eventos: {{hasEventAccess}}.",
     "deletedRejectedUsers": "Apagou {{count}} contas de utilizador rejeitadas.",
     "newUser": "Novo utilizador '{{userName}}' ({{email}}) registado e a aguardar aprovação.",
     "inDance": "Dança: {{dance}}.",
@@ -440,7 +439,7 @@
     "signed_out": "A sua sessão terminou. Entre novamente para continuar.",
     "not_approved": "Esta conta não pode abrir a biblioteca neste momento.",
     "not_admin": "Só os admins podem fazer isto.",
-    "would_publish": "Isto deixaria todos os utilizadores aprovados ver vídeos que agora são restritos.",
+    "would_publish": "Isto tornaria públicos vídeos que agora são restritos, e qualquer pessoa com o link veria uma pré-visualização.",
     "email_not_verified": "Já existe uma conta com este endereço de email. Entre com a conta Google a que o endereço pertence.",
     "self_change": "Não pode rejeitar nem despromover a sua própria conta.",
     "last_admin": "A biblioteca precisa de pelo menos um admin.",

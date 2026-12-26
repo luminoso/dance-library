@@ -123,7 +123,6 @@ export function sessionRoutes(
       status: "pending",
       role: "user",
       allowed_classes: [],
-      has_event_access: false,
       created_at: now,
       updated_at: now,
     };

@@ -12,7 +12,7 @@ export const privacy: Record<Language, LegalText> = {
       },
       {
         heading: "What the library keeps",
-        body: "Besides your name and email address, the library keeps whether your account is approved, whether you are an admin, and which class levels and events you may see. A log records new accounts, approved users signing out, and what admins change, with the name of the person. Admins can see all of this.",
+        body: "Besides your name and email address, the library keeps whether your account is approved, whether you are an admin, and which class levels you may see. A log records new accounts, approved users signing out, and what admins change, with the name of the person. Admins can see all of this. An older account may still have a stored setting for access to events, which the library no longer uses.",
       },
       {
         heading: "Where the data is",
@@ -41,7 +41,7 @@ export const privacy: Record<Language, LegalText> = {
       },
       {
         heading: "O que a biblioteca guarda",
-        body: "Além do nome e do endereço de email, a biblioteca guarda se a sua conta está aprovada, se é admin e que níveis de aula e eventos pode ver. Um registo guarda as contas novas, as saídas dos utilizadores aprovados e o que os admins alteram, com o nome da pessoa. Os admins podem ver tudo isto.",
+        body: "Além do nome e do endereço de email, a biblioteca guarda se a sua conta está aprovada, se é admin e que níveis de aula pode ver. Um registo guarda as contas novas, as saídas dos utilizadores aprovados e o que os admins alteram, com o nome da pessoa. Os admins podem ver tudo isto. Uma conta mais antiga pode ainda ter guardada uma opção de acesso a eventos, que a biblioteca já não usa.",
       },
       {
         heading: "Onde estão os dados",

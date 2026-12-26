@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   VIDEO_SORTS,
   type Count,
+  type EventsResponse,
   type NewVideoResponse,
   type SuccessResponse,
   type UpdatedVideoResponse,
@@ -18,7 +19,7 @@ import { Name, notFound, readBody, readQuery, Refusal } from "./http.ts";
 import { transformVideo } from "./transformers.ts";
 import { cached } from "./ttl-cache.ts";
 import { diffVideo } from "./video-diff.ts";
-import { queryVideos } from "./video-query.ts";
+import { listEvents, queryVideos } from "./video-query.ts";
 import { canRead, type Viewer } from "./visibility.ts";
 import { needsTitle } from "./youtube-title.ts";
 
@@ -71,6 +72,7 @@ const LibraryQuery = z.object({
     .string()
     .regex(/^(class|event):./s)
     .optional(),
+  scope: z.literal("classes").optional(),
   sortBy: z.enum(VIDEO_SORTS).default("date_desc"),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce
@@ -226,3 +228,8 @@ export function videoRoutes(db: Firestore, store: VideoStore, readTitle: ReadTit
       return c.json({ success: true } satisfies SuccessResponse);
     });
 }
+
+export const eventRoutes = (store: VideoStore) =>
+  new Hono<SignedIn>().get("/", async (c) =>
+    c.json({ events: listEvents(await store.all(), c.get("user")) } satisfies EventsResponse),
+  );

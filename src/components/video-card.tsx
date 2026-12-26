@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { CircleAlert, TriangleAlert } from "lucide-react";
 import { useRef, type MouseEvent } from "react";
 import type { Video } from "@shared/types";
+import { isYoutubeVideoId } from "@shared/youtube-id";
 import { formatDay } from "@/lib/dates";
 import { useI18n } from "@/lib/i18n";
 import { moveStart } from "@/lib/rail";
 import { useUser } from "@/lib/session";
-import { formatTimestamp, isYoutubeVideoId } from "@/lib/video-draft";
+import { formatTimestamp } from "@/lib/video-draft";
 import { Badge, Bar } from "./ui/panel";
 
 export const GRID_CLASS = "grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";

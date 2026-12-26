@@ -50,9 +50,6 @@ const YOUTUBE_ID = /(?:youtu\.be\/|\/(?:v|u\/\w|embed|shorts|live)\/|[?&]v=)([\w
 
 export const getYoutubeVideoId = (url: string): string | null => url.match(YOUTUBE_ID)?.[1] ?? null;
 
-/** Videos from the first versions can hold something that is no YouTube ID. */
-export const isYoutubeVideoId = (id: string): boolean => /^[\w-]{11}$/.test(id);
-
 const resolveTag = (selected: string, newName: string): string =>
   selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
 
@@ -128,12 +125,11 @@ export const isDraftChanged = (draft: VideoDraft, initial: VideoDraft): boolean 
   return text(draft) !== text(initial);
 };
 
-/** Who will see the video, as the server decides it: either category is enough. */
-export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event" | "both" => {
+/** Who will see the video, as the server decides it: with an event, a class level limits nobody. */
+export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event" => {
   const { classLevel, event } = videoFromDraft(draft);
-  if (classLevel && event) return "both";
-  if (classLevel) return "class";
-  return event ? "event" : "everyone";
+  if (event) return "event";
+  return classLevel ? "class" : "everyone";
 };
 
 /** videoFromDraft drops a row without a name, so one with a time still needs it. A new row has 00:00. */

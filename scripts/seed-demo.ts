@@ -17,7 +17,7 @@ initializeApp({ projectId });
 const db = getFirestore();
 const day = (n: number) => new Date(Date.UTC(2026, 0, 10 + n, 18));
 
-const approved = { status: "approved", role: "user", allowed_classes: [], has_event_access: false };
+const approved = { status: "approved", role: "user", allowed_classes: [] };
 const users = [
   { uid: "demo-ana", name: "Ana Duarte", ...approved, role: "admin" },
   { uid: "demo-joao", name: "João Vale", ...approved, role: "admin" },
@@ -27,7 +27,6 @@ const users = [
     name: "Sofia Leal",
     ...approved,
     allowed_classes: ["Intermédio", "Avançado"],
-    has_event_access: true,
   },
   { uid: "demo-tiago", name: "Tiago Nunes", ...approved, status: "pending" },
   { uid: "demo-ines", name: "Inês Prata", ...approved, status: "pending" },
@@ -110,7 +109,6 @@ const audit = [
   event("Ana Duarte", "updatedUserAccess", {
     userName: "Rui Matos",
     allowedClasses: ["Iniciação"],
-    hasEventAccess: false,
   }),
   event("Ana Duarte", "uploadedVideo", { danceName: "Lindy hop" }),
   event("João Vale", "updatedVideo", {
@@ -185,5 +183,5 @@ await batch.commit();
 await db.terminate();
 
 console.log(
-  "Demo data is in. Sign in as Ana Duarte (admin), Rui Matos (first class level only), Sofia Leal (other levels and events), Tiago Nunes (pending) or Marta Reis (rejected).",
+  "Demo data is in. Sign in as Ana Duarte (admin), Rui Matos (first class level), Sofia Leal (the other levels), Tiago Nunes (pending) or Marta Reis (rejected).",
 );

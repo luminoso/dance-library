@@ -13,7 +13,6 @@ export function transformUser(user: User): WireUser {
     status: user.status,
     role: user.role,
     allowedClasses: user.allowed_classes || [],
-    hasEventAccess: user.has_event_access || false,
     createdAt: user.created_at ? toISOString(user.created_at) : "",
     updatedAt: toISOString(user.updated_at),
   };
@@ -59,7 +58,7 @@ export function transformVideo(video: DanceVideo): Video {
     youtubeVideoId: video.youtube_video_id,
     title: video.youtube_title || undefined,
     danceName: video.dance_name,
-    // toISOString stamps today for falsy input, which would invent a class date.
+    // toISOString stamps today for falsy input, which would invent a date.
     date: video.date ? toISOString(video.date) : undefined,
     videoLength: video.video_length,
     numberOfMoves: video.number_of_moves,

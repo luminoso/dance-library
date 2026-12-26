@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { lazy, Suspense, useId, useMemo, useState } from "react";
 import type { Move, Video } from "@shared/types";
+import { isYoutubeVideoId } from "@shared/youtube-id";
 import { LoadError } from "@/components/load-error";
 import { MoveRail } from "@/components/move-rail";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import { sortMoves } from "@/lib/rail";
 import { videoSearch } from "@/lib/search";
 import { useUser } from "@/lib/session";
 import { usePlayback } from "@/lib/use-playback";
-import { formatTimestamp, isYoutubeVideoId } from "@/lib/video-draft";
+import { formatTimestamp } from "@/lib/video-draft";
 import { useYouTubePlayer } from "@/lib/youtube";
 
 export const Route = createFileRoute("/_app/video/$id")({

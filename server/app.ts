@@ -10,7 +10,7 @@ import { answerError } from "./http.ts";
 import { manageRoutes } from "./manage.ts";
 import { pageRoutes } from "./pages.ts";
 import { userRoutes } from "./users.ts";
-import { videoRoutes, videoStore, type ReadTitle } from "./videos.ts";
+import { eventRoutes, videoRoutes, videoStore, type ReadTitle } from "./videos.ts";
 
 type Deps = {
   settings: Settings;
@@ -94,11 +94,18 @@ export function createApp({ settings, db, verifyToken, readTitle, dist }: Deps) 
   app.route("/api/auth", sessionRoutes(db, guard, log, settings.adminEmail));
 
   // Only the routes above are open to people who are not approved.
-  for (const path of ["/api/videos/*", "/api/users/*", "/api/manage/*", "/api/audit/*"]) {
+  for (const path of [
+    "/api/videos/*",
+    "/api/events/*",
+    "/api/users/*",
+    "/api/manage/*",
+    "/api/audit/*",
+  ]) {
     app.use(path, guard.verified, guard.known, guard.approved);
   }
   for (const path of ["/api/users/*", "/api/manage/*", "/api/audit/*"]) app.use(path, admin);
   app.route("/api/videos", videoRoutes(db, store, readTitle, log));
+  app.route("/api/events", eventRoutes(store));
   app.route("/api/users", userRoutes(db, log));
   app.route("/api/manage", manageRoutes(db, store, log));
   app.route("/api/audit", auditRoutes(db));

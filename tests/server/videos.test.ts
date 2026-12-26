@@ -36,18 +36,20 @@ async function sample() {
   return library;
 }
 
-test("each person sees the public videos and what their access covers, everywhere", async () => {
+test("each person sees the public and event videos and their class levels, everywhere", async () => {
   const library = await sample();
   const people = [
-    [await member(library, "None"), ["open"]],
-    [await member(library, "Rui", { allowed_classes: ["Beginner"] }), ["beginner", "open"]],
-    [await member(library, "Sofia", { has_event_access: true }), ["both", "congress", "open"]],
+    [await member(library, "None"), ["both", "congress", "open"]],
+    [
+      await member(library, "Rui", { allowed_classes: ["Beginner"] }),
+      ["both", "congress", "beginner", "open"],
+    ],
     [
       await member(library, "Ines", { allowed_classes: ["Advanced"] }),
-      ["both", "advanced", "open"],
+      ["both", "congress", "advanced", "open"],
     ],
     // As stored before access existed.
-    [await member(library, "Old", { allowed_classes: null!, has_event_access: null! }), ["open"]],
+    [await member(library, "Old", { allowed_classes: null! }), ["both", "congress", "open"]],
     [await adminOf(library), ["both", "congress", "advanced", "beginner", "open"]],
   ] as const;
 
@@ -57,12 +59,30 @@ test("each person sees the public videos and what their access covers, everywher
     assert.equal(body.paginatedVideos.total, expected.length);
     const { body: taxonomy } = await library.call("GET", "/api/videos/taxonomy", { as });
     assert.deepEqual(taxonomy, body.filterOptions);
-    const seesBoth = (expected as readonly string[]).includes("both");
-    assert.equal(JSON.stringify(taxonomy).includes("Onda"), seesBoth, as.name);
+    const sees = (id: string) => (expected as readonly string[]).includes(id);
+    assert.equal(JSON.stringify(taxonomy).includes("Onda"), sees("both"), as.name);
+    const advanced = 1 + Number(sees("advanced"));
+    assert.deepEqual(
+      taxonomy.classLevels,
+      [
+        { name: "Advanced", count: advanced },
+        ...(sees("beginner") ? [{ name: "Beginner", count: 1 }] : []),
+      ],
+      as.name,
+    );
+    const congress = {
+      name: "Congress",
+      count: 2,
+      date: "2026-05-01",
+      youtubeVideoId: "aqz-KE-bpKQ",
+      dances: ["Bachata", "Salsa"],
+    };
+    const { body: cards } = await library.call("GET", "/api/events", { as });
+    assert.deepEqual(cards, { events: [congress] }, as.name);
 
     for (const id of ["open", "beginner", "advanced", "congress", "both"]) {
       const answer = await library.call("GET", `/api/videos/${id}`, { as });
-      if ((expected as readonly string[]).includes(id)) assert.equal(answer.body.id, id);
+      if (sees(id)) assert.equal(answer.body.id, id);
       else assert.equal(answer.status, 404);
     }
   }
@@ -72,7 +92,7 @@ test("a restricted video answers exactly like a missing one", async () => {
   const library = await sample();
   const as = await member(library, "Rui");
   const [restricted, missing] = [
-    await library.call("GET", "/api/videos/both", { as }),
+    await library.call("GET", "/api/videos/advanced", { as }),
     await library.call("GET", "/api/videos/nope", { as }),
   ];
   assert.equal(restricted.status, 404);
@@ -93,15 +113,19 @@ test("the library filters, sorts and pages, and refuses a query it does not know
     "congress",
     "both",
   ]);
+  const classes = (await get("scope=classes")).body;
+  assert.deepEqual(ids(classes), ["both", "advanced", "beginner", "open"]);
+  assert.deepEqual(classes.filterOptions, (await get("")).body.filterOptions);
   assert.deepEqual(ids((await get("page=2&perPage=2")).body), ["advanced", "beginner"]);
   const past = (await get("page=9")).body.paginatedVideos;
   assert.deepEqual(past, { data: [], total: 5 });
   // Empty means left out, and names nobody asked about are ignored.
-  const blank = "generalSearch=&danceType=&move=&context=&sortBy=&page=&perPage=&other=1";
+  const blank = "generalSearch=&danceType=&move=&context=&scope=&sortBy=&page=&perPage=&other=1";
   assert.equal(ids((await get(blank)).body).length, 5);
 
   for (const query of [
     "sortBy=title",
+    "scope=events",
     "context=Advanced",
     "context=class:",
     "page=0",
@@ -421,7 +445,7 @@ test("a class level with outer spaces survives an edit, and so does the access t
   assert.equal((await library.db.doc("videos/v1").get()).get("event"), "");
   assert.equal((await library.call("GET", "/api/videos/v1", { as: rui })).status, 200);
 
-  const access = { allowedClasses: ["Level 1 "], hasEventAccess: false };
+  const access = { allowedClasses: ["Level 1 "] };
   await library.call("PUT", `/api/users/${rui.id}/access`, { as, body: access });
   assert.equal((await library.call("GET", "/api/videos/v1", { as: rui })).status, 200);
 });

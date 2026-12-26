@@ -24,7 +24,7 @@ export type DanceVideo = {
   moves?: DanceMove[];
 };
 
-/** A document of `users`. */
+/** A document of `users`. Those from before 0.10 also hold `has_event_access`, which stays as it is (docs/adr/0008). */
 export type User = {
   id: string;
   firebase_uid: string;
@@ -33,7 +33,6 @@ export type User = {
   status: Status;
   role: Role;
   allowed_classes?: string[];
-  has_event_access?: boolean;
   created_at?: StoredDate;
   updated_at?: StoredDate;
 };

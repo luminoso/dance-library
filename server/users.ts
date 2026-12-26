@@ -2,6 +2,7 @@ import { Timestamp, type Firestore } from "firebase-admin/firestore";
 import { Hono } from "hono";
 import { z } from "zod";
 import type {
+  AccessInput,
   DeletedResponse,
   Page,
   UpdatedUserResponse,
@@ -13,7 +14,8 @@ import { fromDoc, type User } from "./firestore.ts";
 import { Name, notFound, readBody, Refusal } from "./http.ts";
 import { transformUser } from "./transformers.ts";
 
-const Access = z.object({ allowedClasses: z.array(Name), hasEventAccess: z.boolean() });
+/** A page left open from 0.9 also sends hasEventAccess, which is dropped here. */
+const Access = z.object({ allowedClasses: z.array(Name) }) satisfies z.ZodType<AccessInput>;
 /** Firestore answers other IDs with an error instead of nothing. */
 const DocId = /^(?!\.\.?$|__.*__$)[^/]{1,500}$/s;
 
@@ -81,7 +83,6 @@ export function userRoutes(db: Firestore, log: Log) {
       const access = await readBody(c, Access);
       const { after } = await change(c.req.param("id"), {
         allowed_classes: access.allowedClasses,
-        has_event_access: access.hasEventAccess,
       });
       await log(c.get("user"), "updatedUserAccess", { userName: after.name, ...access });
       return c.json(answer(after));

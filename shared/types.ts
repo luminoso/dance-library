@@ -16,7 +16,7 @@ export type Video = {
   /** The YouTube title. Missing when YouTube gave none. */
   title?: string;
   danceName: string;
-  /** ISO date or date-time of the class. Missing on some old videos. */
+  /** ISO date or date-time of the class or event. Missing on some old videos. */
   date?: string;
   /** In seconds. */
   videoLength: number;
@@ -40,7 +40,6 @@ export type User = {
   status: Status;
   role: Role;
   allowedClasses: string[];
-  hasEventAccess: boolean;
   /** Empty on users saved before the field existed. */
   createdAt: string;
   updatedAt: string;
@@ -54,6 +53,17 @@ export type Facets = {
   moves: (Count & { dance: string })[];
   classLevels: Count[];
   events: Count[];
+};
+
+/** An Event with what its card shows, over the videos the viewer may see. */
+export type EventSummary = {
+  name: string;
+  count: number;
+  /** ISO date or date-time of its newest dated video. */
+  date?: string;
+  /** Of its newest video that has a valid one, for the picture. */
+  youtubeVideoId?: string;
+  dances: string[];
 };
 
 /** `total` counts every match, `data` holds one page of them. */
@@ -78,6 +88,8 @@ export type VideoQuery = {
   move?: string;
   /** `class:<class level>` or `event:<event>`. */
   context?: string;
+  /** Videos with a class level or without an event. The filter options still count every video. */
+  scope?: "classes";
   sortBy?: VideoSort;
   page?: number;
   perPage?: number;
@@ -98,7 +110,7 @@ export type VideoInput = {
   updatedAt?: string;
 };
 
-export type AccessInput = { allowedClasses: string[]; hasEventAccess: boolean };
+export type AccessInput = { allowedClasses: string[] };
 
 /** `dance` limits a move to the videos of one dance and is ignored for a dance. */
 export type RenameTag = { tagType: TagType; oldName: string; newName: string; dance?: string };
@@ -121,6 +133,7 @@ export type AppConfig = {
 export type LoginResponse = { user: User; status: Status | "new_pending" };
 export type MeResponse = { user: User };
 export type VideosResponse = { paginatedVideos: Page<Video>; filterOptions: Facets };
+export type EventsResponse = { events: EventSummary[] };
 export type NewVideoResponse = { newVideo: Video };
 export type UpdatedVideoResponse = { updatedVideo: Video };
 export type UpdatedUserResponse = { updatedUser: User };
