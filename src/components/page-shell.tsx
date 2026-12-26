@@ -60,6 +60,14 @@ function Footer() {
         <Link to="/terms" className={linkClass}>
           {t("footer.terms")}
         </Link>
+        <a
+          href="https://github.com/luminoso/dance-library"
+          target="_blank"
+          rel="noreferrer"
+          className={linkClass}
+        >
+          {t("footer.source")}
+        </a>
       </div>
     </footer>
   );
