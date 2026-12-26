@@ -76,7 +76,8 @@ export const test = base.extend<{
       return page;
     });
 
+    // Before the contexts close, or Playwright would drop their traces as those of a test that passed.
+    expect.soft(problems, "errors and warnings in the browser's console").toEqual([]);
     await Promise.all(contexts.map((context) => context.close()));
-    expect(problems, "errors and warnings in the browser's console").toEqual([]);
   },
 });
