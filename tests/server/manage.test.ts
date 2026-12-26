@@ -37,7 +37,7 @@ test("a dance can be renamed, merged and deleted with its videos", async () => {
   });
   const rename = { tagType: "dance", oldName: "Salsa", newName: "Cha/Cha 100%", dance: "ignored" };
   assert.deepEqual((await send("PUT", "tags/rename", rename)).body, { affectedCount: 2 });
-  const merge = { tagType: "dance", sourceName: "Bachata", targetName: "Cha/Cha 100%" };
+  const merge = { tagType: "dance", sourceName: "Bachata", targetName: "Cha/Cha 100%", dance: "" };
   assert.deepEqual((await send("POST", "tags/merge", merge)).body, { affectedCount: 1 });
   assert.deepEqual((await seen()).dances, [{ name: "Cha/Cha 100%", count: 3 }]);
 
@@ -45,7 +45,7 @@ test("a dance can be renamed, merged and deleted with its videos", async () => {
   assert.deepEqual((await send("DELETE", path)).body, { affectedCount: 3 });
   assert.deepEqual((await seen()).dances, []);
   assert.deepEqual(await storedMoves(library, "v1"), []);
-  assert.deepEqual((await send("DELETE", path)).body, { affectedCount: 0 });
+  assert.deepEqual((await send("DELETE", `${path}?dance=`)).body, { affectedCount: 0 });
 
   const videos = { tagType: "dance", affectedUnit: "videos" };
   assert.deepEqual(await events(library), [

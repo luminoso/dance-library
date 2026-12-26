@@ -2,8 +2,9 @@
 
 ## 0.9.0
 
-- The library is one Docker image, `ghcr.io/luminoso/dance-library`, that serves both the website and its API. It reads every setting when it starts and stops with a list of names if one is missing. `compose.yaml` and `.env.example` run it on your own machine; `compose.build.yaml` builds it from the source.
 - `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
+- Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
+- The library is one Docker image, `ghcr.io/luminoso/dance-library`, that serves both the website and its API. It reads every setting when it starts and stops with a list of names if one is missing. `compose.yaml` and `.env.example` run it on your own machine; `compose.build.yaml` builds it from the source.
 - A new installation can name its first admin: set `ADMIN_EMAIL`, and whoever signs in with that Google address becomes an admin while the library has none.
 - Two admins can no longer remove each other at the same moment and leave the library without one.
 - Manage users lists everybody, also accounts from before the library recorded when they were created.
@@ -12,13 +13,12 @@
 - The audit log keeps the ID of whoever made a change, records a new date only when the day is another one, and no longer lists sign-outs of people who were never approved.
 - Two people saving the same video at once no longer mix their moves.
 - Every page carries a content security policy, and one account can sign in and out 30 times a minute at most.
-- Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. `npm run test:server` tests the server on the emulators.
 
 To move from 0.8.x, in this order:
 
 1. Deploy 0.8.1 in full with its own `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
 2. If you never ran the YouTube title backfill, run it now, still on 0.8.1: `cd server && npx tsx scripts/backfill-youtube-titles.ts`. It is gone in 0.9.0. A video without a title also gets one the next time you save it.
-3. Move to 0.9.0, delete `server/node_modules` and `server/dist`, and run `npm install` in the root. The server would keep loading the old packages.
+3. Move to 0.9.0, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
 4. Fill in the new variables in `scripts/deploy.env`; `scripts/deploy.env.example` lists them. The root `.env` is now for running the server yourself, and `server/.env` is not read any more. The values of your old `.env` go here:
    - `VITE_FIREBASE_API_KEY` is `FIREBASE_API_KEY`.
    - `VITE_FIREBASE_AUTH_DOMAIN` is `FIREBASE_AUTH_DOMAIN`.

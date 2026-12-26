@@ -23,19 +23,28 @@ import { becomePublic, replaceClassLevel } from "./visibility.ts";
 
 const TagTypeName = z.enum(["dance", "move"]);
 const CategoryTypeName = z.enum(["class", "event"]);
-const Tag = { tagType: TagTypeName, dance: Name.optional() };
+const Tag = { tagType: TagTypeName, dance: z.string().trim().optional() };
 const Category = { categoryType: CategoryTypeName };
 const Rename = { oldName: Name, newName: Name };
 const Merge = { sourceName: Name, targetName: Name };
 
-const RenameTagBody = z.object({ ...Tag, ...Rename }) satisfies z.ZodType<RenameTag>;
-const MergeTagBody = z.object({ ...Tag, ...Merge }) satisfies z.ZodType<MergeTag>;
+/** Only a move is limited by its dance. An empty one must not widen the change to every dance. */
+const danceFits = ({ tagType, dance }: { tagType: TagType; dance?: string }) =>
+  tagType === "dance" || dance === undefined || Name.safeParse(dance).success;
+const badDance = { path: ["dance"], message: "Invalid name" };
+
+const RenameTagBody = z
+  .object({ ...Tag, ...Rename })
+  .refine(danceFits, badDance) satisfies z.ZodType<RenameTag>;
+const MergeTagBody = z
+  .object({ ...Tag, ...Merge })
+  .refine(danceFits, badDance) satisfies z.ZodType<MergeTag>;
 const RenameCategoryBody = z.object({
   ...Category,
   ...Rename,
 }) satisfies z.ZodType<RenameCategory>;
 const MergeCategoryBody = z.object({ ...Category, ...Merge }) satisfies z.ZodType<MergeCategory>;
-const DeleteTag = z.object({ tagType: TagTypeName, name: Name, dance: Name.optional() });
+const DeleteTag = z.object({ ...Tag, name: Name }).refine(danceFits, badDance);
 const DeleteCategory = z.object({ categoryType: CategoryTypeName, name: Name });
 
 export function manageRoutes(db: Firestore, store: VideoStore, log: Log) {
@@ -146,7 +155,7 @@ export function manageRoutes(db: Firestore, store: VideoStore, log: Log) {
       return c.json({ affectedCount } satisfies AffectedResponse);
     })
     .delete("/tags/:tagType/:name", async (c) => {
-      // Not readQuery: an empty dance must not widen a delete to every dance.
+      // Not readQuery, which would drop an empty dance.
       const input = { ...c.req.param(), dance: c.req.query("dance") };
       const { tagType, name, dance } = parse(DeleteTag, input);
       const affectedCount = await deleteTag(tagType, name, dance);
