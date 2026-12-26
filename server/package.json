@@ -1,6 +1,6 @@
 {
     "name": "dance-movie-gallery-server",
-    "version": "1.0.0",
+    "version": "0.8.1",
     "description": "Backend server for Dance Movie Gallery",
     "main": "dist/server.js",
     "scripts": {

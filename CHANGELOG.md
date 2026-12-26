@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.1
+
+- Deleting a class level or event no longer opens restricted videos without warning. If some videos have no other category, the dialog says how many would become visible to every approved user and in link previews, asks for the name to be typed, and offers to merge instead.
+- Renaming or merging a class level keeps students' access to its videos, and deleting one removes it from every user's access. Students who lost videos to an earlier rename do not get them back by themselves: open Manage users and set their class levels again.
+- The merge dialog for class levels says that people allowed either level will see the videos of both.
+- Manage moves lists each move with its dance, and renaming, merging or deleting a move changes only that dance. The audit log names the dance.
+- Renaming, merging or deleting a dance, move or category changes every video or none, so an error can no longer leave the change half done.
+- The video form has separate Class level and Event fields, so a video can have both, and editing a video that has both no longer drops the event. Saving waits until a new class level or event has a name and every move time is valid, and the form names what is missing.
+- An existing account can be taken over by a new sign-in with the same email address only when that sign-in is with Google and the address is verified.
+- Admins can no longer reject their own account.
+- Deployers: the site no longer sets a one-year browser cache on scripts, styles and images, and a script the site does not have now gets a "not found" answer instead of the home page. Deploy 0.8.1 in full (`scripts/deploy.sh`, server and web) before moving to 0.9.0.
+
 ## 0.8.0
 
 - The video is bigger on the video page. On a computer it fills the screen beside the moves list. On a phone held upright it runs edge to edge and stays at the top while you scroll the moves, so you can still see the video after tapping one further down.
