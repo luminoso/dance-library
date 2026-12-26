@@ -25,5 +25,15 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "components",
+    "context",
+    "hooks",
+    "i18n",
+    "services",
+    "tests"
+  ]
 }
