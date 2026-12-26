@@ -47,7 +47,7 @@ export function EventTimeline({ heading }: { heading: string }) {
     <div aria-busy={isFetching}>
       <div className="mb-4 flex items-center gap-4 lg:mb-6">
         <h1 className="text-h1 text-ink lg:text-display">{heading}</h1>
-        {years.length > 1 && (
+        {years.filter(({ year }) => year).length > 1 && (
           <nav aria-label={t("library.years")} className="flex min-w-0 gap-2 overflow-x-auto">
             {years.map((year) => (
               <Button

@@ -98,9 +98,12 @@ test("events of one year have no row of years, and a library without events lead
   const page = await open("rui");
   const answer = (events: object[]) =>
     page.route("**/api/events", (route) => route.fulfill({ json: { events } }));
-  await answer([{ name: "Gala", count: 1, date: "2026-01-01T00:00:00.000Z", dances: ["Salsa"] }]);
+  await answer([
+    { name: "Gala", count: 1, date: "2026-01-01T00:00:00.000Z", dances: ["Salsa"] },
+    { name: "Party", count: 1, dances: ["Salsa"] },
+  ]);
   await page.reload();
-  await expect(years(page)).toHaveText(["2026"]);
+  await expect(years(page)).toHaveText(["2026", "No date"]);
   await expect(page.getByText("January 2026 · 1 video")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Jump to a year" })).toHaveCount(0);
 
