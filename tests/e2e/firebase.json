@@ -1,7 +1,9 @@
 {
   "emulators": {
     "auth": { "host": "127.0.0.1", "port": 9299 },
-    "firestore": { "host": "127.0.0.1", "port": 8383 },
+    "firestore": { "host": "127.0.0.1", "port": 8383, "websocketPort": 4422 },
+    "hub": { "host": "127.0.0.1", "port": 4420 },
+    "logging": { "host": "127.0.0.1", "port": 4421 },
     "ui": { "enabled": false }
   }
 }

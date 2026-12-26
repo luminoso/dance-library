@@ -16,10 +16,10 @@ Dance Move Library: a members-only library of YouTube dance recordings. One pack
 - `npm run dev:demo`: website on 3000 and server on 3001, with invented data.
 - `npm run check`: formatting, lint, types, unit tests. Run it before every commit.
 - `npm run test:server`: after a change in `server/` or `shared/`.
-- `npm run test:e2e`: after a change in what people see, or in the server's headers. It builds the site and serves it as the image does, on port 3100 and the emulators of `test:server`, so run one of the two at a time.
+- `npm run test:e2e`: after a change in what people see, or in the server's headers. It builds the site and serves it as the image does, on port 3100.
 - `scripts/test-image.sh`: after a change in `Dockerfile`, `.dockerignore`, dependencies or settings.
 
-The emulators need Java 25 or newer.
+The emulators need Java 25 or newer. The demo and each of the last three have emulator ports of their own, in `firebase.json` and `tests/*/firebase.json`, so they can all run at the same time.
 
 ## Rules
 

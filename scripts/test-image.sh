@@ -8,7 +8,7 @@ IMAGE=localhost/dance-library:test
 if [ "${1:-}" != --on-emulators ]; then
   # Podman's own image format has no health check. Docker ignores this.
   BUILDAH_FORMAT=docker docker build -t "$IMAGE" .
-  exec npx --yes firebase-tools@16.0.1 emulators:exec --config tests/server/firebase.json \
+  exec npx --yes firebase-tools@16.0.1 emulators:exec --config tests/image/firebase.json \
     --project demo-dance-library "scripts/test-image.sh --on-emulators"
 fi
 
