@@ -94,3 +94,20 @@ test("a tab shows nothing of the person before when another tab signs in somebod
   await expect(page.getByText("Ana Duarte", { exact: true })).toBeVisible();
   await expect(video).toBeVisible();
 });
+
+test("a deleted account is signed out, and does not sign up again by itself", async ({ open }) => {
+  const page = await open("rui", { expected: /status of 401 .*\/auth\/me$/ });
+  await expect(page.getByRole("article").first()).toBeVisible();
+  let signUps = 0;
+  await page.route("**/api/auth/login", (route) => {
+    signUps++;
+    return route.continue();
+  });
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({ status: 401, json: { message: "No such user", code: "signed_out" } }),
+  );
+  await page.clock.setFixedTime(Date.now() + 2 * 60_000);
+  await page.reload();
+  await expect(page.getByText("You were signed out. Sign in again to continue.")).toBeVisible();
+  expect(signUps).toBe(0);
+});

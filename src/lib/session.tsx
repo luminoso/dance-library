@@ -64,7 +64,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return await api<MeResponse>("/auth/me", { signal });
       } catch (error) {
         // Somebody new whose first sign-in is still on its way, in another tab. Leaving would sign that one out too.
-        if (!hasCode(error, "signed_out")) throw error;
+        // Later than that the account was deleted, and only a person signs up again.
+        const signedInAt = Date.parse(account?.metadata.lastSignInTime ?? "");
+        const isNew = Date.now() - signedInAt < 60_000;
+        if (!isNew || !hasCode(error, "signed_out")) throw error;
         return await enter(account?.displayName, signal);
       }
     },
