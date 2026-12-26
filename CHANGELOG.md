@@ -53,20 +53,22 @@ In this order:
 1. Deploy 0.8.1 in full, with its own script: `git fetch --tags`, `git checkout v0.8.1`, `npm install`, `npm install --prefix server`, then `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
 2. If you never ran the YouTube title backfill, run it now, still on 0.8.1: `cd server && npx tsx scripts/backfill-youtube-titles.ts`. It is gone in 0.9.0. A video without a title also gets one the next time you save it.
 3. Come back with `git checkout main` and `git pull`, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
-4. Fill in the new variables in `scripts/deploy.env`; `scripts/deploy.env.example` lists them. The root `.env` is now for running the server yourself, and `server/.env` is not read any more. The values of your old `.env` go here:
+4. Fill in the new variables in `scripts/deploy.env`; `scripts/deploy.env.example` lists them. Keep a copy of the root `.env` in case you go back. That file is now for running the server yourself, and `server/.env` is not read any more. The values of your old `.env` go here:
    - `VITE_FIREBASE_API_KEY` is `FIREBASE_API_KEY`.
    - `VITE_FIREBASE_AUTH_DOMAIN` is `FIREBASE_AUTH_DOMAIN`.
    - `VITE_FIREBASE_APP_ID` is `FIREBASE_APP_ID`.
    - `VITE_FIREBASE_PROJECT_ID` is `FIREBASE_PROJECT_ID`. For a deploy the script takes it from `GCP_PROJECT`.
    - `VITE_SITE_URL` is `CLIENT_URL`, which you already have.
    - `VITE_CONTACT_EMAIL` is `CONTACT_EMAIL`.
-   - `VITE_OG_IMAGE` is `OG_IMAGE`. Your own picture is no longer copied from `public/`, so give the full address of one that is already online.
+   - `VITE_OG_IMAGE` is `OG_IMAGE`. If you have your own picture in `public/og-image.jpg`, copy it to `hosting/og-image.jpg` and set `OG_IMAGE=/og-image.jpg` in `scripts/deploy.env`: Firebase Hosting serves it from there. Git ignores both files. With Docker alone, give the full address of a picture that is online.
    - `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` and `VITE_API_BASE_URL` are not needed.
 5. If your Cloud Run service has another name or region, change both in `firebase.json`. There is one rewrite now.
 6. Run `scripts/deploy.sh`. It takes a version instead of `server`, `web` or `all`, and without one it deploys the version in `package.json`. Cloud Run downloads the released image, so nothing is built on your computer.
    The script also replaces the Firestore rules of your project with `firestore.rules`, which refuses everybody but the server. If another app reads the same database directly, move it to a project of its own first.
 7. Open the site. If a page is blank right after the update, reload it.
 8. If you do not use `scripts/deploy.sh`, publish `firestore.rules` yourself in the Firebase console, under Firestore Database, Rules.
+
+To go back, run `git checkout v0.8.1`, `npm install` and `npm install --prefix server`, put your old `.env` back in the root, and run its `scripts/deploy.sh`. Both versions work with the same data. The Firestore rules can stay closed, because 0.8.1 also reaches the database only through its server.
 
 ## 0.8.1
 

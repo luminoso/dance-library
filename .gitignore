@@ -28,6 +28,7 @@ build
 *service-account*.json
 serviceAccount*.json
 public/og-image.jpg
+hosting/og-image.jpg
 
 # Tool caches
 .firebase/

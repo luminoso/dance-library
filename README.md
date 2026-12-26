@@ -100,9 +100,11 @@ The server reads them when it starts. With Docker and for local work they are in
 | `FIREBASE_APP_ID`      | From the same place.                                                                          |
 | `CLIENT_URL`           | Where people reach the site. Link previews are built from it.                                 |
 | `CONTACT_EMAIL`        | Optional. The address for account deletion requests, shown on the terms of service.           |
-| `OG_IMAGE`             | Optional. The picture in link previews, as a full address.                                    |
+| `OG_IMAGE`             | Optional. The picture in link previews, as a full address or a path on your site.             |
 | `ADMIN_EMAIL`          | Optional. Who becomes the first admin.                                                        |
 | `PORT`                 | Optional. 8080 in the image, 3001 otherwise. For `compose.yaml` set `HTTP_PORT` instead.      |
+
+For your own preview picture with Firebase Hosting, save it as `hosting/og-image.jpg`, which git ignores, and set `OG_IMAGE=/og-image.jpg` in `scripts/deploy.env`. Hosting serves it before it asks the server. The image does not have that file, so with Docker alone give the full address of a picture that is online.
 
 Before you invite people, read the privacy policy and the terms of service at `/privacy` and `/terms`, and change their text in `src/lib/legal.ts` if it does not fit your school.
 
