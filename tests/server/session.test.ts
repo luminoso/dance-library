@@ -140,12 +140,12 @@ test("ADMIN_EMAIL makes the first admin, and only while there is none", async ()
 });
 
 test("ADMIN_EMAIL also lifts a user who is already stored", async () => {
-  const library = openLibrary({ env: { ADMIN_EMAIL: "ana@example.com" } });
-  const ana = await signIn("Ana", { email: "ana@example.com" });
+  const ana = await signIn("Ana");
+  const library = openLibrary({ env: { ADMIN_EMAIL: ana.email } });
   await library.db.doc("users/old").set({
     firebase_uid: ana.uid,
     name: "Ana",
-    email: "ana@example.com",
+    email: ana.email,
     status: "pending",
     role: "user",
   });

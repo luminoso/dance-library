@@ -73,11 +73,11 @@ export function openLibrary({ env = {}, broken = (db) => db, ...deps }: Options 
 
 export type Person = { token: string; uid: string; name: string; email: string; id: string };
 
-/** Signs in with Google on the Auth emulator, the way the popup does. */
-export async function signIn(name: string, claims: Record<string, unknown> = {}): Promise<Person> {
+/** Signs in with Google on the Auth emulator, the way the popup does. Always a new address: every test shares its accounts. */
+export async function signIn(name: string): Promise<Person> {
   const uid = randomBytes(6).toString("hex");
   const email = `${name.toLowerCase()}-${uid}@example.com`;
-  const google = { sub: uid, email, name, email_verified: true, ...claims };
+  const google = { sub: uid, email, name, email_verified: true };
   const response = await fetch(
     `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo`,
     {
