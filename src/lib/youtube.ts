@@ -16,7 +16,7 @@ type PlayerOptions = {
   width: string;
   height: string;
   videoId: string;
-  playerVars: Record<string, number>;
+  playerVars: { playsinline: number; rel: number; start: number; hl: string };
   events: { onReady: (event: { target: YouTubePlayer }) => void; onError: () => void };
 };
 
@@ -82,7 +82,12 @@ export function useYouTubePlayer(videoId: string | undefined, opensAt = 0) {
           width: "100%",
           height: "100%",
           videoId,
-          playerVars: { playsinline: 1, rel: 0, start: start.current },
+          playerVars: {
+            playsinline: 1,
+            rel: 0,
+            start: start.current,
+            hl: document.documentElement.lang,
+          },
           events: {
             onReady: ({ target }) => settle(target, false),
             onError: () => settle(null, true),

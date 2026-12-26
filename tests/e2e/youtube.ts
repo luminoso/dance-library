@@ -44,7 +44,7 @@ function fakeScript() {
         state = PLAYING;
       },
       playVideo: () => {
-        if (state === CUED) player.time = playerVars.start ?? 0;
+        if (state === CUED) player.time = playerVars.start;
         state = PLAYING;
       },
       destroy: () => {
