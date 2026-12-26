@@ -37,11 +37,37 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
     <search className="block border-b border-hairline bg-surface py-4">
       <div className="relative wide">
         <div className="grid grid-cols-2 items-end gap-4 lg:grid-cols-6">
-          <div className="col-span-2">
+          <div className="col-span-2 sm:max-lg:col-span-1">
             <Label look="filter" htmlFor="filter-search">
               {t("filter.searchLabel")}
             </Label>
             <SearchField q={search.q ?? ""} onSearch={(q) => onChange({ q }, true)} />
+          </div>
+
+          <div className={showsMore ? "" : "max-sm:col-span-2"}>
+            <Label look="filter" htmlFor="filter-dance">
+              {t("filter.danceTypeLabel")}
+            </Label>
+            <Select
+              id="filter-dance"
+              look="filter"
+              className="w-full"
+              active={Boolean(search.dance)}
+              value={search.dance ?? ""}
+              onChange={(event) => onChange({ dance: event.target.value || undefined })}
+            >
+              {/* Every video has one dance, so this one adds up; categories and moves overlap. */}
+              <option value="">
+                {t("filter.all")}
+                {facets && ` (${dances.reduce((sum, { count }) => sum + count, 0)})`}
+              </option>
+              {missing(dances, search.dance)}
+              {dances.map(({ name, count }) => (
+                <option key={name} value={name}>
+                  {name} ({count})
+                </option>
+              ))}
+            </Select>
           </div>
 
           <div className={more}>
@@ -79,32 +105,6 @@ export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps)
                   ))}
                 </optgroup>
               )}
-            </Select>
-          </div>
-
-          <div className={showsMore ? "" : "max-lg:col-span-2"}>
-            <Label look="filter" htmlFor="filter-dance">
-              {t("filter.danceTypeLabel")}
-            </Label>
-            <Select
-              id="filter-dance"
-              look="filter"
-              className="w-full"
-              active={Boolean(search.dance)}
-              value={search.dance ?? ""}
-              onChange={(event) => onChange({ dance: event.target.value || undefined })}
-            >
-              {/* Every video has one dance, so this one adds up; categories and moves overlap. */}
-              <option value="">
-                {t("filter.all")}
-                {facets && ` (${dances.reduce((sum, { count }) => sum + count, 0)})`}
-              </option>
-              {missing(dances, search.dance)}
-              {dances.map(({ name, count }) => (
-                <option key={name} value={name}>
-                  {name} ({count})
-                </option>
-              ))}
             </Select>
           </div>
 
