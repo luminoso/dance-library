@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fold } from "../src/lib/fold.ts";
+import { fold } from "../shared/fold.ts";
 
 test("folding drops case and accents", () => {
   assert.equal(fold("José Conceição"), "jose conceicao");

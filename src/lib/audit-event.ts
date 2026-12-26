@@ -1,5 +1,5 @@
 import type { AuditEvent } from "../../shared/types.ts";
-import { fold } from "./fold.ts";
+import { fold } from "../../shared/fold.ts";
 
 type Translate = (key: string, options?: Record<string, string | number>) => string;
 

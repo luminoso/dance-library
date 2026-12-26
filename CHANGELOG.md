@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 - A library that cannot be reached no longer looks like an empty one: the page gives the reason and a Try again button. When YouTube does not load a video, there is a link to open it on YouTube.
 - Teachers: the video form says who will see the video and asks before you leave with unsaved changes. It also takes links to YouTube Shorts and live videos, and Edit accepts a new link for a video whose old one never worked.
 - Teachers: on a computer, the form that edits a video is as tall as the player, and Save and Cancel stay in sight while you scroll it.
+- Search ignores accents: "balanco" finds "Balanço", and the other way round.
 - Clear filters shows only when there is something to clear, and on a phone the button that opens the other filters says Fewer filters while they are open.
 - The audit log gives times to the minute and keeps each on one line on a computer.
 - Teachers: renaming starts from the current name, Enter confirms, and if a change fails the dialog stays open with what you typed and says why.

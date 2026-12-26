@@ -1,3 +1,4 @@
+import { fold } from "../shared/fold.ts";
 import type { Facets } from "../shared/types.ts";
 import type { DanceVideo } from "./firestore.ts";
 import { toISOString } from "./transformers.ts";
@@ -32,12 +33,13 @@ function matches(video: DanceVideo, filter: Filter): boolean {
   const moves = video.moves || [];
 
   if (filter.generalSearch) {
-    const needle = filter.generalSearch.toLowerCase();
-    const found =
-      video.dance_name.toLowerCase().includes(needle) ||
-      (video.youtube_title || "").toLowerCase().includes(needle) ||
-      (video.description || "").toLowerCase().includes(needle) ||
-      moves.some((move) => move.name.toLowerCase().includes(needle));
+    const needle = fold(filter.generalSearch);
+    const found = [
+      video.dance_name,
+      video.youtube_title,
+      video.description,
+      ...moves.map((move) => move.name),
+    ].some((text) => fold(text || "").includes(needle));
     if (!found) return false;
   }
 

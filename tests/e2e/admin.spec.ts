@@ -23,7 +23,7 @@ test("a video that an admin adds is there for students to find", async ({ open }
   await expect(admin.getByRole("button", { name: /^Go to.*01:23.*Balanço$/ })).toBeVisible();
 
   const student = await open("rui");
-  await student.getByLabel("Search anything").fill("balanço");
+  await student.getByLabel("Search anything").fill("balanco");
   await expect(student.getByRole("article")).toHaveCount(1);
   await student.getByRole("link", { name: "Forró" }).click();
   await expect(student.getByRole("heading", { level: 1, name: "Forró" })).toBeAttached();

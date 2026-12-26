@@ -154,7 +154,7 @@ npm run test:e2e    # browser tests, on the built site
 
 To work with a real Firebase project, use a separate one for development. Fill in `.env`, run `gcloud auth application-default login`, then `npm run dev`. `npm run build` and `npm start` run the built site on http://localhost:3001.
 
-The server is TypeScript that Node runs directly, in `server/`. The website is React, in `src/`. Types they share are in `shared/`. GitHub Actions runs all these tests on every pull request.
+The server is TypeScript that Node runs directly, in `server/`. The website is React, in `src/`. What they share is in `shared/`. GitHub Actions runs all these tests on every pull request.
 
 - [CONTEXT.md](CONTEXT.md): the domain terms used in code and in the interface.
 - [PRODUCT.md](PRODUCT.md): who the library is for and what it must do.

@@ -97,6 +97,16 @@ for (const [field, needle, expected] of searchRows) {
   });
 }
 
+test("free text search ignores accents, in what is typed and in what is stored", () => {
+  const stored = ["Balanço", "BALANCO"].map((move) =>
+    video(move, "Samba", "2024-01-01", 60, [move]),
+  );
+  for (const generalSearch of ["balanco", "Balanço", "BALANÇO"]) {
+    const found = queryVideos(stored, admin, { generalSearch }, 1, 10);
+    assert.equal(found.total, 2, generalSearch);
+  }
+});
+
 const sortRows: [string, string[]][] = [
   ["date_desc", ["v6", "v5", "v4", "v3", "v2", "v1"]],
   ["date_asc", ["v1", "v2", "v3", "v4", "v5", "v6"]],

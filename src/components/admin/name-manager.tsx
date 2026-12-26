@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Merge, Pencil, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { fold } from "@shared/fold";
 import type { AffectedResponse, Facets } from "@shared/types";
 import { LoadError } from "@/components/load-error";
 import { Button, IconButton } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import { Badge, Bar } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
 import { ApiError } from "@/lib/errors";
-import { fold } from "@/lib/fold";
 import { useI18n } from "@/lib/i18n";
 import {
   deleteName,

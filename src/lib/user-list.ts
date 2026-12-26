@@ -1,5 +1,5 @@
 import type { Status, User } from "../../shared/types.ts";
-import { fold } from "./fold.ts";
+import { fold } from "../../shared/fold.ts";
 
 export type UserSort = { key: "name" | "email" | "status" | "joined"; ascending: boolean };
 export type UserFilter = {

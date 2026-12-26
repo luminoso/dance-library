@@ -5,7 +5,7 @@ Dance Move Library: a members-only library of YouTube dance recordings. One pack
 ## Layout
 
 - `server/`: Hono server. Node runs the TypeScript directly, there is no build. Settings are read in `env.ts`.
-- `shared/types.ts`: every type that goes over the wire.
+- `shared/`: what both sides use. `types.ts` has every type that goes over the wire.
 - `src/`: React website. File routes in `pages/`, base components in `components/ui/`, texts in `locales/`, theme in `styles.css`.
 - `tests/`: unit tests, `tests/server/` on emulators, `tests/e2e/` in a browser, with a fake YouTube. A browser test fails on any error in the console.
 - `scripts/`: demo data, image check, deploy, release notes, billing kill switch.
