@@ -81,7 +81,7 @@
     "loopMove": "Loop move",
     "loopRange": "{{start}} to {{end}}",
     "movesTitle": "Moves in this video",
-    "goToMove": "Go to {{time}} {{move}}",
+    "goToMove": "Go to",
     "showVideosWithMove": "Show videos with {{move}}",
     "editingTitle": "Editing video",
     "editVideo": "Edit video",

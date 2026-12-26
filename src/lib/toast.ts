@@ -12,8 +12,8 @@ let open!: (manager: Manager) => void;
 const manager = new Promise<Manager>((resolve) => (open = resolve));
 export const openToasts = (ready: Manager) => open(ready);
 
-const show = (type: Kind, timeout: number) => (description: string) =>
-  void manager.then(({ add }) => add({ type, timeout, description }));
+const show = (type: Kind, timeout: number) => (title: string) =>
+  void manager.then(({ add }) => add({ type, timeout, title }));
 
 /** An error stays longer, because it takes longer to read. Pointing at a message keeps it there. */
 export const toast = {

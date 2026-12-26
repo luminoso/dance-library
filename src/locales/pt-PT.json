@@ -81,7 +81,7 @@
     "loopMove": "Repetir movimento",
     "loopRange": "de {{start}} a {{end}}",
     "movesTitle": "Movimentos neste vídeo",
-    "goToMove": "Ir para {{time}} {{move}}",
+    "goToMove": "Ir para",
     "showVideosWithMove": "Mostrar vídeos com {{move}}",
     "editingTitle": "A editar o vídeo",
     "editVideo": "Editar vídeo",

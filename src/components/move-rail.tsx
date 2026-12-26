@@ -67,10 +67,10 @@ export function MoveRail({
             <button
               type="button"
               onClick={() => onSeek(move.timestamp)}
-              aria-label={t("videoPlayer.goToMove", { time, move: move.name })}
               aria-current={isPlaying ? "true" : undefined}
               className={`group flex min-w-0 grow items-baseline gap-4 py-3 text-left transition lg:focus-visible:-outline-offset-2 ${isPlaying ? "text-signal" : ""}`}
             >
+              <span className="sr-only">{t("videoPlayer.goToMove")}</span>
               <span
                 className={`w-12 shrink-0 text-right text-small tabular-nums transition ${isPlaying ? "font-semibold" : "text-ink-muted group-hover:text-ink"}`}
               >

@@ -41,7 +41,7 @@ function List() {
           >
             <Toast.Content className="flex items-center gap-3">
               {ICONS[message.type as Kind]}
-              <Toast.Description className="min-w-0 flex-1 text-small text-ink" />
+              <Toast.Title render={<p />} className="min-w-0 flex-1 text-small text-ink" />
               <Toast.Close
                 aria-label={t("common.close")}
                 className="-m-2 shrink-0 rounded-control p-3 text-ink-muted transition hover:bg-surface hover:text-ink"
