@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { describeVideo, escapeHtml, requestBaseUrl } from "../server/page-tags.ts";
+import { describeVideo, escapeHtml, fillPage } from "../server/page-tags.ts";
 import type { Video } from "../shared/types.ts";
 
 const video = (overrides: Partial<Video> = {}): Video => ({
@@ -71,15 +72,33 @@ test("the tags carry the video title, url and thumbnail", () => {
   assert.equal(tags.image, "https://img.youtube.com/vi/abcdefghijk/maxresdefault.jpg");
 });
 
-test("the base url comes from the request host", () => {
-  assert.equal(requestBaseUrl("https", "example.test"), "https://example.test");
+const tags = describeVideo(
+  video({ title: `Rock & "roll" $& $1 <b>`, description: "</title><script>alert(1)</script>" }),
+  "https://example.test",
+);
+
+test("the tags fill the space between the comments and nothing else", () => {
+  const html = "<head><!--page-tags--><title>Old</title><!--/page-tags--></head><body></body>";
+  const page = fillPage(html, tags);
+  assert.match(page, /^<head><!--page-tags-->/);
+  assert.match(page, /<!--\/page-tags--><\/head><body><\/body>$/);
+  assert.ok(!page.includes("Old"));
+  assert.ok(
+    page.includes(
+      "<title>Rock &amp; &quot;roll&quot; $&amp; $1 &lt;b&gt; - Dance Move Library</title>",
+    ),
+  );
+  assert.ok(!page.includes("<script>"));
 });
 
-test("a request without a host falls back to CLIENT_URL", () => {
-  process.env.CLIENT_URL = "https://site.example.test/";
-  try {
-    assert.equal(requestBaseUrl("https", undefined), "https://site.example.test");
-  } finally {
-    delete process.env.CLIENT_URL;
-  }
+test("a page can be filled again", () => {
+  const html = "<!--page-tags--><!--/page-tags-->";
+  assert.equal(fillPage(fillPage(html, tags), tags), fillPage(html, tags));
+});
+
+test("index.html has the comments exactly once, and no inline script or style element", () => {
+  const html = readFileSync("index.html", "utf8");
+  assert.equal(html.split("<!--page-tags-->").length, 2);
+  assert.equal(html.split("<!--/page-tags-->").length, 2);
+  assert.doesNotMatch(html, /<style|<script(?![^>]* src=)/);
 });

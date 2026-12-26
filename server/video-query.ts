@@ -1,5 +1,6 @@
-import type { DanceVideo } from "./legacy/services/videoService.ts";
 import type { Facets } from "../shared/types.ts";
+import type { DanceVideo } from "./firestore.ts";
+import { toISOString } from "./transformers.ts";
 import { canView, type Viewer } from "./visibility.ts";
 
 export interface Filter {
@@ -17,7 +18,7 @@ export interface QueryResult {
 }
 
 const SORT_KEYS = new Map<string, (video: DanceVideo) => number>([
-  ["date", (video) => Date.parse(video.date)],
+  ["date", (video) => (video.date ? Date.parse(toISOString(video.date)) : NaN)],
   ["videoLength", (video) => video.video_length],
   ["numberOfMoves", (video) => video.number_of_moves],
 ]);

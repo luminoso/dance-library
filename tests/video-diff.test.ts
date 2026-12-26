@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { VideoChange } from "../shared/types.ts";
 import { diffVideo } from "../server/video-diff.ts";
-import type { DanceMove, DanceVideo } from "../server/legacy/services/videoService.ts";
+import type { DanceMove, DanceVideo } from "../server/firestore.ts";
 
 const ISO = "2026-03-04T10:15:00.000Z";
 
@@ -72,11 +72,12 @@ const rows: [string, Partial<DanceVideo>, Partial<DanceVideo>, VideoChange[]][] 
     { date: ISO },
     [],
   ],
+  ["the same day without its time", {}, { date: "2026-03-01" }, []],
   [
     "a new class date",
     {},
     { date: "2026-05-05T00:00:00.000Z" },
-    [{ field: "date", from: "2026-03-01T00:00:00.000Z", to: "2026-05-05T00:00:00.000Z" }],
+    [{ field: "date", from: "2026-03-01", to: "2026-05-05" }],
   ],
   [
     "an added Move",
