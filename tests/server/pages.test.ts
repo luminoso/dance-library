@@ -109,7 +109,7 @@ test("every answer carries the security headers", async () => {
     "script-src 'self' https://apis.google.com https://www.youtube.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https://i.ytimg.com https://img.youtube.com",
-    "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://localhost:9099",
+    "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com http://localhost:9099",
     "frame-src https://demo.firebaseapp.com https://www.youtube.com http://localhost:9099",
     "frame-ancestors 'none'",
     "object-src 'none'",
