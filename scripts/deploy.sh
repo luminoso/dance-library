@@ -72,7 +72,8 @@ SERVICE_URL=$(gcloud run services describe "$RUN_SERVICE" \
 curl -fsS --max-time 60 "$SERVICE_URL/health" >/dev/null
 RUNNING=$(curl -fsS --max-time 60 "$SERVICE_URL/api/config" |
   node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version')
-if [ "$RUNNING" != "$VERSION" ]; then
+# A release candidate, such as 0.9.0-rc.1, says the version it leads to.
+if [ "$RUNNING" != "${VERSION%%-*}" ]; then
   echo "The service runs $RUNNING and not $VERSION. Hosting was left as it was."
   exit 1
 fi
