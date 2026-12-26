@@ -102,6 +102,21 @@
     scrollbar-gutter: stable;
   }
 
+  ::selection {
+    background: var(--color-hairline);
+    color: var(--color-ink);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+
+  /* Takes the focus when a page opens, which is for screen readers and not something to press. */
+  h1:focus {
+    outline: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-signal);
     outline-offset: 2px;

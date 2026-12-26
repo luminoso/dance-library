@@ -6,12 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 
 ### Added
 
+- The address of the library holds its search, filters, order and page. Reloading keeps them, the browser's Back button steps through them, and a filtered list can be sent as a link.
+- Every move of a video has a button that copies a link to its second. With a Move filter on, a video opens where that move is taught.
+- The language you choose is kept. On a first visit the site follows the browser: English if the browser prefers it, Portuguese otherwise.
 - The library is one Docker image, `ghcr.io/luminoso/dance-library`, that serves both the website and its API. It reads every setting when it starts and stops with a list of names if one is missing. `compose.yaml` and `.env.example` run it on your own machine; `compose.build.yaml` builds it from the source.
 - `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
 - A new installation can name its first admin: set `ADMIN_EMAIL`, and whoever signs in with that Google address becomes an admin while the library has none.
 
 ### Changed
 
+- A video opened from the library is on screen at once, and a move tapped before YouTube has loaded plays as soon as it can.
+- A library that cannot be reached no longer looks like an empty one: the page gives the reason and a Try again button. When YouTube does not load a video, there is a link to open it on YouTube.
+- Teachers: the video form says who will see the video and asks before you leave with unsaved changes. It also takes links to YouTube Shorts and live videos, and Edit accepts a new link for a video whose old one never worked.
+- Teachers: renaming starts from the current name, Enter confirms, and if a change fails the dialog stays open with what you typed and says why.
+- Teachers: Delete all rejected is now in the Rejected tab. A class level someone has access to stays in their access list even after its last video is gone.
+- The privacy policy says what the library stores, what Google and YouTube receive, and that the library does no tracking.
 - When the database cannot be reached, the server says so within seconds and does not sign people out.
 - The audit log keeps the ID of whoever made a change, records a new date only when the day is another one, and no longer lists sign-outs of people who were never approved.
 - Every page carries a content security policy, and one account can sign in and out 30 times a minute at most.
@@ -19,6 +28,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from
 
 ### Fixed
 
+- Reloading a page no longer shows the sign-in page for a moment. If you are signed out, the page says why, and after signing in you are on the page you asked for.
+- On tablets the header and the admin pages use the phone layout, so names and tabs are no longer cut off. On a phone, Manage users shows the email under the name and the audit log shows the whole sentence without scrolling sideways.
+- Pages can be used with the keyboard alone, and screen readers hear which page opened.
 - Two admins can no longer remove each other at the same moment and leave the library without one.
 - Manage users lists everybody, also accounts from before the library recorded when they were created.
 - Videos whose class date was stored in an old format now sort by that date instead of last.

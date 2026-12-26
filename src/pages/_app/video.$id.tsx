@@ -1,0 +1,305 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { lazy, Suspense, useId, useMemo, useState } from "react";
+import type { Move, Video } from "@shared/types";
+import { LoadError } from "@/components/load-error";
+import { MoveRail } from "@/components/move-rail";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Bar, Panel } from "@/components/ui/panel";
+import { tabClass } from "@/components/ui/looks";
+import { toast } from "@/lib/toast";
+import { formatDay } from "@/lib/dates";
+import { hasCode } from "@/lib/errors";
+import { useI18n } from "@/lib/i18n";
+import { useLastSearch } from "@/lib/last-search";
+import { useTitle } from "@/lib/page";
+import { videoQuery } from "@/lib/queries";
+import { sortMoves } from "@/lib/rail";
+import { videoSearch } from "@/lib/search";
+import { useUser } from "@/lib/session";
+import { usePlayback } from "@/lib/use-playback";
+import { formatTimestamp, isYoutubeVideoId } from "@/lib/video-draft";
+import { useYouTubePlayer } from "@/lib/youtube";
+
+export const Route = createFileRoute("/_app/video/$id")({
+  // Loading it on the tap would hold up the thumbnail's move into the player.
+  codeSplitGroupings: [],
+  validateSearch: videoSearch,
+  // Another video is another page, not the same one with new data.
+  remountDeps: ({ params }) => params,
+  component: VideoPage,
+});
+
+// Only admins need these, and students are most of the visits.
+const loadEditor = () => import("@/components/video-editor");
+const VideoEditor = lazy(async () => ({ default: (await loadEditor()).VideoEditor }));
+const DeleteVideoDialog = lazy(async () => ({ default: (await loadEditor()).DeleteVideoDialog }));
+
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25];
+const NO_MOVES: Move[] = [];
+
+// Below lg the moves panel follows the player; from lg it spans both rows of the right column,
+// and the 1fr row takes its extra height so the info panel stays under the player.
+const LAYOUT_CLASS =
+  "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8";
+const SIDE_CLASS = "p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1";
+// 185px = header 73 + py-8 top 32 + back row 24 + mb-6 24 + bottom 32; 24rem = 22rem moves column + 2rem gap; 48px = wide's side padding
+const PAGE_CLASS = "wide py-8 lg:max-w-[min(1536px,calc((100svh-185px)*16/9+24rem+48px))]";
+// A library card's thumbnail morphs into this frame (view-transition-name: player). Below lg it runs edge to edge and
+// sticks to the top in portrait, and in landscape it is centred and capped to the screen height.
+const FRAME_CLASS =
+  "relative z-10 -mx-4 aspect-video overflow-hidden rounded-control transition [view-transition-name:player] max-lg:landscape:mx-auto max-lg:landscape:w-full max-lg:landscape:max-w-[calc(100svh*16/9)] max-lg:portrait:sticky max-lg:portrait:top-0 max-lg:portrait:rounded-none md:-mx-6 lg:col-start-1 lg:mx-0";
+
+function VideoPage() {
+  const { t, language } = useI18n();
+  const { id } = Route.useParams();
+  const { t: opensAt = 0 } = Route.useSearch();
+  const isAdmin = useUser().role === "admin";
+  const queryClient = useQueryClient();
+  const { data: video, error, refetch, isFetching } = useQuery(videoQuery(id, queryClient));
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const loopRangeId = useId();
+
+  const moves = useMemo(() => (video ? sortMoves(video.moves) : NO_MOVES), [video]);
+  const youtubeId =
+    video && isYoutubeVideoId(video.youtubeVideoId) ? video.youtubeVideoId : undefined;
+  const { hostRef, player, hasFailed } = useYouTubePlayer(youtubeId, opensAt);
+  const playback = usePlayback({ player, moves, videoLength: video?.videoLength ?? 0, opensAt });
+
+  const name = video && (video.title || video.danceName);
+  const isMissing = hasCode(error, "not_found");
+  const heading = name ?? t(isMissing ? "videoPlayer.notFound" : "videoPlayer.loading");
+  useTitle(heading);
+
+  const copyLink = async ({ timestamp }: Move) => {
+    const url = new URL(`/video/${encodeURIComponent(id)}`, location.origin);
+    if (timestamp >= 1) url.searchParams.set("t", String(Math.floor(timestamp)));
+    try {
+      await navigator.clipboard.writeText(url.href);
+      toast.success(t("videoPlayer.linkCopied", { time: formatTimestamp(timestamp) }));
+    } catch {
+      toast.error(t("videoPlayer.linkFailed"));
+    }
+  };
+
+  const isPlayerMissing = video && (hasFailed || !youtubeId);
+
+  // The frame keeps its place while the video loads, so React keeps its element: a view transition is
+  // skipped if its named element leaves the page mid-morph.
+  return (
+    <div className={PAGE_CLASS}>
+      <Link
+        to="/"
+        search={useLastSearch()}
+        viewTransition
+        className="mb-6 flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted transition hover:text-ink lg:min-h-0"
+      >
+        <ArrowLeft className="size-6" aria-hidden="true" />
+        {t("videoPlayer.backToLibrary")}
+      </Link>
+      {/* On a phone the moves panel precedes the title, so the heading sits here and the visible title is hidden from screen readers. */}
+      <h1 className="sr-only">{heading}</h1>
+
+      {!video && error ? (
+        isMissing ? (
+          <Panel className="p-8">
+            <h2 className="text-h2" aria-hidden="true">
+              {heading}
+            </h2>
+            <p className="mt-2 text-body text-ink-muted">{t("videoPlayer.notFoundBody")}</p>
+          </Panel>
+        ) : (
+          <LoadError error={error} onRetry={() => void refetch()} isRetrying={isFetching} />
+        )
+      ) : (
+        <div className={LAYOUT_CLASS} aria-busy={!video}>
+          <div className={`${FRAME_CLASS} ${video ? "bg-black" : "bg-skeleton"}`}>
+            <div ref={hostRef} className="size-full" />
+            {isPlayerMissing && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-raised p-4 text-center">
+                <p role="alert" className="flex items-center gap-2 text-body text-ink">
+                  <TriangleAlert className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+                  {t(youtubeId ? "videoPlayer.playerFailed" : "library.videoUnavailable")}
+                </p>
+                {youtubeId && (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${youtubeId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonClass({ variant: "secondary", size: "sm" })}
+                  >
+                    {t("videoPlayer.watchOnYouTube")}
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+          {video ? (
+            <>
+              <Panel className={SIDE_CLASS}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
+                  <h2 className="text-h3 text-ink">
+                    {t(isEditing ? "videoPlayer.editingTitle" : "videoPlayer.movesTitle")}
+                  </h2>
+                  {isAdmin && !isEditing && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={<Pencil className="size-5" />}
+                        onClick={() => {
+                          playback.stopLoop();
+                          setIsEditing(true);
+                        }}
+                        title={t("videoPlayer.editVideo")}
+                        aria-label={t("videoPlayer.editVideo")}
+                      >
+                        <span className="hidden sm:inline">{t("common.edit")}</span>
+                      </Button>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        icon={<Trash2 className="size-5" />}
+                        onClick={() => setIsDeleting(true)}
+                        title={t("videoPlayer.deleteVideo")}
+                        aria-label={t("videoPlayer.deleteVideo")}
+                      >
+                        <span className="hidden sm:inline">{t("common.delete")}</span>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                {isEditing ? (
+                  <Suspense fallback={<Bar className="h-60 w-full" />}>
+                    <VideoEditor
+                      video={video}
+                      player={player}
+                      onClose={() => setIsEditing(false)}
+                    />
+                  </Suspense>
+                ) : moves.length > 0 ? (
+                  <MoveRail
+                    moves={moves}
+                    playingId={playback.playingId}
+                    onSeek={playback.seek}
+                    onCopyLink={(move) => void copyLink(move)}
+                  />
+                ) : (
+                  <p className="text-body text-ink-muted">{t("videoPlayer.noMoves")}</p>
+                )}
+              </Panel>
+
+              <Panel className="p-6 lg:self-start max-lg:portrait:**:scroll-mt-[calc(56.25vw+1rem)]">
+                <p aria-hidden="true" className="text-h1 wrap-break-word text-ink lg:text-display">
+                  {name}
+                </p>
+                <About video={video} language={language} />
+                {video.description && !isEditing && (
+                  <p className="mt-4 max-w-[65ch] text-body whitespace-pre-wrap text-ink-muted">
+                    {video.description}
+                  </p>
+                )}
+                <div className="mt-6">
+                  <p id={`${loopRangeId}-speed`} className="mb-2 text-micro text-ink-muted">
+                    {t("videoPlayer.playbackSpeed")}
+                  </p>
+                  <fieldset
+                    aria-labelledby={`${loopRangeId}-speed`}
+                    className="flex min-w-0 flex-wrap items-center gap-2"
+                  >
+                    {SPEEDS.map((rate) => (
+                      <button
+                        key={rate}
+                        type="button"
+                        onClick={() => playback.setSpeed(rate)}
+                        aria-pressed={playback.speed === rate}
+                        className={tabClass(
+                          playback.speed === rate,
+                          "min-h-11 px-4 py-2 tabular-nums lg:min-h-0",
+                        )}
+                      >
+                        {rate}x
+                      </button>
+                    ))}
+                  </fieldset>
+                  {moves.length > 0 && !isEditing && (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={playback.toggleLoop}
+                        aria-pressed={playback.isLooping}
+                        aria-describedby={playback.loopBounds ? loopRangeId : undefined}
+                        className={tabClass(playback.isLooping, "min-h-11 px-4 py-2 lg:min-h-0")}
+                      >
+                        {t("videoPlayer.loopMove")}
+                      </button>
+                      {playback.loopBounds && (
+                        <span id={loopRangeId} className="text-small text-ink-muted tabular-nums">
+                          {t("videoPlayer.loopRange", {
+                            start: formatTimestamp(playback.loopBounds.start),
+                            end: formatTimestamp(playback.loopBounds.end),
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </Panel>
+            </>
+          ) : (
+            <SkeletonPanels />
+          )}
+        </div>
+      )}
+
+      {isDeleting && video && (
+        <Suspense>
+          <DeleteVideoDialog video={video} onClose={() => setIsDeleting(false)} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+function About({ video, language }: { video: Video; language: string }) {
+  const { t } = useI18n();
+  const context = [
+    video.title && video.danceName,
+    video.classLevel && `${t("videoPlayer.classLevel")}: ${video.classLevel}`,
+    video.event && `${t("videoPlayer.event")}: ${video.event}`,
+  ].filter(Boolean);
+  return (
+    <>
+      {context.length > 0 && (
+        <p className="mt-1 text-small text-ink-muted">{context.join(" · ")}</p>
+      )}
+      {video.date && (
+        <p className="mt-1 text-small text-ink-muted tabular-nums">
+          {formatDay(video.date, language, { year: "numeric", month: "long", day: "numeric" })}
+        </p>
+      )}
+    </>
+  );
+}
+
+const SkeletonPanels = () => (
+  <>
+    <Panel className={SIDE_CLASS}>
+      <Bar className="mb-4 h-5 w-2/3" />
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="flex items-center gap-4">
+            <Bar className="h-4 w-12 shrink-0" />
+            <Bar className="h-4 grow" />
+          </div>
+        ))}
+      </div>
+    </Panel>
+    <Panel className="flex flex-col gap-2 p-6 lg:self-start">
+      <Bar className="h-6 w-1/2" />
+      <Bar className="h-4 w-1/3" />
+    </Panel>
+  </>
+);

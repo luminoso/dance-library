@@ -1,5 +1,9 @@
-import type { Move, Video } from "../../shared/types.ts";
-import { ADD_NEW_TAG_VALUE } from "./constants.ts";
+import type { Video, VideoInput } from "../../shared/types.ts";
+import { today } from "./dates.ts";
+import { sortMoves } from "./rail.ts";
+
+/** The value of the select option that asks for a new name. */
+export const ADD_NEW_TAG_VALUE = "__ADD_NEW__";
 
 export type DraftMove = {
   id: string;
@@ -42,23 +46,12 @@ export const formatTimestamp = (seconds: number): string => {
   return parts.map((part) => String(part).padStart(2, "0")).join(":");
 };
 
-/** The playing Move's span by the rail's rule: to the next later Move, else the video's end, else 30 seconds. */
-export const moveLoopBounds = (
-  sortedMoves: Move[],
-  time: number,
-  duration: number,
-): { start: number; end: number } | null => {
-  const start = sortedMoves.filter((move) => move.timestamp <= time).at(-1)?.timestamp;
-  if (start === undefined) return null;
-  const next = sortedMoves.find((move) => move.timestamp > start)?.timestamp;
-  return { start, end: next ?? (duration > start ? duration : start + 30) };
-};
+const YOUTUBE_ID = /(?:youtu\.be\/|\/(?:v|u\/\w|embed|shorts|live)\/|[?&]v=)([\w-]{11})(?![\w-])/;
 
-export const getYoutubeVideoId = (url: string): string | null => {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const id = url.match(regExp)?.[2];
-  return id?.length === 11 ? id : null;
-};
+export const getYoutubeVideoId = (url: string): string | null => url.match(YOUTUBE_ID)?.[1] ?? null;
+
+/** Videos from the first versions can hold something that is no YouTube ID. */
+export const isYoutubeVideoId = (id: string): boolean => /^[\w-]{11}$/.test(id);
 
 const resolveTag = (selected: string, newName: string): string =>
   selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
@@ -73,7 +66,7 @@ export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
 export const emptyDraft = (): VideoDraft => ({
   selectedDanceType: "",
   danceName: "",
-  date: new Date().toISOString().slice(0, 10),
+  date: today(),
   description: "",
   selectedClassLevel: "",
   newClassLevel: "",
@@ -96,30 +89,22 @@ export const draftFromVideo = (video: Video): VideoDraft => ({
   newClassLevel: "",
   selectedEvent: video.event || "",
   newEvent: "",
-  moves: [...video.moves]
-    .sort((a, b) => a.timestamp - b.timestamp)
-    .map((move) => ({
-      id: move.id,
-      selectedMove: move.name,
-      newMoveName: "",
-      timestamp: formatTimestamp(move.timestamp),
-    })),
+  moves: sortMoves(video.moves).map((move) => ({
+    id: move.id,
+    selectedMove: move.name,
+    newMoveName: "",
+    timestamp: formatTimestamp(move.timestamp),
+  })),
 });
 
 export const videoFromDraft = (
   draft: VideoDraft,
-): {
-  danceName: string;
-  description?: string;
-  moves: Move[];
-  classLevel?: string;
-  event?: string;
-} => ({
+): Omit<VideoInput, "youtubeVideoId" | "videoLength"> => ({
+  date: draft.date,
   danceName: resolveTag(draft.selectedDanceType, draft.danceName),
   description: draft.description.trim() || undefined,
   moves: draft.moves
     .map((move) => ({
-      id: move.id,
       name: resolveTag(move.selectedMove, move.newMoveName),
       timestamp: parseTimestamp(move.timestamp),
     }))
@@ -128,6 +113,21 @@ export const videoFromDraft = (
   classLevel: resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined,
   event: resolveTag(draft.selectedEvent, draft.newEvent) || undefined,
 });
+
+/** Whether anything was typed or chosen. The ids of the moves are random, so they do not count. */
+export const isDraftChanged = (draft: VideoDraft, initial: VideoDraft): boolean => {
+  const text = (from: VideoDraft) =>
+    JSON.stringify(from, (key, value: unknown) => (key === "id" ? undefined : value));
+  return text(draft) !== text(initial);
+};
+
+/** Who will see the video, as the server decides it: either category is enough. */
+export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event" | "both" => {
+  const { classLevel, event } = videoFromDraft(draft);
+  if (classLevel && event) return "both";
+  if (classLevel) return "class";
+  return event ? "event" : "everyone";
+};
 
 /** null for a row with no move selected, because videoFromDraft drops it. */
 export const moveProblem = (move: DraftMove): "moveName" | "moveTime" | null => {
