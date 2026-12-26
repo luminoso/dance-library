@@ -1,0 +1,27 @@
+# Nothing is sent to a build unless it is listed here, so local settings and credentials stay out of images.
+# The build and the server need these folders whole. List a folder, never the files in it.
+*
+
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!index.html
+!public
+!server
+!shared
+!src
+
+# Left in those folders by a local installation, and ignored by git.
+**/node_modules
+**/dist
+**/.env*
+**/*.env
+**/*.env.*
+**/*-adminsdk-*.json
+**/*service-account*.json
+**/serviceAccount*.json
+**/*.db
+**/*.sqlite*
+**/*.log
+public/og-image.jpg

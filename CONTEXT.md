@@ -23,7 +23,7 @@ A named step taught in a Video, placed at a timestamp, belonging to a Dance. A M
 _Avoid_: step, figure
 
 **Tag**:
-A Dance or Move name shared across Videos. Tags can be renamed, merged and deleted for every Video at once.
+A Dance or Move name shared across Videos. A Dance can be renamed, merged and deleted for every Video at once, a Move for every Video of its Dance.
 
 **Category**:
 A Video's context: its Class level, its Event, or both. A Video with neither is Public.
@@ -73,7 +73,7 @@ The Videos a Viewer may see, narrowed by their Filter and shown a page at a time
 _Avoid_: gallery, list, feed
 
 **Filter**:
-The Viewer's current query over the Library: free text, Dance, Move, date window, Category and sort order.
+The Viewer's current query over the Library: free text, Dance, Move, Category and sort order.
 
 **Facets**:
 The Taxonomy with a count per option, computed under every part of the Filter except the option's own dimension.

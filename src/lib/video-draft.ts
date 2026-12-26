@@ -1,0 +1,195 @@
+import type { Video, VideoInput } from "../../shared/types.ts";
+import { today } from "./dates.ts";
+import { sortMoves } from "./rail.ts";
+
+/** The value of the select option that asks for a new name. */
+export const ADD_NEW_TAG_VALUE = "__ADD_NEW__";
+
+export type DraftMove = {
+  id: string;
+  selectedMove: string;
+  newMoveName: string;
+  timestamp: string;
+};
+
+export type VideoDraft = {
+  selectedDanceType: string;
+  danceName: string;
+  date: string;
+  description: string;
+  selectedClassLevel: string;
+  newClassLevel: string;
+  selectedEvent: string;
+  newEvent: string;
+  moves: DraftMove[];
+};
+
+/** Source for both the inputs' `pattern` attribute, which the browser anchors itself, and the checks below. */
+export const TIMESTAMP_PATTERN = "(\\d+:)?\\d{1,2}:\\d{1,2}|\\d+";
+const TIMESTAMP = new RegExp(`^(?:${TIMESTAMP_PATTERN})$`);
+
+export const isTimestamp = (text: string): boolean => TIMESTAMP.test(text);
+
+export const parseTimestamp = (timestamp: string): number => {
+  const parts = timestamp.split(":").map(Number);
+  if (parts.length > 3 || parts.some(Number.isNaN)) return 0;
+  return parts.reduce((total, part) => total * 60 + part, 0);
+};
+
+/** The length YouTube reported, else the typed one when it is a valid timestamp, else 0. */
+export const uploadLength = (reported: number, manual: string): number =>
+  reported > 0 ? reported : isTimestamp(manual) ? parseTimestamp(manual) : 0;
+
+export const formatTimestamp = (seconds: number): string => {
+  const parts = [Math.floor(seconds / 60) % 60, Math.floor(seconds % 60)];
+  if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));
+  return parts.map((part) => String(part).padStart(2, "0")).join(":");
+};
+
+const YOUTUBE_ID = /(?:youtu\.be\/|\/(?:v|u\/\w|embed|shorts|live)\/|[?&]v=)([\w-]{11})(?![\w-])/;
+
+export const getYoutubeVideoId = (url: string): string | null => url.match(YOUTUBE_ID)?.[1] ?? null;
+
+/** Videos from the first versions can hold something that is no YouTube ID. */
+export const isYoutubeVideoId = (id: string): boolean => /^[\w-]{11}$/.test(id);
+
+const resolveTag = (selected: string, newName: string): string =>
+  selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
+
+// Not crypto.randomUUID(), which a site without HTTPS does not have.
+let lastNewMove = 0;
+
+/** What stays when the dance changes: names belong to a dance, but a marked time without one does not. */
+export const unnamedMoves = (moves: DraftMove[]): DraftMove[] =>
+  moves.filter((move) => !resolveTag(move.selectedMove, move.newMoveName));
+
+export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
+  id: `new-${++lastNewMove}`,
+  selectedMove: "",
+  newMoveName: "",
+  timestamp,
+});
+
+export const emptyDraft = (): VideoDraft => ({
+  selectedDanceType: "",
+  danceName: "",
+  date: today(),
+  description: "",
+  selectedClassLevel: "",
+  newClassLevel: "",
+  selectedEvent: "",
+  newEvent: "",
+  moves: [newDraftMove()],
+});
+
+const toDateInput = (value?: string): string => {
+  const parsed = value ? new Date(value) : null;
+  return parsed && !isNaN(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : "";
+};
+
+export const draftFromVideo = (video: Video): VideoDraft => ({
+  selectedDanceType: video.danceName,
+  danceName: video.danceName,
+  date: toDateInput(video.date),
+  description: video.description || "",
+  selectedClassLevel: video.classLevel || "",
+  newClassLevel: "",
+  selectedEvent: video.event || "",
+  newEvent: "",
+  moves: sortMoves(video.moves).map((move) => ({
+    id: move.id,
+    selectedMove: move.name,
+    newMoveName: "",
+    timestamp: formatTimestamp(move.timestamp),
+  })),
+});
+
+export const videoFromDraft = (
+  draft: VideoDraft,
+): Omit<VideoInput, "youtubeVideoId" | "videoLength"> => ({
+  date: draft.date,
+  danceName: resolveTag(draft.selectedDanceType, draft.danceName),
+  description: draft.description.trim() || undefined,
+  moves: draft.moves
+    .map((move) => ({
+      name: resolveTag(move.selectedMove, move.newMoveName),
+      timestamp: parseTimestamp(move.timestamp),
+    }))
+    .filter((move) => move.name !== "")
+    .sort((a, b) => a.timestamp - b.timestamp),
+  classLevel: resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined,
+  event: resolveTag(draft.selectedEvent, draft.newEvent) || undefined,
+});
+
+/** Whether anything was typed or chosen. New moves get other ids each time, so those do not count. */
+export const isDraftChanged = (draft: VideoDraft, initial: VideoDraft): boolean => {
+  const text = (from: VideoDraft) =>
+    JSON.stringify(from, (key, value: unknown) => (key === "id" ? undefined : value));
+  return text(draft) !== text(initial);
+};
+
+/** Who will see the video, as the server decides it: either category is enough. */
+export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event" | "both" => {
+  const { classLevel, event } = videoFromDraft(draft);
+  if (classLevel && event) return "both";
+  if (classLevel) return "class";
+  return event ? "event" : "everyone";
+};
+
+/** videoFromDraft drops a row without a name, so one with a time still needs it. A new row has 00:00. */
+export const moveProblem = (move: DraftMove): "moveName" | "moveTime" | null => {
+  if (move.selectedMove === "") {
+    return ["", formatTimestamp(0)].includes(move.timestamp.trim()) ? null : "moveName";
+  }
+  if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return "moveName";
+  return isTimestamp(move.timestamp) ? null : "moveTime";
+};
+
+export type MissingField =
+  | "youtubeLink"
+  | "durationLoading"
+  | "duration"
+  | "dance"
+  | "date"
+  | "classLevel"
+  | "event"
+  | "moveName"
+  | "moveTime";
+
+const failing = (checks: [MissingField, boolean][]): MissingField[] =>
+  checks.filter(([, missing]) => missing).map(([field]) => field);
+
+/** What still blocks saving a draft, in form order. */
+export const missingInDraft = (draft: VideoDraft): MissingField[] => {
+  const video = videoFromDraft(draft);
+  const moveProblems = draft.moves.map(moveProblem);
+  return failing([
+    ["dance", !video.danceName],
+    ["date", !draft.date],
+    ["classLevel", draft.selectedClassLevel !== "" && !video.classLevel],
+    ["event", draft.selectedEvent !== "" && !video.event],
+    // Without a dance there are no names to choose from.
+    ["moveName", Boolean(video.danceName) && moveProblems.includes("moveName")],
+    ["moveTime", moveProblems.includes("moveTime")],
+  ]);
+};
+
+/** What still blocks an upload, in form order. */
+export const missingForUpload = ({
+  draft,
+  youtubeVideoId,
+  durationLoading,
+  videoLength,
+}: {
+  draft: VideoDraft;
+  youtubeVideoId: string | null;
+  durationLoading: boolean;
+  videoLength: number;
+}): MissingField[] => [
+  ...failing([
+    ["youtubeLink", !youtubeVideoId],
+    ["durationLoading", !!youtubeVideoId && durationLoading && videoLength === 0],
+    ["duration", !!youtubeVideoId && !durationLoading && videoLength === 0],
+  ]),
+  ...missingInDraft(draft),
+];

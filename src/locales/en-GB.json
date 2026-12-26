@@ -1,0 +1,459 @@
+{
+  "common": {
+    "edit": "Edit",
+    "rename": "Rename",
+    "merge": "Merge",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "undoneWarning": "This action cannot be undone.",
+    "none": "None",
+    "chooseName": "Choose a name",
+    "close": "Close",
+    "loading": "Loading...",
+    "tryAgain": "Try again",
+    "skip": "Skip to content"
+  },
+  "app": {
+    "title": "Dance Move Library",
+    "uploadVideo": "Add video",
+    "public": "Library",
+    "admin": "Admin",
+    "logout": "Sign out",
+    "accountMenu": "Your account",
+    "adminDashboard": "Admin dashboard",
+    "mainNav": "Library and admin",
+    "notFound": {
+      "title": "Page not found",
+      "body": "The address may be wrong, or the page no longer exists.",
+      "link": "Go to the library"
+    }
+  },
+  "filter": {
+    "searchLabel": "Search anything",
+    "searchPlaceholder": "Dance, move...",
+    "danceTypeLabel": "Dance",
+    "all": "All dances",
+    "moveNameLabel": "Move",
+    "allMoves": "All moves",
+    "reset": "Clear filters",
+    "moreFilters": "More filters",
+    "fewerFilters": "Fewer filters",
+    "categoryLabel": "Category",
+    "allCategories": "All categories",
+    "classes": "Classes",
+    "events": "Events",
+    "sortByLabel": "Sort by",
+    "sortOptions": {
+      "date_desc": "Class date (newest)",
+      "date_asc": "Class date (oldest)",
+      "videoLength_desc": "Duration (longest)",
+      "videoLength_asc": "Duration (shortest)",
+      "numberOfMoves_desc": "Moves (most)",
+      "numberOfMoves_asc": "Moves (fewest)"
+    }
+  },
+  "library": {
+    "noVideosFound": "No videos found",
+    "emptyAdmin": "The library has no videos yet. Add the first one.",
+    "emptyPublic": "There are no videos for your classes yet. Teachers add the recordings after each class.",
+    "adjustFilters": "Clear the filters or search for another dance or move.",
+    "addFirstVideo": "Add first video",
+    "moves": "Moves",
+    "noMovesRecorded": "No moves recorded",
+    "moreMoves": "+{{count}} more",
+    "missingVideoId": "Missing video ID",
+    "videoUnavailable": "Video unavailable",
+    "clickToFix": "Open it to fix the link",
+    "needsFix": "Needs fix",
+    "heading": "Video library",
+    "emptyTitle": "Nothing here yet",
+    "countOne": "1 video",
+    "count": "{{count}} videos"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "label": "Pages",
+    "page": "Page {{page}}"
+  },
+  "videoPlayer": {
+    "backToLibrary": "Back to library",
+    "playbackSpeed": "Playback speed",
+    "loopMove": "Loop move",
+    "loopRange": "{{start}} to {{end}}",
+    "movesTitle": "Moves in this video",
+    "goToMove": "Go to",
+    "showVideosWithMove": "Show videos with {{move}}",
+    "editingTitle": "Editing video",
+    "editVideo": "Edit video",
+    "deleteVideo": "Delete video",
+    "deleteModal": {
+      "title": "Delete \"{{videoName}}\"?",
+      "description": "The video leaves the library with its moves and times. The recording stays on YouTube."
+    },
+    "removeMove": "Remove move {{number}}",
+    "addMove": "Add move",
+    "saveChanges": "Save changes",
+    "loadNewVersion": "Load the new version",
+    "noMoves": "No moves were timestamped for this video.",
+    "classLevel": "Class level",
+    "event": "Event",
+    "loading": "Loading video...",
+    "notFound": "Video not found",
+    "notFoundBody": "It may have been deleted, or it may be for a class or event your account has no access to.",
+    "copyLink": "Copy link to {{time}}, {{move}}",
+    "linkCopied": "Link copied. It opens the video at {{time}}.",
+    "linkFailed": "The browser did not allow copying the link.",
+    "playerFailed": "YouTube did not load this video here.",
+    "watchOnYouTube": "Open it on YouTube",
+    "discardModal": {
+      "title": "Discard your changes?",
+      "description": "What you changed in this video has not been saved."
+    }
+  },
+  "login": {
+    "title": "Sign in to the library",
+    "instructions": "Sign in with the account you gave the school. New accounts are approved by a teacher.",
+    "signInWith": "Sign in with {{provider}}",
+    "pending": {
+      "title": "Your account is waiting for approval",
+      "body": "A teacher at the school approves new accounts. Once yours is approved, the library opens the next time you sign in, or here when you check again.",
+      "checkAgain": "Check again"
+    },
+    "rejected": {
+      "title": "Access was refused",
+      "body": "A teacher refused access for this account. If you think this is a mistake, ask your teacher at the school to approve it."
+    },
+    "useAnotherAccount": "Use another account",
+    "popupBlocked": "The browser blocked the Google window. Allow pop-ups for this site and try again.",
+    "cancelled": "The Google window was closed before you signed in.",
+    "failed": "Google did not complete the sign-in. Try again.",
+    "stillPending": "Your account is still waiting for approval.",
+    "success": "Signed in as {{name}}."
+  },
+  "footer": {
+    "copyright": "© {{year}} Dance Move Library.",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service"
+  },
+  "admin": {
+    "nav": {
+      "upload": "Add video",
+      "manageDances": "Dances",
+      "manageMoves": "Moves",
+      "manageCategories": "Categories",
+      "manageUsers": "Users",
+      "auditLog": "Log"
+    },
+    "waitingForApproval": "waiting for approval",
+    "footer": {
+      "version": "Library version: {{version}}"
+    }
+  },
+  "uploadForm": {
+    "title": "Add a video",
+    "youtubeUrlLabel": "YouTube video link",
+    "youtubeUrlPlaceholder": "https://www.youtube.com/watch?v=...",
+    "danceNameLabel": "Dance",
+    "selectDanceStyle": "Select a dance",
+    "addNewDance": "Add a new dance",
+    "dateLabel": "Class date",
+    "durationLabel": "Video length",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "Add any notes about the class, event, or video...",
+    "addNewClassLevel": "Add a new class level",
+    "addNewEvent": "Add a new event",
+    "movesTitle": "Moves and timestamps",
+    "selectMove": "Select a move",
+    "selectDanceFirst": "Select a dance first",
+    "addNewMove": "Add a new move",
+    "submitButton": "Add video",
+    "submitting": "Adding...",
+    "errors": {
+      "invalidUrl": "This is not a link to a YouTube video."
+    },
+    "loadingDuration": "Reading the length from YouTube.",
+    "durationNotReported": "YouTube did not report the length. Type it in here.",
+    "missing": {
+      "label": "Still needed:",
+      "youtubeLink": "YouTube video link",
+      "durationLoading": "Video length, reading from YouTube",
+      "duration": "Video length",
+      "dance": "Dance",
+      "date": "Class date",
+      "classLevel": "Class level",
+      "event": "Event",
+      "moveName": "Name for each move",
+      "moveTime": "Move times like 1:23"
+    },
+    "moveTimeLabel": "Time of move {{number}}",
+    "now": "Now",
+    "moveTimeNow": "Now: use the video's current time for move {{number}}",
+    "addMoveNow": "Add move at current time",
+    "discardModal": {
+      "title": "Discard this draft?",
+      "description": "The link, dance, moves and times you entered will be lost.",
+      "confirm": "Discard",
+      "keepEditing": "Keep editing"
+    },
+    "moveNameLabel": "Move {{number}}",
+    "newDanceLabel": "Name of the new dance",
+    "newClassLevelLabel": "Name of the new class level",
+    "newEventLabel": "Name of the new event",
+    "newMoveLabel": "Name of new move {{number}}",
+    "audience": {
+      "everyone": "Every approved user will see this video, and anyone with its link sees a preview.",
+      "class": "Admins and people allowed {{classLevel}} will see this video.",
+      "event": "Admins and people with event access will see this video.",
+      "both": "Admins, people allowed {{classLevel}} and people with event access will see this video."
+    }
+  },
+  "manageTags": {
+    "title_dance": "Manage dances",
+    "title_move": "Manage moves",
+    "filterByDance": "All dances",
+    "noTags": "Nothing matches this filter.",
+    "danceScope": "Only the videos of the dance \"{{dance}}\" change.",
+    "renameModal": {
+      "title": "Rename \"{{tag}}\"",
+      "inputLabel_dance": "New dance name",
+      "inputLabel_move": "New move name"
+    },
+    "mergeModal": {
+      "title": "Merge \"{{tag}}\"",
+      "description": "Everything in \"{{tag}}\" takes the name you choose.",
+      "inputLabel_dance": "Merge into this dance",
+      "inputLabel_move": "Merge into this move"
+    },
+    "deleteModal": {
+      "title": "Delete \"{{tag}}\"?",
+      "description_danceOne": "1 video of the dance \"{{tag}}\" is deleted from the library.",
+      "description_dance": "{{count}} videos of the dance \"{{tag}}\" are deleted from the library.",
+      "description_move": "The move \"{{tag}}\" is removed from the videos it is tagged in. The videos stay.",
+      "typeToConfirm": "Type \"{{tag}}\" to confirm",
+      "mergeHint": "To keep the videos, merge this dance into another one.",
+      "mergeInstead": "Merge instead"
+    },
+    "filter_dance": "Filter dances",
+    "filter_move": "Filter moves",
+    "empty": "Dances and moves show up here once a video uses them.",
+    "nothingToMerge": "There is nothing else to merge it into."
+  },
+  "manageCategories": {
+    "title": "Manage categories",
+    "classLevelsTab": "Class levels",
+    "eventsTab": "Events",
+    "noCategories": "Nothing matches this filter.",
+    "renameModal": {
+      "title": "Rename \"{{category}}\"",
+      "access": "People allowed this class level keep their access. If another class level already has the new name, the two become one, and people allowed either see the videos of both.",
+      "inputLabel_class": "New class level name",
+      "inputLabel_event": "New event name"
+    },
+    "mergeModal": {
+      "title": "Merge \"{{category}}\"",
+      "description": "Every video of \"{{category}}\" moves to the one you choose.",
+      "access": "People allowed \"{{category}}\" will also see the videos of the class level you choose, and people allowed that one will see these.",
+      "inputLabel_class": "Merge into this class level",
+      "inputLabel_event": "Merge into this event"
+    },
+    "deleteModal": {
+      "title": "Delete \"{{category}}\"?",
+      "description": "\"{{category}}\" is removed from every video. The videos stay in the library.",
+      "access": "The class level is also removed from the access of every user who has it.",
+      "becomesPublicOne": "1 video has no other category. After this, every approved user will see it, and link previews will show its title, description and image to anyone with the link.",
+      "becomesPublic": "{{count}} videos have no other category. After this, every approved user will see them, and link previews will show their titles, descriptions and images to anyone with the link.",
+      "typeToConfirm": "Type \"{{category}}\" to confirm",
+      "mergeInstead": "Merge instead",
+      "mergeHint_class": "To keep access restricted, merge this class level into another one.",
+      "mergeHint_event": "To keep access restricted, merge this event into another one."
+    },
+    "filter_class": "Filter class levels",
+    "filter_event": "Filter events",
+    "empty": "Class levels and events show up here once a video uses them."
+  },
+  "manageUsers": {
+    "title": "Manage users",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "status": "Status",
+      "role": "Role",
+      "access": "Access",
+      "joined": "Joined"
+    },
+    "actions": "Actions",
+    "filters": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All",
+      "searchNameEmail": "Search name or email",
+      "allPermissions": "All permissions",
+      "adminOnly": "Admins only",
+      "hasEventAccess": "Has event access"
+    },
+    "deleteAllRejected": "Delete all rejected",
+    "deleteAllRejectedModal": {
+      "title": "Delete all rejected users?",
+      "description": "They can sign in again later as new accounts waiting for approval.",
+      "count": "{{count}} rejected users will be deleted.",
+      "countOne": "1 rejected user will be deleted."
+    },
+    "status": {
+      "pending": "pending",
+      "approved": "approved",
+      "rejected": "rejected"
+    },
+    "role": {
+      "admin": "Admin",
+      "user": "User"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "revoke": "Revoke",
+    "promote": "Promote",
+    "demote": "Demote",
+    "noUsers": "No users match this filter.",
+    "promoteModal": {
+      "title": "Promote {{userName}} to admin?",
+      "description": "They will manage users, access and every video in the library."
+    },
+    "demoteModal": {
+      "title": "Remove admin from {{userName}}?",
+      "description": "They will only see the videos their access allows. You can promote them again later."
+    },
+    "access": "Manage access",
+    "accessModal": {
+      "title": "Manage access for {{userName}}",
+      "hasEventAccess": "Has event access",
+      "allowedClasses": "Allowed class levels",
+      "noClasses": "No class levels available"
+    },
+    "tags": {
+      "events": "Events",
+      "moreClasses": "+{{count}} more"
+    },
+    "rejectModal": {
+      "title": "Reject {{userName}}?",
+      "description": "This account will not get access to the library. You can still approve it later from the Rejected tab."
+    },
+    "revokeModal": {
+      "title": "Revoke access for {{userName}}?",
+      "description": "This account will no longer see the library. You can approve it again from the Rejected tab."
+    },
+    "nobodyPending": "Nobody is waiting for approval.",
+    "rowActions": "Actions for {{userName}}"
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "noEntries": "No events yet.",
+    "groups": {
+      "videos": "Videos",
+      "tags": "Dances and moves",
+      "categories": "Categories",
+      "users": "Users",
+      "sessions": "Sessions",
+      "other": "Other"
+    },
+    "columns": {
+      "when": "When",
+      "who": "Who",
+      "type": "Type",
+      "what": "What"
+    },
+    "filters": {
+      "search": "Search events",
+      "everyone": "Everyone",
+      "allTypes": "All types",
+      "from": "From",
+      "to": "To"
+    },
+    "countOne": "1 event",
+    "count": "{{count}} events",
+    "truncated": "Showing the newest {{shown}} of {{total}} events",
+    "noMatches": "No events match these filters.",
+    "showChanges": "Show changes",
+    "hideChanges": "Hide changes",
+    "none": "none",
+    "changes_prefix": "Changes:",
+    "change": "{{field}} from \"{{from}}\" to \"{{to}}\"",
+    "units": {
+      "videos": "videos",
+      "moves": "move instances"
+    },
+    "yesNo": {
+      "true": "yes",
+      "false": "no"
+    },
+    "fields": {
+      "youtubeVideoId": "YouTube ID",
+      "danceName": "Dance",
+      "date": "Date",
+      "dateAdded": "Date added",
+      "videoLength": "Length in seconds",
+      "classLevel": "Class level",
+      "event": "Event",
+      "description": "Description",
+      "moveAdded": "Move added",
+      "moveRemoved": "Move removed",
+      "moveRenamed": "Move renamed",
+      "moveRetimed": "Move timestamp"
+    },
+    "uploadedVideo": "Added a video for dance: {{danceName}}.",
+    "updatedVideo": "Updated video: {{danceName}}.",
+    "deletedVideo": "Deleted video: {{danceName}}.",
+    "addedTag": "Added new {{tagType}} tag: \"{{name}}\".",
+    "addedCategory": "Added new {{categoryType}} category: \"{{name}}\".",
+    "renamedTag": "Renamed {{tagType}} tag from \"{{oldName}}\" to \"{{newName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "mergedTag": "Merged {{tagType}} tag \"{{sourceName}}\" into \"{{targetName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "deletedTag": "Deleted {{tagType}} tag \"{{tagName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "renamedCategory": "Renamed {{categoryType}} category from \"{{oldName}}\" to \"{{newName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "mergedCategory": "Merged {{categoryType}} category \"{{sourceName}}\" into \"{{targetName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "deletedCategory": "Deleted {{categoryType}} category \"{{tagName}}\" (affected {{affectedCount}} {{affectedUnit}}).",
+    "approvedUser": "Approved the account of '{{userName}}' ({{email}}), previously {{fromStatus}}.",
+    "rejectedUser": "Rejected the account of '{{userName}}' ({{email}}).",
+    "promotedUser": "Promoted user '{{userName}}' to admin.",
+    "demotedUser": "Demoted admin '{{userName}}' to user.",
+    "updatedUserAccess": "Updated access for '{{userName}}'. Class levels: {{allowedClasses}}. Event access: {{hasEventAccess}}.",
+    "deletedRejectedUsers": "Deleted {{count}} rejected user accounts.",
+    "newUser": "New user '{{userName}}' ({{email}}) registered and is pending approval.",
+    "inDance": "Dance: {{dance}}.",
+    "loggedOut": "User '{{userName}}' logged out.",
+    "tagTypes": {
+      "dance": "dance",
+      "move": "move"
+    },
+    "categoryTypes": {
+      "class": "class",
+      "event": "event"
+    }
+  },
+  "errors": {
+    "title": "Could not load this",
+    "unreachable": "Could not reach the library. Check your connection and try again.",
+    "unavailable": "The library is not answering. Try again in a moment.",
+    "failed": "Something went wrong in the library. Try again.",
+    "invalid": "The library did not accept what was entered. Check the fields and try again.",
+    "not_found": "This is no longer in the library. Reload the page to see what changed.",
+    "signed_out": "You were signed out. Sign in again to continue.",
+    "not_approved": "This account cannot open the library at the moment.",
+    "not_admin": "Only admins can do this.",
+    "would_publish": "This would let every approved user see videos that are restricted now.",
+    "email_not_verified": "An account with this email address already exists. Sign in with the Google account that owns the address.",
+    "self_change": "You cannot reject or demote your own account.",
+    "last_admin": "The library needs at least one admin.",
+    "changed": "Somebody else changed this video in the meantime. What you entered is still here, but it was not saved. Loading the new version replaces it.",
+    "rate_limited": "Too many attempts. Wait a minute and try again."
+  },
+  "toasts": {
+    "saved": "Changes saved.",
+    "videoAdded": "Video added.",
+    "videoDeleted": "Video deleted.",
+    "approved": "{{name}} can now open the library.",
+    "rejectedDeletedOne": "1 rejected user deleted.",
+    "rejectedDeleted": "{{count}} rejected users deleted.",
+    "region": "Messages"
+  }
+}

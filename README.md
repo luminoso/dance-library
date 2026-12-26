@@ -6,100 +6,169 @@ This project is 100% vibe coded: AI coding agents wrote all of it, with a person
 
 ![The library on a computer: search and filters above a grid of video cards, each showing its title, dance, class date, length and moves](docs/screenshots/library.png)
 
-## Features
+- The library has free-text search and filters for category, dance and move, each option with the number of videos it would match.
+- On a video's page the moves are listed beside the player. Choosing one plays the video from its timestamp, and it can loop.
+- Teachers add a video from its YouTube link and tag the moves while it plays.
+- People sign in with Google. A new account waits until an admin approves it and chooses its class levels and event access.
+- Admins rename, merge and delete dances, moves and categories across every video at once. An audit log keeps every change.
+- A shared link shows a preview of the video, for public videos only.
 
-- Library with free-text search and filters for category, dance and move, each option showing how many videos it would match, plus sorting by class date, length or number of moves.
-- Video page with the moves listed beside the player. Choosing a move plays the video from its timestamp.
-- Add video form for teachers: paste a YouTube link, pick the dance and category, and tag moves while the video plays with Now, which takes the player's current time.
-- Sign-in with Google. New accounts wait until an admin approves them, and each approved user gets a list of allowed class levels and, optionally, event access.
-- Admin tables for users and for the dance, move and category names, which can be renamed, merged or deleted across every video at once.
-- Audit log of approvals, access changes and every edit to videos and tags, shown in the reader's language.
-- Link previews for shared links to public videos.
+It is one server that also serves the website, published as a Docker image. The data is in Firestore and sign-in is Firebase Authentication, so you need a Firebase project. The free plan is enough to run the image on your own machine.
 
-## Stack
+## Try it
 
-- Client: React 19, Vite and Tailwind CSS v4, served from Firebase Hosting.
-- Server: Express on Cloud Run. Firebase Hosting sends `/api/**` and `/video/**` to it.
-- Data: Firestore.
-- Sign-in: Firebase Authentication with Google.
-
-## Run locally
-
-You need Node.js 22 or newer, the `gcloud` CLI and a Firebase project with Firestore and Authentication turned on. The local server reads and writes that project's Firestore, so use a separate project for development.
-
-Install the dependencies for the client and the server:
+This runs the whole library on the Firebase emulators with invented videos and people. It needs Node.js 22.18 or newer and Java 25 or newer, and no Google project.
 
 ```sh
-npm install
-(cd server && npm install)
+git clone https://github.com/luminoso/dance-library.git
+cd dance-library
+npm ci
+npm run dev:demo
 ```
 
-The client reads these variables from `.env` in the repository root:
+Open http://localhost:3000, press the Google button and pick a person. Ana Duarte is an admin, Rui Matos sees one class level, and Tiago Nunes is still waiting for approval. Everything is forgotten when you stop it.
 
-- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`: the web app config from the Firebase console.
-- `VITE_API_BASE_URL`: where the API lives. It defaults to `/api`, which is right for Firebase Hosting. For local work, put `VITE_API_BASE_URL=http://localhost:3001/api` in `.env.development.local` so production builds keep the default.
-- `VITE_SITE_URL` (optional): the public URL of the site, such as `https://my-project-id.web.app`. Link previews use it for their URL and image. Without it, the previews have no URL and a relative image.
-- `VITE_OG_IMAGE` (optional, default `/og-default.png`): the path of the link preview image under `public/`.
-- `VITE_CONTACT_EMAIL` (optional): the address for account deletion requests, shown on the terms of service. Without it, the page asks people to contact the site administrator.
+## Run it with Docker
 
-The server reads these from `server/.env`:
-
-- `FIREBASE_PROJECT_ID`: the Firebase project ID.
-- `PORT` (optional, default 3001).
-- `CLIENT_URL` (optional, default `http://localhost:3000`): the origin the server accepts requests from.
-- `NODE_ENV` (optional): `development` adds stack traces to error responses.
-
-The server reaches Firestore with Application Default Credentials, so it needs no key file. Sign in once with `gcloud auth application-default login`. If `gcloud` warns about a quota project, run `gcloud auth application-default set-quota-project <PROJECT_ID>`. To use a service account key file instead, set `GOOGLE_APPLICATION_CREDENTIALS` to its path.
-
-Start each side in its own terminal:
+Set up Firebase first, as the next section explains. Then, in an empty folder:
 
 ```sh
-npm run dev                 # client on http://localhost:3000
-cd server && npm run dev    # server on http://localhost:3001
+curl -O https://raw.githubusercontent.com/luminoso/dance-library/main/compose.yaml
+curl -o .env https://raw.githubusercontent.com/luminoso/dance-library/main/.env.example
 ```
 
-Every new account starts as pending. To get your first admin, sign in once, then open your document in the `users` collection in the Firestore console and set `status` to `approved` and `role` to `admin`. From then on, approve people from the admin area.
+Fill in `.env`, put the service account's key next to it as `service-account.json`, and start it:
 
-Run the tests with `npm test` in the root, in `server/` and in `scripts/billing-kill-switch/`.
+```sh
+docker compose up -d
+docker compose logs
+```
 
-## Deploy
+The library is at http://localhost:8080. If a setting is missing, the log names it. If the log says that Firestore cannot be read, check that user 1000, who runs the server in the container, may read the key file.
 
-You need the `gcloud` CLI. `scripts/deploy.sh` runs the Firebase CLI through `npx`.
+Run one copy only. Each keeps the list of videos in memory, so a second one would show old data.
 
-Copy `scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill it in. The scripts read these variables from that file, or from the environment when the file is missing, and stop with a list of any that are unset:
+On a public address, put it behind a reverse proxy with a certificate.
 
-- `GCP_PROJECT`: the Google Cloud and Firebase project ID.
-- `GCP_REGION`: the region for the Cloud Run service and the kill switch function.
-- `GCP_ACCOUNT`: the Google account the scripts sign in to `gcloud` with.
-- `RUN_SERVICE`: the Cloud Run service name.
-- `CLIENT_URL`: the public URL of the site.
-- `BILLING_BUDGET`: the budget for the kill switch, as `billingAccounts/<account>/budgets/<budget>`. Only the kill switch needs it.
+To update, run `docker compose pull` and `docker compose up -d`. To stay on one version, set `IMAGE` in `.env`, such as `ghcr.io/luminoso/dance-library:0.9`.
 
-`firebase.json` names the Cloud Run service and its region in the rewrites for `/api/**` and `/video/**`. Change them there to match `RUN_SERVICE` and `GCP_REGION`.
+## Set up Firebase
 
-`scripts/deploy.sh [server|web|all]` deploys `all` by default. It warns about uncommitted changes, checks the `gcloud` and Firebase logins, then type-checks, builds and tests the client and the server. After that it deploys the server to Cloud Run with `NODE_ENV=production` and `CLIENT_URL`, capped at one instance because each instance keeps its own copy of the video list, and the client to Firebase Hosting.
+In the [Firebase console](https://console.firebase.google.com):
 
-On Cloud Run the server uses the service's runtime service account, so it needs no key. That account needs the Cloud Datastore User role (`roles/datastore.user`). The script does not set `FIREBASE_PROJECT_ID`. Set it on the Cloud Run service once, for example in the Cloud Run console, and later deploys keep it.
+1. Create a project.
+2. Under Firestore Database, create a database in production mode. Its location cannot be changed later.
+3. Under Authentication, turn on Google as a sign-in provider. In its settings, add the host of your site to the authorized domains, `localhost` included if you use it.
+4. In the project settings, add a web app. Its `apiKey`, `authDomain`, `projectId` and `appId` go in the settings below.
 
-Before the first web deploy, set `VITE_SITE_URL` and `VITE_CONTACT_EMAIL` in `.env` and read the legal pages in `i18n/legal.ts`. To run the Firebase CLI by hand, copy `.firebaserc.example` to `.firebaserc` (git-ignored) and put your project ID in it. `scripts/deploy.sh` does not need it.
+### Close the database to browsers
+
+The web app's settings are public: every visitor's browser gets them. With them, anybody can sign in with Google and talk to Firestore without going through this server, so the database itself has to refuse. Only the server needs access, and rules do not apply to it. [`firestore.rules`](firestore.rules) refuses everything else.
+
+`scripts/deploy.sh` publishes that file every time it runs. If you run the image on your own machine, do it once by hand: in the console, under Firestore Database, Rules, replace what is there with the file's content and press Publish. Check this on an existing project too. With open rules, anybody can read every name and email address and make themselves an admin.
+
+### Give the server access
+
+Outside Google Cloud the server needs the key of a service account that may read and write Firestore. With the `gcloud` CLI:
+
+```sh
+PROJECT=my-project-id
+gcloud iam service-accounts create dance-library --project "$PROJECT"
+gcloud projects add-iam-policy-binding "$PROJECT" --condition None --role roles/datastore.user \
+  --member "serviceAccount:dance-library@$PROJECT.iam.gserviceaccount.com"
+gcloud iam service-accounts keys create service-account.json --project "$PROJECT" \
+  --iam-account "dance-library@$PROJECT.iam.gserviceaccount.com"
+```
+
+The key opens the whole database. Keep it out of git and backups that others can read. On Cloud Run no key is needed.
+
+## The first admin
+
+Set `ADMIN_EMAIL` to your Google address before you sign in for the first time. Whoever signs in with it becomes an admin while the library has none. After that, approve people under Admin, Users.
+
+Without `ADMIN_EMAIL`, sign in once, open your document in the `users` collection in the Firestore console, and set `status` to `approved` and `role` to `admin`.
+
+## Settings
+
+The server reads them when it starts. With Docker and for local work they are in `.env`, which [`.env.example`](.env.example) explains. For Cloud Run they are in `scripts/deploy.env`.
+
+| Setting                | What it is                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `FIREBASE_PROJECT_ID`  | The Firebase project.                                                                         |
+| `FIREBASE_API_KEY`     | From the web app in the project settings.                                                     |
+| `FIREBASE_AUTH_DOMAIN` | From the same place, such as `my-project-id.firebaseapp.com`.                                 |
+| `FIREBASE_APP_ID`      | From the same place.                                                                          |
+| `CLIENT_URL`           | Where people reach the site. Link previews are built from it.                                 |
+| `CONTACT_EMAIL`        | Optional. The address for account deletion requests, shown on the terms of service.           |
+| `OG_IMAGE`             | Optional. The picture in link previews, as a full address or a path on your site.             |
+| `ADMIN_EMAIL`          | Optional. Who becomes the first admin.                                                        |
+| `PORT`                 | Optional. 8080 in the image, 3001 otherwise. For `compose.yaml` set `HTTP_PORT` instead.      |
+
+For your own preview picture with Firebase Hosting, save it as `hosting/og-image.jpg`, which git ignores, and set `OG_IMAGE=/og-image.jpg` in `scripts/deploy.env`. Hosting serves it before it asks the server. The image does not have that file, so with Docker alone give the full address of a picture that is online.
+
+Before you invite people, read the privacy policy and the terms of service at `/privacy` and `/terms`, and change their text in `src/lib/legal.ts` if it does not fit your school.
+
+## Deploy to Cloud Run and Firebase Hosting
+
+`scripts/deploy.sh` puts the released image on Cloud Run, points Firebase Hosting at it and publishes `firestore.rules`. Nothing is built on your computer. It needs the `gcloud` CLI, Node.js and a project on the Blaze plan, which Cloud Run requires.
+
+Once per project:
+
+1. Run `gcloud services enable run.googleapis.com --project my-project-id`.
+2. Give the service account that Cloud Run uses the Cloud Datastore User role. Unless you chose another, it is the Compute Engine default service account.
+3. Copy `scripts/deploy.env.example` to `scripts/deploy.env` and fill it in.
+4. If your service has another name or region, change `serviceId` and `region` in `firebase.json` to match.
+
+Then, for every version:
+
+```sh
+scripts/deploy.sh          # the version in package.json
+scripts/deploy.sh 0.9.0    # or another one
+```
+
+It checks the live site and your logins, deploys the image, asks the new service for its version, and only then deploys Hosting and the Firestore rules. The first time, `gcloud` asks whether to allow unauthenticated invocations. Answer yes: Hosting calls the service without signing in, and the library checks who is there by itself.
+
+The script keeps the service at one instance, for the same reason that you run one container.
+
+The rules it publishes replace the ones your Firebase project has, and they refuse every browser and phone. If another app reads the same Firestore database directly, that app stops working, so give the library a project of its own.
 
 ### Billing kill switch
 
-`scripts/billing-kill-switch/` holds an optional Cloud Function that detaches the billing account from the project when spending passes a budget, which takes the site offline until you link billing again. Create the budget in the Cloud Billing console first, set `BILLING_BUDGET`, then run `scripts/billing-kill-switch/setup.sh`. It is safe to run again.
+`scripts/billing-kill-switch/` holds an optional Cloud Function that detaches the billing account from the project when spending passes a budget. That takes the site offline until you link billing again. Create the budget in the Cloud Billing console, set `BILLING_BUDGET` in `scripts/deploy.env`, and run `scripts/billing-kill-switch/setup.sh`. It is safe to run again.
 
-### Title backfill
+## Upgrade from 0.8
 
-Videos saved before the server started reading YouTube titles have no title. Run this once to fill them in. It uses `FIREBASE_PROJECT_ID` from `server/.env` and your Application Default Credentials, like the local server:
+The settings have new names and the deploy script works in another way, so do not go straight to 0.9.0. First deploy 0.8.1 from its own tag, with `git fetch --tags` and `git checkout v0.8.1`, and come back with `git checkout main`. The [changelog](CHANGELOG.md) has all the steps under 0.9.0, in order. The data stays as it is.
+
+## Development
 
 ```sh
-cd server && npx tsx scripts/backfill-youtube-titles.ts
+npm ci
+npm run dev:demo    # website on :3000 and server on :3001, on the emulators
+npm run check       # formatting, lint, types and unit tests
+npm run test:server # server tests, on emulators of their own
+npm run test:e2e    # browser tests, on the built site
 ```
 
-It prints one line per video. Private videos have no public title and keep showing the dance name. A running server shows the new titles within 15 minutes. A new installation does not need it.
+`npm run test:e2e` builds the site and serves it as the image does, under its real security headers, on port 3100. YouTube is replaced by a fake player. Before its first run, download the browser with `npx playwright install chromium`.
 
-## Design and docs
+`scripts/test-image.sh` builds the Docker image and checks it against the emulators. It needs Linux with Docker or Podman. The demo and these tests use different ports, so they can all run at the same time. To use your own build with Compose, run `docker compose -f compose.yaml -f compose.build.yaml up -d --build`.
+
+To work with a real Firebase project, use a separate one for development. Fill in `.env`, run `gcloud auth application-default login`, then `npm run dev`. `npm run build` and `npm start` run the built site on http://localhost:3001.
+
+The server is TypeScript that Node runs directly, in `server/`. The website is React, in `src/`. What they share is in `shared/`. GitHub Actions runs all these tests on every pull request.
 
 - [CONTEXT.md](CONTEXT.md): the domain terms used in code and in the interface.
 - [PRODUCT.md](PRODUCT.md): who the library is for and what it must do.
 - [DESIGN.md](DESIGN.md): the design system.
 - [docs/adr/](docs/adr/): architecture decision records.
+
+### Release a version
+
+1. Run `npm version 1.2.0 --no-git-tag-version` and describe the version in `CHANGELOG.md` under a heading such as `## [1.2.0] - 2027-01-31`. Merge both to `main`.
+2. To try it first, tag a release candidate on `main`: `git tag v1.2.0-rc.1` and `git push origin v1.2.0-rc.1`. `package.json` keeps saying `1.2.0`.
+3. Tag the version: `git tag v1.2.0` and `git push origin v1.2.0`.
+
+The tag starts the release. It stops if the tag, `package.json` and the changelog disagree, or if a test fails. It also stops if that version already has a release on GitHub, so running it again cannot move `latest` back. Then the image goes to `ghcr.io/luminoso/dance-library` for Intel and ARM computers, with the tags `1.2.0`, `1.2` and `latest`, and a GitHub release is made from the changelog. A release candidate gets only its own tag and is marked as a pre-release.
+
+GitHub may keep the first image private. If so, make the package public in its settings on GitHub, or nobody can download it, Cloud Run included.

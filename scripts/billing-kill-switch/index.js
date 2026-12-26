@@ -1,10 +1,10 @@
-const functions = require('@google-cloud/functions-framework');
+const functions = require("@google-cloud/functions-framework");
 
 // Set by setup.sh; Cloud Functions gen2 does not provide it.
 const PROJECT = process.env.GOOGLE_CLOUD_PROJECT;
 const BILLING_URL = `https://cloudbilling.googleapis.com/v1/projects/${PROJECT}/billingInfo`;
 const TOKEN_URL =
-  'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token';
+  "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token";
 
 function shouldDisable(payload) {
   const { costAmount, budgetAmount } = payload || {};
@@ -12,16 +12,14 @@ function shouldDisable(payload) {
 }
 
 async function accessToken() {
-  const res = await fetch(TOKEN_URL, { headers: { 'Metadata-Flavor': 'Google' } });
+  const res = await fetch(TOKEN_URL, { headers: { "Metadata-Flavor": "Google" } });
   if (!res.ok) throw new Error(`Metadata token request failed: ${res.status}`);
   return (await res.json()).access_token;
 }
 
-functions.cloudEvent('stopBilling', async (cloudEvent) => {
-  if (!PROJECT) throw new Error('GOOGLE_CLOUD_PROJECT is not set');
-  const payload = JSON.parse(
-    Buffer.from(cloudEvent.data.message.data, 'base64').toString('utf8'),
-  );
+functions.cloudEvent("stopBilling", async (cloudEvent) => {
+  if (!PROJECT) throw new Error("GOOGLE_CLOUD_PROJECT is not set");
+  const payload = JSON.parse(Buffer.from(cloudEvent.data.message.data, "base64").toString("utf8"));
 
   if (!shouldDisable(payload)) {
     console.log(
@@ -40,9 +38,9 @@ functions.cloudEvent('stopBilling', async (cloudEvent) => {
   }
 
   const res = await fetch(BILLING_URL, {
-    method: 'PUT',
-    headers: { ...auth, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ billingAccountName: '' }),
+    method: "PUT",
+    headers: { ...auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ billingAccountName: "" }),
   });
   if (!res.ok) throw new Error(`Detaching billing failed: ${res.status} ${await res.text()}`);
 

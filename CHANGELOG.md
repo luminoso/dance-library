@@ -1,5 +1,86 @@
 # Changelog
 
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.9.0] - 2026-12-26
+
+### Added
+
+- The address of the library holds its search, filters, order and page. Reloading keeps them, the browser's Back button steps through them, and a filtered list can be sent as a link.
+- Every move of a video has a button that copies a link to its second. With a Move filter on, a video opens where that move is taught.
+- The language you choose is kept. On a first visit the site follows the browser: English if the browser prefers it, Portuguese otherwise.
+- The library is one Docker image, `ghcr.io/luminoso/dance-library`, that serves both the website and its API. It reads every setting when it starts and stops with a list of names if one is missing. `compose.yaml` and `.env.example` run it on your own machine; `compose.build.yaml` builds it from the source.
+- `npm run dev:demo` runs the whole library on the Firebase emulators with invented videos and people, so you can try it without a Google project. It needs Java 25 or newer.
+- A new installation can name its first admin: set `ADMIN_EMAIL`, and whoever signs in with that Google address becomes an admin while the library has none.
+
+### Changed
+
+- A video opened from the library is on screen at once, and a move tapped before YouTube has loaded plays as soon as it can.
+- A library that cannot be reached no longer looks like an empty one: the page gives the reason and a Try again button. When YouTube does not load a video, there is a link to open it on YouTube.
+- Teachers: the video form says who will see the video and asks before you leave with unsaved changes. It also takes links to YouTube Shorts and live videos, and Edit accepts a new link for a video whose old one never worked.
+- The playback speeds and Loop move are at the top of the moves list, so on a phone they are in reach while you watch. With a phone on its side, tapping a move brings the player back into view.
+- Teachers: approving an account opens its access settings, so a new student can see their classes right away. Merging starts with nothing chosen, and deleting a dance says how many videos go with it.
+- Teachers: on a computer, the form that edits a video is as tall as the player, and Save and Cancel stay in sight while you scroll it.
+- Search ignores accents: "balanco" finds "Balanço", and the other way round.
+- Dance now comes right after the search, before Category, and English dates put the day first.
+- Clear filters shows only when there is something to clear, and on a phone the button that opens the other filters says Fewer filters while they are open.
+- The audit log gives times to the minute and keeps each on one line on a computer.
+- Teachers: renaming starts from the current name, Enter confirms, and if a change fails the dialog stays open with what you typed and says why.
+- Teachers: Delete all rejected is now in the Rejected tab. A class level someone has access to stays in their access list even after its last video is gone.
+- The privacy policy says what the library stores, what Google and YouTube receive, and that the library does no tracking.
+- When the database cannot be reached, the server says so within seconds and does not sign people out.
+- The audit log keeps the ID of whoever made a change, records a new date only when the day is another one, and no longer lists sign-outs of people who were never approved.
+- Every page carries a content security policy, and one account can sign in and out 30 times a minute at most.
+- Deployers: the rules that close Firestore to browsers are now a file, `firestore.rules`, and `scripts/deploy.sh` publishes it together with Hosting. It replaces the rules your project has.
+- Developers: the server and the website share one `package.json` in the repository root and need Node.js 22.18 or newer. Run `npm install` there, and delete `server/node_modules` and `server/dist` if you have them from 0.8.1: the server would keep loading the old packages.
+
+### Fixed
+
+- Reloading a page no longer shows the sign-in page for a moment. If you are signed out, the page says why, and after signing in you are on the page you asked for.
+- Move times marked before the moves had names were lost when saving. Now the form asks for the names first.
+- Loop move shows its range at once, also before the first move.
+- On tablets the header and the admin pages use the phone layout, so names and tabs are no longer cut off. On a phone, Manage users shows the email under the name and the audit log shows the whole sentence without scrolling sideways.
+- Pages can be used with the keyboard alone, and screen readers hear which page opened.
+- Two admins can no longer remove each other at the same moment and leave the library without one.
+- Manage users lists everybody, also accounts from before the library recorded when they were created.
+- Videos whose class date was stored in an old format now sort by that date instead of last.
+- Two people saving the same video at once no longer mix their moves. If somebody else changed a video while you were editing it, saving says so, keeps what you entered and offers the new version.
+
+### Upgrading from 0.8
+
+In this order:
+
+1. Deploy 0.8.1 in full, with its own script: `git fetch --tags`, `git checkout v0.8.1`, `npm install`, `npm install --prefix server`, then `scripts/deploy.sh`. The script of 0.9.0 checks the live site for this and stops if it was skipped.
+2. If you never ran the YouTube title backfill, run it now, still on 0.8.1: `cd server && npx tsx scripts/backfill-youtube-titles.ts`. It is gone in 0.9.0. A video without a title also gets one the next time you save it.
+3. Come back with `git checkout main` and `git pull`, delete `server/node_modules` and `server/dist`, and run `npm install` in the root.
+4. Fill in the new variables in `scripts/deploy.env`; `scripts/deploy.env.example` lists them. Keep a copy of the root `.env` in case you go back. That file is now for running the server yourself, and `server/.env` is not read any more. The values of your old `.env` go here:
+   - `VITE_FIREBASE_API_KEY` is `FIREBASE_API_KEY`.
+   - `VITE_FIREBASE_AUTH_DOMAIN` is `FIREBASE_AUTH_DOMAIN`.
+   - `VITE_FIREBASE_APP_ID` is `FIREBASE_APP_ID`.
+   - `VITE_FIREBASE_PROJECT_ID` is `FIREBASE_PROJECT_ID`. For a deploy the script takes it from `GCP_PROJECT`.
+   - `VITE_SITE_URL` is `CLIENT_URL`, which you already have.
+   - `VITE_CONTACT_EMAIL` is `CONTACT_EMAIL`.
+   - `VITE_OG_IMAGE` is `OG_IMAGE`. If you have your own picture in `public/og-image.jpg`, copy it to `hosting/og-image.jpg` and set `OG_IMAGE=/og-image.jpg` in `scripts/deploy.env`: Firebase Hosting serves it from there. Git ignores both files. With Docker alone, give the full address of a picture that is online.
+   - `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID` and `VITE_API_BASE_URL` are not needed.
+5. If your Cloud Run service has another name or region, change both in `firebase.json`. There is one rewrite now.
+6. Run `scripts/deploy.sh`. It takes a version instead of `server`, `web` or `all`, and without one it deploys the version in `package.json`. Cloud Run downloads the released image, so nothing is built on your computer.
+   The script also replaces the Firestore rules of your project with `firestore.rules`, which refuses everybody but the server. If another app reads the same database directly, move it to a project of its own first.
+7. Open the site. If a page is blank right after the update, reload it.
+8. If you do not use `scripts/deploy.sh`, publish `firestore.rules` yourself in the Firebase console, under Firestore Database, Rules.
+
+To go back, run `git checkout v0.8.1`, `npm install` and `npm install --prefix server`, put your old `.env` back in the root, and run its `scripts/deploy.sh`. Both versions work with the same data. The Firestore rules can stay closed, because 0.8.1 also reaches the database only through its server.
+
+## 0.8.1
+
+- Deleting a class level or event now warns before it opens restricted videos. The dialog says how many videos every approved user would then see, also in link previews, and you type the name to go ahead or merge instead.
+- Renaming or merging a class level keeps students' access to its videos, and deleting one removes it from every user's access. After a merge, people allowed either level see the videos of both, and the dialog says so. Students who lost videos to an earlier rename do not get them back by themselves: open Manage users and set their class levels again.
+- Manage moves lists each move with its dance, and renaming, merging or deleting a move changes only that dance. The audit log names the dance.
+- An error while renaming, merging or deleting a dance, move or category no longer leaves some videos changed and others not.
+- The video form has separate Class level and Event fields, so a video can have both, and editing a video that has both no longer drops the event. The form names what still blocks saving, such as a new event without a name or a move time it cannot read.
+- A new sign-in gets the existing account with the same email address only when it comes from Google and the address is verified.
+- Admins can no longer reject their own account.
+- Deployers: the site no longer sets a one-year browser cache on scripts, styles and images, and a script the site does not have now gets a "not found" answer instead of the home page. Deploy 0.8.1 in full (`scripts/deploy.sh`, server and web) before moving to 0.9.0.
+
 ## 0.8.0
 
 - The video is bigger on the video page. On a computer it fills the screen beside the moves list. On a phone held upright it runs edge to edge and stays at the top while you scroll the moves, so you can still see the video after tapping one further down.
