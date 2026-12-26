@@ -84,7 +84,7 @@ The key opens the whole database. Keep it out of git and backups that others can
 
 ## The first admin
 
-Set `ADMIN_EMAIL` to your Google address before you sign in for the first time. Whoever signs in with it becomes an admin while the library has none. After that, approve people under Manage users.
+Set `ADMIN_EMAIL` to your Google address before you sign in for the first time. Whoever signs in with it becomes an admin while the library has none. After that, approve people under Admin, Users.
 
 Without `ADMIN_EMAIL`, sign in once, open your document in the `users` collection in the Firestore console, and set `status` to `approved` and `role` to `admin`.
 
