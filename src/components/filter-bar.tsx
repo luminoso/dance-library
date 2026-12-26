@@ -13,18 +13,17 @@ type FilterBarProps = {
   search: LibrarySearch;
   facets: Facets | undefined;
   /** `isTyping` when the change is one step of a longer one, which should not fill the history. */
-  onChange: (search: LibrarySearch, isTyping?: boolean) => void;
+  onChange: (change: LibrarySearch, isTyping?: boolean) => void;
+  onReset: () => void;
 };
 
-export function FilterBar({ search, facets, onChange }: FilterBarProps) {
+export function FilterBar({ search, facets, onChange, onReset }: FilterBarProps) {
   const { t } = useI18n();
   const [showsMore, setShowsMore] = useState(false);
   const { classLevels = [], events = [], dances = [], moves = [] } = facets ?? {};
   const inUse = [search.category, search.move, search.sort].filter(Boolean).length;
   // Fades in on open and closes at once; display: none keeps the closed fields out of the tab order.
   const more = showsMore ? "transition duration-entrance starting:opacity-0" : "max-lg:hidden";
-  // The order stays and the page starts over, like every other change of a filter.
-  const set = (change: LibrarySearch) => onChange({ ...search, page: undefined, ...change });
 
   const movesByDance = Map.groupBy(moves, ({ dance }) => dance);
   const [categoryType, categoryName = ""] = search.category?.split(/:(.*)/s) ?? [];
@@ -42,10 +41,7 @@ export function FilterBar({ search, facets, onChange }: FilterBarProps) {
             <Label look="filter" htmlFor="filter-search">
               {t("filter.searchLabel")}
             </Label>
-            <SearchField
-              q={search.q ?? ""}
-              onSearch={(q) => onChange({ ...search, q, page: undefined }, true)}
-            />
+            <SearchField q={search.q ?? ""} onSearch={(q) => onChange({ q }, true)} />
           </div>
 
           <div className={more}>
@@ -58,7 +54,7 @@ export function FilterBar({ search, facets, onChange }: FilterBarProps) {
               className="w-full"
               active={Boolean(search.category)}
               value={search.category ?? ""}
-              onChange={(event) => set({ category: event.target.value || undefined })}
+              onChange={(event) => onChange({ category: event.target.value || undefined })}
             >
               <option value="">{t("filter.allCategories")}</option>
               {search.category &&
@@ -96,7 +92,7 @@ export function FilterBar({ search, facets, onChange }: FilterBarProps) {
               className="w-full"
               active={Boolean(search.dance)}
               value={search.dance ?? ""}
-              onChange={(event) => set({ dance: event.target.value || undefined })}
+              onChange={(event) => onChange({ dance: event.target.value || undefined })}
             >
               {/* Every video has one dance, so this one adds up; categories and moves overlap. */}
               <option value="">
@@ -122,7 +118,7 @@ export function FilterBar({ search, facets, onChange }: FilterBarProps) {
               className="w-full"
               active={Boolean(search.move)}
               value={search.move ?? ""}
-              onChange={(event) => set({ move: event.target.value || undefined })}
+              onChange={(event) => onChange({ move: event.target.value || undefined })}
             >
               <option value="">{t("filter.allMoves")}</option>
               {missing(moves, search.move)}
@@ -149,7 +145,7 @@ export function FilterBar({ search, facets, onChange }: FilterBarProps) {
               active={Boolean(search.sort)}
               value={search.sort ?? DEFAULT_SORT}
               onChange={(event) =>
-                set({ sort: VIDEO_SORTS.find((sort) => sort === event.target.value) })
+                onChange({ sort: VIDEO_SORTS.find((sort) => sort === event.target.value) })
               }
             >
               {VIDEO_SORTS.map((sort) => (
@@ -175,7 +171,7 @@ export function FilterBar({ search, facets, onChange }: FilterBarProps) {
             size="sm"
             className={isFiltered(search) || search.sort ? "" : "max-lg:hidden"}
             icon={<RotateCcw className="size-5" />}
-            onClick={() => onChange({})}
+            onClick={onReset}
           >
             {t("filter.reset")}
           </Button>

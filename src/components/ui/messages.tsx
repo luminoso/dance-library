@@ -1,6 +1,6 @@
 import { Toast } from "@base-ui/react/toast";
 import { CircleCheck, CircleX, Info, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { openToasts } from "@/lib/toast";
 
@@ -15,7 +15,7 @@ const ICONS = {
   info: <Info className="size-6 shrink-0 text-ink-muted" aria-hidden="true" />,
 };
 
-const Messages = () => (
+const Messages = (): ReactNode => (
   <Toast.Provider toastManager={manager}>
     <List />
   </Toast.Provider>

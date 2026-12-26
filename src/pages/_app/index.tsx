@@ -47,13 +47,20 @@ function Library() {
     }
   }, [isPastEnd, lastPage, navigate, search]);
 
-  const change = (next: LibrarySearch, isTyping = false) =>
-    void navigate({ search: librarySearch(next), replace: isTyping, resetScroll: false });
+  // Builds on the address of that moment: the typed search comes late, and must not undo a filter set
+  // since. A changed filter starts over on the first page.
+  const change = (filters: LibrarySearch, isTyping = false) =>
+    void navigate({
+      search: (current) => librarySearch({ ...current, page: undefined, ...filters }),
+      replace: isTyping,
+      resetScroll: false,
+    });
+  const reset = () => void navigate({ search: {}, resetScroll: false });
 
   return (
     <>
       <h1 className="sr-only">{t("library.heading")}</h1>
-      <FilterBar search={search} facets={data?.filterOptions} onChange={change} />
+      <FilterBar search={search} facets={data?.filterOptions} onChange={change} onReset={reset} />
       <div className="wide py-8" aria-busy={isFetching}>
         <output className="sr-only">
           {!data || isPastEnd
@@ -80,7 +87,7 @@ function Library() {
               />
             </>
           ) : (
-            <NothingHere isFiltered={isFiltered(search)} onReset={() => change({})} />
+            <NothingHere isFiltered={isFiltered(search)} onReset={reset} />
           )
         ) : error ? (
           <LoadError error={error} onRetry={() => void refetch()} isRetrying={isFetching} />

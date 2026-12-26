@@ -2,14 +2,14 @@
 
 ## 0.9.0
 
-- The address of the library holds its search, filters, order and page. Reloading keeps them, the browser's Back button undoes them, and you can send a filtered list to someone.
+- The address of the library holds its search, filters, order and page. Reloading keeps them, the browser's Back button steps through them, and a filtered list can be sent as a link.
 - Every move of a video has a button that copies a link to its second. With a Move filter on, a video opens where that move is taught.
 - A video opened from the library is on screen at once, and a move tapped before YouTube has loaded plays as soon as it can.
 - Reloading a page no longer shows the sign-in page for a moment. If you are signed out, the page says why, and after signing in you are on the page you asked for.
 - The language you choose is kept. On a first visit the site follows the browser: English if the browser prefers it, Portuguese otherwise.
-- The site tells apart a library it cannot reach, a video that does not exist and a list with nothing in it. When the library does not answer, Try again repeats the request, and when YouTube does not load a video there is a link to open it there.
+- A library that cannot be reached no longer looks like an empty one: the page gives the reason and a Try again button. When YouTube does not load a video, there is a link to open it on YouTube.
 - On tablets the header and the admin pages use the phone layout, so names and tabs are no longer cut off. On a phone, Manage users shows the email under the name and the audit log shows the whole sentence without scrolling sideways.
-- Teachers: the video form says who will be able to see the video, takes links to YouTube Shorts and live videos, starts with today's local date, and asks before you leave with unsaved changes. A video whose YouTube link never worked can get a new one in Edit.
+- Teachers: the video form says who will see the video and asks before you leave with unsaved changes. It also takes links to YouTube Shorts and live videos, and Edit accepts a new link for a video whose old one never worked.
 - Teachers: renaming starts from the current name, Enter confirms, and if a change fails the dialog stays open with what you typed and says why.
 - Teachers: Delete all rejected is now in the Rejected tab. A class level someone has access to stays in their access list even after its last video is gone.
 - The privacy policy says what the library stores, what Google and YouTube receive, and that the library does no tracking.

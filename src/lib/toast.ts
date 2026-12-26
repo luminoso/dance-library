@@ -1,8 +1,11 @@
 import { lazy } from "react";
 import type { Kind, Manager } from "@/components/ui/messages";
 
-// Comes after the page, because no message shows before someone has done something.
-export const Toaster = lazy(() => import("@/components/ui/messages"));
+// Comes after the page, because no message shows before someone has done something. A page that
+// cannot load it goes on without messages.
+export const Toaster = lazy(() =>
+  import("@/components/ui/messages").catch(() => ({ default: () => null })),
+);
 
 /** The manager drops what it gets before its list is on the page, so messages wait for that. */
 let open!: (manager: Manager) => void;
