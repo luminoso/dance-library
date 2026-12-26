@@ -65,7 +65,7 @@ const categories = [
 
 const videos = Array.from({ length: 30 }, (_, i) => {
   const dance = dances[i % dances.length]!;
-  const category = categories[(i + Math.floor(i / 5)) % categories.length]!;
+  const category = categories[i % categories.length]!;
   const film = films[(i * 2) % films.length]!;
   const taught = 2 + (i % 5);
   const context = category.event || category.class_level || "Demonstração";
