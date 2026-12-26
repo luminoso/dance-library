@@ -58,8 +58,8 @@ test("the last move loops for 30 seconds when the length is unknown or too short
   assert.deepEqual(moveLoopBounds(moves, 80, 60), { start: 70, end: 100 });
 });
 
-test("there is no loop before the first move or without moves", () => {
-  assert.equal(moveLoopBounds(moves, 5, 100), null);
+test("before the first move the first one loops, and without moves nothing does", () => {
+  assert.deepEqual(moveLoopBounds(moves, 5, 100), { start: 10, end: 40 });
   assert.equal(moveLoopBounds([], 50, 100), null);
 });
 

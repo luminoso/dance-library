@@ -12,13 +12,16 @@ export const sortMoves = (moves: Move[]): Move[] =>
 export const playingMove = (sortedMoves: Move[], time: number): Move | undefined =>
   sortedMoves.findLast((move) => move.timestamp <= time);
 
-/** The playing Move's span by the rail's rule: to the next later Move, else the video's end, else 30 seconds. */
+/**
+ * The playing Move's span by the rail's rule: to the next later Move, else the video's end, else 30 seconds.
+ * Before the first Move, that of the first.
+ */
 export const moveLoopBounds = (
   sortedMoves: Move[],
   time: number,
   duration: number,
 ): LoopBounds | null => {
-  const start = playingMove(sortedMoves, time)?.timestamp;
+  const start = (playingMove(sortedMoves, time) ?? sortedMoves[0])?.timestamp;
   if (start === undefined) return null;
   const next = sortedMoves.find((move) => move.timestamp > start)?.timestamp;
   return { start, end: next ?? (duration > start ? duration : start + 30) };

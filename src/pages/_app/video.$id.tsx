@@ -38,6 +38,8 @@ const DeleteVideoDialog = lazy(async () => ({ default: (await loadEditor()).Dele
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25];
 const NO_MOVES: Move[] = [];
+// The player takes the whole screen here and cannot stay in sight beside the moves, so a tap goes back to it.
+const LANDSCAPE_PHONE = "(width < 64rem) and (orientation: landscape)";
 
 // Below lg the moves panel follows the player; from lg it spans both rows of the right column,
 // and the 1fr row takes its extra height so the info panel stays under the player.
@@ -48,7 +50,8 @@ const SIDE_CLASS = "p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1";
 const EDIT_CLASS =
   "lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100svh-185px)] lg:flex-col lg:self-start";
 // 185px = header 73 + py-8 top 32 + back row 24 + mb-6 24 + bottom 32; 24rem = 22rem moves column + 2rem gap; 48px = wide's side padding
-const PAGE_CLASS = "wide py-8 lg:max-w-[min(1536px,calc((100svh-185px)*16/9+24rem+48px))]";
+const PAGE_CLASS =
+  "wide py-8 max-lg:landscape:pt-2 lg:max-w-[min(1536px,calc((100svh-185px)*16/9+24rem+48px))]";
 // A library card's thumbnail morphs into this frame (view-transition-name: player). Below lg it runs edge to edge and
 // sticks to the top in portrait, and in landscape it is centred and capped to the screen height.
 const FRAME_CLASS =
@@ -111,7 +114,7 @@ function VideoPage() {
         to="/"
         search={useLastSearch()}
         viewTransition
-        className="mb-6 flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted transition hover:text-ink lg:min-h-0"
+        className="mb-6 flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted transition hover:text-ink lg:min-h-0 max-lg:landscape:mb-2"
       >
         <ArrowLeft className="size-6" aria-hidden="true" />
         {t("videoPlayer.backToLibrary")}
@@ -165,6 +168,7 @@ function VideoPage() {
                       <Button
                         variant="secondary"
                         size="sm"
+                        className="lg:p-2"
                         icon={<Pencil className="size-5" />}
                         // The copy from the list can be older than the video, and saving puts back all of it.
                         disabled={isPlaceholderData}
@@ -175,61 +179,26 @@ function VideoPage() {
                         title={t("videoPlayer.editVideo")}
                         aria-label={t("videoPlayer.editVideo")}
                       >
-                        <span className="hidden sm:inline">{t("common.edit")}</span>
+                        <span className="hidden sm:max-lg:inline">{t("common.edit")}</span>
                       </Button>
                       <Button
                         variant="danger"
                         size="sm"
+                        className="lg:p-2"
                         icon={<Trash2 className="size-5" />}
                         onClick={() => setIsDeleting(true)}
                         title={t("videoPlayer.deleteVideo")}
                         aria-label={t("videoPlayer.deleteVideo")}
                       >
-                        <span className="hidden sm:inline">{t("common.delete")}</span>
+                        <span className="hidden sm:max-lg:inline">{t("common.delete")}</span>
                       </Button>
                     </div>
                   )}
                 </div>
-                {isEditing ? (
-                  <Suspense fallback={<Bar className="h-60 w-full" />}>
-                    <VideoEditor
-                      key={editRound}
-                      video={video}
-                      player={player}
-                      onClose={() => setIsEditing(false)}
-                      onLoadNewVersion={() => void loadNewVersion()}
-                      isLoading={isFetching}
-                    />
-                  </Suspense>
-                ) : moves.length > 0 ? (
-                  <MoveRail
-                    moves={moves}
-                    playingId={playback.playingId}
-                    onSeek={playback.seek}
-                    onCopyLink={(move) => void copyLink(move)}
-                  />
-                ) : (
-                  <p className="text-body text-ink-muted">{t("videoPlayer.noMoves")}</p>
-                )}
-              </Panel>
-
-              <Panel className="p-6 lg:self-start max-lg:portrait:**:scroll-mt-[calc(56.25vw+1rem)]">
-                <p aria-hidden="true" className="text-h1 wrap-break-word text-ink lg:text-display">
-                  {name}
-                </p>
-                <About video={video} language={language} />
-                {video.description && !isEditing && (
-                  <p className="mt-4 max-w-[65ch] text-body whitespace-pre-wrap text-ink-muted">
-                    {video.description}
-                  </p>
-                )}
-                <div className="mt-6">
-                  <p id={`${loopRangeId}-speed`} className="mb-2 text-micro text-ink-muted">
-                    {t("videoPlayer.playbackSpeed")}
-                  </p>
+                <div className="mb-4 space-y-2">
                   <fieldset
-                    aria-labelledby={`${loopRangeId}-speed`}
-                    className="flex min-w-0 flex-wrap items-center gap-2"
+                    aria-label={t("videoPlayer.playbackSpeed")}
+                    className="grid w-full max-w-sm grid-cols-5 gap-1"
                   >
                     {SPEEDS.map((rate) => (
                       <button
@@ -239,15 +208,15 @@ function VideoPage() {
                         aria-pressed={playback.speed === rate}
                         className={tabClass(
                           playback.speed === rate,
-                          "min-h-11 px-4 py-2 tabular-nums lg:min-h-0",
+                          "min-h-11 py-2 tabular-nums lg:min-h-0",
                         )}
                       >
-                        {rate}x
+                        {rate.toLocaleString(language)}x
                       </button>
                     ))}
                   </fieldset>
                   {moves.length > 0 && !isEditing && (
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <button
                         type="button"
                         onClick={playback.toggleLoop}
@@ -268,6 +237,48 @@ function VideoPage() {
                     </div>
                   )}
                 </div>
+                {isEditing ? (
+                  <Suspense fallback={<Bar className="h-60 w-full" />}>
+                    <VideoEditor
+                      key={editRound}
+                      video={video}
+                      player={player}
+                      onClose={() => setIsEditing(false)}
+                      onLoadNewVersion={() => void loadNewVersion()}
+                      isLoading={isFetching}
+                    />
+                  </Suspense>
+                ) : moves.length > 0 ? (
+                  <MoveRail
+                    moves={moves}
+                    playingId={playback.playingId}
+                    onSeek={(seconds) => {
+                      playback.seek(seconds);
+                      if (matchMedia(LANDSCAPE_PHONE).matches) {
+                        hostRef.current?.scrollIntoView({
+                          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                            ? "auto"
+                            : "smooth",
+                        });
+                      }
+                    }}
+                    onCopyLink={(move) => void copyLink(move)}
+                  />
+                ) : (
+                  <p className="text-body text-ink-muted">{t("videoPlayer.noMoves")}</p>
+                )}
+              </Panel>
+
+              <Panel className="p-6 lg:self-start max-lg:portrait:**:scroll-mt-[calc(56.25vw+1rem)]">
+                <p aria-hidden="true" className="text-h1 wrap-break-word text-ink lg:text-display">
+                  {name}
+                </p>
+                <About video={video} language={language} />
+                {video.description && !isEditing && (
+                  <p className="mt-4 max-w-[65ch] text-body whitespace-pre-wrap text-ink-muted">
+                    {video.description}
+                  </p>
+                )}
               </Panel>
             </>
           ) : (
