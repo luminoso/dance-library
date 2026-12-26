@@ -1,4 +1,4 @@
-export const LANGUAGES = ["pt-PT", "en-US"] as const;
+export const LANGUAGES = ["pt-PT", "en-GB"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -8,7 +8,7 @@ export function pickLanguage(saved: string | null, preferred: readonly string[])
   const known = LANGUAGES.find((language) => language === saved);
   if (known) return known;
   const first = preferred.find((language) => /^(pt|en)\b/i.test(language));
-  return first?.toLowerCase().startsWith("en") ? "en-US" : "pt-PT";
+  return first?.toLowerCase().startsWith("en") ? "en-GB" : "pt-PT";
 }
 
 type Texts = { [key: string]: string | Texts };

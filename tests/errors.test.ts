@@ -3,11 +3,11 @@ import test from "node:test";
 import { ERROR_CODES } from "../shared/types.ts";
 import { ApiError, errorKey, hasCode, shouldRetry } from "../src/lib/errors.ts";
 import { translate } from "../src/lib/language.ts";
-import enUS from "../src/locales/en-US.json" with { type: "json" };
+import enGB from "../src/locales/en-GB.json" with { type: "json" };
 import ptPT from "../src/locales/pt-PT.json" with { type: "json" };
 
 test("every code has its own text in both languages", () => {
-  for (const texts of [enUS, ptPT]) {
+  for (const texts of [enGB, ptPT]) {
     const seen = [...ERROR_CODES, "unreachable"].map((code) => {
       const text = translate(texts, `errors.${code}`);
       assert.notEqual(text, `errors.${code}`, `${code} has no text`);

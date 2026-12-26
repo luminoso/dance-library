@@ -8,6 +8,7 @@
     "save": "Guardar",
     "undoneWarning": "Esta ação não pode ser desfeita.",
     "none": "Nenhum",
+    "chooseName": "Escolha um nome",
     "close": "Fechar",
     "loading": "A carregar...",
     "tryAgain": "Tentar novamente",
@@ -125,8 +126,8 @@
       "body": "Um professor recusou o acesso a esta conta. Se acha que é um engano, peça ao seu professor na escola que a aprove."
     },
     "useAnotherAccount": "Usar outra conta",
-    "popupBlocked": "O browser bloqueou a janela do Google. Permita janelas pop-up neste site e tente novamente.",
-    "cancelled": "A janela do Google foi fechada antes de iniciar sessão.",
+    "popupBlocked": "O browser bloqueou a janela da Google. Permita janelas pop-up neste site e tente novamente.",
+    "cancelled": "A janela da Google foi fechada antes de iniciar sessão.",
     "failed": "A Google não concluiu o início de sessão. Tente novamente.",
     "stillPending": "A sua conta continua a aguardar aprovação.",
     "success": "Sessão iniciada como {{name}}."
@@ -139,11 +140,11 @@
   "admin": {
     "nav": {
       "upload": "Adicionar vídeo",
-      "manageDances": "Gerir danças",
-      "manageMoves": "Gerir movimentos",
-      "manageCategories": "Gerir categorias",
-      "manageUsers": "Gerir utilizadores",
-      "auditLog": "Registo de auditoria"
+      "manageDances": "Danças",
+      "manageMoves": "Movimentos",
+      "manageCategories": "Categorias",
+      "manageUsers": "Utilizadores",
+      "auditLog": "Registo"
     },
     "waitingForApproval": "a aguardar aprovação",
     "footer": {
@@ -160,7 +161,7 @@
     "dateLabel": "Data da aula",
     "durationLabel": "Duração do vídeo",
     "descriptionLabel": "Descrição (opcional)",
-    "descriptionPlaceholder": "Adicione notas sobre a aula, evento, ou vídeo...",
+    "descriptionPlaceholder": "Adicione notas sobre a aula, o evento ou o vídeo...",
     "addNewClassLevel": "Adicionar um nível novo",
     "addNewEvent": "Adicionar um evento novo",
     "movesTitle": "Movimentos e tempos",
@@ -183,7 +184,7 @@
       "date": "Data da aula",
       "classLevel": "Nível da aula",
       "event": "Evento",
-      "moveName": "Nome de cada movimento novo",
+      "moveName": "Nome de cada movimento",
       "moveTime": "Tempos dos movimentos no formato 1:23"
     },
     "moveTimeLabel": "Tempo do movimento {{number}}",
@@ -194,7 +195,7 @@
       "title": "Descartar este rascunho?",
       "description": "O link, a dança, os movimentos e os tempos que introduziu serão perdidos.",
       "confirm": "Descartar",
-      "keepEditing": "Continuar"
+      "keepEditing": "Continuar a editar"
     },
     "moveNameLabel": "Movimento {{number}}",
     "newDanceLabel": "Nome da nova dança",
@@ -221,13 +222,14 @@
     },
     "mergeModal": {
       "title": "Juntar \"{{tag}}\"",
-      "description": "Todos os \"{{tag}}\" passam a ter o nome que escolher.",
+      "description": "Tudo o que está em \"{{tag}}\" passa para o nome que escolher.",
       "inputLabel_dance": "Juntar a esta dança",
       "inputLabel_move": "Juntar a este movimento"
     },
     "deleteModal": {
       "title": "Apagar \"{{tag}}\"?",
-      "description_dance": "Todos os vídeos da dança \"{{tag}}\" são apagados da biblioteca.",
+      "description_danceOne": "1 vídeo da dança \"{{tag}}\" é apagado da biblioteca.",
+      "description_dance": "{{count}} vídeos da dança \"{{tag}}\" são apagados da biblioteca.",
       "description_move": "O movimento \"{{tag}}\" é retirado dos vídeos onde está marcado. Os vídeos ficam.",
       "typeToConfirm": "Escreva \"{{tag}}\" para confirmar",
       "mergeHint": "Para manter os vídeos, junte esta dança a outra.",
@@ -236,7 +238,7 @@
     "filter_dance": "Filtrar danças",
     "filter_move": "Filtrar movimentos",
     "empty": "As danças e os movimentos aparecem aqui quando um vídeo os usa.",
-    "nothingToMerge": "Não há mais nenhum a que o juntar."
+    "nothingToMerge": "Não há outro nome a que juntar este."
   },
   "manageCategories": {
     "title": "Gerir categorias",
@@ -345,6 +347,7 @@
     "rowActions": "Ações para {{userName}}"
   },
   "auditLog": {
+    "title": "Registo de auditoria",
     "noEntries": "Ainda não existem eventos.",
     "groups": {
       "videos": "Vídeos",
@@ -396,19 +399,19 @@
       "moveAdded": "Movimento adicionado",
       "moveRemoved": "Movimento removido",
       "moveRenamed": "Movimento renomeado",
-      "moveRetimed": "Marcação do movimento"
+      "moveRetimed": "Tempo do movimento"
     },
     "uploadedVideo": "Adicionou um vídeo para a dança: {{danceName}}.",
     "updatedVideo": "Atualizou o vídeo: {{danceName}}.",
     "deletedVideo": "Apagou o vídeo: {{danceName}}.",
-    "addedTag": "Adicionou a nova tag de {{tagType}}: \"{{name}}\".",
-    "addedCategory": "Adicionou a nova categoria de {{categoryType}}: \"{{name}}\".",
-    "renamedTag": "Renomeou a tag de {{tagType}} de \"{{oldName}}\" para \"{{newName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
-    "mergedTag": "Juntou a tag de {{tagType}} \"{{sourceName}}\" em \"{{targetName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
-    "deletedTag": "Apagou a tag de {{tagType}} \"{{tagName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
-    "renamedCategory": "Renomeou a categoria de {{categoryType}} de \"{{oldName}}\" para \"{{newName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
-    "mergedCategory": "Juntou a categoria de {{categoryType}} \"{{sourceName}}\" em \"{{targetName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
-    "deletedCategory": "Apagou a categoria de {{categoryType}} \"{{tagName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "addedTag": "Adicionou {{tagType}} \"{{name}}\".",
+    "addedCategory": "Adicionou {{categoryType}} \"{{name}}\".",
+    "renamedTag": "Renomeou {{tagType}} \"{{oldName}}\" para \"{{newName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "mergedTag": "Juntou {{tagType}} \"{{sourceName}}\" a \"{{targetName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "deletedTag": "Apagou {{tagType}} \"{{tagName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "renamedCategory": "Renomeou {{categoryType}} \"{{oldName}}\" para \"{{newName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "mergedCategory": "Juntou {{categoryType}} \"{{sourceName}}\" a \"{{targetName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
+    "deletedCategory": "Apagou {{categoryType}} \"{{tagName}}\" (afetou {{affectedCount}} {{affectedUnit}}).",
     "approvedUser": "Aprovou a conta de '{{userName}}' ({{email}}), anteriormente {{fromStatus}}.",
     "rejectedUser": "Rejeitou a conta de '{{userName}}' ({{email}}).",
     "promotedUser": "Promoveu o utilizador '{{userName}}' a admin.",
@@ -419,12 +422,12 @@
     "inDance": "Dança: {{dance}}.",
     "loggedOut": "O utilizador '{{userName}}' terminou sessão.",
     "tagTypes": {
-      "dance": "dança",
-      "move": "movimento"
+      "dance": "a dança",
+      "move": "o movimento"
     },
     "categoryTypes": {
-      "class": "aula",
-      "event": "evento"
+      "class": "o nível de aula",
+      "event": "o evento"
     }
   },
   "errors": {

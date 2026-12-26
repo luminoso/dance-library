@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import enUS from "../src/locales/en-US.json" with { type: "json" };
+import enGB from "../src/locales/en-GB.json" with { type: "json" };
 import ptPT from "../src/locales/pt-PT.json" with { type: "json" };
 import { AUDIT_KINDS } from "../shared/types.ts";
 import { AUDIT_GROUPS } from "../src/lib/audit-event.ts";
@@ -51,7 +51,7 @@ const lookup = (locale: unknown, key: string): unknown =>
   key.split(".").reduce<any>((value, part) => (value == null ? undefined : value[part]), locale);
 
 for (const [name, locale] of [
-  ["en-US", enUS],
+  ["en-GB", enGB],
   ["pt-PT", ptPT],
 ] as const) {
   test(`${name} resolves every key renderAuditEvent can build`, () => {

@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import enUS from "@/locales/en-US.json";
+import enGB from "@/locales/en-GB.json";
 import ptPT from "@/locales/pt-PT.json";
 import { pickLanguage, translate, type Language, type Translate } from "./language";
 
-const TEXTS = { "en-US": enUS, "pt-PT": ptPT };
+const TEXTS = { "en-GB": enGB, "pt-PT": ptPT };
 const STORAGE_KEY = "language";
 
 type I18n = { language: Language; setLanguage: (language: Language) => void; t: Translate };

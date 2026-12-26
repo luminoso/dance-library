@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AuditEvent } from "@shared/types";
 import { LoadError } from "@/components/load-error";
 import { Pagination } from "@/components/pagination";
@@ -31,7 +31,7 @@ const HEAD_CLASS = "sticky top-0 bg-surface";
 
 function AuditLog() {
   const { t, language } = useI18n();
-  useTitle(t("admin.nav.auditLog"));
+  useTitle(t("auditLog.title"));
   const { data, error, refetch, isFetching } = useQuery({
     ...auditQuery,
     refetchOnMount: "always",
@@ -76,7 +76,7 @@ function AuditLog() {
 
   return (
     <Panel>
-      <h1 className="mb-6 text-display">{t("admin.nav.auditLog")}</h1>
+      <h1 className="mb-6 text-display">{t("auditLog.title")}</h1>
 
       <div className="mb-4 grid gap-4 sm:flex sm:flex-wrap sm:items-end">
         <Input
@@ -267,6 +267,20 @@ function EventText({
 }) {
   const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
+  // Two lines often hold every change, and then there is nothing more to show.
+  const line = useRef<HTMLParagraphElement>(null);
+  const [isCut, setIsCut] = useState(false);
+  useLayoutEffect(() => {
+    const element = line.current;
+    if (!element) return;
+    const measure = () => setIsCut(element.scrollHeight > element.clientHeight);
+    measure();
+    void document.fonts.ready.then(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, isOpen]);
+
   if (changes.length === 0) return <p className="wrap-anywhere">{text}</p>;
   return (
     <>
@@ -282,16 +296,20 @@ function EventText({
           </ul>
         </>
       ) : (
-        <p className="line-clamp-2">{text}</p>
+        <p ref={line} className="line-clamp-2">
+          {text}
+        </p>
       )}
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
-        className="min-h-11 text-micro text-ink-muted transition hover:text-ink hover:underline lg:mt-1 lg:min-h-0"
-      >
-        {t(isOpen ? "auditLog.hideChanges" : "auditLog.showChanges")}
-      </button>
+      {(isCut || isOpen) && (
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+          className="min-h-11 text-micro text-ink-muted transition hover:text-ink hover:underline lg:mt-1 lg:min-h-0"
+        >
+          {t(isOpen ? "auditLog.hideChanges" : "auditLog.showChanges")}
+        </button>
+      )}
     </>
   );
 }

@@ -8,6 +8,7 @@
     "save": "Save",
     "undoneWarning": "This action cannot be undone.",
     "none": "None",
+    "chooseName": "Choose a name",
     "close": "Close",
     "loading": "Loading...",
     "tryAgain": "Try again",
@@ -139,11 +140,11 @@
   "admin": {
     "nav": {
       "upload": "Add video",
-      "manageDances": "Manage dances",
-      "manageMoves": "Manage moves",
-      "manageCategories": "Manage categories",
-      "manageUsers": "Manage users",
-      "auditLog": "Audit log"
+      "manageDances": "Dances",
+      "manageMoves": "Moves",
+      "manageCategories": "Categories",
+      "manageUsers": "Users",
+      "auditLog": "Log"
     },
     "waitingForApproval": "waiting for approval",
     "footer": {
@@ -183,7 +184,7 @@
       "date": "Class date",
       "classLevel": "Class level",
       "event": "Event",
-      "moveName": "Name for each new move",
+      "moveName": "Name for each move",
       "moveTime": "Move times like 1:23"
     },
     "moveTimeLabel": "Time of move {{number}}",
@@ -221,13 +222,14 @@
     },
     "mergeModal": {
       "title": "Merge \"{{tag}}\"",
-      "description": "Every \"{{tag}}\" takes the name you choose.",
+      "description": "Everything in \"{{tag}}\" takes the name you choose.",
       "inputLabel_dance": "Merge into this dance",
       "inputLabel_move": "Merge into this move"
     },
     "deleteModal": {
       "title": "Delete \"{{tag}}\"?",
-      "description_dance": "Every video of the dance \"{{tag}}\" is deleted from the library.",
+      "description_danceOne": "1 video of the dance \"{{tag}}\" is deleted from the library.",
+      "description_dance": "{{count}} videos of the dance \"{{tag}}\" are deleted from the library.",
       "description_move": "The move \"{{tag}}\" is removed from the videos it is tagged in. The videos stay.",
       "typeToConfirm": "Type \"{{tag}}\" to confirm",
       "mergeHint": "To keep the videos, merge this dance into another one.",
@@ -345,6 +347,7 @@
     "rowActions": "Actions for {{userName}}"
   },
   "auditLog": {
+    "title": "Audit log",
     "noEntries": "No events yet.",
     "groups": {
       "videos": "Videos",
