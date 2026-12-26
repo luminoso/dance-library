@@ -2,6 +2,7 @@
 # The build and the server need these folders whole. List a folder, never the files in it.
 *
 
+!LICENSE
 !package.json
 !package-lock.json
 !tsconfig.json

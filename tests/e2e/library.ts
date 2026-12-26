@@ -35,6 +35,13 @@ export const signInWithGoogle = async (page: Page, name: string) => (await openG
 
 type State = Awaited<ReturnType<BrowserContext["storageState"]>>;
 const signedIn = new Map<Person, State>();
+/** A browser where somebody chose English, because the tests look for English texts. */
+const choseEnglish: State = {
+  cookies: [],
+  origins: [
+    { origin: "http://localhost:3100", localStorage: [{ name: "language", value: "en-GB" }] },
+  ],
+};
 
 export const test = base.extend<{
   /** A browser of its own for one person, or for a guest, on the library's home page. */
@@ -64,13 +71,13 @@ export const test = base.extend<{
 
     await provide(async (person, options) => {
       if (person !== "guest" && !signedIn.has(person)) {
-        const page = await newPage();
+        const page = await newPage({ storageState: choseEnglish });
         await page.goto("/");
         await signInWithGoogle(page, person);
         await expect(page.getByRole("heading", { name: "Sign in to the library" })).toBeHidden();
         signedIn.set(person, await page.context().storageState({ indexedDB: true }));
       }
-      const storageState = person === "guest" ? undefined : signedIn.get(person);
+      const storageState = person === "guest" ? choseEnglish : signedIn.get(person);
       const page = await newPage({ storageState, ...options });
       await page.goto("/");
       return page;

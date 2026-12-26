@@ -2,6 +2,19 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.1] - 2026-12-26
+
+### Added
+
+- The library has a licence: the GNU Affero General Public License, version 3. If you let others use a version you changed, offer them its source code.
+
+### Changed
+
+- The library opens in Portuguese on a first visit, whatever language the browser prefers. A language you choose is still kept.
+- Google's sign-in window and the YouTube player use the language of the library.
+- Link previews are in Portuguese.
+- Deployers: the billing kill switch now uses version 5 of `functions-framework`. If you use it, run `scripts/billing-kill-switch/setup.sh` again, or the old version keeps running.
+
 ## [0.9.0] - 2026-12-26
 
 ### Added

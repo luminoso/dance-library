@@ -33,7 +33,8 @@ export const watchAccount = (onChange: (account: User | null) => void) =>
 export async function openGoogle(): Promise<User> {
   const provider = new GoogleAuthProvider();
   // Without the chooser a signed-in browser reuses its account, and "Use another account" could not switch.
-  provider.setCustomParameters({ prompt: "select_account" });
+  // Google's own window takes its language from `hl`. Firebase leaves auth.languageCode out of it.
+  provider.setCustomParameters({ prompt: "select_account", hl: document.documentElement.lang });
   return (await signInWithPopup(auth, provider)).user;
 }
 

@@ -27,22 +27,21 @@ test("somebody new waits, checks again, and gets in once an admin approves", asy
   await expect(page.getByRole("link", { name: "Lindy hop: Iniciação, sessão 5" })).toBeVisible();
 });
 
-test("the language is the browser's at first, and then the one that was picked", async ({
-  open,
-}) => {
-  const portuguese = await open("guest", { locale: "pt-PT" });
-  await expect(
-    portuguese.getByRole("heading", { name: "Inicie sessão na biblioteca" }),
-  ).toBeVisible();
-
-  const page = await open("guest");
-  await expect(page.getByRole("heading", { name: "Sign in to the library" })).toBeVisible();
-  await page.getByRole("button", { name: "PT" }).click();
-  await page.reload();
+test("an English browser gets Portuguese until somebody chooses English", async ({ open }) => {
+  const page = await open("guest", { storageState: undefined });
+  const html = page.locator("html");
+  expect(await page.evaluate(() => navigator.language)).toBe("en-GB");
   await expect(page.getByRole("heading", { name: "Inicie sessão na biblioteca" })).toBeVisible();
+  await expect(html).toHaveAttribute("lang", "pt-PT");
   await page.getByRole("link", { name: "Política de privacidade" }).click();
   await expect(page.getByRole("heading", { name: "Política de privacidade" })).toBeVisible();
   await expect(page).toHaveTitle(/^Política de privacidade/);
+
+  await page.getByRole("button", { name: "EN" }).click();
+  await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await expect(html).toHaveAttribute("lang", "en-GB");
 });
 
 test("a first sign-in with a second tab open signs in both", async ({ open, request }) => {
