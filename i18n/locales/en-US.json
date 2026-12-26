@@ -226,7 +226,7 @@
     "deleteModal": {
       "title": "Delete \"{{category}}\"?",
       "description": "Are you sure? This will remove the \"{{category}}\" category from all videos. The videos themselves will not be deleted.",
-      "access": "It is also removed from the access of every user who has it.",
+      "access": "The class level is also removed from the access of every user who has it.",
       "becomesPublicOne": "1 video has no other category. After this, every approved user will see it, and link previews will show its title, description and image to anyone with the link.",
       "becomesPublic": "{{count}} videos have no other category. After this, every approved user will see them, and link previews will show their titles, descriptions and images to anyone with the link.",
       "typeToConfirm": "Type \"{{category}}\" to confirm",
