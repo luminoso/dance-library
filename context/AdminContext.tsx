@@ -15,12 +15,13 @@ interface AdminContextType {
   demoteUser: (userId: string) => Promise<void>;
   updateUserAccess: (userId: string, allowedClasses: string[], hasEventAccess: boolean) => Promise<void>;
   deleteRejectedUsers: () => Promise<void>;
-  renameTag: (tagType: 'dance' | 'move', oldName: string, newName: string) => Promise<void>;
-  mergeTags: (tagType: 'dance' | 'move', sourceName: string, targetName: string) => Promise<void>;
-  deleteTag: (tagType: 'dance' | 'move', name: string) => Promise<void>;
+  renameTag: (tagType: 'dance' | 'move', oldName: string, newName: string, dance?: string) => Promise<void>;
+  mergeTags: (tagType: 'dance' | 'move', sourceName: string, targetName: string, dance?: string) => Promise<void>;
+  deleteTag: (tagType: 'dance' | 'move', name: string, dance?: string) => Promise<void>;
   renameCategory: (categoryType: 'class' | 'event', oldName: string, newName: string) => Promise<void>;
   mergeCategory: (categoryType: 'class' | 'event', sourceName: string, targetName: string) => Promise<void>;
-  deleteCategory: (categoryType: 'class' | 'event', name: string) => Promise<void>;
+  /** Resolves to how many videos the delete would make public when it needs makePublic first, else to 0. */
+  deleteCategory: (categoryType: 'class' | 'event', name: string, makePublic: boolean) => Promise<number>;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -82,6 +83,18 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [t, reload, showToast, showCommandError]);
 
+  const deleteCategory = useCallback(async (categoryType: 'class' | 'event', name: string, makePublic: boolean) => {
+    try {
+      const becomesPublic = await backendService.deleteCategory(categoryType, name, makePublic);
+      if (becomesPublic > 0) return becomesPublic;
+      await Promise.all([reload(), refreshLibrary(), reloadTaxonomy()]);
+      showToast(t('toasts.categories.updated'), 'success');
+    } catch (error) {
+      showCommandError(error, 'toasts.categories.update_failed');
+    }
+    return 0;
+  }, [t, reload, refreshLibrary, reloadTaxonomy, showToast, showCommandError]);
+
   const value = useMemo<AdminContextType>(() => ({
     users,
     isLoading,
@@ -93,19 +106,18 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     updateUserAccess: (userId, allowedClasses, hasEventAccess) =>
       run(() => backendService.updateUserAccess(userId, allowedClasses, hasEventAccess), 'toasts.user.access_updated', 'toasts.user.access_update_failed'),
     deleteRejectedUsers,
-    renameTag: (tagType, oldName, newName) =>
-      run(() => backendService.renameTag(tagType, oldName, newName), 'toasts.tags.updated', 'toasts.tags.update_failed', true),
-    mergeTags: (tagType, sourceName, targetName) =>
-      run(() => backendService.mergeTags(tagType, sourceName, targetName), 'toasts.tags.updated', 'toasts.tags.update_failed', true),
-    deleteTag: (tagType, name) =>
-      run(() => backendService.deleteTag(tagType, name), 'toasts.tags.updated', 'toasts.tags.update_failed', true),
+    renameTag: (tagType, oldName, newName, dance) =>
+      run(() => backendService.renameTag(tagType, oldName, newName, dance), 'toasts.tags.updated', 'toasts.tags.update_failed', true),
+    mergeTags: (tagType, sourceName, targetName, dance) =>
+      run(() => backendService.mergeTags(tagType, sourceName, targetName, dance), 'toasts.tags.updated', 'toasts.tags.update_failed', true),
+    deleteTag: (tagType, name, dance) =>
+      run(() => backendService.deleteTag(tagType, name, dance), 'toasts.tags.updated', 'toasts.tags.update_failed', true),
     renameCategory: (categoryType, oldName, newName) =>
       run(() => backendService.renameCategory(categoryType, oldName, newName), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
     mergeCategory: (categoryType, sourceName, targetName) =>
       run(() => backendService.mergeCategory(categoryType, sourceName, targetName), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
-    deleteCategory: (categoryType, name) =>
-      run(() => backendService.deleteCategory(categoryType, name), 'toasts.categories.updated', 'toasts.categories.update_failed', true),
-  }), [users, isLoading, reload, run, deleteRejectedUsers]);
+    deleteCategory,
+  }), [users, isLoading, reload, run, deleteRejectedUsers, deleteCategory]);
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 };

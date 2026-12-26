@@ -16,6 +16,13 @@ const entry = (overrides: Partial<AuditLogEntry>): AuditLogEntry => ({
     ...overrides
 });
 
+test('a move change names the dance it was limited to', () => {
+    const operands = { tagType: 'move', tagName: 'Copa', affectedCount: 3, affectedUnit: 'moves', dance: 'Salsa' };
+    const translate = (key: string, options?: Record<string, string | number>) =>
+        key === 'auditLog.inDance' ? `in ${options?.dance}` : t(key, options);
+    assert.match(renderAuditEvent(entry({ kind: 'deletedTag', operands }), translate), /^auditLog\.deletedTag\(.*\) in Salsa$/);
+});
+
 test('a legacy row renders its English action unchanged', () => {
     assert.equal(renderAuditEvent(entry({ action: 'Uploaded video for dance: Salsa.' }), t), 'Uploaded video for dance: Salsa.');
 });

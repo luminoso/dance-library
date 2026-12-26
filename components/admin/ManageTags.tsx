@@ -16,6 +16,8 @@ interface ManageTagsProps {
 interface TagItem {
   name: string;
   count: number;
+  /** Set on moves: the same name in two dances is two rows, and a change stays in its dance. */
+  dance?: string;
 }
 
 const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
@@ -26,6 +28,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const [modalState, setModalState] = useState<{
     action: 'rename' | 'merge' | 'delete' | null;
     tag: string | null;
+    dance?: string;
   }>({ action: null, tag: null });
 
   const [textFilter, setTextFilter] = useState('');
@@ -41,40 +44,13 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
     closeModal();
   };
 
-  const uniqueTags = useMemo((): TagItem[] => {
-    if (tagType === 'dance') {
-      return taxonomy.dances;
-    }
+  const uniqueTags: TagItem[] = tagType === 'dance'
+    ? taxonomy.dances
+    : taxonomy.moves.filter(move => !danceFilter || move.dance === danceFilter);
 
-    // Handle moves
-    const relevantMoves = danceFilter
-      ? taxonomy.moves.filter(m => m.dance === danceFilter)
-      : taxonomy.moves;
-
-    // If a dance is selected, the moves are already unique for that dance.
-    if (danceFilter) {
-      return relevantMoves;
-    }
-
-    // If no dance is selected, aggregate move names across all dances.
-    const aggregatedMoves: { [name: string]: number } = {};
-    relevantMoves.forEach(move => {
-      aggregatedMoves[move.name] = (aggregatedMoves[move.name] || 0) + move.count;
-    });
-
-    return Object.entries(aggregatedMoves)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [taxonomy, tagType, danceFilter]);
-
-  const allTagNamesForMerge = useMemo(() => {
-    if (tagType === 'dance') {
-      return taxonomy.dances.map(t => t.name).sort((a, b) => a.localeCompare(b));
-    }
-    // For moves, get a unique set of names across all dances
-    const uniqueMoveNames = Array.from(new Set(taxonomy.moves.map(t => t.name)));
-    return uniqueMoveNames.sort((a, b) => a.localeCompare(b));
-  }, [taxonomy, tagType]);
+  const mergeTargets = (tagType === 'dance' ? taxonomy.dances : taxonomy.moves.filter(move => move.dance === modalState.dance))
+    .map(({ name }) => name)
+    .filter(name => name !== modalState.tag);
 
   const uniqueDanceNamesForFilter = useMemo(() => {
     return Array.from(new Set(taxonomy.moves.map(m => m.dance))).sort();
@@ -83,21 +59,25 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
   const filteredTags = uniqueTags.filter((tag: TagItem) => tag.name.toLowerCase().includes(textFilter.toLowerCase()));
 
   const handleRename = (newName: string) => {
-    if (modalState.tag && newName) runCommand(renameTag(tagType, modalState.tag, newName));
+    if (modalState.tag && newName) runCommand(renameTag(tagType, modalState.tag, newName, modalState.dance));
     else closeModal();
   };
 
   const handleMerge = (targetName: string) => {
-    if (modalState.tag && targetName && modalState.tag !== targetName) runCommand(mergeTags(tagType, modalState.tag, targetName));
+    if (modalState.tag && targetName && modalState.tag !== targetName) runCommand(mergeTags(tagType, modalState.tag, targetName, modalState.dance));
     else closeModal();
   };
 
   const handleDelete = () => {
-    if (modalState.tag) runCommand(deleteTag(tagType, modalState.tag));
+    if (modalState.tag) runCommand(deleteTag(tagType, modalState.tag, modalState.dance));
   };
 
   // Deleting a dance deletes its videos, so one still in use asks for its name to be typed.
   const deletesVideos = tagType === 'dance' && taxonomy.dances.some(d => d.name === modalState.tag && d.count > 0);
+
+  const danceScope = modalState.dance && (
+    <p className="mt-2 text-small text-ink-muted">{t('manageTags.danceScope', { dance: modalState.dance })}</p>
+  );
 
   const title = tagType === 'dance' ? t('manageTags.title_dance') : t('manageTags.title_move');
   const tagTypeName = tagType === 'dance' ? t('manageTags.tagType_dance') : t('manageTags.tagType_move');
@@ -142,18 +122,19 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
         ) : filteredTags.length > 0 ? (
           <div className="transition duration-entrance starting:opacity-0">
             {filteredTags.map(tag => (
-              <div key={tag.name} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
+              <div key={`${tag.name}|${tag.dance ?? ''}`} className="flex items-center justify-between gap-4 border-t border-hairline first:border-t-0 py-2">
                 <div className="flex items-center gap-4 min-w-0">
                   <span className="text-body text-ink truncate">{tag.name}</span>
+                  {tag.dance && <span className="text-small text-ink-muted truncate">{tag.dance}</span>}
                   <span className="text-micro bg-raised text-ink-muted tabular-nums px-3 py-1 rounded-full">
                     {tag.count}
                   </span>
                 </div>
                 <div className="flex items-center md:gap-2">
-                  <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', tag: tag.name })} />
-                  <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', tag: tag.name })} />
+                  <ActionButton icon={<EditIcon />} title={t('common.rename')} onClick={() => setModalState({ action: 'rename', tag: tag.name, dance: tag.dance })} />
+                  <ActionButton icon={<MergeIcon />} title={t('common.merge')} onClick={() => setModalState({ action: 'merge', tag: tag.name, dance: tag.dance })} />
                   <span className="ml-4 flex">
-                    <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', tag: tag.name })} isDestructive />
+                    <ActionButton icon={<DeleteIcon />} title={t('common.delete')} onClick={() => setModalState({ action: 'delete', tag: tag.name, dance: tag.dance })} isDestructive />
                   </span>
                 </div>
               </div>
@@ -173,7 +154,9 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           pending={isPending}
           inputType="text"
           inputLabel={t('manageTags.renameModal.inputLabel', { tagType: tagTypeName })}
-        />
+        >
+          {danceScope}
+        </Modal>
       )}
 
       {modalState.action === 'merge' && (
@@ -185,11 +168,12 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
           pending={isPending}
           inputType="select"
           inputLabel={t('manageTags.mergeModal.inputLabel', { tagType: tagTypeName })}
-          selectOptions={allTagNamesForMerge.filter(t => t !== modalState.tag)}
+          selectOptions={mergeTargets}
         >
           <p className="text-small text-ink-muted mb-4">
             {t('manageTags.mergeModal.description', { tag: modalState.tag })}
           </p>
+          {danceScope}
         </Modal>
       )}
 
@@ -211,6 +195,7 @@ const ManageTags: React.FC<ManageTagsProps> = ({ tagType }) => {
               : t('manageTags.deleteModal.description_move', { tag: modalState.tag })
             }
           </p>
+          {danceScope}
           <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
           {deletesVideos && (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">

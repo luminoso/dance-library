@@ -185,6 +185,7 @@
     "filterPlaceholder": "Filter {{tagType}} tags...",
     "filterByDance": "Filter by dance...",
     "noTags": "No tags match your filter.",
+    "danceScope": "Only the videos of the dance \"{{dance}}\" change.",
     "renameModal": {
       "title": "Rename \"{{tag}}\"",
       "inputLabel": "New {{tagType}} name"
@@ -197,7 +198,7 @@
     "deleteModal": {
       "title": "Delete \"{{tag}}\"?",
       "description_dance": "Are you sure? This will delete every video tagged with the \"{{tag}}\" dance.",
-      "description_move": "Are you sure? This will remove the \"{{tag}}\" move from all videos it's tagged in.",
+      "description_move": "Are you sure? This will remove the \"{{tag}}\" move from the videos it's tagged in.",
       "typeToConfirm": "Type \"{{tag}}\" to confirm",
       "mergeHint": "To keep the videos, merge this dance into another one.",
       "mergeInstead": "Merge instead"
@@ -213,16 +214,24 @@
     "noCategories": "No categories found.",
     "renameModal": {
       "title": "Rename \"{{category}}\"",
-      "inputLabel": "New {{categoryType}} name"
+      "inputLabel": "New {{categoryType}} name",
+      "access": "People allowed this class level keep their access. If another class level already has the new name, the two become one, and people allowed either see the videos of both."
     },
     "mergeModal": {
       "title": "Merge \"{{category}}\"",
       "inputLabel": "Merge into existing {{categoryType}}",
-      "description": "This will reassign all videos from \"{{category}}\" to the selected category. This action cannot be undone."
+      "description": "This will reassign all videos from \"{{category}}\" to the selected category. This action cannot be undone.",
+      "access": "People allowed \"{{category}}\" will also see the videos of the class level you choose, and the other way round."
     },
     "deleteModal": {
       "title": "Delete \"{{category}}\"?",
-      "description": "Are you sure? This will remove the \"{{category}}\" category from all videos. The videos themselves will not be deleted."
+      "description": "Are you sure? This will remove the \"{{category}}\" category from all videos. The videos themselves will not be deleted.",
+      "access": "It is also removed from the access of every user who has it.",
+      "becomesPublicOne": "1 video has no other category. After this, every approved user will see it, and link previews will show its title, description and image to anyone with the link.",
+      "becomesPublic": "{{count}} videos have no other category. After this, every approved user will see them, and link previews will show their titles, descriptions and images to anyone with the link.",
+      "typeToConfirm": "Type \"{{category}}\" to confirm",
+      "mergeHint": "To keep access restricted, merge this {{categoryType}} into another one.",
+      "mergeInstead": "Merge instead"
     }
   },
   "manageUsers": {
@@ -367,6 +376,7 @@
     "updatedUserAccess": "Updated access for '{{userName}}'. Class levels: {{allowedClasses}}. Event access: {{hasEventAccess}}.",
     "deletedRejectedUsers": "Deleted {{count}} rejected user accounts.",
     "newUser": "New user '{{userName}}' ({{email}}) registered and is pending approval.",
+    "inDance": "Dance: {{dance}}.",
     "loggedOut": "User '{{userName}}' logged out.",
     "tagTypes": {
       "dance": "dance",

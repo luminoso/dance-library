@@ -9,7 +9,7 @@ const ADMIN_LIST_LIMIT = 200;
 const AUDIT_LOG_LIMIT = 1000;
 
 export class ApiError extends Error {
-    constructor(message: string, readonly status: number) {
+    constructor(message: string, readonly status: number, readonly body: { becomesPublic?: number }) {
         super(message);
         this.name = 'ApiError';
     }
@@ -35,7 +35,7 @@ class APIBackendService {
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            throw new ApiError(errorData.message || `API Error: ${response.statusText}`, response.status);
+            throw new ApiError(errorData.message || `API Error: ${response.statusText}`, response.status, errorData);
         }
 
         return response.json();
@@ -119,22 +119,24 @@ class APIBackendService {
         });
     }
 
-    async renameTag(tagType: 'dance' | 'move', oldName: string, newName: string): Promise<void> {
+    /** A move changes in every dance unless one is given; the same goes for merging and deleting it. */
+    async renameTag(tagType: 'dance' | 'move', oldName: string, newName: string, dance?: string): Promise<void> {
         await this._fetch<unknown>('/manage/tags/rename', {
             method: 'PUT',
-            body: JSON.stringify({ tagType, oldName, newName })
+            body: JSON.stringify({ tagType, oldName, newName, dance })
         });
     }
 
-    async mergeTags(tagType: 'dance' | 'move', sourceName: string, targetName: string): Promise<void> {
+    async mergeTags(tagType: 'dance' | 'move', sourceName: string, targetName: string, dance?: string): Promise<void> {
         await this._fetch<unknown>('/manage/tags/merge', {
             method: 'POST',
-            body: JSON.stringify({ tagType, sourceName, targetName })
+            body: JSON.stringify({ tagType, sourceName, targetName, dance })
         });
     }
 
-    async deleteTag(tagType: 'dance' | 'move', name: string): Promise<void> {
-        await this._fetch<unknown>(`/manage/tags/${tagType}/${encodeURIComponent(name)}`, {
+    async deleteTag(tagType: 'dance' | 'move', name: string, dance?: string): Promise<void> {
+        const scope = dance === undefined ? '' : `?dance=${encodeURIComponent(dance)}`;
+        await this._fetch<unknown>(`/manage/tags/${tagType}/${encodeURIComponent(name)}${scope}`, {
             method: 'DELETE'
         });
     }
@@ -153,10 +155,17 @@ class APIBackendService {
         });
     }
 
-    async deleteCategory(categoryType: 'class' | 'event', name: string): Promise<void> {
-        await this._fetch<unknown>(`/manage/categories/${categoryType}/${encodeURIComponent(name)}`, {
-            method: 'DELETE'
-        });
+    /** Resolves to 0 when deleted, or to the number of videos it would make public when that still needs makePublic. */
+    async deleteCategory(categoryType: 'class' | 'event', name: string, makePublic: boolean): Promise<number> {
+        try {
+            await this._fetch<unknown>(`/manage/categories/${categoryType}/${encodeURIComponent(name)}${makePublic ? '?makePublic=true' : ''}`, {
+                method: 'DELETE'
+            });
+            return 0;
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 409 && error.body.becomesPublic) return error.body.becomesPublic;
+            throw error;
+        }
     }
 
     async approveUser(userId: string): Promise<void> {

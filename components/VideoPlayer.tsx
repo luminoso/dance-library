@@ -285,7 +285,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ videoId }) => {
   const name = video.title || video.danceName;
   const context = [
     video.title ? video.danceName : '',
-    video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : video.event ? `${t('videoPlayer.event')}: ${video.event}` : '',
+    video.classLevel ? `${t('videoPlayer.classLevel')}: ${video.classLevel}` : '',
+    video.event ? `${t('videoPlayer.event')}: ${video.event}` : '',
   ].filter(Boolean).join(' · ');
 
   const handleDeleteConfirm = async () => {

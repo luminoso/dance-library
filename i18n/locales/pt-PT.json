@@ -185,6 +185,7 @@
     "filterPlaceholder": "Filtrar tags de {{tagType}}...",
     "filterByDance": "Filtrar por dança...",
     "noTags": "Nenhuma tag corresponde ao seu filtro.",
+    "danceScope": "Só mudam os vídeos da dança \"{{dance}}\".",
     "renameModal": {
       "title": "Renomear \"{{tag}}\"",
       "inputLabel": "Novo nome de {{tagType}}"
@@ -197,7 +198,7 @@
     "deleteModal": {
       "title": "Apagar \"{{tag}}\"?",
       "description_dance": "Tem a certeza? Isto irá apagar todos os vídeos marcados com a dança \"{{tag}}\".",
-      "description_move": "Tem a certeza? Isto irá remover o movimento \"{{tag}}\" de todos os vídeos onde está marcado.",
+      "description_move": "Tem a certeza? Isto irá remover o movimento \"{{tag}}\" dos vídeos onde está marcado.",
       "typeToConfirm": "Escreva \"{{tag}}\" para confirmar",
       "mergeHint": "Para manter os vídeos, junte esta dança a outra.",
       "mergeInstead": "Juntar em vez de apagar"
@@ -213,16 +214,24 @@
     "noCategories": "Nenhuma categoria encontrada.",
     "renameModal": {
       "title": "Renomear \"{{category}}\"",
-      "inputLabel": "Novo nome de {{categoryType}}"
+      "inputLabel": "Novo nome de {{categoryType}}",
+      "access": "Quem tem acesso a este nível mantém o acesso. Se já existir um nível com o novo nome, os dois passam a ser um só, e quem tem acesso a um deles vê os vídeos de ambos."
     },
     "mergeModal": {
       "title": "Juntar \"{{category}}\"",
       "inputLabel": "Juntar em {{categoryType}} existente",
-      "description": "Isto irá reatribuir todos os vídeos de \"{{category}}\" para a categoria selecionada. Esta ação não pode ser desfeita."
+      "description": "Isto irá reatribuir todos os vídeos de \"{{category}}\" para a categoria selecionada. Esta ação não pode ser desfeita.",
+      "access": "Quem tem acesso a \"{{category}}\" passa a ver também os vídeos do nível que escolher, e vice-versa."
     },
     "deleteModal": {
       "title": "Apagar \"{{category}}\"?",
-      "description": "Tem a certeza? Isto irá remover a categoria \"{{category}}\" de todos os vídeos. Os vídeos em si não serão apagados."
+      "description": "Tem a certeza? Isto irá remover a categoria \"{{category}}\" de todos os vídeos. Os vídeos em si não serão apagados.",
+      "access": "O nível também é retirado do acesso de todos os utilizadores que o têm.",
+      "becomesPublicOne": "1 vídeo não tem outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-lo, e as pré-visualizações de links mostram o título, a descrição e a imagem a qualquer pessoa com o link.",
+      "becomesPublic": "{{count}} vídeos não têm outra categoria. Depois disto, todos os utilizadores aprovados passam a vê-los, e as pré-visualizações de links mostram os títulos, as descrições e as imagens a qualquer pessoa com o link.",
+      "typeToConfirm": "Escreva \"{{category}}\" para confirmar",
+      "mergeHint": "Para manter o acesso restrito, junte este {{categoryType}} a outro.",
+      "mergeInstead": "Juntar em vez de apagar"
     }
   },
   "manageUsers": {
@@ -367,6 +376,7 @@
     "updatedUserAccess": "Atualizou o acesso de '{{userName}}'. Níveis de aula: {{allowedClasses}}. Acesso a eventos: {{hasEventAccess}}.",
     "deletedRejectedUsers": "Apagou {{count}} contas de utilizador rejeitadas.",
     "newUser": "Novo utilizador '{{userName}}' ({{email}}) registado e a aguardar aprovação.",
+    "inDance": "Dança: {{dance}}.",
     "loggedOut": "O utilizador '{{userName}}' terminou sessão.",
     "tagTypes": {
       "dance": "dança",

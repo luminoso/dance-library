@@ -68,8 +68,9 @@ export function renderAuditEvent(entry: AuditLogEntry, t: Translate): string {
     }
 
     const key = `auditLog.${entry.kind}`;
-    const text = t(key, params);
+    let text = t(key, params);
     if (text === key) return `${entry.kind} ${JSON.stringify(operands)}`;
+    if (operands.dance) text += ` ${t('auditLog.inDance', { dance: params.dance })}`;
 
     const changes = renderAuditChanges(entry, t);
     if (changes.length === 0) return text;

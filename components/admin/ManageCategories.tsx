@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import Modal from '../common/Modal';
 import ActionButton from '../common/ActionButton';
+import Button from '../common/Button';
 import TabButton from '../common/TabButton';
 import EditIcon from '../icons/EditIcon';
 import DeleteIcon from '../icons/DeleteIcon';
@@ -19,6 +20,8 @@ const ManageCategories: React.FC = () => {
   const [modalState, setModalState] = useState<{
     action: 'rename' | 'merge' | 'delete' | null;
     category: string | null;
+    /** How many videos a delete would make public, once the server has refused it for that. */
+    becomesPublic?: number;
   }>({ action: null, category: null });
 
   const [textFilter, setTextFilter] = useState('');
@@ -50,8 +53,14 @@ const ManageCategories: React.FC = () => {
     else closeModal();
   };
 
-  const handleDelete = () => {
-    if (modalState.category) runCommand(deleteCategory(activeTab, modalState.category));
+  const handleDelete = async () => {
+    const { category, becomesPublic: confirmed } = modalState;
+    if (!category) return;
+    setIsPending(true);
+    const becomesPublic = await deleteCategory(activeTab, category, confirmed !== undefined);
+    setIsPending(false);
+    if (becomesPublic > 0) setModalState(current => (current.category === category ? { ...current, becomesPublic } : current));
+    else closeModal();
   };
 
   const categoryTypeName = activeTab === 'class' ? t('manageCategories.categoryType_class') : t('manageCategories.categoryType_event');
@@ -119,7 +128,11 @@ const ManageCategories: React.FC = () => {
           pending={isPending}
           inputType="text"
           inputLabel={t('manageCategories.renameModal.inputLabel', { categoryType: categoryTypeName })}
-        />
+        >
+          {activeTab === 'class' && (
+            <p className="text-small text-ink-muted mb-4">{t('manageCategories.renameModal.access')}</p>
+          )}
+        </Modal>
       )}
 
       {modalState.action === 'merge' && (
@@ -136,6 +149,9 @@ const ManageCategories: React.FC = () => {
           <p className="text-small text-ink-muted mb-4">
             {t('manageCategories.mergeModal.description', { category: modalState.category })}
           </p>
+          {activeTab === 'class' && (
+            <p className="text-small text-ink mb-4">{t('manageCategories.mergeModal.access', { category: modalState.category })}</p>
+          )}
         </Modal>
       )}
 
@@ -147,11 +163,28 @@ const ManageCategories: React.FC = () => {
           confirmLabel={t('common.delete')}
           isDestructive
           pending={isPending}
+          inputType={modalState.becomesPublic ? 'text' : undefined}
+          inputLabel={t('manageCategories.deleteModal.typeToConfirm', { category: modalState.category ?? '' })}
+          requiredInput={modalState.becomesPublic ? modalState.category ?? '' : undefined}
         >
           <p className="text-body text-ink-muted">
             {t('manageCategories.deleteModal.description', { category: modalState.category })}
+            {activeTab === 'class' && ` ${t('manageCategories.deleteModal.access')}`}
           </p>
+          {modalState.becomesPublic && (
+            <p role="alert" className="mt-2 text-body text-ink">
+              {t(`manageCategories.deleteModal.${modalState.becomesPublic === 1 ? 'becomesPublicOne' : 'becomesPublic'}`, { count: modalState.becomesPublic })}
+            </p>
+          )}
           <p className="mt-2 text-body font-semibold text-error">{t('common.undoneWarning')}</p>
+          {modalState.becomesPublic && categoriesWithCounts.length > 1 && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-small text-ink-muted">{t('manageCategories.deleteModal.mergeHint', { categoryType: categoryTypeName })}</p>
+              <Button variant="secondary" size="sm" className="min-h-11 md:min-h-0" icon={<MergeIcon />} onClick={() => setModalState({ action: 'merge', category: modalState.category })}>
+                {t('manageCategories.deleteModal.mergeInstead')}
+              </Button>
+            </div>
+          )}
         </Modal>
       )}
     </div>

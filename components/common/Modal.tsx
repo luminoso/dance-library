@@ -103,7 +103,7 @@ const Modal: React.FC<ModalProps> = ({
             className="min-h-11 md:min-h-0"
             onClick={handleConfirm}
             pending={pending}
-            disabled={requiredInput !== undefined && inputValue.trim() !== requiredInput}
+            disabled={(requiredInput !== undefined && inputValue.trim() !== requiredInput) || (inputType === 'select' && !inputValue)}
           >
             {finalConfirmLabel}
           </Button>
