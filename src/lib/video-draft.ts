@@ -56,8 +56,11 @@ export const isYoutubeVideoId = (id: string): boolean => /^[\w-]{11}$/.test(id);
 const resolveTag = (selected: string, newName: string): string =>
   selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
 
+// Not crypto.randomUUID(), which a site without HTTPS does not have.
+let lastNewMove = 0;
+
 export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
-  id: crypto.randomUUID(),
+  id: `new-${++lastNewMove}`,
   selectedMove: "",
   newMoveName: "",
   timestamp,
@@ -114,7 +117,7 @@ export const videoFromDraft = (
   event: resolveTag(draft.selectedEvent, draft.newEvent) || undefined,
 });
 
-/** Whether anything was typed or chosen. The ids of the moves are random, so they do not count. */
+/** Whether anything was typed or chosen. New moves get other ids each time, so those do not count. */
 export const isDraftChanged = (draft: VideoDraft, initial: VideoDraft): boolean => {
   const text = (from: VideoDraft) =>
     JSON.stringify(from, (key, value: unknown) => (key === "id" ? undefined : value));
