@@ -1,8 +1,7 @@
 import type { Language } from "./language";
+import type { PageText } from "./page";
 
-export type LegalText = { title: string; sections: { heading: string; body: string }[] };
-
-export const privacy: Record<Language, LegalText> = {
+export const privacy: Record<Language, PageText> = {
   "en-GB": {
     title: "Privacy policy",
     sections: [
@@ -63,7 +62,7 @@ export const privacy: Record<Language, LegalText> = {
   },
 };
 
-export const terms: Record<Language, LegalText> = {
+export const terms: Record<Language, PageText> = {
   "en-GB": {
     title: "Terms of service",
     sections: [
