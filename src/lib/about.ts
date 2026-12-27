@@ -55,7 +55,7 @@ export const about: Record<Language, PageText> = {
       },
       {
         heading: "Eventos e aulas",
-        body: "A biblioteca abre nos eventos, ano a ano, com os mais recentes primeiro. Escolha um evento para ver os seus vídeos. As aulas têm um separador próprio.",
+        body: "A biblioteca abre nos eventos, ano a ano, com os mais recentes primeiro. Escolha um evento para ver os vídeos desse evento. As aulas têm um separador próprio.",
       },
       {
         heading: "Encontrar um movimento",
