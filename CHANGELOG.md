@@ -2,6 +2,20 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-27
+
+Deployers: read the new text of the privacy policy at `/privacy` before you update. From this version on the library counts how people use it, and the policy says so. If the text does not fit your school, change it in `src/lib/legal.ts` first.
+
+### Added
+
+- Admins have a Statistics page. It shows the views, the visits and the active people of the last 30 days, the last 12 months or all time, with a chart of the views and lists of the most viewed videos and events. A second list has the most active people, with their views, visits and last visit since counting began.
+- A view counts once somebody has played a video for 10 seconds, and a visit once a day. Admins are not counted. The library does not store which videos a person watched.
+
+### Changed
+
+- The privacy policy says what is counted, what admins see of it, what stays in the browser, and that the service that runs the server may log requests.
+- Deployers: the counts are in a new Firestore collection, `daily_stats`, and in the fields `view_count`, `visit_count` and `last_visit_day` on `users`. They need no index, no new rule and no setting, and 0.11.0 ignores them. Counting starts with this version, so the page is empty at first.
+
 ## [0.11.0] - 2026-12-27
 
 ### Added
