@@ -13,6 +13,6 @@ This gives up three things on purpose:
 - One view for each person, video and day is best effort. The browser remembers the videos it has counted that day, and so does the server, in memory and only for that day (one instance, ADR-0002). After a restart of the server, a second device counts again. Visits do not have this gap, because the last day is stored.
 - A deleted video stays in the totals and is on no list.
 
-Counters can still point at somebody when there are few people. On a day with one visitor, whoever opens the raw database can put that day's videos beside the one person whose last visit it was. The API and the page therefore give views by video for 30 days at the least, never for a day. In a period with a single active person even that says what they watched.
+Counters can still point at somebody when there are few people. On a day with one visitor, whoever opens the raw database can put that day's videos beside the one person whose last visit it was. The API and the page therefore give views by video for 30 days at the least, never for a day. In a period with a single active person even that says what they watched. Firestore's own data access logs and point-in-time recovery, both off unless somebody turns them on, record the writes themselves and would give the history away.
 
-The statistics read a document for each day of the period and one for each user, about 400 reads for a year at a small school. Opening a video already costs a request, so a view adds two writes. All of it fits the free tier.
+The statistics read a document for each day of the period and one for each user, about 400 reads for a year at a small school. A view costs two writes, and so does the first visit of a person in a day. All of it fits the free tier.
