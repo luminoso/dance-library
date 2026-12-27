@@ -82,6 +82,7 @@ test("the period is in the address, and the numbers open with the keyboard", asy
   await page.getByRole("link", { name: /^Admin/ }).click();
   await page.getByRole("link", { name: "Statistics" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Statistics" })).toBeVisible();
+  await expect(page.getByText(/Counting since \d+ \w+ \d{4}\./)).toBeVisible();
   const periods = page.getByRole("navigation", { name: "Period" });
   await expect(periods.locator("[aria-current]")).toHaveText("30 days");
   const people = page.getByRole("table").last();

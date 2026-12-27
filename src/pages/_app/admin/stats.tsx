@@ -21,8 +21,11 @@ export const Route = createFileRoute("/_app/admin/stats")({
 const LINK_CLASS =
   "wrap-anywhere text-ink underline decoration-hairline underline-offset-4 transition hover:decoration-ink";
 
+const longDay = (date: string, language: string) =>
+  formatDay(date, language, { day: "numeric", month: "long", year: "numeric" });
+
 function Statistics() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   useTitle(t("stats.title"));
   const { period = "30d" } = Route.useSearch();
   const { data, error, refetch, isFetching, isPlaceholderData } = useQuery({
@@ -34,7 +37,13 @@ function Statistics() {
     <div className="space-y-8">
       <Panel aria-busy={isFetching}>
         <h1 className="mb-2 text-display">{t("stats.title")}</h1>
-        <p className="mb-6 max-w-prose text-small text-ink-muted">{t("stats.about")}</p>
+        <p className="mb-6 max-w-prose text-small text-ink-muted">
+          {t("stats.about")}
+          {data?.since &&
+            ` ${t("stats.since", {
+              date: longDay(data.since, language),
+            })}`}
+        </p>
         {data && !data.since ? (
           <>
             <h2 className="text-h2 text-ink">{t("stats.empty")}</h2>
@@ -185,7 +194,7 @@ function People({ people, since }: { people: StatsResponse["people"]; since: str
       <h2 className="text-h2 text-ink">{t("stats.topPeople")}</h2>
       <p className="mt-2 mb-4 max-w-prose text-small text-ink-muted">
         {t("stats.peopleNote", {
-          date: formatDay(since, language, { day: "numeric", month: "long", year: "numeric" }),
+          date: longDay(since, language),
         })}
       </p>
       {people.length === 0 ? (
