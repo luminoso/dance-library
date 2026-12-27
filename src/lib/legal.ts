@@ -11,19 +11,23 @@ export const privacy: Record<Language, PageText> = {
       },
       {
         heading: "What the library keeps",
-        body: "Besides your name and email address, the library keeps whether your account is approved, whether you are an admin, and which class levels you may see. A log records new accounts, approved users signing out, and what admins change, with the name of the person. Admins can see all of this. An older account may still have a stored setting for access to events, which the library no longer uses.",
+        body: "Besides your name and email address, the library keeps whether your account is approved, whether you are an admin, and which class levels you may see. It also keeps your number of views, your number of visits and the date of your last visit. A log records new accounts, approved users signing out, and what admins change, with the name of the person. Admins can see all of this. An older account may still have a stored setting for access to events, which the library no longer uses.",
       },
       {
         heading: "Where the data is",
-        body: "The data is stored with Google, in the Firebase project of whoever runs this library. It is used to give you access to the videos. It is not sold or passed on to anyone else.",
+        body: "The data is stored with Google, in the Firebase project of whoever runs this library. It is used to give you access to the videos and to show admins how much the library is used. It is not sold or passed on to anyone else. As with other websites, the service that runs the server may keep a log of requests for some time: the address asked for, which can be that of a video, the time and an IP address, but not your name.",
       },
       {
         heading: "YouTube",
         body: "The videos and their pictures come from YouTube. Your browser loads them from YouTube when you open the library, so Google receives your IP address and may store cookies in your browser. Google's own privacy policy applies to that.",
       },
       {
-        heading: "No tracking",
-        body: "The library itself has no advertising, no analytics and no tracking. In your browser it keeps your sign-in and the language you chose.",
+        heading: "Usage statistics",
+        body: "The library counts how many visits it gets and how often each video is viewed. About you it stores three things: your number of views, your number of visits and the date of your last visit. Admins can see them next to your name. The library does not store which videos you viewed. So as not to count the same view twice, the server holds a list of what you viewed that day in its memory. That list is never saved, and it starts again each day. Admins are not counted.",
+      },
+      {
+        heading: "In your browser",
+        body: "Your browser keeps your sign-in, the language you chose and which of your views were already counted that day, so a reload does not count them again. The library itself has no advertising and uses no outside analytics service.",
       },
       {
         heading: "Contact",
@@ -40,19 +44,23 @@ export const privacy: Record<Language, PageText> = {
       },
       {
         heading: "O que a biblioteca guarda",
-        body: "Além do nome e do endereço de email, a biblioteca guarda se a sua conta está aprovada, se é admin e que níveis de aula pode ver. Um registo guarda as contas novas, as saídas dos utilizadores aprovados e o que os admins alteram, com o nome da pessoa. Os admins podem ver tudo isto. Uma conta mais antiga pode ainda ter guardada uma opção de acesso a eventos, que a biblioteca já não usa.",
+        body: "Além do nome e do endereço de email, a biblioteca guarda se a sua conta está aprovada, se é admin e que níveis de aula pode ver. Guarda também o seu número de visualizações, o seu número de visitas e a data da sua última visita. Um registo guarda as contas novas, as saídas dos utilizadores aprovados e o que os admins alteram, com o nome da pessoa. Os admins podem ver tudo isto. Uma conta mais antiga pode ainda ter guardada uma opção de acesso a eventos, que a biblioteca já não usa.",
       },
       {
         heading: "Onde estão os dados",
-        body: "Os dados estão guardados na Google, no projeto Firebase de quem gere esta biblioteca. Servem para lhe dar acesso aos vídeos. Não são vendidos nem passados a mais ninguém.",
+        body: "Os dados estão guardados na Google, no projeto Firebase de quem gere esta biblioteca. Servem para lhe dar acesso aos vídeos e para mostrar aos admins quanto se usa a biblioteca. Não são vendidos nem passados a mais ninguém. Tal como noutros sites, o serviço onde o servidor corre pode manter durante algum tempo um registo de pedidos: o endereço pedido, que pode ser o de um vídeo, a hora e um endereço IP, mas não o seu nome.",
       },
       {
         heading: "YouTube",
         body: "Os vídeos e as suas imagens vêm do YouTube. O seu browser carrega-os do YouTube quando abre a biblioteca, por isso a Google recebe o seu endereço IP e pode guardar cookies no seu browser. A isso aplica-se a política de privacidade da própria Google.",
       },
       {
-        heading: "Sem rastreio",
-        body: "A biblioteca em si não tem publicidade, estatísticas de utilização nem rastreio. No seu browser guarda a sua sessão e a língua que escolheu.",
+        heading: "Estatísticas de utilização",
+        body: "A biblioteca conta quantas visitas recebe e quantas vezes cada vídeo é visto. Sobre si guarda três dados: o seu número de visualizações, o seu número de visitas e a data da sua última visita. Os admins podem vê-los junto ao seu nome. A biblioteca não guarda quais os vídeos que viu. Para não contar duas vezes a mesma visualização, o servidor tem em memória uma lista do que viu nesse dia. Essa lista nunca é gravada e recomeça todos os dias. Os admins não são contados.",
+      },
+      {
+        heading: "No seu browser",
+        body: "O seu browser guarda a sua sessão, a língua que escolheu e quais das suas visualizações já foram contadas nesse dia, para que recarregar a página não as conte de novo. A biblioteca em si não tem publicidade nem usa serviços externos de estatísticas.",
       },
       {
         heading: "Contacto",
