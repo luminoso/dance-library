@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import {
+  ChartColumn,
   ClipboardList,
   Folder,
   Footprints,
@@ -23,11 +24,12 @@ const VIEWS = [
   { to: "/admin/manage-moves", label: "manageMoves", Icon: Footprints },
   { to: "/admin/manage-categories", label: "manageCategories", Icon: Folder },
   { to: "/admin/manage-users", label: "manageUsers", Icon: UserRoundCheck },
+  { to: "/admin/stats", label: "stats", Icon: ChartColumn },
   { to: "/admin/audit-log", label: "auditLog", Icon: ClipboardList },
 ] as const satisfies { to: string; label: string; Icon: LucideIcon }[];
 
-/** The two tables take the full column; forms and lists stop at a readable width. */
-const WIDE_VIEWS = ["/admin/manage-users", "/admin/audit-log"];
+/** Tables and the statistics take the full column; forms and lists stop at a readable width. */
+const WIDE_VIEWS = ["/admin/manage-users", "/admin/stats", "/admin/audit-log"];
 
 function Admin() {
   const { t } = useI18n();

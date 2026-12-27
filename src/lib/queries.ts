@@ -1,10 +1,18 @@
-import { queryOptions, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import type {
   AuditEvent,
   CategoryType,
   EventsResponse,
   Facets,
   Page,
+  StatsPeriod,
+  StatsResponse,
   TagType,
   User,
   Video,
@@ -60,6 +68,13 @@ export const auditQuery = queryOptions({
   queryKey: ["audit"],
   queryFn: ({ signal }) => api<Page<AuditEvent>>("/audit?page=1&perPage=1000", { signal }),
 });
+
+export const statsQuery = (period: StatsPeriod) =>
+  queryOptions({
+    queryKey: ["stats", period],
+    queryFn: ({ signal }) => api<StatsResponse>(`/stats${stringifySearch({ period })}`, { signal }),
+    placeholderData: keepPreviousData,
+  });
 
 /**
  * One write to the library. A renamed dance changes videos, filters and the audit log, and a deleted

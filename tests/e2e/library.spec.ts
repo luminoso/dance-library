@@ -150,7 +150,7 @@ test("on a phone everything fits, and the player stays in sight above the moves"
   await expect(account.getByText("ana@example.com")).toBeVisible();
   await expect(account.getByRole("button", { name: "Sign out" })).toBeVisible();
 
-  for (const path of ["upload", "manage-moves", "manage-users", "audit-log"]) {
+  for (const path of ["upload", "manage-moves", "manage-users", "stats", "audit-log"]) {
     await page.goto(`/admin/${path}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Loading...")).toHaveCount(0);
