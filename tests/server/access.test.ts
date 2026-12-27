@@ -7,6 +7,7 @@ const approved = [
   ["GET", "/api/videos/taxonomy"],
   ["GET", "/api/videos/v1"],
   ["GET", "/api/events"],
+  ["POST", "/api/videos/view"],
 ] as const;
 const admins = [
   ["POST", "/api/videos"],
@@ -26,6 +27,7 @@ const admins = [
   ["POST", "/api/manage/categories/merge"],
   ["DELETE", "/api/manage/categories/class/Beginner"],
   ["GET", "/api/audit"],
+  ["GET", "/api/stats"],
 ] as const;
 
 test("every route turns away people who are signed out, not approved or not an admin", async () => {

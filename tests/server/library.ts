@@ -34,7 +34,7 @@ type Options = {
   env?: Record<string, string>;
   /** Stands in front of the database, to make parts of it fail. */
   broken?: (db: Firestore) => Firestore;
-} & Partial<Pick<Parameters<typeof createApp>[0], "verifyToken" | "readTitle" | "dist">>;
+} & Partial<Pick<Parameters<typeof createApp>[0], "verifyToken" | "readTitle" | "dist" | "now">>;
 
 export type Library = ReturnType<typeof openLibrary>;
 

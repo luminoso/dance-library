@@ -110,6 +110,13 @@ export type VideoInput = {
   updatedAt?: string;
 };
 
+/** Body of `POST /api/videos/view`. */
+export type ViewInput = { videoId: string };
+
+/** Of `GET /api/stats`: 30 days one by one, or months. None is shorter, see docs/adr/0009. */
+export const STATS_PERIODS = ["30d", "12m", "all"] as const;
+export type StatsPeriod = (typeof STATS_PERIODS)[number];
+
 export type AccessInput = { allowedClasses: string[] };
 
 /** `dance` limits a move to the videos of one dance and is ignored for a dance. */
@@ -140,6 +147,34 @@ export type UpdatedUserResponse = { updatedUser: User };
 export type AffectedResponse = { affectedCount: number };
 export type DeletedResponse = { deletedCount: number };
 export type SuccessResponse = { success: true };
+
+export type StatsBucket = {
+  /** `YYYY-MM-DD` for a day, `YYYY-MM` for a month. */
+  start: string;
+  views: number;
+  visits: number;
+};
+export type StatsPerson = {
+  id: string;
+  name: string;
+  views: number;
+  visits: number;
+  /** `YYYY-MM-DD`. */
+  lastVisit: string;
+};
+/** Admins are in none of it. A view and a visit are those of CONTEXT.md. */
+export type StatsResponse = {
+  /** The first day with anything counted, `YYYY-MM-DD`. Missing before that. */
+  since?: string;
+  totals: { views: number; visits: number; activePeople: number };
+  /** Oldest first, also those with nothing. */
+  buckets: StatsBucket[];
+  /** The most viewed that still exist, by the event they have now. */
+  videos: (Count & { id: string })[];
+  events: Count[];
+  /** Since the beginning, whatever the period: nothing is stored of a person by day. */
+  people: StatsPerson[];
+};
 
 export const ERROR_CODES = [
   "signed_out",

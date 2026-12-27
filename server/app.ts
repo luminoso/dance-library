@@ -9,6 +9,7 @@ import type { Settings } from "./env.ts";
 import { answerError } from "./http.ts";
 import { manageRoutes } from "./manage.ts";
 import { pageRoutes } from "./pages.ts";
+import { statistics } from "./stats.ts";
 import { userRoutes } from "./users.ts";
 import { eventRoutes, videoRoutes, videoStore, type ReadTitle } from "./videos.ts";
 
@@ -19,9 +20,11 @@ type Deps = {
   readTitle: ReadTitle;
   /** The folder of the built website. */
   dist: string;
+  /** The clock of the statistics. */
+  now?: () => number;
 };
 
-export function createApp({ settings, db, verifyToken, readTitle, dist }: Deps) {
+export function createApp({ settings, db, verifyToken, readTitle, dist, now }: Deps) {
   const app = new Hono();
   const { firebase, authEmulator } = settings.app;
 
@@ -91,6 +94,7 @@ export function createApp({ settings, db, verifyToken, readTitle, dist }: Deps) 
   const log = auditLog(db);
   const store = videoStore(db);
   const guard = guards(db, verifyToken);
+  const { recordVisit, viewRoutes, statsRoutes } = statistics(db, store, now);
   app.route("/api/auth", sessionRoutes(db, guard, log, settings.adminEmail));
 
   // Only the routes above are open to people who are not approved.
@@ -100,15 +104,21 @@ export function createApp({ settings, db, verifyToken, readTitle, dist }: Deps) 
     "/api/users/*",
     "/api/manage/*",
     "/api/audit/*",
+    "/api/stats/*",
   ]) {
     app.use(path, guard.verified, guard.known, guard.approved);
   }
-  for (const path of ["/api/users/*", "/api/manage/*", "/api/audit/*"]) app.use(path, admin);
+  for (const path of ["/api/users/*", "/api/manage/*", "/api/audit/*", "/api/stats/*"]) {
+    app.use(path, admin);
+  }
+  for (const path of ["/api/videos/*", "/api/events/*"]) app.use(path, recordVisit);
+  app.route("/api/videos/view", viewRoutes);
   app.route("/api/videos", videoRoutes(db, store, readTitle, log));
   app.route("/api/events", eventRoutes(store));
   app.route("/api/users", userRoutes(db, log));
   app.route("/api/manage", manageRoutes(db, store, log));
   app.route("/api/audit", auditRoutes(db));
+  app.route("/api/stats", statsRoutes);
   app.all("/api/*", (c) => c.notFound());
 
   app.route("/", pageRoutes(dist, settings, store));
