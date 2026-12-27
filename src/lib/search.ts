@@ -1,4 +1,10 @@
-import { VIDEO_SORTS, type VideoQuery, type VideoSort } from "../../shared/types.ts";
+import {
+  STATS_PERIODS,
+  VIDEO_SORTS,
+  type StatsPeriod,
+  type VideoQuery,
+  type VideoSort,
+} from "../../shared/types.ts";
 
 /** What the address of the library can hold. A value left out is the default. */
 export type LibrarySearch = {
@@ -52,6 +58,12 @@ export function librarySearch(raw: Record<string, unknown>): LibrarySearch {
 /** `t` is the second the video opens at. */
 export const videoSearch = (raw: Record<string, unknown>): { t?: number } =>
   compact({ t: wholeNumber(raw.t) || undefined });
+
+/** The period of the statistics. Left out means 30 days. */
+export const statsSearch = (raw: Record<string, unknown>): { period?: StatsPeriod } => {
+  const period = STATS_PERIODS.find((name) => name === raw.period);
+  return compact({ period: period === "30d" ? undefined : period });
+};
 
 /** Whether a filter narrows the library. The order and the page do not. */
 export const isFiltered = ({ q, dance, move, category }: LibrarySearch): boolean =>

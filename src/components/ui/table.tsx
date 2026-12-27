@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Bar } from "./panel";
 
 export const CELL_CLASS = "px-4 py-2";
+/** For tables of names and numbers, which on a phone need the room for the names. */
+export const COMPACT_CELL_CLASS = `${CELL_CLASS} max-md:px-2`;
 export const TH_CLASS = "text-left text-micro font-medium text-ink-muted";
 export const ROW_CLASS = "border-t border-hairline hover:bg-raised/50";
 

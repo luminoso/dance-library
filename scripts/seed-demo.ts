@@ -173,6 +173,32 @@ const audit = [
   event("Sofia Leal", "loggedOut", { userName: "Sofia Leal" }),
 ];
 
+// A year of views and visits up to yesterday, so the first visit of today can be seen to appear.
+const visitors = [
+  { id: "demo-rui", every: 2, stayedAway: 0 },
+  { id: "demo-sofia", every: 3, stayedAway: 2 },
+  { id: "1700000000000-demo", every: 5, stayedAway: 40 },
+].map((visitor) => ({ ...visitor, view_count: 0, visit_count: 0, last_visit_day: "" }));
+const dailyStats = Array.from({ length: 365 }, (_, i) => {
+  const ago = 365 - i;
+  const day = new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+  const stats = { day, views: 0, visits: 0, videos: {} as Record<string, number> };
+  visitors.forEach((visitor, v) => {
+    if (ago <= visitor.stayedAway || (i + v) % visitor.every) return;
+    const viewed = (i * 7 + v * 3) % 5;
+    stats.visits++;
+    stats.views += viewed;
+    for (let n = 0; n < viewed; n++) {
+      const { id } = videos[(i * i + v + n * 11) % videos.length]!;
+      stats.videos[id] = (stats.videos[id] ?? 0) + 1;
+    }
+    visitor.visit_count++;
+    visitor.view_count += viewed;
+    visitor.last_visit_day = day;
+  });
+  return stats;
+}).filter(({ visits }) => visits);
+
 // An import refuses users that are already there.
 await getAuth().deleteUsers(users.map(({ uid }) => uid));
 const { errors } = await getAuth().importUsers(
@@ -202,6 +228,10 @@ batch.set(db.doc("users/1700000000000-demo"), {
   name: "Carla Pinto",
   email: "carla@example.com",
 });
+for (const { id, view_count, visit_count, last_visit_day } of visitors) {
+  batch.update(db.doc(`users/${id}`), { view_count, visit_count, last_visit_day });
+}
+for (const stats of dailyStats) batch.set(db.doc(`daily_stats/${stats.day}`), stats);
 for (const { id, data, moves } of videos) {
   batch.set(db.doc(`videos/${id}`), { ...data, id, number_of_moves: moves.length });
   moves.forEach((move, i) =>

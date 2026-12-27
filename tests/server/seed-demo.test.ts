@@ -24,4 +24,13 @@ test("the demo data is whole, and a second run leaves it the same", async () => 
     assert.equal(video.get("number_of_moves"), moves.size);
     assert.ok(moves.docs.every((move) => move.get("timestamp") < video.get("video_length")));
   }
+
+  // The numbers of the days and those of the people are of the same visits.
+  const days = await db.collection("daily_stats").get();
+  const people = await db.collection("users").get();
+  const sum = ({ docs }: typeof days, field: string) =>
+    docs.reduce((total, doc) => total + (doc.get(field) ?? 0), 0);
+  assert.ok(sum(days, "views") > 0);
+  assert.equal(sum(people, "view_count"), sum(days, "views"));
+  assert.equal(sum(people, "visit_count"), sum(days, "visits"));
 });

@@ -84,3 +84,18 @@ _Avoid_: filter options, counts
 **Audit event**:
 A record that a User did something notable: an event kind plus the operands needed to describe it, rendered into the reader's language when shown.
 _Avoid_: audit log entry, action string, log line
+
+**Statistics**:
+The Views and Visits of the Library, and who comes most. They hold a number of Views, a number of Visits and the last day of each User, and never which Videos somebody viewed.
+_Avoid_: analytics, tracking
+
+**View**:
+An approved User who is not an admin played a Video for 10 seconds, or all of a shorter one. Counted once for each User, Video and day, as far as the Library can tell: after a restart of the server, a second device counts again.
+_Avoid_: hit, play
+
+**Visit**:
+An approved User who is not an admin opened the Library on a day. Counted once for each User and day.
+_Avoid_: session, hit
+
+**Day**:
+In the Statistics, a day in UTC, for the server and the browser alike.

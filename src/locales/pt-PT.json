@@ -154,6 +154,7 @@
       "manageMoves": "Movimentos",
       "manageCategories": "Categorias",
       "manageUsers": "Utilizadores",
+      "stats": "Estatísticas",
       "auditLog": "Registo"
     },
     "waitingForApproval": "a aguardar aprovação",
@@ -353,6 +354,39 @@
     },
     "nobodyPending": "Ninguém está a aguardar aprovação.",
     "rowActions": "Ações para {{userName}}"
+  },
+  "stats": {
+    "title": "Estatísticas",
+    "about": "Há uma visualização quando alguém vê pelo menos 10 segundos de um vídeo, e uma visita quando alguém abre a biblioteca. A visita de uma pessoa conta uma vez por dia, tal como cada vídeo que vê. Em vários dispositivos, uma visualização pode contar mais do que uma vez. Os admins não são contados.",
+    "since": "A contagem começou a {{date}}.",
+    "period": "Período",
+    "periods": {
+      "30d": "30 dias",
+      "12m": "12 meses",
+      "all": "Sempre"
+    },
+    "views": "Visualizações",
+    "visits": "Visitas",
+    "activePeople": "Pessoas ativas",
+    "viewsOverTime": "Visualizações ao longo do tempo",
+    "highest": "Máximo",
+    "reading": "{{date}} · Visualizações: {{views}} · Visitas: {{visits}}",
+    "showNumbers": "Mostrar os números",
+    "hideNumbers": "Ocultar os números",
+    "day": "Dia",
+    "month": "Mês",
+    "topVideos": "Vídeos mais vistos",
+    "topEvents": "Eventos mais vistos",
+    "video": "Vídeo",
+    "event": "Evento",
+    "nothingViewed": "Nada foi visto neste período.",
+    "topPeople": "Pessoas mais ativas",
+    "peopleNote": "Estes números contam desde {{date}}, seja qual for o período escolhido acima. A biblioteca não guarda quais os vídeos que cada pessoa viu.",
+    "person": "Pessoa",
+    "lastVisit": "Última visita",
+    "nobody": "Ainda não houve visitas de pessoas aprovadas.",
+    "empty": "Ainda não há estatísticas",
+    "emptyBody": "Os números aparecem aqui quando alguém que não seja admin abrir a biblioteca."
   },
   "auditLog": {
     "title": "Registo de auditoria",

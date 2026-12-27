@@ -114,6 +114,11 @@ for (const [device, viewport] of Object.entries({
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Actions for Rui Matos" })).toBeFocused();
 
+    await page.goto("/admin/stats");
+    await page.getByRole("button", { name: "Show the numbers" }).click();
+    await expect(page.getByRole("row", { name: /^Rui Matos/ })).toBeVisible();
+    await check(page, "stats");
+
     await page.goto("/admin/audit-log");
     await expect(page.getByText("Uploaded video for dance: Salsa.")).toBeVisible();
     // The changes of the edited video fit in two lines on a computer.

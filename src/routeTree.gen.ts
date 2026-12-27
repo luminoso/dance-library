@@ -21,6 +21,7 @@ import { Route as AppAdminManageCategoriesRouteImport } from './pages/_app/admin
 import { Route as AppAdminManageDancesRouteImport } from './pages/_app/admin/manage-dances'
 import { Route as AppAdminManageMovesRouteImport } from './pages/_app/admin/manage-moves'
 import { Route as AppAdminManageUsersRouteImport } from './pages/_app/admin/manage-users'
+import { Route as AppAdminStatsRouteImport } from './pages/_app/admin/stats'
 import { Route as AppAdminUploadRouteImport } from './pages/_app/admin/upload'
 import { Route as AppVideoIdRouteImport } from './pages/_app/video.$id'
 
@@ -84,6 +85,11 @@ const AppAdminManageUsersRoute = AppAdminManageUsersRouteImport.update({
   path: '/manage-users',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppAdminStatsRoute = AppAdminStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 const AppAdminUploadRoute = AppAdminUploadRouteImport.update({
   id: '/upload',
   path: '/upload',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/admin/manage-dances': typeof AppAdminManageDancesRoute
   '/admin/manage-moves': typeof AppAdminManageMovesRoute
   '/admin/manage-users': typeof AppAdminManageUsersRoute
+  '/admin/stats': typeof AppAdminStatsRoute
   '/admin/upload': typeof AppAdminUploadRoute
   '/video/$id': typeof AppVideoIdRoute
   '/admin/': typeof AppAdminIndexRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/admin/manage-dances': typeof AppAdminManageDancesRoute
   '/admin/manage-moves': typeof AppAdminManageMovesRoute
   '/admin/manage-users': typeof AppAdminManageUsersRoute
+  '/admin/stats': typeof AppAdminStatsRoute
   '/admin/upload': typeof AppAdminUploadRoute
   '/video/$id': typeof AppVideoIdRoute
   '/admin': typeof AppAdminIndexRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/_app/admin/manage-dances': typeof AppAdminManageDancesRoute
   '/_app/admin/manage-moves': typeof AppAdminManageMovesRoute
   '/_app/admin/manage-users': typeof AppAdminManageUsersRoute
+  '/_app/admin/stats': typeof AppAdminStatsRoute
   '/_app/admin/upload': typeof AppAdminUploadRoute
   '/_app/video/$id': typeof AppVideoIdRoute
   '/_app/admin/': typeof AppAdminIndexRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/admin/manage-dances'
     | '/admin/manage-moves'
     | '/admin/manage-users'
+    | '/admin/stats'
     | '/admin/upload'
     | '/video/$id'
     | '/admin/'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/admin/manage-dances'
     | '/admin/manage-moves'
     | '/admin/manage-users'
+    | '/admin/stats'
     | '/admin/upload'
     | '/video/$id'
     | '/admin'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/_app/admin/manage-dances'
     | '/_app/admin/manage-moves'
     | '/_app/admin/manage-users'
+    | '/_app/admin/stats'
     | '/_app/admin/upload'
     | '/_app/video/$id'
     | '/_app/admin/'
@@ -282,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminManageUsersRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/admin/stats': {
+      id: '/_app/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AppAdminStatsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/_app/admin/upload': {
       id: '/_app/admin/upload'
       path: '/upload'
@@ -305,6 +324,7 @@ interface AppAdminRouteChildren {
   AppAdminManageDancesRoute: typeof AppAdminManageDancesRoute
   AppAdminManageMovesRoute: typeof AppAdminManageMovesRoute
   AppAdminManageUsersRoute: typeof AppAdminManageUsersRoute
+  AppAdminStatsRoute: typeof AppAdminStatsRoute
   AppAdminUploadRoute: typeof AppAdminUploadRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
 }
@@ -315,6 +335,7 @@ const AppAdminRouteChildren: AppAdminRouteChildren = {
   AppAdminManageDancesRoute: AppAdminManageDancesRoute,
   AppAdminManageMovesRoute: AppAdminManageMovesRoute,
   AppAdminManageUsersRoute: AppAdminManageUsersRoute,
+  AppAdminStatsRoute: AppAdminStatsRoute,
   AppAdminUploadRoute: AppAdminUploadRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
 }

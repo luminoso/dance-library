@@ -35,6 +35,20 @@ export type User = {
   allowed_classes?: string[];
   created_at?: StoredDate;
   updated_at?: StoredDate;
+  /** Only for the statistics (docs/adr/0009), and missing until the first of each. */
+  view_count?: number;
+  visit_count?: number;
+  /** The UTC day, as `YYYY-MM-DD`. */
+  last_visit_day?: string;
+};
+
+/** A document of `daily_stats`, with the UTC day as its ID. It names no user. */
+export type DailyStats = {
+  day: string;
+  views?: number;
+  visits?: number;
+  /** Views by video ID. */
+  videos?: Record<string, number>;
 };
 
 /** A document of `audit_logs`. */

@@ -154,6 +154,7 @@
       "manageMoves": "Moves",
       "manageCategories": "Categories",
       "manageUsers": "Users",
+      "stats": "Statistics",
       "auditLog": "Log"
     },
     "waitingForApproval": "waiting for approval",
@@ -353,6 +354,39 @@
     },
     "nobodyPending": "Nobody is waiting for approval.",
     "rowActions": "Actions for {{userName}}"
+  },
+  "stats": {
+    "title": "Statistics",
+    "about": "A view is when somebody plays a video for at least 10 seconds, and a visit is when somebody opens the library. A person's visit counts once a day, and so does each video they view. On several devices a view may count more than once. Admins are not counted.",
+    "since": "Counting started on {{date}}.",
+    "period": "Period",
+    "periods": {
+      "30d": "30 days",
+      "12m": "12 months",
+      "all": "All time"
+    },
+    "views": "Views",
+    "visits": "Visits",
+    "activePeople": "Active people",
+    "viewsOverTime": "Views over time",
+    "highest": "Highest",
+    "reading": "{{date}} · Views: {{views}} · Visits: {{visits}}",
+    "showNumbers": "Show the numbers",
+    "hideNumbers": "Hide the numbers",
+    "day": "Day",
+    "month": "Month",
+    "topVideos": "Most viewed videos",
+    "topEvents": "Most viewed events",
+    "video": "Video",
+    "event": "Event",
+    "nothingViewed": "Nothing was viewed in this period.",
+    "topPeople": "Most active people",
+    "peopleNote": "These numbers count from {{date}}, whatever the period above. The library does not store which videos each person watched.",
+    "person": "Person",
+    "lastVisit": "Last visit",
+    "nobody": "Nobody who is approved has visited yet.",
+    "empty": "No statistics yet",
+    "emptyBody": "The numbers appear here once somebody who is not an admin opens the library."
   },
   "auditLog": {
     "title": "Audit log",

@@ -12,6 +12,7 @@ This project is 100% vibe coded: AI coding agents wrote all of it, with a person
 - Teachers add a video from its YouTube link and tag the moves while it plays.
 - People sign in with Google. A new account waits until an admin approves it and chooses its class levels.
 - Admins rename, merge and delete dances, moves and categories across every video at once. An audit log keeps every change.
+- Admins see how much the library is used: views and visits over time, the most viewed videos and events, and the most active people. It never stores which videos a person watched.
 - A shared link shows a preview of the video, for public videos only.
 
 It is one server that also serves the website, published as a Docker image. The data is in Firestore and sign-in is Firebase Authentication, so you need a Firebase project. The free plan is enough to run the image on your own machine.

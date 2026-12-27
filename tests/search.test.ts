@@ -6,6 +6,7 @@ import {
   libraryPage,
   librarySearch,
   parseSearch,
+  statsSearch,
   stringifySearch,
   toVideoQuery,
   videoSearch,
@@ -52,6 +53,11 @@ test("a search survives the trip through the address", () => {
 test("the order and the page do not count as a filter", () => {
   assert.equal(isFiltered({ sort: "date_asc", page: 2 }), false);
   assert.equal(isFiltered({ move: "Copa" }), true);
+});
+
+test("30 days is the period that the address leaves out", () => {
+  assert.deepEqual(statsSearch({ period: "12m" }), { period: "12m" });
+  for (const period of ["30d", "7d", undefined]) assert.deepEqual(statsSearch({ period }), {});
 });
 
 test("a video opens at a whole second", () => {

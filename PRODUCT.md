@@ -25,15 +25,16 @@ Private to the school. YouTube holds the videos; this library adds what YouTube 
 
 - Sign in with Google. New accounts wait for an admin to approve them.
 - Access: an approved user sees every event video, public videos and the class levels they are allowed. Admins see everything.
-- Admin work: uploading and tagging videos, keeping dance, move and category names tidy (rename, merge, delete), approving users and setting their access, and reading the audit log.
+- Admin work: uploading and tagging videos, keeping dance, move and category names tidy (rename, merge, delete), approving users and setting their access, reading the audit log, and seeing in the statistics how much the library is used.
 - Shared video links show a preview only for public videos.
 
 ## Capabilities and Constraints
 
 - One Docker image with a React website and its server, on Cloud Run behind Firebase Hosting or on any machine with Docker. Firestore for data, Firebase Authentication for sign-in. Videos are YouTube embeds; the library never hosts video files.
 - Interface in Portuguese (pt-PT, primary) and English. All UI copy exists in both.
-- Domain terms are fixed in CONTEXT.md (Video, Title, Dance, Move, Category, Class level, Event, User, Access, Audit event). UI copy uses them.
+- Domain terms are fixed in CONTEXT.md (Video, Title, Dance, Move, Category, Class level, Event, User, Access, Audit event, View, Visit). UI copy uses them.
 - Runs on a small monthly budget with a billing kill switch, so features must stay within free-tier reads and avoid paid APIs by default.
+- Statistics are the library's own, without an outside service. Of a person they hold a number of views, a number of visits and the last day, never which videos they watched.
 - Undecided: the school's public name as it should appear in the product.
 
 ## Brand Commitments

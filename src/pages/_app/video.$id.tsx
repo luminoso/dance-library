@@ -20,6 +20,7 @@ import { sortMoves } from "@/lib/rail";
 import { videoSearch } from "@/lib/search";
 import { useUser } from "@/lib/session";
 import { usePlayback } from "@/lib/use-playback";
+import { useViewCount } from "@/lib/use-view-count";
 import { formatTimestamp } from "@/lib/video-draft";
 import { useYouTubePlayer } from "@/lib/youtube";
 
@@ -62,7 +63,8 @@ function VideoPage() {
   const { t, language } = useI18n();
   const { id } = Route.useParams();
   const { t: opensAt = 0 } = Route.useSearch();
-  const isAdmin = useUser().role === "admin";
+  const user = useUser();
+  const isAdmin = user.role === "admin";
   const queryClient = useQueryClient();
   const {
     data: video,
@@ -81,6 +83,8 @@ function VideoPage() {
     video && isYoutubeVideoId(video.youtubeVideoId) ? video.youtubeVideoId : undefined;
   const { hostRef, player, hasFailed } = useYouTubePlayer(youtubeId, opensAt);
   const playback = usePlayback({ player, moves, videoLength: video?.videoLength ?? 0, opensAt });
+  // Admins are not counted.
+  useViewCount({ player: isAdmin ? null : player, videoId: id, userId: user.id });
 
   const name = video && (video.title || video.danceName);
   const isMissing = hasCode(error, "not_found");
