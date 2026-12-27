@@ -54,20 +54,15 @@ function Footer() {
     <footer className="border-t border-hairline bg-surface py-2 text-micro text-ink-muted">
       <div className="wide flex flex-wrap items-center gap-x-4">
         <span className="py-2 tabular-nums">{t("footer.copyright", { year: YEAR })}</span>
+        <Link to="/about" className={linkClass}>
+          {t("footer.about")}
+        </Link>
         <Link to="/privacy" className={linkClass}>
           {t("footer.privacy")}
         </Link>
         <Link to="/terms" className={linkClass}>
           {t("footer.terms")}
         </Link>
-        <a
-          href="https://github.com/luminoso/dance-library"
-          target="_blank"
-          rel="noreferrer"
-          className={linkClass}
-        >
-          {t("footer.source")}
-        </a>
       </div>
     </footer>
   );

@@ -43,10 +43,18 @@ test("an English browser gets Portuguese until somebody chooses English", async 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
   await expect(html).toHaveAttribute("lang", "en-GB");
-  await expect(page.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute(
-    "href",
-    "https://github.com/luminoso/dance-library",
-  );
+});
+
+test("the footer leads to the About page without signing in", async ({ open }) => {
+  const page = await open("guest");
+  await page.getByRole("link", { name: "About", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "About the library" })).toBeVisible();
+  for (const [name, href] of [
+    ["luminoso.page", "https://luminoso.page"],
+    ["Source code on GitHub", "https://github.com/luminoso/dance-library"],
+  ] as const) {
+    await expect(page.getByRole("link", { name })).toHaveAttribute("href", href);
+  }
 });
 
 test("a first sign-in with a second tab open signs in both", async ({ open, request }) => {

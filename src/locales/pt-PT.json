@@ -143,9 +143,9 @@
   },
   "footer": {
     "copyright": "© {{year}} Dance Move Library.",
+    "about": "Sobre",
     "privacy": "Política de privacidade",
-    "terms": "Termos de serviço",
-    "source": "Código-fonte no GitHub"
+    "terms": "Termos de serviço"
   },
   "admin": {
     "nav": {
