@@ -1,6 +1,11 @@
 import { useEffect } from "react";
 import { useI18n } from "./i18n";
 
+export type PageText = {
+  title: string;
+  sections: { heading: string; body: string; links?: { label: string; href: string }[] }[];
+};
+
 /** Names the browser tab. Without a title it is the library's own name. */
 export function useTitle(title?: string) {
   const { t } = useI18n();

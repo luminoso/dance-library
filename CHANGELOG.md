@@ -2,6 +2,16 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-27
+
+### Added
+
+- An About page says what the library is, how it works and who made it, with a link to its source code on GitHub. Anybody can read it without signing in.
+
+### Changed
+
+- The footer links to the About page in place of GitHub.
+
 ## [0.10.1] - 2026-12-26
 
 ### Added

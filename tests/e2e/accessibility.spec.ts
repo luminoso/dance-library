@@ -28,6 +28,7 @@ for (const [device, viewport] of Object.entries({
     const guest = await open("guest", { viewport });
     for (const [path, heading] of [
       ["/", "Sign in to the library"],
+      ["/about", "About the library"],
       ["/privacy", "Privacy policy"],
       ["/terms", "Terms of service"],
       ["/nowhere", "Page not found"],

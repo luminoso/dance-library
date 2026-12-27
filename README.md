@@ -100,14 +100,14 @@ The server reads them when it starts. With Docker and for local work they are in
 | `FIREBASE_AUTH_DOMAIN` | From the same place, such as `my-project-id.firebaseapp.com`.                                 |
 | `FIREBASE_APP_ID`      | From the same place.                                                                          |
 | `CLIENT_URL`           | Where people reach the site. Link previews are built from it.                                 |
-| `CONTACT_EMAIL`        | Optional. The address for account deletion requests, shown on the terms of service.           |
+| `CONTACT_EMAIL`        | Optional. The address people write to, shown on the About, privacy and terms pages.           |
 | `OG_IMAGE`             | Optional. The picture in link previews, as a full address or a path on your site.             |
 | `ADMIN_EMAIL`          | Optional. Who becomes the first admin.                                                        |
 | `PORT`                 | Optional. 8080 in the image, 3001 otherwise. For `compose.yaml` set `HTTP_PORT` instead.      |
 
 For your own preview picture with Firebase Hosting, save it as `hosting/og-image.jpg`, which git ignores, and set `OG_IMAGE=/og-image.jpg` in `scripts/deploy.env`. Hosting serves it before it asks the server. The image does not have that file, so with Docker alone give the full address of a picture that is online.
 
-Before you invite people, read the privacy policy and the terms of service at `/privacy` and `/terms`, and change their text in `src/lib/legal.ts` if it does not fit your school.
+Before you invite people, read the About page, the privacy policy and the terms of service at `/about`, `/privacy` and `/terms`. If a text does not fit your school, change it in `src/lib/about.ts` or `src/lib/legal.ts`.
 
 ## Deploy to Cloud Run and Firebase Hosting
 
