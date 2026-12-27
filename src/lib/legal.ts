@@ -27,7 +27,7 @@ export const privacy: Record<Language, PageText> = {
       },
       {
         heading: "In your browser",
-        body: "Your browser keeps your sign-in, the language you chose and which of your views were already counted that day, so a reload does not count them again. The library itself has no advertising and uses no outside analytics service.",
+        body: "Your browser keeps your sign-in, the language you chose and which of your views were already counted that day, so a reload does not count them again. That list stays in the browser until a view on another day replaces it. The library itself has no advertising and uses no outside analytics service.",
       },
       {
         heading: "Contact",
@@ -60,7 +60,7 @@ export const privacy: Record<Language, PageText> = {
       },
       {
         heading: "No seu browser",
-        body: "O seu browser guarda a sua sessão, a língua que escolheu e quais das suas visualizações já foram contadas nesse dia, para que recarregar a página não as conte de novo. A biblioteca em si não tem publicidade nem usa serviços externos de estatísticas.",
+        body: "O seu browser guarda a sua sessão, a língua que escolheu e quais das suas visualizações já foram contadas nesse dia, para que recarregar a página não as conte de novo. Essa lista fica no browser até que uma visualização noutro dia a substitua. A biblioteca em si não tem publicidade nem usa serviços externos de estatísticas.",
       },
       {
         heading: "Contacto",
