@@ -28,6 +28,7 @@ The emulators need Java 25 or newer. The demo and each of the last three have em
 - `server/`, `shared/` and `src/` files that a test loads import with relative paths and the `.ts` ending. `@/` and `@shared/` work in browser code only. `src/` and `server/` never import each other.
 - Stored documents have old shapes: videos without a title or date, dates as strings or Timestamps, audit rows in English prose. Every reader accepts them. Never rename a collection or a field.
 - Who may see a video is decided in `server/visibility.ts` and nowhere else. A restricted video answers like a missing one.
+- Which videos a person watched is stored and logged nowhere: not in Firestore, a log line or an audit event (ADR 0009).
 - Run one instance. The list of videos is cached in memory (ADR 0002).
 - The look is in `DESIGN.md`: warm dark base, one amber signal, Archivo, one radius, a 4-point scale. Use its tokens and the components in `components/ui/`. Update it when you change the look.
 - Everything works on a phone and with a keyboard. Whatever takes time shows that it does, and an error says what to do next.
