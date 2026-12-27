@@ -358,7 +358,7 @@
   "stats": {
     "title": "Estatísticas",
     "about": "Há uma visualização quando alguém vê pelo menos 10 segundos de um vídeo, e uma visita quando alguém abre a biblioteca. A visita de uma pessoa conta uma vez por dia, tal como cada vídeo que vê. Em vários dispositivos, uma visualização pode contar mais do que uma vez. Os admins não são contados.",
-    "since": "A contar desde {{date}}.",
+    "since": "A contagem começou a {{date}}.",
     "period": "Período",
     "periods": {
       "30d": "30 dias",

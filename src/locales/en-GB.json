@@ -358,7 +358,7 @@
   "stats": {
     "title": "Statistics",
     "about": "A view is when somebody plays a video for at least 10 seconds, and a visit is when somebody opens the library. A person's visit counts once a day, and so does each video they view. On several devices a view may count more than once. Admins are not counted.",
-    "since": "Counting since {{date}}.",
+    "since": "Counting started on {{date}}.",
     "period": "Period",
     "periods": {
       "30d": "30 days",
