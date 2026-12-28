@@ -7,6 +7,7 @@ import { Toaster } from "./lib/toast";
 import { ApiError, shouldRetry } from "./lib/errors";
 import { connect } from "./lib/firebase";
 import { I18nProvider } from "./lib/i18n";
+import { scrollKey } from "./lib/last-search";
 import { parseSearch, stringifySearch } from "./lib/search";
 import { SessionProvider } from "./lib/session";
 import { routeTree } from "./routeTree.gen";
@@ -18,6 +19,7 @@ const router = createRouter({
   stringifySearch,
   defaultPreload: "intent",
   scrollRestoration: true,
+  getScrollRestorationKey: scrollKey,
 });
 declare module "@tanstack/react-router" {
   interface Register {

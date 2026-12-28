@@ -18,6 +18,7 @@ import {
   GRID_CLASS,
   MAX_CHIPS,
   Thumbnail,
+  useThumbnailMorph,
 } from "./video-card";
 
 // From lg the year stands beside its cards. The hairline between them belongs to the cards, so it runs on from year to year.
@@ -128,7 +129,8 @@ function Year({ year }: { year: EventYear }) {
 
 function EventCard({ event }: { event: EventSummary }) {
   const { language, t } = useI18n();
-  const { name, count, date, youtubeVideoId, dances } = event;
+  const { thumbnail, nameThumbnail } = useThumbnailMorph();
+  const { name, count, date, youtubeVideoId, videoId, dances } = event;
   const hiddenDances = dances.length - MAX_CHIPS;
   const meta = [
     date && formatDay(date, language, { year: "numeric", month: "long" }),
@@ -136,7 +138,7 @@ function EventCard({ event }: { event: EventSummary }) {
   ].filter(Boolean);
   return (
     <article className={CARD_CLASS}>
-      <div className="aspect-video w-full overflow-hidden bg-base">
+      <div ref={thumbnail} className="aspect-video w-full overflow-hidden bg-base">
         {youtubeVideoId ? (
           <Thumbnail youtubeVideoId={youtubeVideoId} />
         ) : (
@@ -147,7 +149,13 @@ function EventCard({ event }: { event: EventSummary }) {
       </div>
       <div className="flex flex-col gap-2 p-4">
         <h3 className="line-clamp-2 text-h2 wrap-break-word text-ink">
-          <Link to="/" search={{ category: `event:${name}` }} className={CARD_LINK_CLASS}>
+          <Link
+            to="/video/$id"
+            params={{ id: videoId }}
+            viewTransition
+            onClick={nameThumbnail}
+            className={CARD_LINK_CLASS}
+          >
             {name}
           </Link>
         </h3>

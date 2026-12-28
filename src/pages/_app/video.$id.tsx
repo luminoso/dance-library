@@ -8,16 +8,17 @@ import { LoadError } from "@/components/load-error";
 import { MoveRail } from "@/components/move-rail";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Bar, Panel } from "@/components/ui/panel";
+import { CardSkeleton, GRID_CLASS, PLAYER_FRAME_ID, VideoCard } from "@/components/video-card";
 import { BACK_LINK_CLASS, tabClass } from "@/components/ui/looks";
 import { toast } from "@/lib/toast";
 import { formatDay } from "@/lib/dates";
 import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
-import { useLastSearch } from "@/lib/last-search";
+import { useLastSearch, wayBack } from "@/lib/last-search";
 import { focusHeading, scrollToTopOf, useTitle } from "@/lib/page";
-import { videoQuery } from "@/lib/queries";
+import { videoQuery, videosQuery } from "@/lib/queries";
 import { sortMoves } from "@/lib/rail";
-import { videoSearch } from "@/lib/search";
+import { videoSearch, VIDEOS_PER_PAGE } from "@/lib/search";
 import { useUser } from "@/lib/session";
 import { usePlayback } from "@/lib/use-playback";
 import { useViewCount } from "@/lib/use-view-count";
@@ -118,6 +119,7 @@ function VideoPage() {
       <Link
         to="/"
         search={useLastSearch()}
+        state={wayBack()}
         viewTransition
         className={`mb-6 max-lg:landscape:mb-2 ${BACK_LINK_CLASS}`}
       >
@@ -140,7 +142,10 @@ function VideoPage() {
         )
       ) : (
         <div className={LAYOUT_CLASS} aria-busy={!video}>
-          <div className={`${FRAME_CLASS} ${video ? "bg-black" : "bg-skeleton"}`}>
+          <div
+            id={PLAYER_FRAME_ID}
+            className={`${FRAME_CLASS} ${video ? "bg-black" : "bg-skeleton"}`}
+          >
             <div ref={hostRef} className="size-full" />
             {isPlayerMissing && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-raised p-4 text-center">
@@ -288,6 +293,8 @@ function VideoPage() {
         </div>
       )}
 
+      {video?.event && !isEditing && <OtherVideos id={id} event={video.event} />}
+
       {isDeleting && video && (
         <Suspense>
           <DeleteVideoDialog video={video} onClose={() => setIsDeleting(false)} />
@@ -333,6 +340,51 @@ function About({ video, language }: { video: Video; language: string }) {
         </p>
       )}
     </>
+  );
+}
+
+/** The rest of the event, or nothing when the video is alone in it. */
+function OtherVideos({ id, event }: { id: string; event: string }) {
+  const { t } = useI18n();
+  const search = { category: `event:${event}` };
+  const { data, error, refetch, isFetching } = useQuery(videosQuery(search));
+  const others = data?.paginatedVideos.data.filter((video) => video.id !== id);
+  const total = data?.paginatedVideos.total ?? 0;
+  if (others?.length === 0) return null;
+  return (
+    <section className="mt-8" aria-busy={isFetching}>
+      {others || error ? (
+        <h2 className="mb-4 text-h2 text-ink">{t("videoPlayer.otherVideos")}</h2>
+      ) : (
+        <Bar className="mb-4 h-6 w-64" />
+      )}
+      {others ? (
+        <>
+          <div className={`${GRID_CLASS} transition duration-entrance starting:opacity-0`}>
+            {others.map((video) => (
+              <VideoCard key={video.id} video={video} heading="h3" />
+            ))}
+          </div>
+          {total > VIDEOS_PER_PAGE && (
+            <Link
+              to="/"
+              search={search}
+              className={buttonClass({ variant: "secondary", className: "mt-8 tabular-nums" })}
+            >
+              {t("videoPlayer.allOfEvent", { count: total })}
+            </Link>
+          )}
+        </>
+      ) : error ? (
+        <LoadError error={error} onRetry={() => void refetch()} isRetrying={isFetching} />
+      ) : (
+        <div className={GRID_CLASS}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <CardSkeleton key={index} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
