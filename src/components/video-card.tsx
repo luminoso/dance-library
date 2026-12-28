@@ -26,11 +26,34 @@ export const Thumbnail = ({ youtubeVideoId }: { youtubeVideoId: string }) => (
   />
 );
 
+export const PLAYER_FRAME_ID = "player-frame";
+
+/** Turns a card's thumbnail into the player when its link opens the video. */
+export function useThumbnailMorph() {
+  const thumbnail = useRef<HTMLDivElement>(null);
+  // Named on click only: the player frame has the same name, and a name must be unique on the page.
+  const nameThumbnail = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // The page of a video has cards too, and there the frame gives its name away.
+    document.getElementById(PLAYER_FRAME_ID)?.style.setProperty("view-transition-name", "none");
+    thumbnail.current?.style.setProperty("view-transition-name", "player");
+  };
+  return { thumbnail, nameThumbnail };
+}
+
 /** `move` is the Move the library is filtered by: the card opens the video where it is taught. */
-export function VideoCard({ video, move }: { video: Video; move?: string }) {
+export function VideoCard({
+  video,
+  move,
+  heading: Heading = "h2",
+}: {
+  video: Video;
+  move?: string;
+  heading?: "h2" | "h3";
+}) {
   const { language, t } = useI18n();
   const isAdmin = useUser().role === "admin";
-  const thumbnail = useRef<HTMLDivElement>(null);
+  const { thumbnail, nameThumbnail } = useThumbnailMorph();
   const hasVideo = isYoutubeVideoId(video.youtubeVideoId);
   const hiddenMoves = video.moves.length - MAX_CHIPS;
   const meta = [
@@ -39,12 +62,6 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
     video.videoLength > 0 && formatTimestamp(video.videoLength),
   ].filter(Boolean);
   const categories = [video.event, video.classLevel].filter(Boolean);
-
-  // Named on click only: the player frame takes the same name, and a name must be unique on the page.
-  const nameThumbnail = (event: MouseEvent) => {
-    const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-    if (!opensElsewhere) thumbnail.current?.style.setProperty("view-transition-name", "player");
-  };
 
   return (
     <article className={CARD_CLASS}>
@@ -74,7 +91,7 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
         </div>
       </div>
       <div className="flex flex-col gap-2 p-4">
-        <h2 className="line-clamp-2 text-h2 wrap-break-word text-ink">
+        <Heading className="line-clamp-2 text-h2 wrap-break-word text-ink">
           <Link
             to="/video/$id"
             params={{ id: video.id }}
@@ -85,7 +102,7 @@ export function VideoCard({ video, move }: { video: Video; move?: string }) {
           >
             {video.title || video.danceName}
           </Link>
-        </h2>
+        </Heading>
         {meta.length > 0 && (
           <p className="text-small text-ink-muted tabular-nums">{meta.join(" · ")}</p>
         )}

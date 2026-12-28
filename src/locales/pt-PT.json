@@ -108,6 +108,8 @@
     "noMoves": "Nenhum movimento foi marcado neste vídeo.",
     "classLevel": "Nível da aula",
     "event": "Evento",
+    "otherVideos": "Outros vídeos deste evento",
+    "allOfEvent": "Ver os {{count}} vídeos do evento",
     "loading": "A carregar o vídeo...",
     "notFound": "Vídeo não encontrado",
     "notFoundBody": "Pode ter sido apagado, ou ser de um nível de aula a que a sua conta não tem acesso.",

@@ -140,11 +140,13 @@ export function listEvents(allVideos: DanceVideo[], viewer: Viewer | null): Even
   const groups = Map.groupBy(videos, (video) => video.event!.toLowerCase());
   return Array.from(groups.values(), (group) => {
     const newest = group[0]!;
+    const pictured = group.find((video) => isYoutubeVideoId(video.youtube_video_id));
     return {
       name: newest.event!,
       count: group.length,
       date: isNaN(dateOf(newest)) ? undefined : toISOString(newest.date),
-      youtubeVideoId: group.map((v) => v.youtube_video_id).find(isYoutubeVideoId),
+      youtubeVideoId: pictured?.youtube_video_id,
+      videoId: (pictured ?? newest).id,
       dances: countBy(group, (video) => video.dance_name).map(({ name }) => name),
     };
   });

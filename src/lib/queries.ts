@@ -21,11 +21,15 @@ import type {
 import { api } from "./api";
 import { stringifySearch, toVideoQuery, type LibrarySearch } from "./search";
 
+/** A day, so the way back from a long video finds its list still here, and keeps its place in it. */
+const LIST_GC_MS = 24 * 60 * 60_000;
+
 export const videosQuery = (search: LibrarySearch) => {
   const query = toVideoQuery(search);
   return queryOptions({
     queryKey: ["videos", query] as const,
     queryFn: ({ signal }) => api<VideosResponse>(`/videos${stringifySearch(query)}`, { signal }),
+    gcTime: LIST_GC_MS,
     // The grid stays while the next filter loads, unless its videos are of another event, level or tab.
     placeholderData: (previous, last) => {
       const before = last?.queryKey[1];
@@ -39,6 +43,7 @@ export const videosQuery = (search: LibrarySearch) => {
 export const eventsQuery = queryOptions({
   queryKey: ["events"],
   queryFn: ({ signal }) => api<EventsResponse>("/events", { signal }),
+  gcTime: LIST_GC_MS,
 });
 
 export const videoQuery = (id: string, queryClient: QueryClient) =>

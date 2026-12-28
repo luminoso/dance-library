@@ -18,7 +18,7 @@ export const about: Record<Language, PageText> = {
       },
       {
         heading: "Events and classes",
-        body: "The library opens on the events, year by year, with the newest first. Choose an event to see its videos. The classes have a tab of their own.",
+        body: "The library opens on the events, year by year, with the newest first. Choose an event to open its newest video. The event's other videos are below it. The classes have a tab of their own.",
       },
       {
         heading: "Finding a move",
@@ -55,7 +55,7 @@ export const about: Record<Language, PageText> = {
       },
       {
         heading: "Eventos e aulas",
-        body: "A biblioteca abre nos eventos, ano a ano, com os mais recentes primeiro. Escolha um evento para ver os vídeos desse evento. As aulas têm um separador próprio.",
+        body: "A biblioteca abre nos eventos, ano a ano, com os mais recentes primeiro. Escolha um evento para abrir o vídeo mais recente. Os outros vídeos do evento estão por baixo. As aulas têm um separador próprio.",
       },
       {
         heading: "Encontrar um movimento",

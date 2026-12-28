@@ -1,11 +1,26 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./library.ts";
+import { playerTime, pressPlay } from "./youtube.ts";
 
-const title = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+const title = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 1, name, exact: true });
 const years = (page: Page) => page.getByRole("heading", { level: 2 });
 const cards = (page: Page) => page.getByRole("article");
+const others = (page: Page) =>
+  page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: "Other videos of this event" }),
+  });
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+/** Clicks without Playwright scrolling the link into sight first. */
+const clickInPlace = (page: Page, name: string) =>
+  page.getByRole("link", { name }).dispatchEvent("click");
 
-test("the front page is a timeline of events, and one opens on its videos and back", async ({
+const viewports = {
+  computer: { width: 1440, height: 900 },
+  phone: { width: 390, height: 844 },
+};
+
+test("the front page is a timeline of events, and an event's page opens from its video and goes back", async ({
   open,
 }) => {
   const page = await open("rui");
@@ -28,6 +43,8 @@ test("the front page is a timeline of events, and one opens on its videos and ba
   await expect(page.getByLabel("Sort by")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Encontro de Outono" }).click();
+  await expect(title(page, "Salsa: Encontro de Outono, sessão 1")).toBeFocused();
+  await page.getByRole("link", { name: "Encontro de Outono", exact: true }).click();
   await expect(title(page, "Encontro de Outono")).toBeFocused();
   await expect(page).toHaveTitle("Encontro de Outono - Dance Move Library");
   await expect(page.getByText("4 videos", { exact: true })).toBeVisible();
@@ -47,10 +64,7 @@ test("the front page is a timeline of events, and one opens on its videos and ba
   await expect(years(page)).toHaveCount(4);
 });
 
-for (const [device, viewport] of Object.entries({
-  computer: { width: 1440, height: 900 },
-  phone: { width: 390, height: 844 },
-})) {
+for (const [device, viewport] of Object.entries(viewports)) {
   test(`the row of years jumps to each with the keyboard, on a ${device}`, async ({ open }) => {
     const page = await open("rui", { viewport });
     const row = page.getByRole("navigation", { name: "Jump to a year" });
@@ -69,9 +83,219 @@ for (const [device, viewport] of Object.entries({
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Gala de Natal" })).toBeFocused();
     await page.keyboard.press("Enter");
+    await expect(title(page, "Bachata: Gala de Natal, sessão 1")).toBeFocused();
+    await expect.poll(() => playerTime(page)).toBe(0);
+    // Its only video.
+    await expect(cards(page)).toHaveCount(0);
+    await page.getByRole("link", { name: "Gala de Natal", exact: true }).press("Enter");
     await expect(title(page, "Gala de Natal")).toBeFocused();
   });
+
+  test(`an event opens its player in one click, with its other videos below, on a ${device}`, async ({
+    open,
+  }) => {
+    const page = await open("rui", { viewport });
+    await page.getByRole("link", { name: "Gala de Natal" }).click();
+    await expect(title(page, "Bachata: Gala de Natal, sessão 1")).toBeFocused();
+    await expect.poll(() => playerTime(page)).toBe(0);
+    await page.goBack();
+
+    await page.getByRole("link", { name: "Encontro de Outono" }).press("Enter");
+    await expect(title(page, "Salsa: Encontro de Outono, sessão 1")).toBeFocused();
+    await page.goBack();
+    await page.getByRole("link", { name: "Encontro de Outono" }).click();
+    await expect(title(page, "Salsa: Encontro de Outono, sessão 1")).toBeFocused();
+    await expect.poll(() => playerTime(page)).toBe(0);
+    await expect(others(page).getByRole("heading", { level: 3 })).toHaveText([
+      "Bachata: Encontro de Outono, sessão 2",
+      "Samba: Encontro de Outono, sessão 3",
+      "Lindy hop: Encontro de Outono, sessão 4",
+    ]);
+    await expect(others(page).getByRole("link", { name: /^See all/ })).toHaveCount(0);
+    const player = page.getByTitle("YouTube video player");
+    const first = await player.getAttribute("src");
+    await pressPlay(page);
+
+    const next = others(page).getByRole("link", { name: /^Samba/ });
+    await next.scrollIntoViewIfNeeded();
+    expect(await scrollY(page)).toBeGreaterThan(0);
+    // The player sticks to the top on a phone, but only beside its own moves and title.
+    const [list, frame] = [await others(page).boundingBox(), await player.boundingBox()];
+    expect(frame!.y + frame!.height).toBeLessThanOrEqual(list!.y);
+    await next.press("Enter");
+    await expect(title(page, "Samba: Encontro de Outono, sessão 3")).toBeFocused();
+    await expect(page).toHaveTitle("Samba: Encontro de Outono, sessão 3 - Dance Move Library");
+    expect(await scrollY(page)).toBe(0);
+    await expect(player).toHaveCount(1);
+    await expect(player).not.toHaveAttribute("src", first!);
+    await expect.poll(() => playerTime(page)).toBe(0);
+    await expect(others(page).getByRole("heading", { level: 3 })).toHaveText([
+      "Salsa: Encontro de Outono, sessão 1",
+      "Bachata: Encontro de Outono, sessão 2",
+      "Lindy hop: Encontro de Outono, sessão 4",
+    ]);
+  });
+
+  test(`the way back from a video keeps the place in the timeline, on a ${device}`, async ({
+    open,
+  }) => {
+    const page = await open("rui", { viewport });
+    await page.clock.install();
+    await page.reload();
+    const card = page.getByRole("link", { name: "Encontro da Escola" });
+    await expect(card).toBeVisible();
+    await page.evaluate(() => scrollTo(0, 1000));
+    const place = await scrollY(page);
+    expect(place).toBeGreaterThan(500);
+    const isBack = async () => {
+      await expect(title(page, "Events")).toBeAttached();
+      await expect.poll(() => scrollY(page)).toBe(place);
+      await expect(card).toBeFocused();
+      await expect(page).toHaveURL("/");
+    };
+    const backToLibrary = page.getByRole("link", { name: "Back to library" });
+
+    await clickInPlace(page, "Encontro da Escola");
+    // Longer than the browser keeps an answer that no page shows.
+    await expect(backToLibrary).toBeVisible();
+    await page.clock.fastForward("02:00:00");
+    await page.goBack();
+    await isBack();
+
+    await clickInPlace(page, "Encontro da Escola");
+    await backToLibrary.click();
+    await isBack();
+    // And again from there, by way of another video of the event.
+    await clickInPlace(page, "Encontro da Escola");
+    await others(page)
+      .getByRole("link", { name: /^Lindy hop/ })
+      .click();
+    await expect(title(page, "Lindy hop: Encontro da Escola, sessão 2")).toBeFocused();
+    await backToLibrary.click();
+    await isBack();
+    // A filter stays where it is, and the tab goes to the top.
+    await page.evaluate(() => scrollTo(0, 300));
+    const filter = page.getByLabel("Dance", { exact: true });
+    if (device === "computer") {
+      await filter.evaluate((select: HTMLSelectElement) => {
+        select.value = "Salsa";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await expect(title(page, "Results")).toBeAttached();
+      expect(await scrollY(page)).toBe(300);
+      await page.goBack();
+      await expect(title(page, "Events")).toBeAttached();
+    }
+    await clickInPlace(page, "Events");
+    await expect.poll(() => scrollY(page)).toBe(0);
+
+    // From a video, the library's name opens it at its top.
+    await clickInPlace(page, "Encontro da Escola");
+    await expect(title(page, "Salsa: Encontro da Escola, sessão 1")).toBeFocused();
+    await page.getByRole("link", { name: "Dance Move Library" }).click();
+    await expect(title(page, "Events")).toBeFocused();
+    expect(await scrollY(page)).toBe(0);
+  });
 }
+
+test("a card's picture turns into the player, from the timeline and from the other videos", async ({
+  open,
+}) => {
+  const page = await open("rui", { viewport: viewports.computer });
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      const { ready } = transition;
+      ready.then(
+        () => {
+          const player = document
+            .getAnimations()
+            .map(({ effect }) => effect as KeyframeEffect)
+            .find(({ pseudoElement }) => pseudoElement === "::view-transition-group(player)");
+          const width = parseFloat(String(player?.getKeyframes()[0]?.width));
+          document.documentElement.dataset.morph = `from ${Math.round(width)}px`;
+        },
+        (error: unknown) => (document.documentElement.dataset.morph = String(error)),
+      );
+      return transition;
+    };
+  });
+  await page.reload();
+  /** The movement starts at the size of the card's picture. */
+  const opensFrom = async (link: Locator) => {
+    const width = await page
+      .getByRole("article")
+      .filter({ has: link })
+      .evaluate((card) => Math.round(card.firstElementChild!.getBoundingClientRect().width));
+    await link.click();
+    await expect(page.locator("html")).toHaveAttribute("data-morph", `from ${width}px`);
+    await page.evaluate(() => delete document.documentElement.dataset.morph);
+  };
+  await opensFrom(page.getByRole("link", { name: "Encontro de Outono" }));
+  await opensFrom(page.getByRole("link", { name: /^Samba/ }));
+  await expect(title(page, "Samba: Encontro de Outono, sessão 3")).toBeFocused();
+});
+
+test("a video outside an event has no list, and an admin who edits does not see it", async ({
+  open,
+}) => {
+  const page = await open("ana");
+  // Of a class level.
+  await page.goto("/video/demo-video-1");
+  await expect.poll(() => playerTime(page)).toBe(0);
+  await expect(cards(page)).toHaveCount(0);
+
+  await page.goto("/");
+  // The timeline says that this one is alone, so not even a placeholder shows while the list loads.
+  await page.route("**/api/videos?*", () => {});
+  await page.getByRole("link", { name: "Gala de Natal" }).click();
+  await expect.poll(() => playerTime(page)).toBe(0);
+  await expect(page.locator("section")).toHaveCount(0);
+  await page.goBack();
+  await page.getByRole("link", { name: "Noite na Praia" }).click();
+  await expect(page.locator("section[aria-busy=true]")).toBeVisible();
+  await page.unrouteAll();
+  await page.goBack();
+
+  await page.getByRole("link", { name: "Encontro de Outono" }).click();
+  await expect(cards(page)).toHaveCount(3);
+  await page.getByRole("button", { name: "Edit video" }).click();
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+  await expect(cards(page)).toHaveCount(0);
+});
+
+test("an event with more videos than one page of the list leads to all of them", async ({
+  open,
+}) => {
+  const page = await open("rui");
+  await page.route("**/api/videos?*", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.paginatedVideos.total = 30;
+    await route.fulfill({ response, json });
+  });
+  await page.getByRole("link", { name: "Encontro de Outono" }).click();
+  await others(page).getByRole("link", { name: "See all 30 videos of the event" }).click();
+  await expect(title(page, "Encontro de Outono")).toBeFocused();
+  await expect(page.getByText("30 videos", { exact: true })).toBeVisible();
+});
+
+test("the player works when the other videos do not load, and they can be tried again", async ({
+  open,
+}) => {
+  const page = await open("rui", { expected: /status of 503 .*\/api\/videos\?/ });
+  await page.route("**/api/videos?*", (route) =>
+    route.fulfill({ status: 503, json: { message: "Firestore is down", code: "unavailable" } }),
+  );
+  await page.getByRole("link", { name: "Encontro de Outono" }).click();
+  const again = page.getByRole("button", { name: "Try again" });
+  await expect(again).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => playerTime(page)).toBe(0);
+  await page.unrouteAll();
+  await again.click();
+  await expect(others(page).getByRole("article")).toHaveCount(3);
+});
 
 test("on a computer the year stays in sight beside its cards, and a jump goes back to its top", async ({
   open,
@@ -99,8 +323,8 @@ test("events of one year have no row of years, and a library without events lead
   const answer = (events: object[]) =>
     page.route("**/api/events", (route) => route.fulfill({ json: { events } }));
   await answer([
-    { name: "Gala", count: 1, date: "2026-01-01T00:00:00.000Z", dances: ["Salsa"] },
-    { name: "Party", count: 1, dances: ["Salsa"] },
+    { name: "Gala", count: 1, date: "2026-01-01T00:00:00.000Z", videoId: "a", dances: ["Salsa"] },
+    { name: "Party", count: 1, videoId: "b", dances: ["Salsa"] },
   ]);
   await page.reload();
   await expect(years(page)).toHaveText(["2026", "No date"]);

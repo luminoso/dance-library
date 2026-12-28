@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { DanceVideo } from "../server/firestore.ts";
 import { listEvents, queryVideos, type Filter } from "../server/video-query.ts";
-import type { Viewer } from "../server/visibility.ts";
+import { canView, type Viewer } from "../server/visibility.ts";
 
 const video = (
   id: string,
@@ -219,13 +219,39 @@ test("an event is summed up from the videos it has", () => {
       name: "Congress",
       count: 3,
       date: "2026-04-02T00:00:00.000Z",
-      // The newest video with a valid one.
+      // The newest video with a valid one, and the card opens that video.
       youtubeVideoId: "xxxxxvideo1",
+      videoId: "video1",
       dances: ["Kizomba", "Salsa"],
     },
   ]);
-  const [bare] = listEvents([atEvent("x", "Gala", "no date", { youtube_video_id: "" })], admin);
-  assert.deepEqual([bare!.date, bare!.youtubeVideoId], [undefined, undefined]);
+  const [bare] = listEvents(
+    [
+      atEvent("x", "Gala", "no date", { youtube_video_id: "" }),
+      atEvent("y", "Gala", "2026-01-01", { youtube_video_id: "gone" }),
+    ],
+    admin,
+  );
+  assert.deepEqual([bare!.youtubeVideoId, bare!.videoId], [undefined, "y"]);
+});
+
+test("an event opens a video that the viewer may see", () => {
+  const videos = [
+    atEvent("old", "Congress", "2026-01-01"),
+    // An event is for everybody, so this one is too (ADR-0008).
+    atEvent("new", "Congress", "2026-02-01", { class_level: "Advanced" }),
+    video("class", "Salsa", "2026-03-01", 60, [], { class_level: "Advanced" }),
+  ];
+  for (const viewer of [admin, beginner]) {
+    const [event] = listEvents(videos, viewer);
+    assert.equal(event!.videoId, "new");
+    assert.ok(
+      canView(
+        viewer,
+        videos.find(({ id }) => id === event!.videoId)!,
+      ),
+    );
+  }
 });
 
 test("events go newest first, and those without a date last, by name", () => {

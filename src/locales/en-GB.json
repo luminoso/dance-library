@@ -108,6 +108,8 @@
     "noMoves": "No moves were timestamped for this video.",
     "classLevel": "Class level",
     "event": "Event",
+    "otherVideos": "Other videos of this event",
+    "allOfEvent": "See all {{count}} videos of the event",
     "loading": "Loading video...",
     "notFound": "Video not found",
     "notFoundBody": "It may have been deleted, or it may be for a class level your account has no access to.",

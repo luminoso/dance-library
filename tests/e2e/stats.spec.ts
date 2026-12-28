@@ -63,6 +63,21 @@ test("a video counts after 10 seconds, and not again in a second tab or after a 
   expect(await read(admin)).toEqual({ total: before.total + 2, views: before.views + 1 });
 });
 
+test("a video opened from the list below another one counts too", async ({ open }) => {
+  const page = await open("sofia");
+  await page.clock.install();
+  await page.goto("/video/demo-video-33");
+  const first = page.waitForRequest("**/api/videos/view");
+  await play(page, 15);
+  expect((await first).postDataJSON()).toEqual({ videoId: "demo-video-33" });
+
+  await page.getByRole("article").getByRole("link").first().click();
+  await expect(page).toHaveURL(/demo-video-34$/);
+  const second = page.waitForRequest("**/api/videos/view");
+  await play(page, 15);
+  expect((await second).postDataJSON()).toEqual({ videoId: "demo-video-34" });
+});
+
 test("a video that an admin plays is not reported", async ({ open }) => {
   const page = await open("ana");
   let reports = 0;
