@@ -21,8 +21,8 @@ import type {
 import { api } from "./api";
 import { stringifySearch, toVideoQuery, type LibrarySearch } from "./search";
 
-/** The way back from a video finds its list still here, and keeps its place in it, however long the video was. */
-const LIST_GC_MS = 60 * 60_000;
+/** A day, so the way back from a long video finds its list still here, and keeps its place in it. */
+const LIST_GC_MS = 24 * 60 * 60_000;
 
 export const videosQuery = (search: LibrarySearch) => {
   const query = toVideoQuery(search);

@@ -16,7 +16,7 @@ import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useLastSearch, wayBack } from "@/lib/last-search";
 import { focusHeading, scrollToTopOf, useTitle } from "@/lib/page";
-import { videoQuery, videosQuery } from "@/lib/queries";
+import { eventsQuery, videoQuery, videosQuery } from "@/lib/queries";
 import { sortMoves } from "@/lib/rail";
 import { videoSearch, VIDEOS_PER_PAGE } from "@/lib/search";
 import { useUser } from "@/lib/session";
@@ -350,7 +350,11 @@ function OtherVideos({ id, event }: { id: string; event: string }) {
   const { data, error, refetch, isFetching } = useQuery(videosQuery(search));
   const others = data?.paginatedVideos.data.filter((video) => video.id !== id);
   const total = data?.paginatedVideos.total ?? 0;
-  if (others?.length === 0) return null;
+  // The timeline may know already, and then nothing shows up only to go away.
+  const isAlone = useQueryClient()
+    .getQueryData(eventsQuery.queryKey)
+    ?.events.some(({ name, count }) => name === event && count === 1);
+  if (others ? others.length === 0 : isAlone) return null;
   return (
     <section className="mt-8" aria-busy={isFetching}>
       {others || error ? (

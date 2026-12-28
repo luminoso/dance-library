@@ -100,6 +100,9 @@ for (const [device, viewport] of Object.entries(viewports)) {
     await expect.poll(() => playerTime(page)).toBe(0);
     await page.goBack();
 
+    await page.getByRole("link", { name: "Encontro de Outono" }).press("Enter");
+    await expect(title(page, "Salsa: Encontro de Outono, sessão 1")).toBeFocused();
+    await page.goBack();
     await page.getByRole("link", { name: "Encontro de Outono" }).click();
     await expect(title(page, "Salsa: Encontro de Outono, sessão 1")).toBeFocused();
     await expect.poll(() => playerTime(page)).toBe(0);
@@ -155,7 +158,7 @@ for (const [device, viewport] of Object.entries(viewports)) {
     await clickInPlace(page, "Encontro da Escola");
     // Longer than the browser keeps an answer that no page shows.
     await expect(backToLibrary).toBeVisible();
-    await page.clock.runFor(30 * 60_000);
+    await page.clock.fastForward("02:00:00");
     await page.goBack();
     await isBack();
 
@@ -170,10 +173,25 @@ for (const [device, viewport] of Object.entries(viewports)) {
     await expect(title(page, "Lindy hop: Encontro da Escola, sessão 2")).toBeFocused();
     await backToLibrary.click();
     await isBack();
-    await page.goBack();
-    await expect(title(page, "Lindy hop: Encontro da Escola, sessão 2")).toBeFocused();
+    // A filter stays where it is, and the tab goes to the top.
+    await page.evaluate(() => scrollTo(0, 300));
+    const filter = page.getByLabel("Dance", { exact: true });
+    if (device === "computer") {
+      await filter.evaluate((select: HTMLSelectElement) => {
+        select.value = "Salsa";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await expect(title(page, "Results")).toBeAttached();
+      expect(await scrollY(page)).toBe(300);
+      await page.goBack();
+      await expect(title(page, "Events")).toBeAttached();
+    }
+    await clickInPlace(page, "Events");
+    await expect.poll(() => scrollY(page)).toBe(0);
 
-    // The other ways to the library open it at its top.
+    // From a video, the library's name opens it at its top.
+    await clickInPlace(page, "Encontro da Escola");
+    await expect(title(page, "Salsa: Encontro da Escola, sessão 1")).toBeFocused();
     await page.getByRole("link", { name: "Dance Move Library" }).click();
     await expect(title(page, "Events")).toBeFocused();
     expect(await scrollY(page)).toBe(0);
@@ -229,6 +247,17 @@ test("a video outside an event has no list, and an admin who edits does not see 
   await expect(cards(page)).toHaveCount(0);
 
   await page.goto("/");
+  // The timeline says that this one is alone, so not even a placeholder shows while the list loads.
+  await page.route("**/api/videos?*", () => {});
+  await page.getByRole("link", { name: "Gala de Natal" }).click();
+  await expect.poll(() => playerTime(page)).toBe(0);
+  await expect(page.locator("section")).toHaveCount(0);
+  await page.goBack();
+  await page.getByRole("link", { name: "Noite na Praia" }).click();
+  await expect(page.locator("section[aria-busy=true]")).toBeVisible();
+  await page.unrouteAll();
+  await page.goBack();
+
   await page.getByRole("link", { name: "Encontro de Outono" }).click();
   await expect(cards(page)).toHaveCount(3);
   await page.getByRole("button", { name: "Edit video" }).click();
