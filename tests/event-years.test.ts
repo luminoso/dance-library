@@ -7,6 +7,7 @@ const event = (name: string, date?: string, count = 1): EventSummary => ({
   name,
   count,
   date,
+  videoId: name,
   dances: [],
 });
 const years = (events: EventSummary[]) =>

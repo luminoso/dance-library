@@ -63,6 +63,8 @@ export type EventSummary = {
   date?: string;
   /** Of its newest video that has a valid one, for the picture. */
   youtubeVideoId?: string;
+  /** The video in the picture, or the newest one when there is no picture. */
+  videoId: string;
   dances: string[];
 };
 

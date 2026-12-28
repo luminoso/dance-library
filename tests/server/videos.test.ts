@@ -75,6 +75,7 @@ test("each person sees the public and event videos and their class levels, every
       count: 2,
       date: "2026-05-01",
       youtubeVideoId: "aqz-KE-bpKQ",
+      videoId: "both",
       dances: ["Bachata", "Salsa"],
     };
     const { body: cards } = await library.call("GET", "/api/events", { as });
