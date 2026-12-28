@@ -2,6 +2,17 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-28
+
+### Added
+
+- The page of an event's video lists the event's other videos under the player.
+
+### Changed
+
+- A click on an event opens the player with its newest video. The page of the event, with its filters, is still there: choose the event in the Category filter, or its name on the page of a video.
+- "Back to library" returns to the place in the library where the video was opened. The browser's Back button also does so after a long video, where it used to end up at the top.
+
 ## [0.12.0] - 2026-12-27
 
 Deployers: read the new text of the privacy policy at `/privacy` before you update. From this version on the library counts how people use it, and the policy says so. If the text does not fit your school, change it in `src/lib/legal.ts` first.
