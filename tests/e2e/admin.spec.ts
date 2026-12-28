@@ -211,7 +211,7 @@ test("deleting an event warns that videos become public, and merging avoids it a
   // One of the five. Everybody approved sees it, and its link describes nothing to anybody else.
   const student = await open("rui");
   await student.goto("/video/demo-video-4");
-  const event = student.getByRole("link", { name: "Festa de Verão" });
+  const event = student.getByRole("link", { name: "Festa de Verão", exact: true });
   await expect(event).toBeVisible();
   const page = await student.request.get("/video/demo-video-4");
   expect(await page.text()).toContain("<title>Dance Move Library</title>");
