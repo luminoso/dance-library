@@ -80,6 +80,7 @@ for (const [device, viewport] of Object.entries({
 
     await page.goto("/video/demo-video-10?t=100");
     await expect.poll(() => playerTime(page)).toBe(0);
+    await expect(page.getByRole("article").first()).toBeVisible();
     await check(page, "video");
     await checkDialog("Delete video");
     await page.getByRole("button", { name: "Edit video" }).click();
