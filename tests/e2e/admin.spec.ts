@@ -10,6 +10,8 @@ test("a video that an admin adds is there for students to find", async ({ open }
   await expect(admin.getByText("10:00")).toBeVisible();
   await admin.getByLabel("Dance", { exact: true }).selectOption("Add a new dance");
   await admin.getByLabel("Name of the new dance").fill("Forró");
+  // Always the newest video, and never of a later year than the tests expect.
+  await admin.getByLabel("Date", { exact: true }).fill("2026-12-31");
   await expect(admin.getByText(/^Every approved user will see this video/)).toBeVisible();
   await admin.getByRole("combobox", { name: "Move 1" }).selectOption("Add a new move");
   await admin.getByLabel("Name of new move 1").fill("Balanço");
@@ -156,6 +158,149 @@ test("an approval that ends late leaves the open dialog and its person alone", a
   expect((await saved).postDataJSON()).toEqual({ allowedClasses: ["Iniciação", "Intermédio"] });
   await expect(page.getByRole("row", { name: /Rui Matos/ })).toContainText("Intermédio");
   await expect(page.getByRole("heading", { name: /^Manage access/ })).toHaveCount(0);
+});
+
+test("an account shows that it is being approved, and is approved once", async ({ open }) => {
+  const page = await open("ana", { expected: /status of 503 .*\/demo-tiago\/approve$/ });
+  await page.goto("/admin/manage-users");
+  // Nobody is really approved, because other tests need them waiting.
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  const asked: string[] = [];
+  await page.route("**/approve", async (route) => {
+    const id = route.request().url().split("/").at(-2)!;
+    asked.push(id);
+    await released;
+    await route.fulfill(
+      id === "demo-tiago"
+        ? { status: 503, json: { message: "Firestore is down", code: "unavailable" } }
+        : { json: { updatedUser: {} } },
+    );
+  });
+  const actions = (name: string) => page.getByRole("button", { name: `Actions for ${name}` });
+  const approve = async (name: string) => {
+    await actions(name).click();
+    const menu = page.getByRole("menu", { name: `Actions for ${name}` });
+    await menu.getByRole("menuitem", { name: "Approve" }).click();
+    await expect(menu).toBeHidden();
+  };
+  const ines = page.getByRole("row", { name: /Inês Prata/ });
+  const tiago = page.getByRole("row", { name: /Tiago Nunes/ });
+
+  await approve("Inês Prata");
+  await expect(ines).toHaveAttribute("aria-busy", "true");
+  await expect(ines.getByRole("button", { name: "Loading..." })).toBeDisabled();
+  await expect(actions("Inês Prata")).toBeFocused();
+  await expect(tiago).toHaveAttribute("aria-busy", "false");
+  await approve("Inês Prata");
+  await approve("Tiago Nunes");
+  release();
+  await expect(page.getByText("Inês Prata can now open the library.")).toBeVisible();
+  await expect(
+    page.getByText("The library is not answering. Try again in a moment."),
+  ).toBeVisible();
+  expect(asked).toEqual(["demo-ines", "demo-tiago"]);
+
+  const access = page.getByRole("dialog", { name: "Manage access for Inês Prata" });
+  await access.getByRole("button", { name: "Cancel" }).click();
+  for (const row of [ines, tiago]) {
+    await expect(row).toHaveAttribute("aria-busy", "false");
+    await expect(row.getByRole("button", { name: "Loading..." })).toHaveCount(0);
+  }
+});
+
+test("class levels that do not load are not taken for none", async ({ open }) => {
+  const page = await open("ana", { expected: /status of 503 .*\/api\/videos\/taxonomy$/ });
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/api/videos/taxonomy", async (route) => {
+    await released;
+    await route.fulfill({
+      status: 503,
+      json: { message: "Firestore is down", code: "unavailable" },
+    });
+  });
+  await page.goto("/admin/manage-users");
+  await page.getByRole("tab", { name: /^Approved/ }).click();
+  const manageAccess = async (name: string) => {
+    await page.getByRole("button", { name: `Actions for ${name}` }).click();
+    await page.getByRole("menuitem", { name: "Manage access" }).click();
+    return page.getByRole("dialog", { name: `Manage access for ${name}` });
+  };
+
+  // João has no class level of his own.
+  const joao = await manageAccess("João Vale");
+  await expect(joao.getByText("Loading...")).toBeVisible();
+  await expect(joao.getByText("No class levels available")).toHaveCount(0);
+  release();
+  // The site asks again by itself before it says so.
+  await expect(joao.getByRole("alert")).toContainText("The library is not answering.", {
+    timeout: 20_000,
+  });
+  await expect(joao.getByText("No class levels available")).toHaveCount(0);
+  await joao.getByRole("button", { name: "Cancel" }).click();
+
+  const rui = await manageAccess("Rui Matos");
+  await expect(rui.getByRole("alert")).toBeVisible({ timeout: 20_000 });
+  await expect(rui.getByLabel("Iniciação")).toBeChecked();
+  await page.unrouteAll();
+  await rui.getByRole("button", { name: "Try again" }).click();
+  await expect(rui.getByLabel("Intermédio")).toBeVisible();
+  await expect(rui.getByLabel("Iniciação")).toBeChecked();
+  await expect(rui.getByRole("alert")).toHaveCount(0);
+});
+
+test("a new name that is in use says that the two become one", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/admin/manage-categories");
+  await page.getByRole("button", { name: "Rename: Festa de Verão" }).click();
+  const dialog = page.getByRole("dialog", { name: 'Rename "Festa de Verão"' });
+  const name = dialog.getByLabel("New event name");
+  const rename = dialog.getByRole("button", { name: "Rename" });
+  const warning = dialog.getByRole("alert");
+  await expect(rename).toBeDisabled();
+
+  await name.fill(" Encontro de Outono ");
+  await expect(warning).toContainText(
+    '"Encontro de Outono" is already in use. With this name the two become one.',
+  );
+  await expect(warning).toContainText("This action cannot be undone.");
+  await expect(rename).toBeEnabled();
+  // Names are the same only when they are spelled the same.
+  for (const free of ["encontro de outono", "Encontro de Inverno"]) {
+    await name.fill(free);
+    await expect(warning).toHaveCount(0);
+    await expect(rename).toBeEnabled();
+  }
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("a rename to a free name does not warn once the lists have that name", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/admin/manage-categories");
+  await page.getByRole("button", { name: "Rename: Festa de Verão" }).click();
+  const dialog = page.getByRole("dialog", { name: 'Rename "Festa de Verão"' });
+  // Nothing is really renamed, because other tests look for the event.
+  await page.route("**/api/manage/categories/rename", (route) =>
+    route.fulfill({ json: { affectedCount: 1 } }),
+  );
+  await page.route("**/api/videos/taxonomy", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll("Festa de Verão", "Encontro de Inverno");
+    await route.fulfill({ response, body });
+  });
+  // The dialog stays open until every list is read again.
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/api/users", async (route) => {
+    await released;
+    await route.fallback();
+  });
+  await dialog.getByLabel("New event name").fill("Encontro de Inverno");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(page.getByText("Encontro de Inverno", { exact: true })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  release();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
 });
 
 test("renaming a class level keeps the access of its students", async ({ open }) => {

@@ -64,6 +64,24 @@ test("every route turns away people who are signed out, not approved or not an a
   assert.deepEqual(await auditOf(library), []);
 });
 
+test("every route of the app is guarded and in one of the lists above", async () => {
+  const library = openLibrary();
+  const routes = library.routes.filter(
+    ({ method, path }) => method !== "ALL" && path.startsWith("/api/") && path !== "/api/config",
+  );
+  assert.ok(routes.length);
+  for (const { method, path } of routes) {
+    const { status } = await library.call(method, path.replace(/:\w+/g, "x"));
+    assert.equal(status, 401, `${method} ${path} answers people who are signed out`);
+    if (path.startsWith("/api/auth/")) continue;
+    const pattern = new RegExp(`^${path.replace(/:\w+/g, "[^/]+")}$`);
+    assert.ok(
+      [...approved, ...admins].some(([verb, known]) => verb === method && pattern.test(known)),
+      `add ${method} ${path} to "admins", or to "approved" when every approved user may call it`,
+    );
+  }
+});
+
 test("an unknown address under /api is a JSON 404 without signing in", async () => {
   const library = openLibrary();
   for (const path of ["/api", "/api/", "/api/nope", "/api/auth/nope"]) {

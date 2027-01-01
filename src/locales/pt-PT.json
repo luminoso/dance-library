@@ -215,6 +215,7 @@
     "newClassLevelLabel": "Nome do novo nível",
     "newEventLabel": "Nome do novo evento",
     "newMoveLabel": "Nome do novo movimento {{number}}",
+    "existingName": "\"{{name}}\" já existe. O vídeo fica com esse nome.",
     "audience": {
       "everyone": "Todos os utilizadores aprovados vão ver este vídeo, e quem tiver o link vê uma pré-visualização.",
       "class": "Vão ver este vídeo os admins e quem tem acesso a {{classLevel}}.",
@@ -229,6 +230,7 @@
     "danceScope": "Só mudam os vídeos da dança \"{{dance}}\".",
     "renameModal": {
       "title": "Renomear \"{{tag}}\"",
+      "joins": "\"{{name}}\" já existe. Com este nome, os dois nomes passam a ser um só.",
       "inputLabel_dance": "Novo nome da dança",
       "inputLabel_move": "Novo nome do movimento"
     },
@@ -259,6 +261,7 @@
     "noCategories": "Nada corresponde a este filtro.",
     "renameModal": {
       "title": "Renomear \"{{category}}\"",
+      "joins": "\"{{name}}\" já existe. Com este nome, os dois nomes passam a ser um só.",
       "access": "Quem tem acesso a este nível mantém o acesso. Se já existir um nível com o novo nome, os dois passam a ser um só, e quem tem acesso a um deles vê os vídeos de ambos.",
       "inputLabel_class": "Novo nome do nível de aula",
       "inputLabel_event": "Novo nome do evento"

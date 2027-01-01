@@ -1,19 +1,11 @@
 import { fold } from "../shared/fold.ts";
-import type { EventSummary, Facets } from "../shared/types.ts";
+import type { EventSummary, Facets, VideoQuery, VideoSort } from "../shared/types.ts";
 import { isYoutubeVideoId } from "../shared/youtube-id.ts";
 import type { DanceVideo } from "./firestore.ts";
 import { toISOString } from "./transformers.ts";
 import { canView, type Viewer } from "./visibility.ts";
 
-export interface Filter {
-  generalSearch?: string;
-  danceType?: string;
-  move?: string;
-  context?: string;
-  /** Narrows the videos but not the Facets, which count the whole Library. */
-  scope?: "classes";
-  sortBy?: string;
-}
+export type Filter = Omit<VideoQuery, "page" | "perPage">;
 
 export interface QueryResult {
   videos: DanceVideo[];
@@ -23,11 +15,13 @@ export interface QueryResult {
 
 const dateOf = (video: DanceVideo) => (video.date ? Date.parse(toISOString(video.date)) : NaN);
 
-const SORT_KEYS = new Map<string, (video: DanceVideo) => number>([
-  ["date", dateOf],
-  ["videoLength", (video) => video.video_length],
-  ["numberOfMoves", (video) => video.number_of_moves],
-]);
+type SortKey<Sort = VideoSort> = Sort extends `${infer Key}_${string}` ? Key : never;
+
+const SORT_KEYS: Record<SortKey, (video: DanceVideo) => number> = {
+  date: dateOf,
+  videoLength: (video) => video.video_length,
+  numberOfMoves: (video) => video.number_of_moves,
+};
 
 /** A missing value (a video without a date) is NaN and sorts last in both directions. */
 const by =
@@ -112,9 +106,10 @@ export function queryVideos(
     ({ class_level, event }) => filter.scope !== "classes" || class_level || !event,
   );
 
-  const [sortKey = "", direction] = (filter.sortBy || "").split("_");
-  const sortValue = SORT_KEYS.get(sortKey);
-  if (sortValue) matched.sort(by(sortValue, direction === "asc" ? 1 : -1));
+  if (filter.sortBy) {
+    const [sortKey, direction] = filter.sortBy.split("_") as [SortKey, string];
+    matched.sort(by(SORT_KEYS[sortKey], direction === "asc" ? 1 : -1));
+  }
 
   const forCategories = apply({ context: "" });
 

@@ -2,6 +2,22 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.13.1] - 2027-01-01
+
+Deployers: if you use the optional billing kill switch, run `scripts/billing-kill-switch/setup.sh` again. The account it runs as had no role to read the project, and the new setup adds one. The old function stopped when it could not read whether billing is on. The new one logs a warning and goes on to ask for billing to be detached.
+
+### Fixed
+
+- While the changes to a video are being saved, the edit form is locked, so nothing you type in that moment gets lost. Once they are saved, leaving the page no longer asks about unsaved changes.
+- Changing the dance of a video keeps its moves and their times, and the form asks for a name for each one. They used to disappear. Go back to the first dance and the video's own names return.
+- A new dance, class level, event or move typed in other capitals than one in use, such as "salsa" for "Salsa", no longer makes a second name. The form says which name the video gets.
+- Renaming something to a name already in use makes the two one. The dialog now says so before you confirm, and that it cannot be undone.
+- When the names of dances, moves, class levels and events do not load, the video form says so and has a "Try again" button. So does the dialog for a person's access, which used to say that there were no class levels.
+- A video that was deleted shows "Video not found" also if you had opened it before. The page used to go on showing the old copy.
+- Approving somebody shows on their row that it is under way, and a second click sends nothing.
+- Signing out reacts at once and waits 3 seconds at most for the library to answer.
+- Deployers: `scripts/deploy.sh` also deploys while the site answers with a server error. It used to refuse, so a new version could not repair a site that was down.
+
 ## [0.13.0] - 2026-12-28
 
 ### Added

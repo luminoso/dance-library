@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
@@ -13,7 +14,7 @@ import { api } from "@/lib/api";
 import { errorKey } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useTitle } from "@/lib/page";
-import { useWrite } from "@/lib/queries";
+import { taxonomyQuery, useWrite } from "@/lib/queries";
 import { useVideoDraft } from "@/lib/use-video-draft";
 import {
   emptyDraft,
@@ -37,6 +38,7 @@ function Upload() {
   const [typedLength, setTypedLength] = useState("");
   const controls = useVideoDraft(emptyDraft);
   const { draft, initial } = controls;
+  const { data: taxonomy } = useQuery(taxonomyQuery);
   const isSaved = useRef(false);
 
   const youtubeVideoId = getYoutubeVideoId(link);
@@ -61,7 +63,7 @@ function Upload() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (missing.length > 0 || !youtubeVideoId || add.isPending) return;
-    add.mutate({ ...videoFromDraft(draft), youtubeVideoId, videoLength });
+    add.mutate({ ...videoFromDraft(draft, taxonomy), youtubeVideoId, videoLength });
   };
 
   return (

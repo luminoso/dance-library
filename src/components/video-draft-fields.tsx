@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Count } from "@shared/types";
 import { useI18n } from "@/lib/i18n";
 import { taxonomyQuery } from "@/lib/queries";
@@ -9,10 +9,12 @@ import {
   ADD_NEW_TAG_VALUE,
   draftAudience,
   formatTimestamp,
+  storedName,
   TIMESTAMP_PATTERN,
   videoFromDraft,
 } from "@/lib/video-draft";
 import type { YouTubePlayer } from "@/lib/youtube";
+import { LoadError } from "./load-error";
 import { Button, IconButton } from "./ui/button";
 import { Input, Label, Textarea } from "./ui/field";
 import { Select } from "./ui/select";
@@ -35,19 +37,49 @@ type VideoDraftFieldsProps = {
 
 export function VideoDraftFields({ layout, controls, player, afterDate }: VideoDraftFieldsProps) {
   const { t } = useI18n();
-  const { data: taxonomy } = useQuery(taxonomyQuery);
+  const { data: taxonomy, error, refetch, isFetching } = useQuery(taxonomyQuery);
   const { draft, updateDraft, updateMove, addMove, removeMove, changeDance } = controls;
   const isUpload = layout === "upload";
   const pairClass = isUpload ? "grid gap-6 lg:grid-cols-2 lg:gap-8" : "space-y-4";
   const sectionClass = isUpload ? "" : "border-t border-hairline pt-4";
 
+  const failure = !taxonomy && error;
+  const isRetried = useRef(false);
+  // The fields take the place of the notice, and the focus would fall to the page with its button.
+  useEffect(() => {
+    if (failure || !isRetried.current) return;
+    isRetried.current = false;
+    document.getElementById(`${layout}-dance`)?.focus();
+  }, [failure, layout]);
+
+  if (failure) {
+    const retry = () => {
+      isRetried.current = true;
+      void refetch();
+    };
+    return <LoadError error={failure} onRetry={retry} isRetrying={isFetching} />;
+  }
+
+  const { danceName, classLevel } = videoFromDraft(draft, taxonomy);
+  // In the order of the taxonomy, which decides between two spellings of one name.
   const danceMoves = (taxonomy?.moves ?? [])
-    .filter((move) => move.dance === draft.danceName)
-    .map((move) => move.name)
-    .sort((a, b) => a.localeCompare(b));
+    .filter((move) => move.dance === danceName)
+    .map((move) => move.name);
   // A new video has no moves to offer before it has a dance.
   const waitsForDance = isUpload && !draft.danceName;
   const timeNow = player && (() => formatTimestamp(Math.floor(player.getCurrentTime())));
+
+  /** Under a typed name: the one in use that the video gets in its place. */
+  const existingName = (typed: string, names: string[]) => {
+    const name = storedName(typed, names);
+    return (
+      <output className="block text-small text-ink-muted">
+        {name !== typed.trim() && (
+          <span className="mt-2 block">{t("uploadForm.existingName", { name })}</span>
+        )}
+      </output>
+    );
+  };
 
   /** A select over the names in use, with a field under it when a new one is added. */
   const nameField = (field: {
@@ -85,16 +117,19 @@ export function VideoDraftFields({ layout, controls, player, afterDate }: VideoD
           <option value={ADD_NEW_TAG_VALUE}>{field.addNew}</option>
         </Select>
         {field.selected === ADD_NEW_TAG_VALUE && (
-          <Input
-            id={`${id}-new`}
-            ref={focusOnOpen}
-            aria-label={field.newLabel}
-            placeholder={field.newLabel}
-            value={field.newName}
-            maxLength={200}
-            onChange={(event) => field.onRename(event.target.value)}
-            className="mt-2 w-full"
-          />
+          <>
+            <Input
+              id={`${id}-new`}
+              ref={focusOnOpen}
+              aria-label={field.newLabel}
+              placeholder={field.newLabel}
+              value={field.newName}
+              maxLength={200}
+              onChange={(event) => field.onRename(event.target.value)}
+              className="mt-2 w-full"
+            />
+            {existingName(field.newName, field.names?.map(({ name }) => name) ?? [])}
+          </>
         )}
       </div>
     );
@@ -174,7 +209,7 @@ export function VideoDraftFields({ layout, controls, player, afterDate }: VideoD
         </div>
         <output className="mt-2 block text-small text-ink-muted">
           {t(`uploadForm.audience.${draftAudience(draft)}`, {
-            classLevel: videoFromDraft(draft).classLevel ?? "",
+            classLevel: classLevel ?? "",
           })}
         </output>
       </div>
@@ -218,17 +253,20 @@ export function VideoDraftFields({ layout, controls, player, afterDate }: VideoD
                     <option value={ADD_NEW_TAG_VALUE}>{t("uploadForm.addNewMove")}</option>
                   </Select>
                   {move.selectedMove === ADD_NEW_TAG_VALUE && (
-                    <Input
-                      id={`${id}-new`}
-                      ref={focusOnOpen}
-                      look="compact"
-                      aria-label={t("uploadForm.newMoveLabel", { number })}
-                      placeholder={t("uploadForm.newMoveLabel", { number })}
-                      value={move.newMoveName}
-                      maxLength={200}
-                      onChange={(event) => updateMove(index, { newMoveName: event.target.value })}
-                      className="mt-2 block w-full"
-                    />
+                    <>
+                      <Input
+                        id={`${id}-new`}
+                        ref={focusOnOpen}
+                        look="compact"
+                        aria-label={t("uploadForm.newMoveLabel", { number })}
+                        placeholder={t("uploadForm.newMoveLabel", { number })}
+                        value={move.newMoveName}
+                        maxLength={200}
+                        onChange={(event) => updateMove(index, { newMoveName: event.target.value })}
+                        className="mt-2 block w-full"
+                      />
+                      {existingName(move.newMoveName, danceMoves)}
+                    </>
                   )}
                 </div>
                 <Input

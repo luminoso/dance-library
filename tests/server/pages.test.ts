@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { addVideo, openLibrary, unreachable, type Library } from "./library.ts";
 
@@ -94,10 +97,19 @@ test("assets are kept for a year, and a missing one is a 404 that nobody keeps",
 });
 
 test("nothing outside the built folder is served", async () => {
-  const library = openLibrary();
-  for (const path of ["/..%2f..%2fpackage.json", "/%2e%2e/package.json", "/assets/..%2f..%2fx"]) {
+  const folder = mkdtempSync(join(tmpdir(), "dance-library-outside-"));
+  const dist = join(folder, "dist");
+  mkdirSync(join(dist, "assets"), { recursive: true });
+  cpSync("index.html", join(dist, "index.html"));
+  writeFileSync(join(folder, "outside.txt"), "not for the website");
+  const library = openLibrary({ dist });
+  for (const path of [
+    "/..%2foutside.txt",
+    "/%2e%2e/outside.txt",
+    "/assets/..%2f..%2foutside.txt",
+  ]) {
     const response = await library.request(path);
-    assert.doesNotMatch(await response.text(), /"dependencies"/, path);
+    assert.doesNotMatch(await response.text(), /not for the website/, path);
   }
 });
 

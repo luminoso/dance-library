@@ -215,6 +215,7 @@
     "newClassLevelLabel": "Name of the new class level",
     "newEventLabel": "Name of the new event",
     "newMoveLabel": "Name of new move {{number}}",
+    "existingName": "\"{{name}}\" is already in use. The video gets that name.",
     "audience": {
       "everyone": "Every approved user will see this video, and anyone with its link sees a preview.",
       "class": "Admins and people allowed {{classLevel}} will see this video.",
@@ -229,6 +230,7 @@
     "danceScope": "Only the videos of the dance \"{{dance}}\" change.",
     "renameModal": {
       "title": "Rename \"{{tag}}\"",
+      "joins": "\"{{name}}\" is already in use. With this name the two become one.",
       "inputLabel_dance": "New dance name",
       "inputLabel_move": "New move name"
     },
@@ -259,6 +261,7 @@
     "noCategories": "Nothing matches this filter.",
     "renameModal": {
       "title": "Rename \"{{category}}\"",
+      "joins": "\"{{name}}\" is already in use. With this name the two become one.",
       "access": "People allowed this class level keep their access. If another class level already has the new name, the two become one, and people allowed either see the videos of both.",
       "inputLabel_class": "New class level name",
       "inputLabel_event": "New event name"
