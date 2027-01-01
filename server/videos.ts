@@ -10,6 +10,7 @@ import {
   type UpdatedVideoResponse,
   type Video,
   type VideoInput,
+  type VideoQuery,
   type VideosResponse,
 } from "../shared/types.ts";
 import type { Log } from "./audit.ts";
@@ -81,7 +82,7 @@ const LibraryQuery = z.object({
     .min(1)
     .default(20)
     .transform((n) => Math.min(n, 100)),
-});
+} satisfies Record<keyof VideoQuery, z.ZodType>);
 
 const Category = z
   .string()
@@ -98,7 +99,7 @@ const EditedVideo = z.object({
   description: z.string().max(10_000).optional(),
   moves: z.array(z.object({ name: Name, timestamp: z.number().min(0) })).max(500),
   updatedAt: z.string().optional(),
-}) satisfies z.ZodType<VideoInput>;
+} satisfies Record<keyof VideoInput, z.ZodType>) satisfies z.ZodType<VideoInput>;
 const NewVideo = EditedVideo.extend({ videoLength: z.number().positive() });
 
 const toStored = (input: VideoInput) => ({

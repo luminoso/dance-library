@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { DanceVideo } from "../server/firestore.ts";
+import type { VideoSort } from "../shared/types.ts";
 import { listEvents, queryVideos, type Filter } from "../server/video-query.ts";
 import { canView, type Viewer } from "../server/visibility.ts";
 
@@ -106,7 +107,7 @@ test("free text search ignores accents, in what is typed and in what is stored",
   }
 });
 
-const sortRows: [string, string[]][] = [
+const sortRows: [VideoSort, string[]][] = [
   ["date_desc", ["v6", "v5", "v4", "v3", "v2", "v1"]],
   ["date_asc", ["v1", "v2", "v3", "v4", "v5", "v6"]],
   ["videoLength_asc", ["v6", "v2", "v5", "v1", "v3", "v4"]],
@@ -141,7 +142,7 @@ test("videos without a date sort last in both directions", () => {
     ...library.slice(0, 2),
     video("u2", "Salsa", undefined as any, 300, []),
   ];
-  const sorted = (sortBy: string) =>
+  const sorted = (sortBy: VideoSort) =>
     queryVideos(undated, admin, { sortBy }, 1, 10).videos.map((v) => v.id);
   assert.deepEqual(sorted("date_desc"), ["v2", "v1", "u1", "u2"]);
   assert.deepEqual(sorted("date_asc"), ["v1", "v2", "u1", "u2"]);
