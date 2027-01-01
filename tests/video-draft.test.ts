@@ -13,12 +13,13 @@ import {
   moveProblem,
   movesForDance,
   parseTimestamp,
+  storedName,
   uploadLength,
   videoFromDraft,
   type DraftMove,
   type VideoDraft,
 } from "../src/lib/video-draft.ts";
-import type { Video } from "../shared/types.ts";
+import type { Facets, Video } from "../shared/types.ts";
 import { isYoutubeVideoId } from "../shared/youtube-id.ts";
 
 const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
@@ -339,6 +340,69 @@ test("back at the video's own dance, its moves have their names again", () => {
     const back = { ...initial, moves: movesForDance(movesForDance(moves, []), moves) };
     assert.equal(isDraftChanged(back, initial), false);
   }
+});
+
+test("a typed name takes the spelling in use, an exact one first", () => {
+  const rows: [string, string[], string][] = [
+    ["salsa", ["Bachata", "Salsa"], "Salsa"],
+    [" salsa ", ["Salsa", "SALSA"], "Salsa"],
+    ["salsa", ["Salsa", "salsa"], "salsa"],
+    ["salsa", [" Salsa "], " Salsa "],
+    ["Iniciacao", ["Iniciação"], "Iniciacao"],
+    [" Forró ", ["Salsa"], "Forró"],
+    [" Forró ", [], "Forró"],
+  ];
+  for (const [typed, names, expected] of rows) {
+    assert.equal(storedName(typed, names), expected, typed);
+  }
+});
+
+test("a draft is saved with the names in use, and a move only with those of its dance", () => {
+  const named = (name: string) => ({ name, count: 1 });
+  const taxonomy: Facets = {
+    dances: [named("Bachata"), named("Salsa"), named("salsa")],
+    moves: [
+      { ...named("COPA"), dance: "Bachata" },
+      { ...named("Copa"), dance: "Salsa" },
+      { ...named("Onda"), dance: "Bachata" },
+    ],
+    classLevels: [named("Iniciação")],
+    events: [named("Congresso")],
+  };
+  const typed = draft({
+    selectedDanceType: ADD_NEW_TAG_VALUE,
+    danceName: "SALSA",
+    selectedClassLevel: ADD_NEW_TAG_VALUE,
+    newClassLevel: "iniciação",
+    selectedEvent: ADD_NEW_TAG_VALUE,
+    newEvent: "congresso ",
+    moves: [
+      move({ selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "copa", timestamp: "1" }),
+      move({ selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "onda", timestamp: "2" }),
+    ],
+  });
+  const names = (video: ReturnType<typeof videoFromDraft>) => [
+    video.danceName,
+    video.classLevel,
+    video.event,
+    ...video.moves.map(({ name }) => name),
+  ];
+  assert.deepEqual(names(videoFromDraft(typed, taxonomy)), [
+    "Salsa",
+    "Iniciação",
+    "Congresso",
+    "Copa",
+    "onda",
+  ]);
+  assert.deepEqual(names(videoFromDraft(typed)), [
+    "SALSA",
+    "iniciação",
+    "congresso",
+    "copa",
+    "onda",
+  ]);
+  const picked = draft({ selectedDanceType: "salsa", danceName: "salsa" });
+  assert.equal(videoFromDraft(picked, taxonomy).danceName, "salsa");
 });
 
 test("the upload length prefers the reported one and accepts only a valid typed timestamp", () => {

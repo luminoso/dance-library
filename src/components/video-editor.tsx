@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import type { UpdatedVideoResponse, Video, VideoInput } from "@shared/types";
@@ -6,7 +6,7 @@ import { isYoutubeVideoId } from "@shared/youtube-id";
 import { api } from "@/lib/api";
 import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
-import { useWrite } from "@/lib/queries";
+import { taxonomyQuery, useWrite } from "@/lib/queries";
 import { useVideoDraft } from "@/lib/use-video-draft";
 import {
   draftFromVideo,
@@ -46,6 +46,7 @@ export function VideoEditor({
   const { t } = useI18n();
   const controls = useVideoDraft(() => draftFromVideo(video));
   const { draft, initial } = controls;
+  const { data: taxonomy } = useQuery(taxonomyQuery);
   const queryClient = useQueryClient();
   // The page may read the video again while the form is open, and the draft would still be of the old one.
   const [{ updatedAt }] = useState(video);
@@ -71,7 +72,7 @@ export function VideoEditor({
     if (!youtubeVideoId) return;
     save.mutate(
       {
-        ...videoFromDraft(draft),
+        ...videoFromDraft(draft, taxonomy),
         youtubeVideoId,
         videoLength: video.videoLength || 0,
         updatedAt,
