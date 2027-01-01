@@ -62,6 +62,7 @@ function ManageUsers() {
   });
   const [sort, setSort] = useState<UserSort>({ key: "name", ascending: true });
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [approving, setApproving] = useState<string[]>([]);
   const shown = listUsers(users, filter, sort, language);
   const count = (status: Status) => users.filter((user) => user.status === status).length;
   const rejected = count("rejected");
@@ -69,6 +70,8 @@ function ManageUsers() {
   const approval = useWrite((user: User) => api(`/users/${user.id}/approve`, { method: "PUT" }));
   // Awaited, because callbacks passed to mutate only run for the last of several quick approvals.
   const approve = async (user: User) => {
+    if (approving.includes(user.id)) return;
+    setApproving((ids) => [...ids, user.id]);
     try {
       await approval.mutateAsync(user);
       toast.success(t("toasts.approved", { name: user.name }));
@@ -76,6 +79,8 @@ function ManageUsers() {
       setDialog((open) => open ?? { action: "access", user });
     } catch (failure) {
       toast.error(t(errorKey(failure)));
+    } finally {
+      setApproving((ids) => ids.filter((id) => id !== user.id));
     }
   };
 
@@ -206,8 +211,13 @@ function ManageUsers() {
                     <tbody key="rows" className="transition duration-entrance starting:opacity-0">
                       {shown.map((user) => {
                         const actions = actionsFor(user);
+                        const isApproving = approving.includes(user.id);
                         return (
-                          <tr key={user.id} className={`${ROW_CLASS} text-small text-ink-muted`}>
+                          <tr
+                            key={user.id}
+                            aria-busy={isApproving}
+                            className={`${ROW_CLASS} text-small text-ink-muted`}
+                          >
                             <td className={`${CELL_CLASS} text-ink max-md:min-w-40`}>
                               {user.name}
                               <span className="block wrap-anywhere text-ink-muted md:hidden">
@@ -239,12 +249,23 @@ function ManageUsers() {
                                 new Date(user.createdAt).toLocaleDateString(language)}
                             </td>
                             <td className={`py-2 ${STICKY_ACTIONS_CLASS}`}>
-                              {actions.length > 0 && (
-                                <RowMenu
-                                  label={t("manageUsers.rowActions", { userName: user.name })}
-                                  items={actions}
-                                />
-                              )}
+                              <div className="flex items-center justify-end">
+                                {isApproving && (
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    pending
+                                    aria-label={t("common.loading")}
+                                  />
+                                )}
+                                {/* The menu stays, because the focus goes back to its button. */}
+                                {actions.length > 0 && (
+                                  <RowMenu
+                                    label={t("manageUsers.rowActions", { userName: user.name })}
+                                    items={actions}
+                                  />
+                                )}
+                              </div>
                             </td>
                           </tr>
                         );

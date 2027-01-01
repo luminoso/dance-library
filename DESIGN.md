@@ -313,6 +313,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 
 ### Tables
 - **Style:** Full-width rows divided by 1px hairlines, 8px by 16px cell padding, micro 500-weight Worn Canvas headers. Rows take a half-strength Barre Walnut fill on hover. Sortable headers are buttons that brighten to Warm Chalk. Below 1024px, where the users table scrolls sideways, its actions column is pinned to the right edge on Sprung Floor with a hairline on its left. Below 768px the email moves under the name in the users table, and the person under the time in the audit log (from 768px the time, to the minute, and the name each keep to one line), so the part that matters needs no sideways scroll. The tables of the statistics hold names and numbers: their numbers are right-aligned in tabular figures, and below 768px their cells have 8px at the sides instead of 16px. There the last visit moves under the person's name.
+- **Busy row:** While an account is being approved, a small pending button without a label stands before the three dots of its row. The row menus keep to the right edge, so no other row moves, and the dots stay, because the focus goes back to them when the menu closes.
 
 ### Statistics
 - **Totals:** Three numbers in a row at H1 size in Warm Chalk, each with its small Worn Canvas label under it.

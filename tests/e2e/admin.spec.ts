@@ -160,6 +160,54 @@ test("an approval that ends late leaves the open dialog and its person alone", a
   await expect(page.getByRole("heading", { name: /^Manage access/ })).toHaveCount(0);
 });
 
+test("an account shows that it is being approved, and is approved once", async ({ open }) => {
+  const page = await open("ana", { expected: /status of 503 .*\/demo-tiago\/approve$/ });
+  await page.goto("/admin/manage-users");
+  // Nobody is really approved, because other tests need them waiting.
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  const asked: string[] = [];
+  await page.route("**/approve", async (route) => {
+    const id = route.request().url().split("/").at(-2)!;
+    asked.push(id);
+    await released;
+    await route.fulfill(
+      id === "demo-tiago"
+        ? { status: 503, json: { message: "Firestore is down", code: "unavailable" } }
+        : { json: { updatedUser: {} } },
+    );
+  });
+  const actions = (name: string) => page.getByRole("button", { name: `Actions for ${name}` });
+  const approve = async (name: string) => {
+    await actions(name).click();
+    const menu = page.getByRole("menu", { name: `Actions for ${name}` });
+    await menu.getByRole("menuitem", { name: "Approve" }).click();
+    await expect(menu).toBeHidden();
+  };
+  const ines = page.getByRole("row", { name: /Inês Prata/ });
+  const tiago = page.getByRole("row", { name: /Tiago Nunes/ });
+
+  await approve("Inês Prata");
+  await expect(ines).toHaveAttribute("aria-busy", "true");
+  await expect(ines.getByRole("button", { name: "Loading..." })).toBeDisabled();
+  await expect(actions("Inês Prata")).toBeFocused();
+  await expect(tiago).toHaveAttribute("aria-busy", "false");
+  await approve("Inês Prata");
+  await approve("Tiago Nunes");
+  release();
+  await expect(page.getByText("Inês Prata can now open the library.")).toBeVisible();
+  await expect(
+    page.getByText("The library is not answering. Try again in a moment."),
+  ).toBeVisible();
+  expect(asked).toEqual(["demo-ines", "demo-tiago"]);
+
+  const access = page.getByRole("dialog", { name: "Manage access for Inês Prata" });
+  await access.getByRole("button", { name: "Cancel" }).click();
+  for (const row of [ines, tiago]) {
+    await expect(row).toHaveAttribute("aria-busy", "false");
+    await expect(row.getByRole("button", { name: "Loading..." })).toHaveCount(0);
+  }
+});
+
 test("class levels that do not load are not taken for none", async ({ open }) => {
   const page = await open("ana", { expected: /status of 503 .*\/api\/videos\/taxonomy$/ });
   const { promise: released, resolve: release } = Promise.withResolvers<void>();
