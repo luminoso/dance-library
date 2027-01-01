@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Count } from "@shared/types";
 import { useI18n } from "@/lib/i18n";
 import { taxonomyQuery } from "@/lib/queries";
@@ -43,8 +43,21 @@ export function VideoDraftFields({ layout, controls, player, afterDate }: VideoD
   const pairClass = isUpload ? "grid gap-6 lg:grid-cols-2 lg:gap-8" : "space-y-4";
   const sectionClass = isUpload ? "" : "border-t border-hairline pt-4";
 
-  if (!taxonomy && error) {
-    return <LoadError error={error} onRetry={() => void refetch()} isRetrying={isFetching} />;
+  const failure = !taxonomy && error;
+  const isRetried = useRef(false);
+  // The fields take the place of the notice, and the focus would fall to the page with its button.
+  useEffect(() => {
+    if (failure || !isRetried.current) return;
+    isRetried.current = false;
+    document.getElementById(`${layout}-dance`)?.focus();
+  }, [failure, layout]);
+
+  if (failure) {
+    const retry = () => {
+      isRetried.current = true;
+      void refetch();
+    };
+    return <LoadError error={failure} onRetry={retry} isRetrying={isFetching} />;
   }
 
   const { danceName, classLevel } = videoFromDraft(draft, taxonomy);

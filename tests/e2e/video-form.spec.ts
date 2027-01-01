@@ -202,6 +202,7 @@ test("names that do not load are an error to try again, and the draft stays", as
   await page.unrouteAll();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(notice).toHaveCount(0);
+  await expect(page.getByLabel("Dance", { exact: true })).toBeFocused();
   await expect(description).toHaveValue("Levar água.");
   await page.getByLabel("Dance", { exact: true }).selectOption("Salsa");
 });
