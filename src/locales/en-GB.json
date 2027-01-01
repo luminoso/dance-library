@@ -215,6 +215,7 @@
     "newClassLevelLabel": "Name of the new class level",
     "newEventLabel": "Name of the new event",
     "newMoveLabel": "Name of new move {{number}}",
+    "existingName": "\"{{name}}\" is already in use. The video gets that name.",
     "audience": {
       "everyone": "Every approved user will see this video, and anyone with its link sees a preview.",
       "class": "Admins and people allowed {{classLevel}} will see this video.",

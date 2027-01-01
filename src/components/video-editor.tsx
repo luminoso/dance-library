@@ -1,3 +1,4 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import type { UpdatedVideoResponse, Video, VideoInput } from "@shared/types";
@@ -5,7 +6,7 @@ import { isYoutubeVideoId } from "@shared/youtube-id";
 import { api } from "@/lib/api";
 import { errorKey, hasCode } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
-import { useWrite } from "@/lib/queries";
+import { taxonomyQuery, useWrite } from "@/lib/queries";
 import { useVideoDraft } from "@/lib/use-video-draft";
 import {
   draftFromVideo,
@@ -45,6 +46,8 @@ export function VideoEditor({
   const { t } = useI18n();
   const controls = useVideoDraft(() => draftFromVideo(video));
   const { draft, initial } = controls;
+  const { data: taxonomy } = useQuery(taxonomyQuery);
+  const queryClient = useQueryClient();
   // The page may read the video again while the form is open, and the draft would still be of the old one.
   const [{ updatedAt }] = useState(video);
   // Only a video whose link never worked gets a new one; the rest keep theirs with their moves' times.
@@ -58,21 +61,32 @@ export function VideoEditor({
   if (!youtubeVideoId) missing.unshift("youtubeLink");
   const isChanged = () => !isSaved.current && (Boolean(link) || isDraftChanged(draft, initial));
 
-  const save = useWrite((input: VideoInput) =>
-    api<UpdatedVideoResponse>(`/videos/${encodeURIComponent(video.id)}`, {
+  const save = useWrite(async (input: VideoInput) => {
+    await api<UpdatedVideoResponse>(`/videos/${encodeURIComponent(video.id)}`, {
       method: "PUT",
       body: input,
-    }),
-  );
+    });
+    isSaved.current = true;
+  });
   const handleSave = () => {
     if (!youtubeVideoId) return;
     save.mutate(
-      { ...videoFromDraft(draft), youtubeVideoId, videoLength: video.videoLength || 0, updatedAt },
+      {
+        ...videoFromDraft(draft, taxonomy),
+        youtubeVideoId,
+        videoLength: video.videoLength || 0,
+        updatedAt,
+      },
       {
         onSuccess: () => {
-          isSaved.current = true;
           toast.success(t("toasts.saved"));
           onClose();
+        },
+        // The page reads that the video is gone, and says so once the draft is closed.
+        onError: (error) => {
+          if (hasCode(error, "not_found")) {
+            void queryClient.invalidateQueries({ queryKey: ["video", video.id] });
+          }
         },
       },
     );
@@ -80,47 +94,51 @@ export function VideoEditor({
 
   return (
     <div className="lg:flex lg:min-h-0 lg:flex-col">
-      <div className="space-y-4 lg:-mx-1 lg:min-h-0 lg:overflow-y-auto lg:px-1 lg:pb-4">
-        {hasLink ? (
-          <div>
-            <p className="text-small font-medium text-ink-muted">
-              {t("uploadForm.youtubeUrlLabel")}
-            </p>
-            <p className={READ_ONLY_CLASS}>{`https://www.youtube.com/watch?v=${youtubeVideoId}`}</p>
-          </div>
-        ) : (
-          <div>
-            <Label htmlFor="edit-link">{t("uploadForm.youtubeUrlLabel")}</Label>
-            <Input
-              type="url"
-              id="edit-link"
-              value={link}
-              onChange={(event) => setLink(event.target.value)}
-              placeholder={t("uploadForm.youtubeUrlPlaceholder")}
-              className="mt-1 w-full"
-            />
-            {link && !youtubeVideoId && (
-              <p role="alert" className="mt-2 text-small text-error">
-                {t("uploadForm.errors.invalidUrl")}
+      <div className="lg:-mx-1 lg:min-h-0 lg:overflow-y-auto lg:px-1 lg:pb-4">
+        <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
+          {hasLink ? (
+            <div>
+              <p className="text-small font-medium text-ink-muted">
+                {t("uploadForm.youtubeUrlLabel")}
               </p>
-            )}
-          </div>
-        )}
-        <VideoDraftFields
-          layout="edit"
-          controls={controls}
-          player={player}
-          afterDate={
-            <>
-              <p className="mt-4 text-small font-medium text-ink-muted">
-                {t("uploadForm.durationLabel")}
-              </p>
-              <p className={`${READ_ONLY_CLASS} tabular-nums`}>
-                {formatTimestamp(video.videoLength || 0)}
-              </p>
-            </>
-          }
-        />
+              <p
+                className={READ_ONLY_CLASS}
+              >{`https://www.youtube.com/watch?v=${youtubeVideoId}`}</p>
+            </div>
+          ) : (
+            <div>
+              <Label htmlFor="edit-link">{t("uploadForm.youtubeUrlLabel")}</Label>
+              <Input
+                type="url"
+                id="edit-link"
+                value={link}
+                onChange={(event) => setLink(event.target.value)}
+                placeholder={t("uploadForm.youtubeUrlPlaceholder")}
+                className="mt-1 w-full"
+              />
+              {link && !youtubeVideoId && (
+                <p role="alert" className="mt-2 text-small text-error">
+                  {t("uploadForm.errors.invalidUrl")}
+                </p>
+              )}
+            </div>
+          )}
+          <VideoDraftFields
+            layout="edit"
+            controls={controls}
+            player={player}
+            afterDate={
+              <>
+                <p className="mt-4 text-small font-medium text-ink-muted">
+                  {t("uploadForm.durationLabel")}
+                </p>
+                <p className={`${READ_ONLY_CLASS} tabular-nums`}>
+                  {formatTimestamp(video.videoLength || 0)}
+                </p>
+              </>
+            }
+          />
+        </fieldset>
       </div>
       <div className="sticky bottom-0 bg-surface pt-4 pb-2 lg:static lg:border-t lg:border-hairline lg:pb-0">
         <MissingFields idPrefix="edit" controls={controls} missing={missing} />

@@ -11,14 +11,15 @@ import {
   missingInDraft,
   missingForUpload,
   moveProblem,
+  movesForDance,
   parseTimestamp,
-  unnamedMoves,
+  storedName,
   uploadLength,
   videoFromDraft,
   type DraftMove,
   type VideoDraft,
 } from "../src/lib/video-draft.ts";
-import type { Video } from "../shared/types.ts";
+import type { Facets, Video } from "../shared/types.ts";
 import { isYoutubeVideoId } from "../shared/youtube-id.ts";
 
 const draft = (overrides: Partial<VideoDraft> = {}): VideoDraft => ({
@@ -294,12 +295,15 @@ test("an edit is held back by its own fields only, in form order", () => {
   );
 });
 
-test("a row with a time needs a name, and one that nobody touched does not", () => {
+test("a row needs a name, unless the form made it and nobody touched it", () => {
+  const unnamed = (id: string, timestamp: string) =>
+    moveProblem(move({ id, selectedMove: "", timestamp }));
   for (const timestamp of ["00:00", "", " "]) {
-    assert.equal(moveProblem(move({ selectedMove: "", timestamp })), null, timestamp);
+    assert.equal(unnamed("new-1", timestamp), null, timestamp);
+    assert.equal(unnamed("m", timestamp), "moveName", timestamp);
   }
   for (const timestamp of ["01:23", "7", "garbage"]) {
-    assert.equal(moveProblem(move({ selectedMove: "", timestamp })), "moveName", timestamp);
+    assert.equal(unnamed("new-1", timestamp), "moveName", timestamp);
   }
   const marked = draft({ moves: [move(), move({ selectedMove: "", timestamp: "02:10" })] });
   assert.deepEqual(missing({ draft: marked }), ["moveName"]);
@@ -308,17 +312,97 @@ test("a row with a time needs a name, and one that nobody touched does not", () 
   assert.deepEqual(missing({ draft: early }), ["dance"]);
 });
 
-test("another dance takes the named moves away and leaves the times without a name", () => {
-  const rows = [
-    move({ id: "named" }),
-    move({ id: "new", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "Dip" }),
-    move({ id: "marked", selectedMove: "" }),
-    move({ id: "unnamed", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: " " }),
+test("another dance keeps every move with its time and takes its name away", () => {
+  const own = [move({ id: "a", timestamp: "00:00" }), move({ id: "b", selectedMove: "Dip" })];
+  const typed = move({ id: "new-1", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "Giro" });
+  assert.deepEqual(movesForDance([...own, typed], []), [
+    move({ id: "a", selectedMove: "", timestamp: "00:00" }),
+    move({ id: "b", selectedMove: "" }),
+    move({ id: "new-1", selectedMove: "" }),
+  ]);
+  assert.deepEqual(movesForDance([], own), []);
+});
+
+test("back at the video's own dance, its moves have their names again", () => {
+  const own = [move({ id: "a" }), move({ id: "b", selectedMove: "Dip" }), move({ id: "gone" })];
+  const now = [
+    move({ id: "a", selectedMove: "", timestamp: "02:10" }),
+    move({ id: "b", selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "Mergulho" }),
+    move({ id: "new-1", selectedMove: "Onda" }),
   ];
-  assert.deepEqual(
-    unnamedMoves(rows).map(({ id }) => id),
-    ["marked", "unnamed"],
-  );
+  assert.deepEqual(movesForDance(now, own), [
+    move({ id: "a", timestamp: "02:10" }),
+    move({ id: "b", selectedMove: "Dip" }),
+    move({ id: "new-1", selectedMove: "" }),
+  ]);
+  for (const moves of [own, []]) {
+    const initial = draft({ moves });
+    const back = { ...initial, moves: movesForDance(movesForDance(moves, []), moves) };
+    assert.equal(isDraftChanged(back, initial), false);
+  }
+});
+
+test("a typed name takes the spelling in use, an exact one first", () => {
+  const rows: [string, string[], string][] = [
+    ["salsa", ["Bachata", "Salsa"], "Salsa"],
+    [" salsa ", ["Salsa", "SALSA"], "Salsa"],
+    ["salsa", ["Salsa", "salsa"], "salsa"],
+    ["salsa", [" Salsa "], " Salsa "],
+    ["Iniciacao", ["Iniciação"], "Iniciacao"],
+    [" Forró ", ["Salsa"], "Forró"],
+    [" Forró ", [], "Forró"],
+  ];
+  for (const [typed, names, expected] of rows) {
+    assert.equal(storedName(typed, names), expected, typed);
+  }
+});
+
+test("a draft is saved with the names in use, and a move only with those of its dance", () => {
+  const named = (name: string) => ({ name, count: 1 });
+  const taxonomy: Facets = {
+    dances: [named("Bachata"), named("Salsa"), named("salsa")],
+    moves: [
+      { ...named("COPA"), dance: "Bachata" },
+      { ...named("Copa"), dance: "Salsa" },
+      { ...named("Onda"), dance: "Bachata" },
+    ],
+    classLevels: [named("Iniciação")],
+    events: [named("Congresso")],
+  };
+  const typed = draft({
+    selectedDanceType: ADD_NEW_TAG_VALUE,
+    danceName: "SALSA",
+    selectedClassLevel: ADD_NEW_TAG_VALUE,
+    newClassLevel: "iniciação",
+    selectedEvent: ADD_NEW_TAG_VALUE,
+    newEvent: "congresso ",
+    moves: [
+      move({ selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "copa", timestamp: "1" }),
+      move({ selectedMove: ADD_NEW_TAG_VALUE, newMoveName: "onda", timestamp: "2" }),
+    ],
+  });
+  const names = (video: ReturnType<typeof videoFromDraft>) => [
+    video.danceName,
+    video.classLevel,
+    video.event,
+    ...video.moves.map(({ name }) => name),
+  ];
+  assert.deepEqual(names(videoFromDraft(typed, taxonomy)), [
+    "Salsa",
+    "Iniciação",
+    "Congresso",
+    "Copa",
+    "onda",
+  ]);
+  assert.deepEqual(names(videoFromDraft(typed)), [
+    "SALSA",
+    "iniciação",
+    "congresso",
+    "copa",
+    "onda",
+  ]);
+  const picked = draft({ selectedDanceType: "salsa", danceName: "salsa" });
+  assert.equal(videoFromDraft(picked, taxonomy).danceName, "salsa");
 });
 
 test("the upload length prefers the reported one and accepts only a valid typed timestamp", () => {

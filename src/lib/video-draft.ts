@@ -1,4 +1,4 @@
-import type { Video, VideoInput } from "../../shared/types.ts";
+import type { Count, Facets, Video, VideoInput } from "../../shared/types.ts";
 import { today } from "./dates.ts";
 import { sortMoves } from "./rail.ts";
 
@@ -50,15 +50,31 @@ const YOUTUBE_ID = /(?:youtu\.be\/|\/(?:v|u\/\w|embed|shorts|live)\/|[?&]v=)([\w
 
 export const getYoutubeVideoId = (url: string): string | null => url.match(YOUTUBE_ID)?.[1] ?? null;
 
-const resolveTag = (selected: string, newName: string): string =>
-  selected === ADD_NEW_TAG_VALUE ? newName.trim() : selected;
+/** The name in use that a typed one means. Access to a class level compares the exact spelling. */
+export const storedName = (typed: string, names: string[]): string => {
+  const name = typed.trim();
+  if (names.includes(name)) return name;
+  return names.find((used) => used.trim().toLowerCase() === name.toLowerCase()) ?? name;
+};
+
+const resolveTag = (selected: string, newName: string, inUse: Count[] = []): string =>
+  selected === ADD_NEW_TAG_VALUE
+    ? storedName(
+        newName,
+        inUse.map(({ name }) => name),
+      )
+    : selected;
 
 // Not crypto.randomUUID(), which a site without HTTPS does not have.
 let lastNewMove = 0;
 
-/** What stays when the dance changes: names belong to a dance, but a marked time without one does not. */
-export const unnamedMoves = (moves: DraftMove[]): DraftMove[] =>
-  moves.filter((move) => !resolveTag(move.selectedMove, move.newMoveName));
+/** Names belong to a dance and times do not. `own` are the draft's first moves, when the dance is theirs. */
+export const movesForDance = (moves: DraftMove[], own: DraftMove[]): DraftMove[] =>
+  moves.map((move) => ({
+    ...move,
+    selectedMove: own.find(({ id }) => id === move.id)?.selectedMove ?? "",
+    newMoveName: "",
+  }));
 
 export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
   id: `new-${++lastNewMove}`,
@@ -103,20 +119,26 @@ export const draftFromVideo = (video: Video): VideoDraft => ({
 
 export const videoFromDraft = (
   draft: VideoDraft,
-): Omit<VideoInput, "youtubeVideoId" | "videoLength"> => ({
-  date: draft.date,
-  danceName: resolveTag(draft.selectedDanceType, draft.danceName),
-  description: draft.description.trim() || undefined,
-  moves: draft.moves
-    .map((move) => ({
-      name: resolveTag(move.selectedMove, move.newMoveName),
-      timestamp: parseTimestamp(move.timestamp),
-    }))
-    .filter((move) => move.name !== "")
-    .sort((a, b) => a.timestamp - b.timestamp),
-  classLevel: resolveTag(draft.selectedClassLevel, draft.newClassLevel) || undefined,
-  event: resolveTag(draft.selectedEvent, draft.newEvent) || undefined,
-});
+  taxonomy?: Facets,
+): Omit<VideoInput, "youtubeVideoId" | "videoLength"> => {
+  const danceName = resolveTag(draft.selectedDanceType, draft.danceName, taxonomy?.dances);
+  const danceMoves = taxonomy?.moves.filter((move) => move.dance === danceName);
+  return {
+    date: draft.date,
+    danceName,
+    description: draft.description.trim() || undefined,
+    moves: draft.moves
+      .map((move) => ({
+        name: resolveTag(move.selectedMove, move.newMoveName, danceMoves),
+        timestamp: parseTimestamp(move.timestamp),
+      }))
+      .filter((move) => move.name !== "")
+      .sort((a, b) => a.timestamp - b.timestamp),
+    classLevel:
+      resolveTag(draft.selectedClassLevel, draft.newClassLevel, taxonomy?.classLevels) || undefined,
+    event: resolveTag(draft.selectedEvent, draft.newEvent, taxonomy?.events) || undefined,
+  };
+};
 
 /** Whether anything was typed or chosen. New moves get other ids each time, so those do not count. */
 export const isDraftChanged = (draft: VideoDraft, initial: VideoDraft): boolean => {
@@ -132,10 +154,13 @@ export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event"
   return classLevel ? "class" : "everyone";
 };
 
-/** videoFromDraft drops a row without a name, so one with a time still needs it. A new row has 00:00. */
+/** videoFromDraft drops a row without a name, so only a new one that nobody touched may lack it. */
 export const moveProblem = (move: DraftMove): "moveName" | "moveTime" | null => {
   if (move.selectedMove === "") {
-    return ["", formatTimestamp(0)].includes(move.timestamp.trim()) ? null : "moveName";
+    // shortcut: a new row named at 00:00 that lost its name to another dance counts as untouched, mark touched rows when somebody misses one.
+    const isUntouched =
+      move.id.startsWith("new-") && ["", formatTimestamp(0)].includes(move.timestamp.trim());
+    return isUntouched ? null : "moveName";
   }
   if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return "moveName";
   return isTimestamp(move.timestamp) ? null : "moveTime";
