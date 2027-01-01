@@ -67,6 +67,7 @@ export function VideoEditor({
       body: input,
     });
     isSaved.current = true;
+    toast.success(t("toasts.saved"));
   });
   const handleSave = () => {
     if (!youtubeVideoId) return;
@@ -78,10 +79,7 @@ export function VideoEditor({
         updatedAt,
       },
       {
-        onSuccess: () => {
-          toast.success(t("toasts.saved"));
-          onClose();
-        },
+        onSuccess: onClose,
         // The page reads that the video is gone, and says so once the draft is closed.
         onError: (error) => {
           if (hasCode(error, "not_found")) {

@@ -72,7 +72,8 @@ test("a saved edit asks nothing of somebody who leaves before the lists are here
   await expect(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
   await page.getByRole("link", { name: "Back to library" }).click();
   await expect(page.getByLabel("Search anything")).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Discard your changes?" })).toHaveCount(0);
+  await expect(page.getByText("Changes saved.")).toBeVisible();
   release();
 });
 
