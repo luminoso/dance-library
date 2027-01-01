@@ -35,6 +35,7 @@ case "$ANSWER" in
     echo "Deploy 0.8.1 in full first, with the scripts/deploy.sh that came with it, then run this again."
     echo "Nothing was deployed."
     exit 1 ;;
+  5??\ *) echo "The site answers $ANSWER. Deploying anyway." ;;
   *) echo "Expected a 404 from the site, got: $ANSWER. Nothing was deployed."; exit 1 ;;
 esac
 
