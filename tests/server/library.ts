@@ -56,6 +56,7 @@ export function openLibrary({ env = {}, broken = (db) => db, ...deps }: Options 
   return {
     projectId,
     db,
+    routes: app.routes,
     /** A second start, with nothing remembered. */
     restart: () => void (app = start()),
     request: (path: string, init?: RequestInit) => app.request(path, init),
