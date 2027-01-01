@@ -200,6 +200,8 @@ function RenameDialog({ kind, item, others, onClose }: DialogProps) {
   const { t } = useI18n();
   const text = useTexts(kind, item);
   const [name, setName] = useState(item.name);
+  // The lists are read again before the dialog closes, and have the new name by then.
+  const [inUse] = useState(others);
   const rename = useWrite(() => renameName(kind, item, name.trim()));
   return (
     <ConfirmDialog
@@ -226,7 +228,7 @@ function RenameDialog({ kind, item, others, onClose }: DialogProps) {
         className="mt-1 w-full"
       />
       <DanceScope item={item} />
-      {others.includes(name.trim()) && (
+      {inUse.includes(name.trim()) && (
         <div role="alert">
           <p className="mt-4 text-body wrap-anywhere text-ink">
             {text("renameModal.joins", { name: name.trim() })}

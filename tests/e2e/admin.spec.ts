@@ -273,6 +273,36 @@ test("a new name that is in use says that the two become one", async ({ open }) 
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });
 
+test("a rename to a free name does not warn once the lists have that name", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/admin/manage-categories");
+  await page.getByRole("button", { name: "Rename: Festa de Verão" }).click();
+  const dialog = page.getByRole("dialog", { name: 'Rename "Festa de Verão"' });
+  // Nothing is really renamed, because other tests look for the event.
+  await page.route("**/api/manage/categories/rename", (route) =>
+    route.fulfill({ json: { affectedCount: 1 } }),
+  );
+  await page.route("**/api/videos/taxonomy", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll("Festa de Verão", "Encontro de Inverno");
+    await route.fulfill({ response, body });
+  });
+  // The dialog stays open until every list is read again.
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/api/users", async (route) => {
+    await released;
+    await route.fallback();
+  });
+  await dialog.getByLabel("New event name").fill("Encontro de Inverno");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(page.getByText("Encontro de Inverno", { exact: true })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  release();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+});
+
 test("renaming a class level keeps the access of its students", async ({ open }) => {
   const student = await open("sofia");
   await student.goto("/video/demo-video-3");
