@@ -4,6 +4,7 @@ import { playerTime, pressPlay, skipTo } from "./youtube.ts";
 // A Kizomba video of the demo data, with Vírgula at 0:31, Básico at 3:09, Saída at 5:46 and Estrela at 8:24.
 const video = "/video/demo-video-28";
 const outage = { status: 503, json: { message: "Firestore is down", code: "unavailable" } };
+const gone = { status: 404, json: { message: "Video not found", code: "not_found" } };
 
 test("filters survive a reload, and Back steps through them", async ({ open }) => {
   const page = await open("sofia");
@@ -116,6 +117,49 @@ test("a video that the person may not see is not found", async ({ open }) => {
   await page.goto("/video/demo-video-3");
   await expect(page.getByRole("heading", { name: "Video not found" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});
+
+test("a video that is gone does not stay on the page because it was opened before", async ({
+  open,
+}) => {
+  const page = await open("sofia", { expected: /status of 404 .*demo-video-28$/ });
+  await page.goto(video);
+  const move = page.getByRole("button", { name: /^Go to/ });
+  await expect(move.first()).toBeVisible();
+  await page.getByRole("link", { name: "Back to library" }).click();
+  await page.route("**/api/videos/demo-video-28", (route) => route.fulfill(gone));
+  await page.clock.setFixedTime(Date.now() + 2 * 60_000);
+  await page.getByLabel("Move", { exact: true }).selectOption("Estrela");
+  await page.getByRole("link", { name: "Kizomba: Festival de Primavera, sessão 6" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Video not found" })).toBeAttached();
+  await expect(move).toHaveCount(0);
+  await expect(page.getByTitle("YouTube video player")).toHaveCount(0);
+});
+
+test("a video that is gone while somebody edits it keeps the draft until the editor closes", async ({
+  open,
+}) => {
+  const page = await open("ana", { expected: /status of 40[49] .*demo-video-28$/ });
+  await page.goto(video);
+  await page.getByRole("button", { name: "Edit video" }).click();
+  const description = page.getByLabel("Description (optional)");
+  await description.fill("Ainda por guardar");
+  await page.route("**/api/videos/demo-video-28", (route) =>
+    route.fulfill(
+      route.request().method() === "PUT"
+        ? { status: 409, json: { message: "Changed", code: "changed" } }
+        : gone,
+    ),
+  );
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Load the new version" }).click();
+  await expect(page.getByText("This is no longer in the library.", { exact: false })).toBeVisible();
+  await expect(description).toHaveValue("Ainda por guardar");
+
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Video not found" })).toBeAttached();
+  await expect(page.getByRole("button", { name: "Edit video" })).toHaveCount(0);
 });
 
 test("on a phone everything fits, and the player stays in sight above the moves", async ({

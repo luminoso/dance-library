@@ -125,3 +125,19 @@ test("a deleted account is signed out, and does not sign up again by itself", as
   await expect(page.getByText("You were signed out. Sign in again to continue.")).toBeVisible();
   expect(signUps).toBe(0);
 });
+
+test("signing out shows at once that it began, and does not wait for a library that is silent", async ({
+  open,
+}) => {
+  const page = await open("rui");
+  let calls = 0;
+  // Never answered.
+  await page.route("**/api/auth/logout", () => void calls++);
+  const signOut = page.getByRole("button", { name: "Sign out" });
+  await signOut.dblclick();
+  await expect(signOut).toBeHidden({ timeout: 1000 });
+  await expect(page.getByRole("heading", { name: "Sign in to the library" })).toBeVisible({
+    timeout: 10_000,
+  });
+  expect(calls).toBe(1);
+});

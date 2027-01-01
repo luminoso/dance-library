@@ -230,6 +230,7 @@
     "danceScope": "Só mudam os vídeos da dança \"{{dance}}\".",
     "renameModal": {
       "title": "Renomear \"{{tag}}\"",
+      "joins": "\"{{name}}\" já existe. Com este nome, os dois nomes passam a ser um só.",
       "inputLabel_dance": "Novo nome da dança",
       "inputLabel_move": "Novo nome do movimento"
     },
@@ -260,6 +261,7 @@
     "noCategories": "Nada corresponde a este filtro.",
     "renameModal": {
       "title": "Renomear \"{{category}}\"",
+      "joins": "\"{{name}}\" já existe. Com este nome, os dois nomes passam a ser um só.",
       "access": "Quem tem acesso a este nível mantém o acesso. Se já existir um nível com o novo nome, os dois passam a ser um só, e quem tem acesso a um deles vê os vídeos de ambos.",
       "inputLabel_class": "Novo nome do nível de aula",
       "inputLabel_event": "Novo nome do evento"

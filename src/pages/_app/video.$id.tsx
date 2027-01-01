@@ -67,17 +67,16 @@ function VideoPage() {
   const user = useUser();
   const isAdmin = user.role === "admin";
   const queryClient = useQueryClient();
-  const {
-    data: video,
-    error,
-    refetch,
-    isFetching,
-    isPlaceholderData,
-  } = useQuery(videoQuery(id, queryClient));
+  const { data, error, refetch, isFetching, isPlaceholderData } = useQuery(
+    videoQuery(id, queryClient),
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [editRound, setEditRound] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const loopRangeId = useId();
+  const isMissing = hasCode(error, "not_found");
+  // The copy from before goes too, except under an open edit, whose draft can still be read there.
+  const video = isMissing && !isEditing ? undefined : data;
 
   const moves = useMemo(() => (video ? sortMoves(video.moves) : NO_MOVES), [video]);
   const youtubeId =
@@ -88,7 +87,6 @@ function VideoPage() {
   useViewCount({ player: isAdmin ? null : player, videoId: id, userId: user.id });
 
   const name = video && (video.title || video.danceName);
-  const isMissing = hasCode(error, "not_found");
   const heading = name ?? t(isMissing ? "videoPlayer.notFound" : "videoPlayer.loading");
   useTitle(heading);
 

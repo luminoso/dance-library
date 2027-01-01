@@ -62,6 +62,7 @@ function ManageUsers() {
   });
   const [sort, setSort] = useState<UserSort>({ key: "name", ascending: true });
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [approving, setApproving] = useState<string[]>([]);
   const shown = listUsers(users, filter, sort, language);
   const count = (status: Status) => users.filter((user) => user.status === status).length;
   const rejected = count("rejected");
@@ -69,6 +70,8 @@ function ManageUsers() {
   const approval = useWrite((user: User) => api(`/users/${user.id}/approve`, { method: "PUT" }));
   // Awaited, because callbacks passed to mutate only run for the last of several quick approvals.
   const approve = async (user: User) => {
+    if (approving.includes(user.id)) return;
+    setApproving((ids) => [...ids, user.id]);
     try {
       await approval.mutateAsync(user);
       toast.success(t("toasts.approved", { name: user.name }));
@@ -76,6 +79,8 @@ function ManageUsers() {
       setDialog((open) => open ?? { action: "access", user });
     } catch (failure) {
       toast.error(t(errorKey(failure)));
+    } finally {
+      setApproving((ids) => ids.filter((id) => id !== user.id));
     }
   };
 
@@ -206,8 +211,13 @@ function ManageUsers() {
                     <tbody key="rows" className="transition duration-entrance starting:opacity-0">
                       {shown.map((user) => {
                         const actions = actionsFor(user);
+                        const isApproving = approving.includes(user.id);
                         return (
-                          <tr key={user.id} className={`${ROW_CLASS} text-small text-ink-muted`}>
+                          <tr
+                            key={user.id}
+                            aria-busy={isApproving}
+                            className={`${ROW_CLASS} text-small text-ink-muted`}
+                          >
                             <td className={`${CELL_CLASS} text-ink max-md:min-w-40`}>
                               {user.name}
                               <span className="block wrap-anywhere text-ink-muted md:hidden">
@@ -239,12 +249,23 @@ function ManageUsers() {
                                 new Date(user.createdAt).toLocaleDateString(language)}
                             </td>
                             <td className={`py-2 ${STICKY_ACTIONS_CLASS}`}>
-                              {actions.length > 0 && (
-                                <RowMenu
-                                  label={t("manageUsers.rowActions", { userName: user.name })}
-                                  items={actions}
-                                />
-                              )}
+                              <div className="flex items-center justify-end">
+                                {isApproving && (
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    pending
+                                    aria-label={t("common.loading")}
+                                  />
+                                )}
+                                {/* The menu stays, because the focus goes back to its button. */}
+                                {actions.length > 0 && (
+                                  <RowMenu
+                                    label={t("manageUsers.rowActions", { userName: user.name })}
+                                    items={actions}
+                                  />
+                                )}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -278,12 +299,7 @@ function ManageUsers() {
       </Tabs>
 
       {dialog?.action === "access" && (
-        <AccessDialog
-          key={dialog.user.id}
-          user={dialog.user}
-          classLevels={taxonomy?.classLevels.map(({ name }) => name) ?? []}
-          onClose={() => setDialog(null)}
-        />
+        <AccessDialog key={dialog.user.id} user={dialog.user} onClose={() => setDialog(null)} />
       )}
       {dialog?.action === "deleteRejected" && (
         <DeleteRejectedDialog count={dialog.count} onClose={() => setDialog(null)} />
@@ -378,16 +394,9 @@ function DeleteRejectedDialog({ count, onClose }: { count: number; onClose: () =
 const CHECKBOX_CLASS = "size-4 shrink-0 accent-signal";
 const CHECK_ROW_CLASS = "flex min-h-11 items-center gap-2 text-ink lg:min-h-0 lg:py-1";
 
-function AccessDialog({
-  user,
-  classLevels,
-  onClose,
-}: {
-  user: User;
-  classLevels: string[];
-  onClose: () => void;
-}) {
+function AccessDialog({ user, onClose }: { user: User; onClose: () => void }) {
   const { t } = useI18n();
+  const { data: taxonomy, error, refetch, isFetching } = useQuery(taxonomyQuery);
   const [allowedClasses, setAllowedClasses] = useState(user.allowedClasses);
   const save = useWrite(() =>
     api(`/users/${user.id}/access`, {
@@ -395,6 +404,7 @@ function AccessDialog({
       body: { allowedClasses } satisfies AccessInput,
     }),
   );
+  const classLevels = taxonomy?.classLevels.map(({ name }) => name) ?? [];
   // A level the user has stays on the list after its last video is gone, or it could never be taken away.
   const levels = [...new Set([...classLevels, ...user.allowedClasses])];
 
@@ -408,10 +418,16 @@ function AccessDialog({
         toast.success(t("toasts.saved"));
       }}
     >
-      <fieldset>
+      <fieldset className="space-y-4">
         <legend className="mb-2 text-small font-medium text-ink-muted">
           {t("manageUsers.accessModal.allowedClasses")}
         </legend>
+        {!taxonomy &&
+          (error ? (
+            <LoadError error={error} onRetry={() => void refetch()} isRetrying={isFetching} />
+          ) : (
+            <output className="block text-small text-ink-muted">{t("common.loading")}</output>
+          ))}
         {levels.length > 0 ? (
           <div className="grid max-h-60 grid-cols-2 gap-x-4 overflow-y-auto rounded-control bg-base px-4 py-2 lg:py-3">
             {levels.map((level) => (
@@ -433,7 +449,9 @@ function AccessDialog({
             ))}
           </div>
         ) : (
-          <p className="text-small text-ink-muted">{t("manageUsers.accessModal.noClasses")}</p>
+          taxonomy && (
+            <p className="text-small text-ink-muted">{t("manageUsers.accessModal.noClasses")}</p>
+          )
         )}
       </fieldset>
     </ConfirmDialog>
