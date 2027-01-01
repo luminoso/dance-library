@@ -10,6 +10,8 @@ test("a video that an admin adds is there for students to find", async ({ open }
   await expect(admin.getByText("10:00")).toBeVisible();
   await admin.getByLabel("Dance", { exact: true }).selectOption("Add a new dance");
   await admin.getByLabel("Name of the new dance").fill("Forró");
+  // Always the newest video, and never of a later year than the tests expect.
+  await admin.getByLabel("Date", { exact: true }).fill("2026-12-31");
   await expect(admin.getByText(/^Every approved user will see this video/)).toBeVisible();
   await admin.getByRole("combobox", { name: "Move 1" }).selectOption("Add a new move");
   await admin.getByLabel("Name of new move 1").fill("Balanço");
