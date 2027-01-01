@@ -28,6 +28,7 @@ test("the server's code wins over the status, and a status without a code finds 
     [new ApiError(404, { message: "gone" }), "errors.not_found"],
     [new ApiError(429), "errors.rate_limited"],
     [new ApiError(502, null), "errors.unavailable"],
+    [new ApiError(504), "errors.unavailable"],
     [new ApiError(500, { code: "surprise" as never }), "errors.failed"],
   ];
   for (const [error, key] of rows) assert.equal(errorKey(error), key);
@@ -43,5 +44,9 @@ test("only a failure that can pass is tried again, twice", () => {
   assert.equal(shouldRetry(0, new ApiError(0)), true);
   assert.equal(shouldRetry(1, new ApiError(503)), true);
   assert.equal(shouldRetry(2, new ApiError(503)), false);
-  assert.equal(shouldRetry(0, new ApiError(404)), false);
+  for (const status of [400, 404, 429, 499]) {
+    assert.equal(shouldRetry(0, new ApiError(status)), false, String(status));
+  }
+  assert.equal(shouldRetry(0, new ApiError(500)), true);
+  assert.equal(shouldRetry(0, new Error("bug")), true);
 });

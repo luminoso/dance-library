@@ -186,6 +186,15 @@ test("every facet is cross-filtered by the other dimensions", () => {
   assert.deepEqual(names(facets.events), []);
 });
 
+test("a category and a move do not narrow their own facets", () => {
+  const facets = (filter: Filter) => queryVideos(library, admin, filter, 1, 10).facets;
+  const whole = facets({});
+  const inClass = facets({ context: "class:Beginner" });
+  assert.deepEqual(inClass.classLevels, whole.classLevels);
+  assert.deepEqual(inClass.events, whole.events);
+  assert.deepEqual(facets({ move: "Copa" }).moves, whole.moves);
+});
+
 test("an anonymous viewer gets an empty page and empty facets", () => {
   const result = queryVideos(library, null, {}, 1, 10);
   assert.deepEqual(result.videos, []);
