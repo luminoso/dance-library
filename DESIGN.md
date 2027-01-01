@@ -292,6 +292,7 @@ Every component is precise and quiet: hairline borders, flat fills, one filled p
 - **Focus:** The global 2px amber outline at 2px offset; the border does not change.
 - **Applied filter:** While a filter differs from its default, its border turns Stage-Light Amber. This is the applied-filter role of the One Lamp Rule.
 - **Error / Disabled:** Errors appear as small Exit-Sign Red text under the field or below the form, not as a red field border. Checkboxes use the native control tinted amber.
+- **Name in use:** In the video form, a new name that equals a stored one in other capitals is not an error. A small Worn Canvas line under the field says that the stored name is in use and that the video gets it.
 - **Counts in selects:** Facet counts stay inside the native option text, and the select uses tabular figures so they align.
 
 ### Navigation
