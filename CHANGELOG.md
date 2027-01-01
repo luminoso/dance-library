@@ -2,6 +2,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) from 0.9.0 on, and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.13.2] - 2027-01-01
+
+Deployers: if you use the optional billing kill switch, run `scripts/billing-kill-switch/setup.sh` again. Nothing changes on the site.
+
+### Changed
+
+- Deployers: the billing kill switch runs on Node.js 24. Google deprecates Node.js 22 on 30 April 2027.
+
 ## [0.13.1] - 2027-01-01
 
 Deployers: if you use the optional billing kill switch, run `scripts/billing-kill-switch/setup.sh` again. The account it runs as had no role to read the project, and the new setup adds one. The old function stopped when it could not read whether billing is on. The new one logs a warning and goes on to ask for billing to be detached.

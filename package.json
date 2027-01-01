@@ -1,6 +1,6 @@
 {
   "name": "dance-library",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "A members-only library of YouTube dance recordings, tagged by dance and by the moves taught.",
   "license": "AGPL-3.0-only",
   "private": true,
