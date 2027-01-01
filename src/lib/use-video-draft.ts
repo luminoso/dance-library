@@ -1,8 +1,8 @@
 import { useState } from "react";
 import {
   ADD_NEW_TAG_VALUE,
+  movesForDance,
   newDraftMove,
-  unnamedMoves,
   type DraftMove,
   type VideoDraft,
 } from "./video-draft";
@@ -29,14 +29,14 @@ export function useVideoDraft(from: () => VideoDraft) {
     removeMove: (index: number) =>
       setDraft((current) => ({ ...current, moves: current.moves.filter((_, i) => i !== index) })),
     changeDance: (dance: string) =>
-      setDraft((current) => {
-        const kept = unnamedMoves(current.moves);
-        return {
-          ...current,
-          selectedDanceType: dance,
-          danceName: dance === ADD_NEW_TAG_VALUE ? "" : dance,
-          moves: kept.length > 0 ? kept : [newDraftMove()],
-        };
-      }),
+      setDraft((current) => ({
+        ...current,
+        selectedDanceType: dance,
+        danceName: dance === ADD_NEW_TAG_VALUE ? "" : dance,
+        moves: movesForDance(
+          current.moves,
+          dance === initial.selectedDanceType ? initial.moves : [],
+        ),
+      })),
   };
 }

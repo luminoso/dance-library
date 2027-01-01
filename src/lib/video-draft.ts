@@ -56,9 +56,13 @@ const resolveTag = (selected: string, newName: string): string =>
 // Not crypto.randomUUID(), which a site without HTTPS does not have.
 let lastNewMove = 0;
 
-/** What stays when the dance changes: names belong to a dance, but a marked time without one does not. */
-export const unnamedMoves = (moves: DraftMove[]): DraftMove[] =>
-  moves.filter((move) => !resolveTag(move.selectedMove, move.newMoveName));
+/** Names belong to a dance and times do not. `own` are the draft's first moves, when the dance is theirs. */
+export const movesForDance = (moves: DraftMove[], own: DraftMove[]): DraftMove[] =>
+  moves.map((move) => ({
+    ...move,
+    selectedMove: own.find(({ id }) => id === move.id)?.selectedMove ?? "",
+    newMoveName: "",
+  }));
 
 export const newDraftMove = (timestamp = formatTimestamp(0)): DraftMove => ({
   id: `new-${++lastNewMove}`,
@@ -132,10 +136,13 @@ export const draftAudience = (draft: VideoDraft): "everyone" | "class" | "event"
   return classLevel ? "class" : "everyone";
 };
 
-/** videoFromDraft drops a row without a name, so one with a time still needs it. A new row has 00:00. */
+/** videoFromDraft drops a row without a name, so only a new one that nobody touched may lack it. */
 export const moveProblem = (move: DraftMove): "moveName" | "moveTime" | null => {
   if (move.selectedMove === "") {
-    return ["", formatTimestamp(0)].includes(move.timestamp.trim()) ? null : "moveName";
+    // shortcut: a new row named at 00:00 that lost its name to another dance counts as untouched, mark touched rows when somebody misses one.
+    const isUntouched =
+      move.id.startsWith("new-") && ["", formatTimestamp(0)].includes(move.timestamp.trim());
+    return isUntouched ? null : "moveName";
   }
   if (move.selectedMove === ADD_NEW_TAG_VALUE && !move.newMoveName.trim()) return "moveName";
   return isTimestamp(move.timestamp) ? null : "moveTime";
