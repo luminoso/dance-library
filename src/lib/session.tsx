@@ -44,6 +44,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<GoogleAccount | null>();
   const [signingIn, setSigningIn] = useState<"google" | "library">();
   const [isExpired, setIsExpired] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  // State is a render late for a second press.
+  const leaving = useRef(false);
 
   const lastUid = useRef<string>(undefined);
   useEffect(
@@ -117,12 +120,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    // The library records it, which takes the token that leaving gives up. Leaving never waits on that working.
-    if (me.data?.user.status === "approved") {
-      await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+    if (leaving.current) return;
+    leaving.current = true;
+    try {
+      // The library records it, which takes the token that leaving gives up. Leaving works without it, and does not wait long.
+      if (me.data?.user.status === "approved") {
+        setIsLeaving(true);
+        await Promise.race([
+          api("/auth/logout", { method: "POST" }).catch(() => undefined),
+          new Promise((done) => setTimeout(done, 3000)),
+        ]);
+      }
+      setIsExpired(false);
+      await leaveGoogle();
+    } finally {
+      leaving.current = false;
+      setIsLeaving(false);
     }
-    setIsExpired(false);
-    await leaveGoogle();
   };
 
   const checkAgain = async () => {
@@ -132,7 +146,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   };
 
   const session = ((): Session => {
-    if (account === undefined) return { state: "loading" };
+    if (account === undefined || isLeaving) return { state: "loading" };
     if (!account || signingIn) {
       return { state: "signed_out", notice: isExpired ? "expired" : undefined };
     }
