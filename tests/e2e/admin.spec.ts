@@ -160,6 +160,31 @@ test("an approval that ends late leaves the open dialog and its person alone", a
   await expect(page.getByRole("heading", { name: /^Manage access/ })).toHaveCount(0);
 });
 
+test("a new name that is in use says that the two become one", async ({ open }) => {
+  const page = await open("ana");
+  await page.goto("/admin/manage-categories");
+  await page.getByRole("button", { name: "Rename: Festa de Verão" }).click();
+  const dialog = page.getByRole("dialog", { name: 'Rename "Festa de Verão"' });
+  const name = dialog.getByLabel("New event name");
+  const rename = dialog.getByRole("button", { name: "Rename" });
+  const warning = dialog.getByRole("alert");
+  await expect(rename).toBeDisabled();
+
+  await name.fill(" Encontro de Outono ");
+  await expect(warning).toContainText(
+    '"Encontro de Outono" is already in use. With this name the two become one.',
+  );
+  await expect(warning).toContainText("This action cannot be undone.");
+  await expect(rename).toBeEnabled();
+  // Names are the same only when they are spelled the same.
+  for (const free of ["encontro de outono", "Encontro de Inverno"]) {
+    await name.fill(free);
+    await expect(warning).toHaveCount(0);
+    await expect(rename).toBeEnabled();
+  }
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
 test("renaming a class level keeps the access of its students", async ({ open }) => {
   const student = await open("sofia");
   await student.goto("/video/demo-video-3");
