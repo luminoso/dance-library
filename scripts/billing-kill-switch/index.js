@@ -29,10 +29,10 @@ functions.cloudEvent("stopBilling", async (cloudEvent) => {
   }
 
   const auth = { Authorization: `Bearer ${await accessToken()}` };
-  const info = await fetch(BILLING_URL, { headers: auth });
-  if (!info.ok) throw new Error(`Reading billingInfo failed: ${info.status}`);
-
-  if (!(await info.json()).billingEnabled) {
+  // The read only saves a second PUT, so a failed one must not keep billing on.
+  const info = await fetch(BILLING_URL, { headers: auth }).catch((error) => error);
+  if (!info.ok) console.warn(`Reading billingInfo failed: ${info.status ?? info}`);
+  if (info.ok && !(await info.json()).billingEnabled) {
     console.log(`Billing already disabled on ${PROJECT}`);
     return;
   }
