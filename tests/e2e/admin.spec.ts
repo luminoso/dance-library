@@ -160,6 +160,46 @@ test("an approval that ends late leaves the open dialog and its person alone", a
   await expect(page.getByRole("heading", { name: /^Manage access/ })).toHaveCount(0);
 });
 
+test("class levels that do not load are not taken for none", async ({ open }) => {
+  const page = await open("ana", { expected: /status of 503 .*\/api\/videos\/taxonomy$/ });
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  await page.route("**/api/videos/taxonomy", async (route) => {
+    await released;
+    await route.fulfill({
+      status: 503,
+      json: { message: "Firestore is down", code: "unavailable" },
+    });
+  });
+  await page.goto("/admin/manage-users");
+  await page.getByRole("tab", { name: /^Approved/ }).click();
+  const manageAccess = async (name: string) => {
+    await page.getByRole("button", { name: `Actions for ${name}` }).click();
+    await page.getByRole("menuitem", { name: "Manage access" }).click();
+    return page.getByRole("dialog", { name: `Manage access for ${name}` });
+  };
+
+  // João has no class level of his own.
+  const joao = await manageAccess("João Vale");
+  await expect(joao.getByText("Loading...")).toBeVisible();
+  await expect(joao.getByText("No class levels available")).toHaveCount(0);
+  release();
+  // The site asks again by itself before it says so.
+  await expect(joao.getByRole("alert")).toContainText("The library is not answering.", {
+    timeout: 20_000,
+  });
+  await expect(joao.getByText("No class levels available")).toHaveCount(0);
+  await joao.getByRole("button", { name: "Cancel" }).click();
+
+  const rui = await manageAccess("Rui Matos");
+  await expect(rui.getByRole("alert")).toBeVisible({ timeout: 20_000 });
+  await expect(rui.getByLabel("Iniciação")).toBeChecked();
+  await page.unrouteAll();
+  await rui.getByRole("button", { name: "Try again" }).click();
+  await expect(rui.getByLabel("Intermédio")).toBeVisible();
+  await expect(rui.getByLabel("Iniciação")).toBeChecked();
+  await expect(rui.getByRole("alert")).toHaveCount(0);
+});
+
 test("a new name that is in use says that the two become one", async ({ open }) => {
   const page = await open("ana");
   await page.goto("/admin/manage-categories");

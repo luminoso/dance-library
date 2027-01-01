@@ -278,12 +278,7 @@ function ManageUsers() {
       </Tabs>
 
       {dialog?.action === "access" && (
-        <AccessDialog
-          key={dialog.user.id}
-          user={dialog.user}
-          classLevels={taxonomy?.classLevels.map(({ name }) => name) ?? []}
-          onClose={() => setDialog(null)}
-        />
+        <AccessDialog key={dialog.user.id} user={dialog.user} onClose={() => setDialog(null)} />
       )}
       {dialog?.action === "deleteRejected" && (
         <DeleteRejectedDialog count={dialog.count} onClose={() => setDialog(null)} />
@@ -378,16 +373,9 @@ function DeleteRejectedDialog({ count, onClose }: { count: number; onClose: () =
 const CHECKBOX_CLASS = "size-4 shrink-0 accent-signal";
 const CHECK_ROW_CLASS = "flex min-h-11 items-center gap-2 text-ink lg:min-h-0 lg:py-1";
 
-function AccessDialog({
-  user,
-  classLevels,
-  onClose,
-}: {
-  user: User;
-  classLevels: string[];
-  onClose: () => void;
-}) {
+function AccessDialog({ user, onClose }: { user: User; onClose: () => void }) {
   const { t } = useI18n();
+  const { data: taxonomy, error, refetch, isFetching } = useQuery(taxonomyQuery);
   const [allowedClasses, setAllowedClasses] = useState(user.allowedClasses);
   const save = useWrite(() =>
     api(`/users/${user.id}/access`, {
@@ -395,6 +383,7 @@ function AccessDialog({
       body: { allowedClasses } satisfies AccessInput,
     }),
   );
+  const classLevels = taxonomy?.classLevels.map(({ name }) => name) ?? [];
   // A level the user has stays on the list after its last video is gone, or it could never be taken away.
   const levels = [...new Set([...classLevels, ...user.allowedClasses])];
 
@@ -408,10 +397,16 @@ function AccessDialog({
         toast.success(t("toasts.saved"));
       }}
     >
-      <fieldset>
+      <fieldset className="space-y-4">
         <legend className="mb-2 text-small font-medium text-ink-muted">
           {t("manageUsers.accessModal.allowedClasses")}
         </legend>
+        {!taxonomy &&
+          (error ? (
+            <LoadError error={error} onRetry={() => void refetch()} isRetrying={isFetching} />
+          ) : (
+            <output className="block text-small text-ink-muted">{t("common.loading")}</output>
+          ))}
         {levels.length > 0 ? (
           <div className="grid max-h-60 grid-cols-2 gap-x-4 overflow-y-auto rounded-control bg-base px-4 py-2 lg:py-3">
             {levels.map((level) => (
@@ -433,7 +428,9 @@ function AccessDialog({
             ))}
           </div>
         ) : (
-          <p className="text-small text-ink-muted">{t("manageUsers.accessModal.noClasses")}</p>
+          taxonomy && (
+            <p className="text-small text-ink-muted">{t("manageUsers.accessModal.noClasses")}</p>
+          )
         )}
       </fieldset>
     </ConfirmDialog>
