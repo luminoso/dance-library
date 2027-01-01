@@ -55,9 +55,10 @@ gcloud projects add-iam-policy-binding "$PROJECT" \
   --role roles/billing.projectManager \
   --condition None --quiet >/dev/null
 
-echo "Granting the roles the Pub/Sub trigger needs"
+echo "Granting the roles to read the project and for the Pub/Sub trigger"
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
-for ROLE in roles/run.invoker roles/eventarc.eventReceiver; do
+# roles/browser: the role above cannot read whether billing is still on.
+for ROLE in roles/browser roles/run.invoker roles/eventarc.eventReceiver; do
   gcloud projects add-iam-policy-binding "$PROJECT" \
     --member "serviceAccount:$SERVICE_ACCOUNT" \
     --role "$ROLE" \
